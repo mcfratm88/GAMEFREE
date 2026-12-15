@@ -16594,7 +16594,7 @@ canvas{width:100%;height:100%;display:block}
 <body>
 <header><div class="logo">⚡ STREET RIVALS</div><button id="restart">↻ Riprova</button></header>
 <div id="arena"><canvas id="game"></canvas>
-<div id="hud"><div><div class="name">VOLT • GIOCATORE 1</div><div class="bar"><div id="hp1" class="fill"></div></div></div><div id="timer">60</div><div><div class="name" style="text-align:right">BLAZE • AVVERSARIO</div><div class="bar"><div id="hp2" class="fill"></div></div></div></div>
+<div id="hud"><div><div class="name">VOLT • GIOCATORE 1</div><div class="bar"><div id="hp1" class="fill"></div></div></div><div><div id="roundInfo" style="text-align:center;font-size:10px;font-weight:900;color:#a5f3fc;letter-spacing:1px">ROUND 1/3 • 0 - 0</div><div id="timer">60</div></div><div><div class="name" style="text-align:right">BLAZE • AVVERSARIO</div><div class="bar"><div id="hp2" class="fill"></div></div></div></div>
 <div id="message"></div>
 <div id="start"><div class="panel"><h1>STREET RIVALS</h1><p>Duelli arcade uno contro uno! Salta, colpisci e libera la tua mossa speciale per mandare KO l'avversario.</p><div class="choices"><button id="cpu">⚔️ Sfida CPU</button><button id="local">👥 2 Giocatori</button></div><p style="font-size:11px">P1: A/D muovi · W salta · F pugno · H calcio · G energia<br>P2: ←/→ muovi · ↑ salta · K pugno · J calcio · L energia</p></div></div>
 </div>
@@ -16602,11 +16602,12 @@ canvas{width:100%;height:100%;display:block}
 <div id="help"><b>TASTIERA P1:</b> A/D muovi · W salta · F pugno · H calcio · G speciale · S difesa &nbsp; | &nbsp; <b>P2:</b> ←/→ muovi · ↑ salta · K pugno · J calcio · L speciale · ↓ difesa<br>Su mobile usa i pulsanti. Le mosse speciali si ricaricano col tempo.</div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),msg=document.getElementById('message'),overlay=document.getElementById('start');
-let W=900,H=500,keys={},pressed={},fighters=[],projectiles=[],sparks=[],mode='cpu',running=false,time=60,last=0,raf=0,roundEnded=false;
+let W=900,H=500,keys={},pressed={},fighters=[],projectiles=[],sparks=[],mode='cpu',running=false,time=60,last=0,raf=0,roundEnded=false,round=1,score1=0,score2=0,roundToken=0;
 function resize(){const r=canvas.getBoundingClientRect();W=canvas.width=Math.max(320,r.width*devicePixelRatio);H=canvas.height=Math.max(250,r.height*devicePixelRatio)}
 window.addEventListener('resize',resize);resize();
 function fighter(x,color,accent,face,kind){return{x,y:0,vx:0,vy:0,hp:100,color,accent,face,kind,ground:false,cool:0,kickCool:0,special:100,flash:0,walk:0,bob:0,recoil:0,anim:0,attackType:'',stun:0,blocking:false,moveDir:0}}
-function start(m){mode=m;fighters=[fighter(W*.28,'#0ea5e9','#a5f3fc',1,'volt'),fighter(W*.72,'#e11d48','#fda4af',-1,'blaze')];fighters.forEach(f=>f.y=H*.73);projectiles=[];sparks=[];time=60;roundEnded=false;running=true;msg.textContent='FIGHT!';overlay.style.display='none';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function beginRound(){roundToken++;fighters=[fighter(W*.28,'#0ea5e9','#a5f3fc',1,'volt'),fighter(W*.72,'#e11d48','#fda4af',-1,'blaze')];fighters.forEach(f=>f.y=H*.73);projectiles=[];sparks=[];time=60;roundEnded=false;running=true;msg.textContent='ROUND '+round+' • FIGHT!';const ri=document.getElementById('roundInfo');if(ri)ri.textContent='ROUND '+round+'/3  •  '+score1+' - '+score2;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function start(m){mode=m;round=1;score1=0;score2=0;overlay.style.display='none';beginRound()}
 function reset(){running=false;overlay.style.display='flex';msg.textContent='';}
 document.getElementById('cpu').onclick=()=>start('cpu');document.getElementById('local').onclick=()=>start('local');document.getElementById('restart').onclick=()=>start(mode);
 window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(!keys[k])pressed[k]=true;keys[k]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)||'adwf hgs kjl'.replace(/ /g,'').includes(k))e.preventDefault()});
@@ -16625,7 +16626,7 @@ if(mode==='local')control(b,'ArrowLeft','ArrowRight','ArrowUp','k','j','l');
 else{
 const dx=a.x-b.x,dist=Math.abs(dx);b.face=dx>0?1:-1;
 b.moveDir=dist>W*.16?Math.sign(dx):0;
-else if(dist<W*.105&&b.cool<=0&&Math.random()<.055)strike(b,a,Math.random()<.48?'kick':'punch');
+if(dist<W*.105&&b.cool<=0&&Math.random()<.055)strike(b,a,Math.random()<.48?'kick':'punch');
 if(dist>W*.23&&b.special>=35&&Math.random()<.018*step)fireball(b);
 if(b.ground&&Math.random()<.006*step)b.vy=-H*.027;
 }
@@ -16649,7 +16650,7 @@ sparks=sparks.filter(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=.12*step;p.life-=st
 for(const f of fighters)f.blocking=mode==='local'?!!keys[f===a?'s':'ArrowDown']:(f===a?!!keys.s:false);
 for(const k in pressed)delete pressed[k];
 time=Math.max(0,time-dt);document.getElementById('hp1').style.width=a.hp+'%';document.getElementById('hp2').style.width=b.hp+'%';document.getElementById('timer').textContent=Math.ceil(time);
-if(!roundEnded&&(a.hp<=0||b.hp<=0||time<=0)){roundEnded=true;running=false;let winner=a.hp===b.hp?'PAREGGIO!':a.hp>b.hp?'VOLT VINCE!':'BLAZE VINCE!';msg.textContent=winner+'  •  ROUND FINITO';setTimeout(()=>{if(!running)reset()},2400)}
+if(!roundEnded&&(a.hp<=0||b.hp<=0||time<=0)){roundEnded=true;running=false;const winner=a.hp===b.hp?0:(a.hp>b.hp?1:2);if(winner===1)score1++;else if(winner===2)score2++;const ri=document.getElementById('roundInfo');if(ri)ri.textContent='ROUND '+round+'/3  •  '+score1+' - '+score2;const token=roundToken;msg.textContent=winner===0?'ROUND IN PARITÀ!':(winner===1?'VOLT VINCE IL ROUND!':'BLAZE VINCE IL ROUND!');setTimeout(()=>{if(token!==roundToken)return;if(score1>=2||score2>=2){msg.textContent=(score1>score2?'VOLT':'BLAZE')+' VINCE IL MATCH!';setTimeout(()=>{if(token===roundToken)reset()},2200)}else{round++;beginRound()}},1900)}
 }
 function drawFighter(f){
  const x=f.x,y=f.y,sc=Math.max(.88,Math.min(1.38,H/500));
@@ -16657,11 +16658,11 @@ function drawFighter(f){
  const duration=kick?25:22,progress=f.anim>0?1-f.anim/duration:0;
  const hitEase=Math.sin(Math.max(0,Math.min(1,progress))*Math.PI);
  const moving=Math.min(1,Math.abs(f.vx)/3.2),phase=f.walk*2.15;
- const stride=Math.sin(phase)*moving,breath=Math.sin(f.bob)*1.6;
+ const stride=Math.sin(phase)*moving,breath=Math.sin(f.bob)*2.1;
  const lean=Math.max(-.16,Math.min(.16,f.vx*.014))+(punch||special?.11*hitEase:kick?.16*hitEase:0);
  const skin=f.kind==='volt'?'#d9a17d':'#9b6248',skinLight=f.kind==='volt'?'#f4c5a2':'#cf9274';
  const dark=f.kind==='volt'?'#102044':'#241b1b',hair=f.kind==='volt'?'#101b38':'#171313';
- ctx.save();ctx.translate(x,y+Math.sin(phase)*moving*1.7);ctx.scale(sc,sc);ctx.scale(f.face,1);ctx.rotate(lean);
+ ctx.save();ctx.translate(x,y+Math.sin(phase)*moving*1.7+breath*.45);ctx.scale(sc,sc);ctx.scale(f.face,1);ctx.rotate(lean);
  const ellipse=(px,py,rx,ry,rot,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py,rx,ry,rot,0,Math.PI*2);ctx.fill()};
  const limb=(pts,width,color,highlight)=>{
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#080b16';ctx.lineWidth=width+7;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();
@@ -16702,8 +16703,8 @@ function drawFighter(f){
  const swing=stride*8;
  const leadPunch=punch||special;
  const leadShoulder=[25,-116],rearShoulder=[-25,-116];
- const rearElbow=guarding?[-29,-127]:[-38-swing*.35,-96],rearHand=guarding?[-23,-145]:[-30-swing,-78];
  const guarding=f.blocking&&!leadPunch&&!kick;
+ const rearElbow=guarding?[-29,-127]:[-38-swing*.35,-96],rearHand=guarding?[-23,-145]:[-30-swing,-78];
  const leadElbow=leadPunch?[43+hitEase*12,-111]:guarding?[29,-127]:[39+swing*.3,-97];
  const leadHand=leadPunch?[66+hitEase*25,-105+(special?-8:0)]:guarding?[23,-145]:[34+swing,-78];
  limb([rearShoulder,rearElbow,rearHand],16,skin,'#ffffff33');
@@ -16732,12 +16733,12 @@ function drawFighter(f){
  ctx.restore();
 }
 function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#172554');sky.addColorStop(.58,'#713f5c');sky.addColorStop(1,'#151827');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#fbbf24';ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(W*.5,H*.27,H*.13,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ctx.fillStyle='#0b1028';ctx.fillRect(0,H*.33,W,H*.42);ctx.globalAlpha=.16;ctx.strokeStyle='#67e8f9';ctx.lineWidth=1;for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(W*.5,H*.33+i*H*.018);ctx.lineTo(W*.5,H*.75);ctx.stroke()}ctx.globalAlpha=1;ctx.fillStyle='#fbbf24';ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(W*.5,H*.27,H*.13,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
 // city skyline
 for(let i=0;i<13;i++){let x=i*W/12;ctx.fillStyle=i%2?'#111b36':'#202b48';ctx.fillRect(x,H*.36,W/14,H*.4);for(let r=0;r<3;r++)for(let c=0;c<2;c++){ctx.fillStyle=(i+r+c)%3?'#fbbf2466':'#67e8f988';ctx.fillRect(x+8+c*13,H*.4+r*22,5,8)}}
-ctx.fillStyle='#27243a';ctx.fillRect(0,H*.75,W,H*.25);ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,H*.75);ctx.lineTo(W,H*.75);ctx.stroke();for(let i=0;i<12;i++){ctx.strokeStyle='#ffffff18';ctx.beginPath();ctx.moveTo(i*W/6,H*.75);ctx.lineTo((i-5)*W/3,H);ctx.stroke()}
+ctx.fillStyle='#27243a';ctx.fillRect(0,H*.75,W,H*.25);ctx.fillStyle='#ffffff0b';for(let i=0;i<18;i++){let px=(i*W/17);ctx.fillRect(px,H*.77,Math.max(1,W*.0015),H*.21)}ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,H*.75);ctx.lineTo(W,H*.75);ctx.stroke();for(let i=0;i<12;i++){ctx.strokeStyle='#ffffff18';ctx.beginPath();ctx.moveTo(i*W/6,H*.75);ctx.lineTo((i-5)*W/3,H);ctx.stroke()}
 projectiles.forEach(p=>{ctx.save();ctx.shadowColor='#67e8f9';ctx.shadowBlur=22;let grad=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,20);grad.addColorStop(0,'#fff');grad.addColorStop(.35,'#67e8f9');grad.addColorStop(1,'#2563eb00');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);ctx.fill();ctx.restore()});
-sparks.forEach(p=>{ctx.globalAlpha=p.life/18;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;fighters.forEach(drawFighter)}
+sparks.forEach(p=>{ctx.globalAlpha=p.life/18;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;fighters.forEach(drawFighter);ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;ctx.strokeRect(12,H*.75+10,W-24,H*.22);ctx.restore()}
 function loop(now){if(!running)return;let dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
 draw();
 </script></body></html></textarea>
