@@ -9611,13 +9611,8 @@
       setQ(15, 12, 'coin');
       setQ(15, 13, 'coin');
 
-      // Colonne iniziali del 1-2: più basse e distanziate per evitare
-      // che Mario resti incastrato nello spazio tra i pilastri.
-      for (let r = 15; r <= 18; r++) {
-        levelGrid[r][19] = 'B';
-        levelGrid[r][25] = 'B';
-        levelGrid[r][31] = 'B';
-      }
+      // Area iniziale lasciata libera: le colonne ravvicinate del 1-2
+      // potevano intrappolare Mario durante il movimento laterale.
       setQ(11, 21, 'mushroom');
 
       setPipe(34, 3, true);
