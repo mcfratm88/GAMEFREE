@@ -16567,6 +16567,66 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
 </body>
 </html></textarea>
 
+  <!-- Picchiaduro originale GameFree: ispirato ai classici fighting arcade -->
+  <textarea id="streetFighterSource" class="hidden" readonly><!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Street Rivals - GameFree</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d1c;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+body{background:radial-gradient(ellipse at 50% 15%,#26345b,#090d1c 70%);display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px;background:#090d1cdd;border-bottom:1px solid #ffffff20}
+.logo{font-weight:1000;letter-spacing:2px;color:#67e8f9;font-size:clamp(16px,4vw,25px)}button{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:10px;padding:9px 12px;font-weight:800}
+#arena{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:14px;left:4%;right:4%;display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;align-items:center;pointer-events:none}
+.name{font-size:12px;font-weight:900;margin-bottom:5px;text-shadow:0 2px 4px #000}.bar{height:16px;background:#1f2937;border:2px solid #e5e7eb;border-radius:10px;overflow:hidden}.fill{height:100%;width:100%;transition:width .15s;background:linear-gradient(90deg,#22c55e,#bef264)}#hp2{background:linear-gradient(90deg,#f97316,#facc15)}#timer{text-align:center;font-size:26px;font-weight:1000;color:#fde68a;text-shadow:0 2px 5px #000}
+#message{position:absolute;top:27%;left:0;right:0;text-align:center;font-size:clamp(25px,7vw,48px);font-weight:1000;letter-spacing:2px;text-shadow:0 4px 12px #000;pointer-events:none}
+#controls{display:flex;justify-content:space-between;gap:10px;padding:10px 12px 14px;background:#090d1c}
+.pad{display:flex;gap:7px;align-items:center}.pad button{min-width:43px;min-height:48px;font-size:17px;background:#24304d}.pad .hit{background:#9f3157;border-color:#fb7185}.pad .special{background:#5b3aa5;border-color:#c4b5fd}
+#help{text-align:center;color:#cbd5e1;font-size:11px;padding:0 8px 8px}
+#start{position:absolute;inset:0;background:#070b17e9;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{max-width:430px;width:100%;padding:24px;border:1px solid #67e8f966;border-radius:20px;background:linear-gradient(145deg,#172746,#111326);box-shadow:0 20px 70px #0009}
+.panel h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px;color:#67e8f9}.panel p{color:#cbd5e1;line-height:1.5;font-size:14px}.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.choices button{padding:13px 17px;background:#0e7490;border:0}.choices button+button{background:#9333a8}
+@media(min-width:700px){#controls{max-width:900px;width:100%;margin:auto}.pad button{min-width:52px;min-height:50px}}
+</style></head>
+<body>
+<header><div class="logo">⚡ STREET RIVALS</div><button id="restart">↻ Riprova</button></header>
+<div id="arena"><canvas id="game"></canvas>
+<div id="hud"><div><div class="name">VOLT • GIOCATORE 1</div><div class="bar"><div id="hp1" class="fill"></div></div></div><div id="timer">60</div><div><div class="name" style="text-align:right">BLAZE • AVVERSARIO</div><div class="bar"><div id="hp2" class="fill"></div></div></div></div>
+<div id="message"></div>
+<div id="start"><div class="panel"><h1>STREET RIVALS</h1><p>Duelli arcade uno contro uno! Salta, colpisci e libera la tua mossa speciale per mandare KO l'avversario.</p><div class="choices"><button id="cpu">⚔️ Sfida CPU</button><button id="local">👥 2 Giocatori</button></div><p style="font-size:11px">P1: A/D muovi · W salta · F colpo · G speciale<br>P2: ←/→ muovi · ↑ salta · K colpo · L speciale</p></div></div>
+</div>
+<div id="controls"><div class="pad"><button data-key="a">◀</button><button data-key="w">⬆</button><button data-key="d">▶</button><button class="hit" data-key="f">✊</button><button class="special" data-key="g">⚡</button></div><div class="pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">⬆</button><button data-key="ArrowRight">▶</button><button class="hit" data-key="k">✊</button><button class="special" data-key="l">⚡</button></div></div>
+<div id="help">Su mobile tieni premuti i pulsanti. Il tasto speciale si ricarica col tempo.</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),msg=document.getElementById('message'),overlay=document.getElementById('start');
+let W=900,H=500,keys={},fighters=[],mode='cpu',running=false,time=60,last=0,raf=0;
+function resize(){const r=canvas.getBoundingClientRect();W=canvas.width=Math.max(320,r.width*devicePixelRatio);H=canvas.height=Math.max(250,r.height*devicePixelRatio)}
+window.addEventListener('resize',resize);resize();
+function fighter(x,color,accent,face){return{x,y:0,vx:0,vy:0,hp:100,color,accent,face,ground:false,cool:0,special:100,flash:0,walk:0}}
+function start(m){mode=m;fighters=[fighter(W*.28,'#0ea5e9','#a5f3fc',1),fighter(W*.72,'#e11d48','#fda4af',-1)];fighters.forEach(f=>f.y=H*.72);time=60;running=true;msg.textContent='FIGHT!';overlay.style.display='none';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function reset(){running=false;overlay.style.display='flex';msg.textContent='';}
+document.getElementById('cpu').onclick=()=>start('cpu');document.getElementById('local').onclick=()=>start('local');document.getElementById('restart').onclick=()=>start(mode);
+window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault()});
+window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+function attack(a,b,special){if(a.cool>0)return;if(special&&a.special<35)return;a.cool=special?48:24;if(special)a.special-=35;const reach=special?W*.23:W*.12;if(Math.abs(a.x-b.x)<reach&&Math.abs(a.y-b.y)<H*.22){b.hp=Math.max(0,b.hp-(special?17:8));b.vx+=a.face*(special?13:7);b.flash=12}}
+function control(a,left,right,jump,hit,sp){if(keys[left]){a.vx-=.8;a.face=-1}if(keys[right]){a.vx+=.8;a.face=1}if(keys[jump]&&a.ground){a.vy=-15;a.ground=false}if(keys[hit])attack(a,fighters[a===fighters[0]?1:0],false);if(keys[sp])attack(a,fighters[a===fighters[0]?1:0],true)}
+function update(dt){let [a,b]=fighters;control(a,'a','d','w','f','g');if(mode==='local')control(b,'ArrowLeft','ArrowRight','ArrowUp','k','l');else{let dx=a.x-b.x;if(Math.abs(dx)>W*.13)b.vx+=Math.sign(dx)*.48;else if(Math.random()<.035)attack(b,a,Math.random()<.25);if(b.ground&&Math.random()<.008)b.vy=-14;if(Math.abs(dx)<W*.3&&Math.random()<.025)attack(b,a,false);if(b.special>=35&&Math.random()<.004)attack(b,a,true);b.face=dx>0?1:-1}
+for(const f of fighters){f.vy+=.72;f.x+=f.vx;f.y+=f.vy;f.vx*=.82;if(f.y>H*.73){f.y=H*.73;f.vy=0;f.ground=true}else f.ground=false;f.x=Math.max(35,Math.min(W-35,f.x));f.cool=Math.max(0,f.cool-dt*60);f.special=Math.min(100,f.special+dt*9);f.flash=Math.max(0,f.flash-dt*60);f.walk+=Math.abs(f.vx)*.03}
+if(Math.abs(a.x-b.x)<52){let push=(a.x-b.x||1);a.x+=Math.sign(push)*2;b.x-=Math.sign(push)*2}
+time=Math.max(0,time-dt);document.getElementById('hp1').style.width=a.hp+'%';document.getElementById('hp2').style.width=b.hp+'%';document.getElementById('timer').textContent=Math.ceil(time);
+if(a.hp<=0||b.hp<=0||time<=0){running=false;let winner=a.hp===b.hp?'PAREGGIO!':a.hp>b.hp?'VOLT VINCE!':'BLAZE VINCE!';msg.textContent=winner+'  •  ROUND FINITO';setTimeout(()=>{if(!running)reset()},2400)}}
+function drawFighter(f){let x=f.x,y=f.y,scale=Math.max(.75,Math.min(1.2,H/500));ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,8,36,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=f.flash>0?'#fff':f.color;ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,-48);ctx.lineTo(-14,-13);ctx.moveTo(10,-48);ctx.lineTo(15,-13);ctx.stroke();ctx.fillStyle=f.color;ctx.fillRect(-21,-108,42,62);ctx.fillStyle=f.accent;ctx.fillRect(-22,-104,44,10);ctx.fillStyle='#f4c7a1';ctx.beginPath();ctx.arc(0,-124,19,0,Math.PI*2);ctx.fill();ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(0,-133,20,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle=f.accent;ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-17,-91);ctx.lineTo(-31,-68);ctx.moveTo(17,-91);ctx.lineTo(31,-72);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(f.face*5-9,-128,5,4);ctx.restore();if(f.special>=35){ctx.fillStyle='#fde68a';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('⚡ '+Math.floor(f.special)+'%',x,y-155)}}
+function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1d3154');sky.addColorStop(.7,'#7c3d66');sky.addColorStop(1,'#20253c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fbbf24';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(W*.5,H*.29,H*.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+for(let i=0;i<9;i++){let x=i*W/8;ctx.fillStyle=i%2?'#17233b':'#202b48';ctx.fillRect(x,H*.38, W/12,H*.36);ctx.fillStyle='#f472b6';ctx.fillRect(x+8,H*.44,4,H*.12)}
+ctx.fillStyle='#25243a';ctx.fillRect(0,H*.75,W,H*.25);ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,H*.75);ctx.lineTo(W,H*.75);ctx.stroke();for(let i=0;i<12;i++){ctx.strokeStyle='#ffffff18';ctx.beginPath();ctx.moveTo(i*W/6,H*.75);ctx.lineTo((i-5)*W/3,H);ctx.stroke()}fighters.forEach(drawFighter)}
+function loop(now){if(!running)return;let dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+draw();
+</script></body></html></textarea>
+
   <script>
     // Client Supabase Auth per il portale GameFree.
     // La configurazione del leaderboard vive in un'altra IIFE e non è visibile qui.
@@ -16623,6 +16683,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
     const superMarioSourceEl = document.getElementById('superMarioSource');
     const snakeRetroSourceEl = document.getElementById('snakeRetroSource');
     const asphalt8SourceEl = document.getElementById('asphalt8Source');
+    const streetFighterSourceEl = document.getElementById('streetFighterSource');
     const PRELOADED_GAMES = [
       {
         id: 'game-space-attack',
@@ -16682,6 +16743,18 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
         posterImage: '',
         htmlCode: snakeRetroSourceEl ? snakeRetroSourceEl.value : '',
         description: 'Il grande classico Snake potenziato: avvia una Nuova Partita, raccogli i 5 frutti speciali e supera 10 livelli ricchi di ostacoli a velocità crescente.',
+        plays: 0
+      },
+      {
+        id: 'game-street-rivals',
+        title: 'Street Rivals',
+        author: 'GameFree Fighting',
+        category: 'Arcade',
+        badge: 'PICCHIADURO',
+        posterTheme: 'street-rivals',
+        posterImage: '',
+        htmlCode: streetFighterSourceEl ? streetFighterSourceEl.value : '',
+        description: 'Picchiaduro arcade uno contro uno: sfida la CPU o un amico in locale, salta, colpisci e scatena mosse speciali.',
         plays: 0
       },
       {
