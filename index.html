@@ -16635,6 +16635,11 @@
 
       feedback.classList.add('hidden');
       feedback.textContent = '';
+      if (emailInput) {
+        emailInput.closest('div')?.classList.remove('hidden');
+        emailInput.required = true;
+      }
+      if (passInput) passInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
       verifyBox.classList.add('hidden');
       if (emailPreview) emailPreview.classList.add('hidden');
       if (authForm) authForm.classList.remove('hidden');
