@@ -13956,6 +13956,21 @@
             const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.10, 0.08), taillightMat);
             tailBar.position.set(0, carId === 'defender' ? 0.78 : 0.64, 2.30);
             bodyTiltGroup.add(tailBar);
+            const brakeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1e35, transparent: true, opacity: 0.18 });
+            const brakeGlow = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.20, 0.07), brakeGlowMat);
+            brakeGlow.position.set(0, carId === 'defender' ? 0.78 : 0.64, 2.34);
+            bodyTiltGroup.add(brakeGlow);
+
+            // Fari anteriori con fasci luminosi reali, visibili anche sulle curve.
+            const headlightBeams = [];
+            [-0.72, 0.72].forEach(hx => {
+                const beam = new THREE.SpotLight(0xeaf6ff, 1.15, 34, Math.PI / 7, 0.62, 1.25);
+                beam.position.set(hx, carId === 'defender' ? 0.84 : 0.62, -2.30);
+                beam.target.position.set(hx * 1.1, 0.12, -16);
+                bodyTiltGroup.add(beam);
+                bodyTiltGroup.add(beam.target);
+                headlightBeams.push(beam);
+            });
 
             // Doppi terminali di scarico + Fiamme 3D Nitro (cono esterno blu/ciano + nucleo bianco/arancio)
             const pipeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 });
@@ -14062,7 +14077,10 @@
                 frontHubs,
                 flames,
                 nitroLight,
-                tailBar
+                tailBar,
+                brakeGlow,
+                brakeGlowMat,
+                headlightBeams
             };
 
             return root;
@@ -15417,6 +15435,15 @@
             });
             ud.nitroLight.intensity = (isNitroActive && gameState === 'RACING') ? (2.2 + Math.random() * 1.2) : 0;
 
+            // Intensità dei fari e luci stop: le luci posteriori si accendono in frenata.
+            const lightsActive = gameState === 'RACING';
+            ud.headlightBeams.forEach(light => {
+                light.intensity = lightsActive ? 1.15 : 0.28;
+                light.distance = lightsActive ? 34 : 13;
+            });
+            const braking = brakeKey && gameState === 'RACING';
+            ud.brakeGlowMat.opacity = braking ? 0.92 : 0.18;
+            ud.brakeGlow.scale.set(1, braking ? 1.28 : 1, 1);
             if (isNitroActive && gameState === 'RACING' && Math.random() < 0.65) {
                 const exhaustWorld = carWorldPos.clone()
                     .addScaledVector(frame.tangent, -2.4)
