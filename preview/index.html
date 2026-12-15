@@ -12075,6 +12075,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
       <div>RECORD: <span id="bestVal" class="value">0</span></div>
     </div>
     <div class="hud-actions">
+      <select id="snakeSkinSelect" class="level-select" aria-label="Skin serpente" style="width:auto;max-width:112px;padding:6px 7px;font-size:10px;"><option value="classic">Classica</option><option value="gold">Oro</option><option value="ice">Ghiaccio</option><option value="neon">Neon</option></select>
       <button id="hudLevelsBtn" type="button" class="btn-hud-sec" title="Scegli il livello iniziale">Livelli</button>
       <button id="hudNewGameBtn" type="button" class="btn-hud">Nuova Partita</button>
     </div>
@@ -12113,6 +12114,11 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
       <h1>Game Over</h1>
       <p id="deathReasonText">Hai urtato un ostacolo!</p>
       <p id="finalScoreText" style="font-weight:700;color:#ecfccb;">Livello 1 • Punti: 0</p>
+      <div id="snakeLeaderboard" style="width:min(100%,340px);margin:2px 0 5px;padding:8px 11px;border:1px solid rgba(110,231,183,.28);border-radius:10px;background:rgba(6,24,18,.72);text-align:left;">
+        <div style="font-size:11px;font-weight:900;color:#6ee7b7;letter-spacing:1px;margin-bottom:5px;">🏆 MIGLIORI 5 PARTITE</div>
+        <ol id="snakeLeaderboardList" style="padding-left:22px;font-size:11px;line-height:1.65;color:#d1fae5;"><li>Ancora nessun punteggio</li></ol>
+        <div style="font-size:9px;color:#86efac;margin-top:3px;">Classifica salvata su questo dispositivo</div>
+      </div>
       <div class="overlay-btns">
         <button id="restartBtn" type="button" class="btn-primary">▶ Nuova Partita</button>
         <button id="backToMenuBtn" type="button" class="btn-secondary">Livelli</button>
@@ -12149,12 +12155,45 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
     const recordBadge = document.getElementById('recordBadge');
     const restartBtn = document.getElementById('restartBtn');
     const backToMenuBtn = document.getElementById('backToMenuBtn');
+    const snakeSkinSelect = document.getElementById('snakeSkinSelect');
+    const snakeLeaderboardList = document.getElementById('snakeLeaderboardList');
 
     const GRID_SIZE = 20;
     const BASE_STEP_MS = 136;
     const MIN_STEP_MS = 60;
     const POINTS_PER_LEVEL = 60;
     const BEST_KEY = 'snake_retro_best_v3';
+    const SKIN_KEY = 'snake_retro_skin_v1';
+    const LEADERBOARD_KEY = 'snake_retro_leaderboard_v1';
+    const SNAKE_SKINS = {
+      classic: { head:['#bef264','#4d7c0f','#14532d'], body:['#65a30d','#22c55e','#15803d','#052e16'] },
+      gold: { head:['#fef08a','#ca8a04','#713f12'], body:['#facc15','#eab308','#a16207','#422006'] },
+      ice: { head:['#e0f2fe','#38bdf8','#075985'], body:['#7dd3fc','#38bdf8','#0284c7','#082f49'] },
+      neon: { head:['#f5d0fe','#c026d3','#701a75'], body:['#e879f9','#c026d3','#a21caf','#4a044e'] }
+    };
+    let activeSkinId = 'classic';
+    try { const savedSkin = localStorage.getItem(SKIN_KEY); if (SNAKE_SKINS[savedSkin]) activeSkinId = savedSkin; } catch (e) {}
+    const activeSkin = () => SNAKE_SKINS[activeSkinId];
+    function readSnakeLeaderboard() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '[]');
+        return Array.isArray(saved) ? saved.filter(x => x && Number.isFinite(Number(x.score))).slice(0, 5) : [];
+      } catch (e) { return []; }
+    }
+    function renderSnakeLeaderboard() {
+      const entries = readSnakeLeaderboard();
+      snakeLeaderboardList.innerHTML = entries.length
+        ? entries.map(x => `<li><strong>${Number(x.score)}</strong> punti <span style="color:#86efac;">— Liv. ${Number(x.level)||1}</span></li>`).join('')
+        : '<li>Ancora nessun punteggio</li>';
+    }
+    function saveSnakeLeaderboard() {
+      if (score <= 0) { renderSnakeLeaderboard(); return; }
+      const entries = readSnakeLeaderboard();
+      entries.push({ score, level, date: new Date().toISOString() });
+      entries.sort((a,b) => Number(b.score)-Number(a.score));
+      try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries.slice(0,5))); } catch (e) {}
+      renderSnakeLeaderboard();
+    }
 
     const FRUIT_TYPES = [
       { id: 'apple', label: 'Mela', points: 10, weight: 36 },
@@ -12315,6 +12354,8 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
     function updateArcadeEffects(dt){arcadeParticles=arcadeParticles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.08,dt);p.vy*=Math.pow(.08,dt);return p.life>0;});floatingScores=floatingScores.filter(t=>{t.life-=dt;t.y-=dt*.72;return t.life>0;});}
 
     bestVal.textContent = String(bestScore);
+    snakeSkinSelect.value = activeSkinId;
+    renderSnakeLeaderboard();
 
     function getArenaForLevel(lvl) {
       const index = lvl <= LEVEL_ARENAS.length
@@ -12527,6 +12568,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
 
     function triggerGameOver(reasonMsg) {
       gameState = 'gameover';
+      saveSnakeLeaderboard();
       if(snake.length)spawnArcadeBurst(snake[0].x+.5,snake[0].y+.5,'#fb7185',30);
       playRetroTone(170, 0.22, 'sawtooth', 0.06);
       const arena = getArenaForLevel(level);
@@ -12759,8 +12801,8 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
           if (i < points.length - 1) {
             const nextP = points[i + 1];
             const bodyGrad = ctx.createLinearGradient(p.x, p.y, nextP.x, nextP.y);
-            bodyGrad.addColorStop(0, i % 2 === 0 ? '#4d7c0f' : '#15803d');
-            bodyGrad.addColorStop(1, '#14532d');
+            bodyGrad.addColorStop(0, activeSkin().body[i % 2]);
+            bodyGrad.addColorStop(1, activeSkin().body[2]);
 
             ctx.strokeStyle = bodyGrad;
             ctx.lineWidth = radius * 1.95;
@@ -12779,9 +12821,10 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
             p.y,
             radius
           );
-          segGrad.addColorStop(0, i === 0 ? '#a3e635' : i % 2 === 0 ? '#65a30d' : '#22c55e');
-          segGrad.addColorStop(0.75, '#15803d');
-          segGrad.addColorStop(1, '#052e16');
+          const skin = activeSkin();
+          segGrad.addColorStop(0, i === 0 ? skin.head[0] : skin.body[i % 2]);
+          segGrad.addColorStop(0.75, skin.body[2]);
+          segGrad.addColorStop(1, skin.body[3]);
 
           ctx.fillStyle = segGrad;
           ctx.beginPath();
@@ -12821,9 +12864,9 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
         }
 
         const headGrad = ctx.createRadialGradient(-headR * 0.2, -headR * 0.2, headR * 0.15, 0, 0, headR * 1.15);
-        headGrad.addColorStop(0, '#bef264');
-        headGrad.addColorStop(0.7, '#4d7c0f');
-        headGrad.addColorStop(1, '#14532d');
+        headGrad.addColorStop(0, activeSkin().head[0]);
+        headGrad.addColorStop(0.7, activeSkin().head[1]);
+        headGrad.addColorStop(1, activeSkin().head[2]);
 
         ctx.fillStyle = headGrad;
         ctx.beginPath();
@@ -12934,6 +12977,11 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
       prepareBoardPreview(startLevelSelect.value);
     });
 
+    snakeSkinSelect.addEventListener('change', () => {
+      activeSkinId = SNAKE_SKINS[snakeSkinSelect.value] ? snakeSkinSelect.value : 'classic';
+      try { localStorage.setItem(SKIN_KEY, activeSkinId); } catch (e) {}
+      drawScene();
+    });
     startNewGameBtn.addEventListener('click', startNewMatch);
     hudNewGameBtn.addEventListener('click', startNewMatch);
     restartBtn.addEventListener('click', startNewMatch);
