@@ -13629,6 +13629,8 @@
         let speed = 0;
         let nitro = 72;
         let isNitroActive = false;
+        let driftAmount = 0;
+        let driftSmokeTimer = 0;
         let currentLap = 1;
         let totalLaps = 2;
         let raceTime = 0;
@@ -14995,6 +14997,29 @@
             });
         }
 
+        function spawnDriftSmoke(frame) {
+            if (dustParticles.length > 90) return;
+            const origin = frame.position.clone()
+                .addScaledVector(frame.right, lateralX)
+                .addScaledVector(frame.tangent, -1.65)
+                .addScaledVector(frame.normal, 0.18);
+            for (let side = -1; side <= 1; side += 2) {
+                const puff = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22 + Math.random() * 0.13, 7, 6),
+                    new THREE.MeshBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.34 })
+                );
+                puff.position.copy(origin).addScaledVector(frame.right, side * (0.72 + Math.random() * 0.12));
+                scene.add(puff);
+                dustParticles.push({
+                    mesh: puff,
+                    vel: frame.tangent.clone().multiplyScalar(-2.2 - Math.random() * 2.5)
+                        .addScaledVector(frame.right, side * (0.8 + Math.random() * 1.2))
+                        .addScaledVector(frame.normal, 0.7 + Math.random() * 1.0),
+                    life: 0.48
+                });
+            }
+        }
+
         function spawnLandingEffects(withSparks = false) {
             const f = getTrackFrame(totalProgressS);
             const basePos = f.position.clone().addScaledVector(f.right, lateralX);
@@ -15205,7 +15230,7 @@
             } else {
                 ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 : (isNitroActive ? 0.03 : 0), delta * 10);
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, -steerInput * 0.11, delta * 10);
-                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, steerInput * 0.06, delta * 10);
+                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, steerInput * (0.06 + driftAmount * 0.15), delta * 10);
             }
 
             // Rotazione ruote e sterzo mozzi anteriori
@@ -15241,7 +15266,7 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                const camDist = isNitroActive ? 8.6 : 9.4;
+                const camDist = isNitroActive ? 8.25 : (9.4 + driftAmount * 0.35);
                 const camHeight = 3.85 + verticalOffset * 0.35;
                 const desiredCamPos = frame.position.clone()
                     .addScaledVector(frame.right, lateralX * 0.72)
@@ -15265,7 +15290,7 @@
                     .addScaledVector(frame.normal, 1.1);
                 camera.lookAt(lookAhead);
 
-                const targetFov = isNitroActive ? 74 : 62;
+                const targetFov = isNitroActive ? 77 : (62 + driftAmount * 2.5);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
                     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 6);
                     camera.updateProjectionMatrix();
@@ -15348,6 +15373,14 @@
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
             const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
             lateralX += steerInput * steerRate * delta;
+            const driftTarget = (!isAirborne && !brakeKey && speed > 68 && steerInput !== 0)
+                ? THREE.MathUtils.clamp((speed - 58) / 75, 0.18, 1) : 0;
+            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
+            driftSmokeTimer -= delta;
+            if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
+                spawnDriftSmoke(frame);
+                driftSmokeTimer = 0.075;
+            }
 
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
