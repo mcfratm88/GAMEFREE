@@ -18019,6 +18019,59 @@ draw();
         }
       }
 
+      if (theme === 'web-ninja' || theme === 'web-dungeon') {
+        const ninja = theme === 'web-ninja';
+        const bg = g.createLinearGradient(0, 0, cw, ch);
+        if (ninja) { bg.addColorStop(0, '#170d32'); bg.addColorStop(.52, '#4b1761'); bg.addColorStop(1, '#090d20'); }
+        else { bg.addColorStop(0, '#3b241b'); bg.addColorStop(.48, '#241a27'); bg.addColorStop(1, '#090d16'); }
+        g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+        // Profondità, luce atmosferica e particelle
+        const glow = g.createRadialGradient(cw*.52,ch*.43,2,cw*.52,ch*.43,cw*.55);
+        glow.addColorStop(0, ninja ? 'rgba(217,70,239,.34)' : 'rgba(245,158,11,.3)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle=glow;g.fillRect(0,0,cw,ch);
+        for(let i=0;i<34;i++){
+          const px=((i*73+17)%100)*cw/100, py=((i*47+timeSec*5)%100)*ch/100;
+          g.fillStyle=ninja?(i%3?'rgba(232,121,249,.7)':'rgba(103,232,249,.8)'):(i%3?'rgba(251,191,36,.65)':'rgba(253,230,138,.8)');
+          g.beginPath();ctxArcSafe(g,px,py,Math.max(1,cw*.003));g.fill();
+        }
+        if(ninja){
+          // Luna e tetti di una città giapponese notturna
+          g.fillStyle='rgba(226,232,240,.85)';g.beginPath();ctxArcSafe(g,cw*.76,ch*.22,ch*.105);g.fill();
+          g.fillStyle='#241a3c';g.beginPath();g.arc(cw*.80,ch*.19,ch*.105,0,Math.PI*2);g.fill();
+          g.fillStyle='#111329';g.beginPath();g.moveTo(0,ch*.68);g.lineTo(cw*.18,ch*.55);g.lineTo(cw*.3,ch*.68);g.lineTo(cw*.48,ch*.52);g.lineTo(cw*.65,ch*.68);g.lineTo(cw*.82,ch*.57);g.lineTo(cw,ch*.68);g.lineTo(cw,ch);g.lineTo(0,ch);g.fill();
+          for(let i=0;i<8;i++){const bx=cw*i/8;g.fillStyle='#17172c';g.fillRect(bx,ch*(.62+(i%3)*.035),cw*.09,ch*.38);g.fillStyle='#d946ef';g.fillRect(bx+cw*.025,ch*(.69+(i%3)*.035),cw*.012,ch*.035)}
+          // Ninja in silhouette con mantello, katana e fascia
+          g.save();g.translate(cw*.49,ch*.55);
+          g.fillStyle='#070914';g.shadowColor='#e879f9';g.shadowBlur=15;
+          g.beginPath();g.moveTo(-cw*.09,ch*.29);g.lineTo(-cw*.045,ch*.04);g.lineTo(-cw*.075,-ch*.13);g.lineTo(-cw*.02,-ch*.23);g.lineTo(cw*.045,-ch*.2);g.lineTo(cw*.075,-ch*.06);g.lineTo(cw*.045,ch*.08);g.lineTo(cw*.10,ch*.28);g.closePath();g.fill();
+          g.beginPath();g.arc(0,-ch*.27,ch*.075,0,Math.PI*2);g.fill();
+          g.fillStyle='#f0abfc';g.fillRect(-cw*.052,-ch*.29,cw*.105,ch*.025);
+          g.strokeStyle='#e2e8f0';g.lineWidth=Math.max(2,cw*.009);g.beginPath();g.moveTo(cw*.04,-ch*.04);g.lineTo(cw*.22,-ch*.27);g.stroke();
+          g.strokeStyle='#a5f3fc';g.lineWidth=Math.max(1,cw*.003);g.beginPath();g.moveTo(cw*.045,-ch*.05);g.lineTo(cw*.22,-ch*.27);g.stroke();g.restore();
+          g.fillStyle='#f0abfc';g.font='800 '+Math.round(ch*.045)+'px Arial';g.textAlign='left';g.fillText('STEALTH • BLADE • SURVIVE',cw*.07,ch*.79);
+          g.textAlign='center';g.shadowColor='#d946ef';g.shadowBlur=16;g.fillStyle='#fff';g.font='1000 '+Math.round(ch*.15)+'px Arial';g.fillText('SHADOW',cw*.5,ch*.89);g.fillStyle='#f0abfc';g.font='1000 '+Math.round(ch*.12)+'px Arial';g.fillText('NINJA',cw*.5,ch*.99);
+        } else {
+          // Arco in pietra, torce e dungeon profondo
+          g.fillStyle='#17151d';g.beginPath();g.moveTo(cw*.13,ch);g.lineTo(cw*.13,ch*.38);g.quadraticCurveTo(cw*.5,ch*.02,cw*.87,ch*.38);g.lineTo(cw*.87,ch);g.closePath();g.fill();
+          g.strokeStyle='#8b6a45';g.lineWidth=Math.max(4,cw*.035);g.beginPath();g.arc(cw*.5,ch*.42,cw*.34,Math.PI,0);g.stroke();
+          for(let i=0;i<12;i++){const xx=cw*(.18+i*.058);g.fillStyle=i%2?'#46362f':'#594233';g.fillRect(xx,ch*.37,cw*.045,ch*.58)}
+          // Eroe con mantello e spada dorata
+          g.save();g.translate(cw*.48,ch*.56);g.fillStyle='#11121a';g.shadowColor='#f59e0b';g.shadowBlur=12;
+          g.beginPath();g.moveTo(-cw*.10,ch*.29);g.lineTo(-cw*.065,-ch*.02);g.lineTo(-cw*.04,-ch*.19);g.lineTo(cw*.04,-ch*.19);g.lineTo(cw*.075,-ch*.02);g.lineTo(cw*.12,ch*.29);g.closePath();g.fill();
+          g.beginPath();g.arc(0,-ch*.25,ch*.065,0,Math.PI*2);g.fill();
+          g.fillStyle='#d6a64b';g.fillRect(-cw*.055,-ch*.29,cw*.11,ch*.035);
+          g.strokeStyle='#fef3c7';g.lineWidth=Math.max(3,cw*.012);g.beginPath();g.moveTo(cw*.075,-ch*.08);g.lineTo(cw*.22,-ch*.38);g.stroke();
+          g.strokeStyle='#fbbf24';g.lineWidth=Math.max(2,cw*.006);g.beginPath();g.moveTo(cw*.055,-ch*.06);g.lineTo(cw*.11,-ch*.11);g.stroke();g.restore();
+          // Occhi di mostri tra le ombre e scrigni
+          [[.2,.57],[.79,.55]].forEach(([xx,yy])=>{g.fillStyle='#ef4444';g.shadowColor='#ef4444';g.shadowBlur=10;g.fillRect(cw*xx,ch*yy,cw*.025,ch*.012);g.fillRect(cw*(xx+.035),ch*yy,cw*.025,ch*.012)});
+          g.fillStyle='#fcd34d';g.font='800 '+Math.round(ch*.045)+'px Arial';g.textAlign='left';g.fillText('MONSTERS • RELICS • BOSSES',cw*.07,ch*.79);
+          g.textAlign='center';g.shadowColor='#f59e0b';g.shadowBlur=16;g.fillStyle='#fff';g.font='1000 '+Math.round(ch*.135)+'px Arial';g.fillText('DUNGEON',cw*.5,ch*.89);g.fillStyle='#fbbf24';g.font='1000 '+Math.round(ch*.105)+'px Arial';g.fillText('LEGENDS',cw*.5,ch*.99);
+        }
+        g.shadowBlur=0;drawPosterVignette(g,cw,ch);return true;
+      }
+
+
       if (theme === 'web-2048') {
         const bg = g.createLinearGradient(0,0,cw,ch);
         bg.addColorStop(0,'#102b46'); bg.addColorStop(1,'#07111f');
@@ -18102,57 +18155,6 @@ draw();
         g.shadowBlur=0;g.textAlign='center';g.fillStyle='#fff';g.font='900 '+Math.round(ch*.105)+'px Arial';g.fillText(cfg[2],cw/2,ch*.92);drawPosterVignette(g,cw,ch);return true;
       }
 
-      if (theme === 'web-ninja' || theme === 'web-dungeon') {
-        const ninja = theme === 'web-ninja';
-        const bg = g.createLinearGradient(0, 0, cw, ch);
-        if (ninja) { bg.addColorStop(0, '#170d32'); bg.addColorStop(.52, '#4b1761'); bg.addColorStop(1, '#090d20'); }
-        else { bg.addColorStop(0, '#3b241b'); bg.addColorStop(.48, '#241a27'); bg.addColorStop(1, '#090d16'); }
-        g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
-        // Profondità, luce atmosferica e particelle
-        const glow = g.createRadialGradient(cw*.52,ch*.43,2,cw*.52,ch*.43,cw*.55);
-        glow.addColorStop(0, ninja ? 'rgba(217,70,239,.34)' : 'rgba(245,158,11,.3)');
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle=glow;g.fillRect(0,0,cw,ch);
-        for(let i=0;i<34;i++){
-          const px=((i*73+17)%100)*cw/100, py=((i*47+timeSec*5)%100)*ch/100;
-          g.fillStyle=ninja?(i%3?'rgba(232,121,249,.7)':'rgba(103,232,249,.8)'):(i%3?'rgba(251,191,36,.65)':'rgba(253,230,138,.8)');
-          g.beginPath();ctxArcSafe(g,px,py,Math.max(1,cw*.003));g.fill();
-        }
-        if(ninja){
-          // Luna e tetti di una città giapponese notturna
-          g.fillStyle='rgba(226,232,240,.85)';g.beginPath();ctxArcSafe(g,cw*.76,ch*.22,ch*.105);g.fill();
-          g.fillStyle='#241a3c';g.beginPath();g.arc(cw*.80,ch*.19,ch*.105,0,Math.PI*2);g.fill();
-          g.fillStyle='#111329';g.beginPath();g.moveTo(0,ch*.68);g.lineTo(cw*.18,ch*.55);g.lineTo(cw*.3,ch*.68);g.lineTo(cw*.48,ch*.52);g.lineTo(cw*.65,ch*.68);g.lineTo(cw*.82,ch*.57);g.lineTo(cw,ch*.68);g.lineTo(cw,ch);g.lineTo(0,ch);g.fill();
-          for(let i=0;i<8;i++){const bx=cw*i/8;g.fillStyle='#17172c';g.fillRect(bx,ch*(.62+(i%3)*.035),cw*.09,ch*.38);g.fillStyle='#d946ef';g.fillRect(bx+cw*.025,ch*(.69+(i%3)*.035),cw*.012,ch*.035)}
-          // Ninja in silhouette con mantello, katana e fascia
-          g.save();g.translate(cw*.49,ch*.55);
-          g.fillStyle='#070914';g.shadowColor='#e879f9';g.shadowBlur=15;
-          g.beginPath();g.moveTo(-cw*.09,ch*.29);g.lineTo(-cw*.045,ch*.04);g.lineTo(-cw*.075,-ch*.13);g.lineTo(-cw*.02,-ch*.23);g.lineTo(cw*.045,-ch*.2);g.lineTo(cw*.075,-ch*.06);g.lineTo(cw*.045,ch*.08);g.lineTo(cw*.10,ch*.28);g.closePath();g.fill();
-          g.beginPath();g.arc(0,-ch*.27,ch*.075,0,Math.PI*2);g.fill();
-          g.fillStyle='#f0abfc';g.fillRect(-cw*.052,-ch*.29,cw*.105,ch*.025);
-          g.strokeStyle='#e2e8f0';g.lineWidth=Math.max(2,cw*.009);g.beginPath();g.moveTo(cw*.04,-ch*.04);g.lineTo(cw*.22,-ch*.27);g.stroke();
-          g.strokeStyle='#a5f3fc';g.lineWidth=Math.max(1,cw*.003);g.beginPath();g.moveTo(cw*.045,-ch*.05);g.lineTo(cw*.22,-ch*.27);g.stroke();g.restore();
-          g.fillStyle='#f0abfc';g.font='800 '+Math.round(ch*.045)+'px Arial';g.textAlign='left';g.fillText('STEALTH • BLADE • SURVIVE',cw*.07,ch*.79);
-          g.textAlign='center';g.shadowColor='#d946ef';g.shadowBlur=16;g.fillStyle='#fff';g.font='1000 '+Math.round(ch*.15)+'px Arial';g.fillText('SHADOW',cw*.5,ch*.89);g.fillStyle='#f0abfc';g.font='1000 '+Math.round(ch*.12)+'px Arial';g.fillText('NINJA',cw*.5,ch*.99);
-        } else {
-          // Arco in pietra, torce e dungeon profondo
-          g.fillStyle='#17151d';g.beginPath();g.moveTo(cw*.13,ch);g.lineTo(cw*.13,ch*.38);g.quadraticCurveTo(cw*.5,ch*.02,cw*.87,ch*.38);g.lineTo(cw*.87,ch);g.closePath();g.fill();
-          g.strokeStyle='#8b6a45';g.lineWidth=Math.max(4,cw*.035);g.beginPath();g.arc(cw*.5,ch*.42,cw*.34,Math.PI,0);g.stroke();
-          for(let i=0;i<12;i++){const xx=cw*(.18+i*.058);g.fillStyle=i%2?'#46362f':'#594233';g.fillRect(xx,ch*.37,cw*.045,ch*.58)}
-          // Eroe con mantello e spada dorata
-          g.save();g.translate(cw*.48,ch*.56);g.fillStyle='#11121a';g.shadowColor='#f59e0b';g.shadowBlur=12;
-          g.beginPath();g.moveTo(-cw*.10,ch*.29);g.lineTo(-cw*.065,-ch*.02);g.lineTo(-cw*.04,-ch*.19);g.lineTo(cw*.04,-ch*.19);g.lineTo(cw*.075,-ch*.02);g.lineTo(cw*.12,ch*.29);g.closePath();g.fill();
-          g.beginPath();g.arc(0,-ch*.25,ch*.065,0,Math.PI*2);g.fill();
-          g.fillStyle='#d6a64b';g.fillRect(-cw*.055,-ch*.29,cw*.11,ch*.035);
-          g.strokeStyle='#fef3c7';g.lineWidth=Math.max(3,cw*.012);g.beginPath();g.moveTo(cw*.075,-ch*.08);g.lineTo(cw*.22,-ch*.38);g.stroke();
-          g.strokeStyle='#fbbf24';g.lineWidth=Math.max(2,cw*.006);g.beginPath();g.moveTo(cw*.055,-ch*.06);g.lineTo(cw*.11,-ch*.11);g.stroke();g.restore();
-          // Occhi di mostri tra le ombre e scrigni
-          [[.2,.57],[.79,.55]].forEach(([xx,yy])=>{g.fillStyle='#ef4444';g.shadowColor='#ef4444';g.shadowBlur=10;g.fillRect(cw*xx,ch*yy,cw*.025,ch*.012);g.fillRect(cw*(xx+.035),ch*yy,cw*.025,ch*.012)});
-          g.fillStyle='#fcd34d';g.font='800 '+Math.round(ch*.045)+'px Arial';g.textAlign='left';g.fillText('MONSTERS • RELICS • BOSSES',cw*.07,ch*.79);
-          g.textAlign='center';g.shadowColor='#f59e0b';g.shadowBlur=16;g.fillStyle='#fff';g.font='1000 '+Math.round(ch*.135)+'px Arial';g.fillText('DUNGEON',cw*.5,ch*.89);g.fillStyle='#fbbf24';g.font='1000 '+Math.round(ch*.105)+'px Arial';g.fillText('LEGENDS',cw*.5,ch*.99);
-        }
-        g.shadowBlur=0;drawPosterVignette(g,cw,ch);return true;
-      }
 
       if (theme === 'street-rivals') {
         const bg = g.createLinearGradient(0, 0, cw, ch);
