@@ -4354,6 +4354,7 @@
         <button id="copyCodeBtn" type="button" class="rounded-lg bg-stone-800 px-2.5 py-1 text-[11px] font-bold text-amber-300 transition hover:bg-stone-700">
           Copia Codice
         </button>
+        <button id="shareInviteBtn" type="button" class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500/25">Condividi invito</button>
       </div>
 
       <!-- Pannello a comparsa per Configurazione Firebase opzionale -->
@@ -4559,6 +4560,7 @@
     const roomShareBox = document.getElementById('roomShareBox');
     const activeRoomCodeEl = document.getElementById('activeRoomCode');
     const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const shareInviteBtn = document.getElementById('shareInviteBtn');
     const myUserIdLabel = document.getElementById('myUserIdLabel');
     const onlineStatusMsg = document.getElementById('onlineStatusMsg');
 
@@ -6040,6 +6042,48 @@
       setOnlineMessage(copied ? `Codice ${code} copiato!` : `Codice stanza: ${code}`);
     });
 
+    shareInviteBtn.addEventListener('click', async () => {
+      const code = activeRoomCodeEl.textContent;
+      if (!code || code === '------') return;
+      let gameUrl = 'https://mcfratm88.github.io/GAMEFREE/preview/';
+      try {
+        if (window.parent && window.parent.location && window.parent.location.href) {
+          gameUrl = window.parent.location.href.split('#')[0];
+        }
+      } catch (err) {}
+      const inviteText = 'Ti invito a giocare a Dama su GAMEFREE! Apri ' + gameUrl + ' e inserisci il codice stanza: ' + code;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Dama online - GAMEFREE', text: inviteText });
+          setOnlineMessage('Invito condiviso!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(inviteText);
+          copied = true;
+        } catch (err) {}
+      }
+      if (!copied) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = inviteText;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (err) {}
+      }
+      setOnlineMessage(copied ? 'Invito copiato: invialo al tuo amico!' : inviteText);
+    });
+
     toggleFbConfigBtn.addEventListener('click', () => {
       fbConfigDrawerEl.classList.toggle('hidden');
       if (customFirebaseConfigMem &amp;&amp; !fbConfigTextarea.value) {
@@ -6364,6 +6408,7 @@
           <button id="copyCodeBtn" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-amber-300 transition hover:bg-slate-700">
             Copia Codice
           </button>
+        <button id="shareInviteBtn" type="button" class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500/25">Condividi invito</button>
         </div>
       </div>
 
@@ -6587,6 +6632,7 @@
     const roomShareBox = document.getElementById('roomShareBox');
     const activeRoomCodeEl = document.getElementById('activeRoomCode');
     const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const shareInviteBtn = document.getElementById('shareInviteBtn');
     const myUserIdLabel = document.getElementById('myUserIdLabel');
     const onlineStatusMsg = document.getElementById('onlineStatusMsg');
 
@@ -8333,6 +8379,48 @@
       document.execCommand('copy');
       document.body.removeChild(temp);
       setOnlineMessage(`Codice ${code} copiato negli appunti!`);
+    });
+
+    shareInviteBtn.addEventListener('click', async () => {
+      const code = activeRoomCodeEl.textContent;
+      if (!code || code === '------') return;
+      let gameUrl = 'https://mcfratm88.github.io/GAMEFREE/preview/';
+      try {
+        if (window.parent && window.parent.location && window.parent.location.href) {
+          gameUrl = window.parent.location.href.split('#')[0];
+        }
+      } catch (err) {}
+      const inviteText = 'Ti invito a giocare a Scacchi su GAMEFREE! Apri ' + gameUrl + ' e inserisci il codice stanza: ' + code;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Scacchi online - GAMEFREE', text: inviteText });
+          setOnlineMessage('Invito condiviso!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(inviteText);
+          copied = true;
+        } catch (err) {}
+      }
+      if (!copied) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = inviteText;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (err) {}
+      }
+      setOnlineMessage(copied ? 'Invito copiato: invialo al tuo amico!' : inviteText);
     });
 
     toggleFbConfigBtn.addEventListener('click', () => {
