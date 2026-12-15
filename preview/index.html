@@ -12179,6 +12179,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
     }
 
     let snake = [];
+    let previousSnake = [];
     let obstacles = [];
     let obstacleSet = new Set();
     let direction = { x: 1, y: 0 };
@@ -12307,6 +12308,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
         { x: 4, y: 10 },
         { x: 3, y: 10 }
       ];
+      previousSnake = snake.map((seg) => ({ ...seg }));
       direction = { x: 1, y: 0 };
       nextDirection = { x: 1, y: 0 };
       score = 0;
@@ -12384,6 +12386,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
         return;
       }
 
+      previousSnake = snake.map((seg) => ({ ...seg }));
       snake.unshift(newHead);
       if (willEat) {
         const earned = (food.type && food.type.points) || 10;
@@ -12611,10 +12614,17 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
       // Serpente
       if (snake.length > 0) {
         const nowSec = nowMs / 1000;
-        const points = snake.map((seg) => ({
-          x: (seg.x + 0.5) * cell,
-          y: (seg.y + 0.5) * cell
-        }));
+        const stepMs = getStepIntervalForLevel(level);
+        const moveProgress = gameState === 'playing'
+          ? Math.max(0, Math.min(1, (nowMs - lastStepTime) / stepMs))
+          : 1;
+        const points = snake.map((seg, index) => {
+          const prev = previousSnake[index] || seg;
+          return {
+            x: (prev.x + (seg.x - prev.x) * moveProgress + 0.5) * cell,
+            y: (prev.y + (seg.y - prev.y) * moveProgress + 0.5) * cell
+          };
+        });
 
         ctx.save();
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
