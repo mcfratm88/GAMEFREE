@@ -9689,6 +9689,58 @@
       sfx.startMusic();
     }
 
+    // API di salvataggio usata dal portale GameFree.
+    function exportGameFreeSaveState() {
+      if (!['playing', 'flagpole'].includes(gameState.mode)) return null;
+      const clone = (value) => JSON.parse(JSON.stringify(value));
+      return {
+        version: 1,
+        gameState: clone(gameState),
+        player: clone(player),
+        levelGrid: clone(levelGrid),
+        qBlockContents: clone(qBlockContents),
+        bumpedBlocks: clone(bumpedBlocks),
+        floatingCoins: clone(floatingCoins),
+        warpPipes: clone(warpPipes),
+        items: clone(items),
+        fireballs: clone(fireballs),
+        bowserFires: clone(bowserFires),
+        hammerProjectiles: clone(hammerProjectiles),
+        fireBars: clone(fireBars),
+        enemies: clone(enemies),
+        bowserBridge: clone(bowserBridge)
+      };
+    }
+
+    function importGameFreeSaveState(snapshot) {
+      if (!snapshot || snapshot.version !== 1 || !snapshot.gameState || !snapshot.player || !Array.isArray(snapshot.levelGrid)) return false;
+      buildStage(snapshot.gameState.world || '1-1');
+      Object.assign(gameState, snapshot.gameState, { mode: 'playing' });
+      Object.assign(player, snapshot.player);
+      levelGrid = snapshot.levelGrid;
+      qBlockContents = snapshot.qBlockContents || {};
+      bumpedBlocks = snapshot.bumpedBlocks || [];
+      floatingCoins = snapshot.floatingCoins || [];
+      warpPipes = snapshot.warpPipes || [];
+      items = snapshot.items || [];
+      fireballs = snapshot.fireballs || [];
+      bowserFires = snapshot.bowserFires || [];
+      hammerProjectiles = snapshot.hammerProjectiles || [];
+      fireBars = snapshot.fireBars || [];
+      enemies = snapshot.enemies || [];
+      if (snapshot.bowserBridge) Object.assign(bowserBridge, snapshot.bowserBridge);
+      gameState.mode = 'playing';
+      overlayScreen.style.display = 'none';
+      sfx.init();
+      sfx.startMusic();
+      return true;
+    }
+
+    window.GameFreeMarioSave = {
+      save: exportGameFreeSaveState,
+      load: importGameFreeSaveState
+    };
+
     // Input tastiera + touch
     const keys = {};
     window.addEventListener('keydown', (e) => {
@@ -16169,13 +16221,26 @@
       if (!allSaves[userKey]) allSaves[userKey] = {};
 
       const isCustomHtml = Boolean(activeGame.htmlCode && activeGame.htmlCode.trim().length > 0);
+      const isSuperMario = activeGame.id === 'game-super-mario-bros';
+      let marioState = null;
+      if (isSuperMario) {
+        try {
+          const frameWindow = document.getElementById('playCustomFrame')?.contentWindow;
+          marioState = frameWindow?.GameFreeMarioSave?.save?.() || null;
+        } catch (err) {}
+        if (!marioState) {
+          showToast('Avvia una partita di Super Mario prima di salvarla.', true);
+          return;
+        }
+      }
       allSaves[userKey][activeGame.id] = {
         gameId: activeGame.id,
         gameTitle: activeGame.title,
-        score: isCustomHtml ? 0 : Math.round(simState.score || 0),
+        score: isSuperMario ? Math.round(marioState.gameState.score || 0) : (isCustomHtml ? 0 : Math.round(simState.score || 0)),
         playerX: simState.playerX,
         playerY: simState.playerY,
         isCustomHtml,
+        ...(isSuperMario ? { marioState } : {}),
         savedAt: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
       };
 
@@ -16196,7 +16261,18 @@
       const saved = saves[game.id];
       if (!saved) return false;
 
-      if (!saved.isCustomHtml) {
+      if (game.id === 'game-super-mario-bros' && saved.marioState) {
+        try {
+          const frameWindow = document.getElementById('playCustomFrame')?.contentWindow;
+          if (!frameWindow?.GameFreeMarioSave?.load?.(saved.marioState)) {
+            if (!silent) showToast('Impossibile ripristinare il salvataggio di Super Mario.', true);
+            return false;
+          }
+        } catch (err) {
+          if (!silent) showToast('Errore durante il ripristino di Super Mario.', true);
+          return false;
+        }
+      } else if (!saved.isCustomHtml) {
         resetSimulation();
         simState.score = Number(saved.score) || 0;
         simState.playerX = typeof saved.playerX === 'number' ? saved.playerX : 0.5;
@@ -16466,9 +16542,9 @@
             customFrame.focus();
             if (customFrame.contentWindow) customFrame.contentWindow.focus();
           } catch (err) {}
+          if (game.id === 'game-super-mario-bros') restoreSavedMatch(game, false);
         };
         customFrame.srcdoc = game.htmlCode;
-        restoreSavedMatch(game, false);
         setTimeout(() => {
           try {
             customFrame.focus();
