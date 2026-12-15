@@ -13094,6 +13094,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
             </div>
 
             <div class="flex items-center gap-2.5">
+                <div id="career-credits-badge" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-racing text-xs sm:text-sm font-bold">🪙 0 CR</div>
                 <div id="pilot-level-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 font-racing text-xs sm:text-sm font-bold">
                     PILOTA LV. 1 • 0 ★
                 </div>
@@ -13486,6 +13487,11 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
             }
         };
 
+        Object.assign(CAR_CATALOG, {
+            nebula: { ...CAR_CATALOG.tesla, id:'nebula', name:'Nebula X-R', shortName:'Nebula X-R', carClass:'CLASSE S • HYPER', perkText:'🚀 Hypercar bilanciata', badgeBg:'#a78bfa', accentHex:0xa78bfa, bodyHex:0x6d28d9, normalMaxSpeed:94, nitroMaxSpeed:130, accelRate:44, nitroAccelRate:88, steerSensitivity:25.5, nitroDrainRate:24, kmhFactor:3.35, stats:{speedLabel:'430 km/h',speedPct:100,accelLabel:'9.6/10',accelPct:96,handleLabel:'9.3/10',handlePct:93,nitroLabel:'9.8/10',nitroPct:98}, unlockCost:1200 },
+            inferno: { ...CAR_CATALOG.ktm, id:'inferno', name:'Inferno GT-R', shortName:'Inferno GT-R', carClass:'CLASSE A • TRACK', perkText:'🔥 Grip e acrobazie potenziate', badgeBg:'#fb7185', accentHex:0xfb7185, bodyHex:0x9f1239, normalMaxSpeed:89, nitroMaxSpeed:124, accelRate:45, nitroAccelRate:84, steerSensitivity:29, nitroDrainRate:24, kmhFactor:3.3, stats:{speedLabel:'405 km/h',speedPct:94,accelLabel:'9.7/10',accelPct:97,handleLabel:'9.8/10',handlePct:98,nitroLabel:'9.2/10',nitroPct:92}, unlockCost:800 }
+        });
+
         // =========================================================================
         // 2. CONFIGURAZIONE 3 CIRCUITI REALISTICI (CURVE, SALITE E DISCESE 3D)
         // =========================================================================
@@ -13528,6 +13534,15 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
                     const z = Math.sin(theta) * r * 0.9;
                     const y = 30 + 22 * Math.sin(2 * theta) + 13 * Math.cos(4 * theta - 0.6) + 5.5 * Math.sin(6 * theta);
                     return new THREE.Vector3(x, y, z);
+                }
+            },
+            neon: {
+                id:'neon', name:'Circuito Neon', skyTop:0x312e81, fogColor:0x7c3aed, fogDensity:0.0017,
+                sunColor:0xc4b5fd, groundColor:0x1e1b4b, cliffColor:0x4338ca, hasOcean:false,
+                oceanColor:0x312e81, treeType:'alpine',
+                sampleCurve(theta) {
+                    const r=246+48*Math.sin(3*theta+0.4)+22*Math.cos(5*theta);
+                    return new THREE.Vector3(Math.cos(theta)*r,24+16*Math.sin(2*theta)+9*Math.cos(4*theta),Math.sin(theta)*r*0.93);
                 }
             },
             canyon: {
@@ -13645,19 +13660,22 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
                 reqScore: 2000,
                 reqCoins: 12,
                 objectiveText: '1° Posto + 2.000 Punti + 12 Monete'
-            }
+            },
+            { level:7, name:'Notte al Neon', trackId:'neon', trackBadge:'🌌 Neon', difficulty:'Elite', laps:3, rampCount:9, obstacleCount:17, aiSpeedMult:1.10, reqRank:2, reqScore:1800, reqCoins:8, objectiveText:'Arriva almeno 2° + 1.800 Punti + 8 Monete' },
+            { level:8, name:'Ultima Frontiera', trackId:'neon', trackBadge:'🌌 Finale', difficulty:'Leggenda+', laps:3, rampCount:11, obstacleCount:21, aiSpeedMult:1.14, reqRank:1, reqScore:2400, reqCoins:14, objectiveText:'Vittoria + 2.400 Punti + 14 Monete' }
         ];
 
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel: 1, starsByLevel: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, xp: 0 };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['tesla','aventador','ktm','defender'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
-                for (let i = 1; i <= 6; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                return { unlockedLevel: Math.max(1, Math.min(6, Number(saved.unlockedLevel) || 1)), starsByLevel: stars, xp: Math.max(0, Number(saved.xp) || 0) };
+                for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
+                const ownedCars = Array.isArray(saved.ownedCars) ? [...new Set([...fresh.ownedCars, ...saved.ownedCars.filter(id => ['nebula','inferno'].includes(id))])] : fresh.ownedCars;
+                return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
 
@@ -16045,6 +16063,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
             container.innerHTML = '';
 
             Object.values(CAR_CATALOG).forEach(car => {
+                const owned = careerState.ownedCars.includes(car.id);
                 const isSelected = car.id === selectedCarId;
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -16056,14 +16075,36 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
                         <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${car.stats.speedLabel}</span>
                     </div>
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
-                    <div class="car-card-meta truncate mt-1">${car.carClass}</div>
+                    <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${car.unlockCost.toLocaleString('it-IT')} CR`}</div>
                 `;
-                btn.addEventListener('click', () => selectCar(car.id));
+                btn.addEventListener('click', () => {
+                    if (!owned) {
+                        if (careerState.credits < car.unlockCost) { setGarageNotice(`Servono ${car.unlockCost.toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
+                        careerState.credits -= car.unlockCost;
+                        careerState.ownedCars.push(car.id);
+                        saveCareerProgress(); updatePilotBadge(); renderCarCards();
+                        setGarageNotice(`${car.shortName} sbloccata! Ora è tua.`);
+                    }
+                    selectCar(car.id);
+                });
                 container.appendChild(btn);
             });
         }
 
+        function setGarageNotice(message) {
+            let notice = document.getElementById('garage-reward-notice');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.id = 'garage-reward-notice';
+                notice.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-xl border border-emerald-400/50 bg-slate-950/95 px-4 py-2 text-xs font-bold text-emerald-200 shadow-2xl';
+                document.body.appendChild(notice);
+            }
+            notice.textContent = message;
+            notice.classList.remove('hidden');
+        }
+
         function selectCar(carId) {
+            if (!careerState.ownedCars.includes(carId)) return;
             selectedCarId = carId;
             activeCar = CAR_CATALOG[carId];
             try { localStorage.setItem('gamefree_asphalt8_car_v2', carId); } catch (e) {}
@@ -16096,12 +16137,15 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
 
         function saveCareerProgress() {
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); localStorage.setItem('gamefree_asphalt8_car_v2', selectedCarId); } catch (e) {}
+            updatePilotBadge();
         }
 
         function updatePilotBadge() {
             const totalStars = Object.values(careerState.starsByLevel).reduce((a, b) => a + b, 0);
             const pilotLv = 1 + Math.floor(careerState.xp / 500);
             document.getElementById('pilot-level-badge').textContent = `PILOTA LV. ${pilotLv} • ${totalStars} ★`;
+            const creditsBadge = document.getElementById('career-credits-badge');
+            if (creditsBadge) creditsBadge.textContent = `🪙 ${careerState.credits} CR`;
         }
 
         function renderLevelsGrid() {
@@ -16251,6 +16295,8 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
 
                 careerState.starsByLevel[activeLevel.level] = Math.max(careerState.starsByLevel[activeLevel.level] || 0, earnedStars);
                 careerState.xp += 250 + earnedStars * 120;
+                const creditReward = 120 + collectedCoins * 25 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60;
+                careerState.credits += creditReward;
                 if (activeLevel.level < LEVEL_CONFIGS.length) {
                     careerState.unlockedLevel = Math.max(careerState.unlockedLevel, activeLevel.level + 1);
                 }
@@ -16272,7 +16318,7 @@ html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),tra
             document.getElementById('finish-stars').textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
             const podiumLine = document.getElementById('finish-podium-line');
             podiumLine.textContent = finalRank === 1 ? '🏆 CAMPIONE DELLA GARA' : (finalRank === 2 ? '🥈 SECONDO POSTO' : (finalRank === 3 ? '🥉 TERZO POSTO' : '🏁 GARA CONCLUSA'));
-            document.getElementById('finish-xp').textContent = passed ? `+${250 + earnedStars * 120} XP CARRIERA` : '0 XP • OBIETTIVI DA COMPLETARE';
+            document.getElementById('finish-xp').textContent = passed ? `+${250 + earnedStars * 120} XP CARRIERA • +${120 + collectedCoins * 25 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60} CREDITI` : '0 XP • OBIETTIVI DA COMPLETARE';
             document.getElementById('finish-rank').textContent = `${finalRank}° / 4`;
             document.getElementById('finish-time').textContent = formatRaceTime(raceTime);
             document.getElementById('finish-score').textContent = String(score);
