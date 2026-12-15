@@ -99,7 +99,7 @@
       background: #334155;
     }
   </style>
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -15802,11 +15802,23 @@
     // La configurazione del leaderboard vive in un'altra IIFE e non è visibile qui.
     const GAMEFREE_AUTH_SUPABASE_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co';
     const GAMEFREE_AUTH_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
-    const supabaseAuthClient = window.supabase?.createClient(
-      GAMEFREE_AUTH_SUPABASE_URL,
-      GAMEFREE_AUTH_SUPABASE_ANON_KEY,
-      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-    ) || null;
+    let supabaseAuthClient = null;
+    window.__GAMEFREE_AUTH_INIT__ = 'inizializzazione in corso';
+    try {
+      if (typeof window.supabase?.createClient !== 'function') {
+        window.__GAMEFREE_AUTH_INIT__ = 'SDK non disponibile: window.supabase.createClient assente';
+      } else {
+        supabaseAuthClient = window.supabase.createClient(
+          GAMEFREE_AUTH_SUPABASE_URL,
+          GAMEFREE_AUTH_SUPABASE_ANON_KEY,
+          { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+        );
+        window.__GAMEFREE_AUTH_INIT__ = supabaseAuthClient ? 'client creato' : 'createClient non ha restituito un client';
+      }
+    } catch (authInitError) {
+      window.__GAMEFREE_AUTH_INIT__ = 'errore creazione client: ' + String(authInitError?.message || authInitError);
+      console.error('[GameFree Auth] Inizializzazione Supabase fallita:', authInitError);
+    }
 
     // Chiavi di salvataggio locale e categorie
     const CATEGORIES = ['Tutti', 'Corse', 'Sparatutto', 'Arcade', 'Puzzle'];
@@ -18278,7 +18290,7 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!supabaseAuthClient) {
-        setAuthFeedback('Servizio account non disponibile. Ricarica la pagina e riprova.');
+        setAuthFeedback('Account non inizializzato: ' + (window.__GAMEFREE_AUTH_INIT__ || 'causa non rilevata') + '.');
         return;
       }
 
