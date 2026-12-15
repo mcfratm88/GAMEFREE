@@ -309,6 +309,9 @@
         >
           Entra nel tuo Account
         </button>
+        <button id="forgotPasswordBtn" type="button" class="w-full text-center text-[11px] font-bold text-teal-300 underline transition hover:text-teal-200">
+          Password dimenticata?
+        </button>
       </form>
 
       <!-- Schermata Conferma Email inviata all'indirizzo dell'utente -->
@@ -911,6 +914,7 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (() => {
       'use strict';
@@ -918,6 +922,11 @@
       // Configurazione Supabase per la classifica mondiale
       const SUPABASE_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
+      // Auth is handled by Supabase; the public anon key is intentionally client-side.
+      // Never place the service_role key in this browser bundle.
+      const supabaseAuthClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      }) || null;
 
       function isSupabaseConfigured() {
         return (
@@ -16074,6 +16083,7 @@
 
     let currentUser = null;
     let authMode = 'login';
+    let authRecoveryMode = false;
     let pendingVerification = null;
     let selectedCategory = 'Tutti';
     let searchQuery = '';
@@ -16559,7 +16569,16 @@
           });
         });
 
-        document.getElementById('sidebarLogoutBtn').addEventListener('click', () => {
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', async () => {
+          if (!supabaseAuthClient) {
+            showToast('Servizio account temporaneamente non disponibile.', true);
+            return;
+          }
+          const { error } = await supabaseAuthClient.auth.signOut();
+          if (error) {
+            showToast('Non è stato possibile completare la disconnessione.', true);
+            return;
+          }
           currentUser = null;
           renderAuthUI();
           renderGrid();
@@ -16611,11 +16630,18 @@
       const passInput = document.getElementById('authPassInput');
       const submitBtn = document.getElementById('authSubmitBtn');
       const feedback = document.getElementById('authFeedback');
+      const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+      if (forgotPasswordBtn) forgotPasswordBtn.classList.toggle('hidden', mode !== 'login');
       const verifyBox = document.getElementById('verifyEmailBox');
       const emailPreview = document.getElementById('simulatedEmailNotice');
 
       feedback.classList.add('hidden');
       feedback.textContent = '';
+      if (emailInput) {
+        emailInput.closest('div')?.classList.remove('hidden');
+        emailInput.required = true;
+      }
+      if (passInput) passInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
       verifyBox.classList.add('hidden');
       if (emailPreview) emailPreview.classList.add('hidden');
       if (authForm) authForm.classList.remove('hidden');
@@ -18182,6 +18208,232 @@
       finalizeAccountVerification();
     });
 
+    function showSupabaseVerification(email) {
+      const authForm = document.getElementById('authForm');
+      const tabs = document.getElementById('authTabsBar');
+      const box = document.getElementById('verifyEmailBox');
+      if (authForm) authForm.classList.add('hidden');
+      if (tabs) tabs.classList.add('hidden');
+      if (box) {
+        box.classList.remove('hidden');
+        const codeRow = document.getElementById('verifyCodeInput')?.parentElement?.parentElement;
+        if (codeRow) codeRow.classList.add('hidden');
+        const previewToggle = document.getElementById('toggleEmailPreviewBtn');
+        const mailClientLink = document.getElementById('openMailClientLink');
+        if (previewToggle) previewToggle.classList.add('hidden');
+        if (mailClientLink) mailClientLink.classList.add('hidden');
+        const legacyPreview = document.getElementById('simulatedEmailNotice');
+        if (legacyPreview) legacyPreview.classList.add('hidden');
+        const emailJsSettings = box.querySelector('details');
+        if (emailJsSettings) emailJsSettings.classList.add('hidden');
+        const target = document.getElementById('verifyTargetEmail');
+        const status = document.getElementById('emailDeliveryStatus');
+        if (target) target.textContent = email;
+        if (status) status.textContent = 'Supabase ha inviato un link sicuro. Aprilo nella tua casella per confermare l’indirizzo; poi torna qui ed effettua il login.';
+      }
+      const title = document.getElementById('authModalTitle');
+      if (title) title.textContent = 'Controlla la tua email';
+    }
+
+    function applyAuthenticatedUser(user) {
+      if (!user) {
+        currentUser = null;
+      } else {
+        const meta = user.user_metadata || {};
+        const email = String(user.email || '').toLowerCase();
+        const legacy = registeredUsers.find((u) => String(u.email || '').toLowerCase() === email);
+        currentUser = {
+          id: user.id,
+          email,
+          name: String(meta.display_name || legacy?.name || email.split('@')[0] || 'Giocatore'),
+          username: String(meta.username || legacy?.username || email.split('@')[0] || 'player'),
+          role: 'player',
+          verified: true
+        };
+        if (legacy) {
+          delete legacy.password;
+          delete legacy.verificationCode;
+          legacy.verified = true;
+          saveRegisteredUsers();
+        }
+      }
+      renderAuthUI();
+      renderGrid();
+    }
+
+    async function submitGameFreeAuth(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!supabaseAuthClient) {
+        setAuthFeedback('Servizio account non disponibile. Ricarica la pagina e riprova.');
+        return;
+      }
+
+      const rawName = document.getElementById('authNameInput').value.trim();
+      const email = document.getElementById('authUserInput').value.trim().toLowerCase();
+      const password = document.getElementById('authPassInput').value;
+      if (authRecoveryMode) {
+        if (password.length < 8) {
+          setAuthFeedback('La nuova password deve contenere almeno 8 caratteri.');
+          return;
+        }
+        const { data, error } = await supabaseAuthClient.auth.updateUser({ password });
+        if (error) {
+          setAuthFeedback(error.message || 'Non è stato possibile aggiornare la password.');
+          return;
+        }
+        authRecoveryMode = false;
+        document.getElementById('authForm').reset();
+        closeAuthModal();
+        applyAuthenticatedUser(data.user);
+        showToast('Password aggiornata correttamente.');
+        return;
+      }
+      if (!email || !password || !isValidEmailAddress(email)) {
+        setAuthFeedback('Inserisci un indirizzo email valido e la password.');
+        return;
+      }
+
+      const legacy = registeredUsers.find((u) => String(u.email || '').toLowerCase() === email);
+      const isSignup = authMode === 'signup';
+      let displayName = rawName;
+      if (isSignup) {
+        if (!displayName && legacy) displayName = legacy.name || legacy.username || '';
+        if (!displayName) {
+          setAuthFeedback('Inserisci il tuo nickname per completare la registrazione.');
+          return;
+        }
+        if (password.length < 8) {
+          setAuthFeedback('Per sicurezza, la nuova password deve contenere almeno 8 caratteri.');
+          return;
+        }
+        if (legacy?.password && legacy.password !== password) {
+          setAuthFeedback('Per trasferire il vecchio account, usa la password che avevi già impostato.');
+          return;
+        }
+      }
+
+      const submit = document.getElementById('authSubmitBtn');
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Attendi...';
+      }
+      try {
+        if (isSignup || (legacy && legacy.password === password)) {
+          const signupName = String(displayName || legacy?.name || email.split('@')[0]).slice(0, 32);
+          const { data, error } = await supabaseAuthClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                display_name: signupName,
+                username: String(legacy?.username || email.split('@')[0]).slice(0, 32)
+              },
+              emailRedirectTo: window.location.origin + window.location.pathname
+            }
+          });
+
+          if (!error && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            const { data: existingLogin, error: existingLoginError } = await supabaseAuthClient.auth.signInWithPassword({ email, password });
+            if (!existingLoginError && existingLogin.session && existingLogin.user) {
+              document.getElementById('authForm').reset();
+              closeAuthModal();
+              applyAuthenticatedUser(existingLogin.user);
+              showToast('Accesso effettuato con Supabase Auth.');
+            } else {
+              setAuthFeedback('Esiste già un account con questa email. Usa la scheda Login oppure recupera la password.');
+            }
+            return;
+          }
+
+          if (error) {
+            const { data: loginData, error: loginError } = await supabaseAuthClient.auth.signInWithPassword({ email, password });
+            if (!loginError && loginData.session) {
+              document.getElementById('authForm').reset();
+              closeAuthModal();
+              applyAuthenticatedUser(loginData.user);
+              showToast('Accesso effettuato con Supabase Auth.');
+              return;
+            }
+            setAuthFeedback(error.message || 'Registrazione non riuscita. Verifica le impostazioni email di Supabase.');
+            return;
+          }
+
+          if (data.session && data.user) {
+            document.getElementById('authForm').reset();
+            closeAuthModal();
+            applyAuthenticatedUser(data.user);
+            showToast('Account GameFree attivato con Supabase Auth.');
+          } else {
+            showSupabaseVerification(email);
+          }
+          return;
+        }
+
+        const { data, error } = await supabaseAuthClient.auth.signInWithPassword({ email, password });
+        if (error || !data.session || !data.user) {
+          setAuthFeedback('Email o password non corretti. Se stai trasferendo un vecchio account, prova dalla scheda Iscriviti con Email usando la password precedente.');
+          return;
+        }
+        document.getElementById('authForm').reset();
+        closeAuthModal();
+        applyAuthenticatedUser(data.user);
+        showToast('Accesso effettuato con Supabase Auth.');
+      } catch (err) {
+        setAuthFeedback('Errore di connessione al servizio account. Riprova tra poco.');
+      } finally {
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = isSignup ? 'Invia Email di Conferma' : 'Entra nel tuo Account';
+        }
+      }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', submitGameFreeAuth, true);
+
+    document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
+      if (!supabaseAuthClient) {
+        setAuthFeedback('Servizio account non disponibile. Riprova più tardi.');
+        return;
+      }
+      const email = document.getElementById('authUserInput').value.trim().toLowerCase();
+      if (!isValidEmailAddress(email)) {
+        setAuthFeedback('Inserisci prima il tuo indirizzo email nel campo Email.');
+        return;
+      }
+      const { error } = await supabaseAuthClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      setAuthFeedback(error
+        ? 'Non è stato possibile inviare il recupero password. Attendi qualche minuto e riprova.'
+        : 'Se l’indirizzo è registrato, riceverai un link per impostare una nuova password.');
+    });
+
+    document.getElementById('resendCodeBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!supabaseAuthClient) return;
+      const email = document.getElementById('verifyTargetEmail')?.textContent?.trim();
+      if (!email) return;
+      const { error } = await supabaseAuthClient.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+      setAuthFeedback(error ? 'Non è stato possibile rinviare la conferma. Attendi qualche minuto e riprova.' : 'Nuova email di conferma inviata.');
+    }, true);
+
+    document.getElementById('confirmVerifyBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
+    document.getElementById('toggleEmailPreviewBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
+    document.getElementById('saveEmailjsConfigBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
     document.getElementById('authForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const rawName = document.getElementById('authNameInput').value.trim();
@@ -18331,6 +18583,36 @@
     renderAuthUI();
     renderCategories();
     renderGrid();
+    if (supabaseAuthClient) {
+      supabaseAuthClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          authRecoveryMode = true;
+          openAuthModal('login');
+          const passInput = document.getElementById('authPassInput');
+          const submit = document.getElementById('authSubmitBtn');
+          const tabs = document.getElementById('authTabsBar');
+          if (passInput) {
+            passInput.value = '';
+            passInput.autocomplete = 'new-password';
+            passInput.placeholder = 'Inserisci la nuova password (min. 8 caratteri)';
+          }
+          const emailInput = document.getElementById('authUserInput');
+          if (emailInput) {
+            emailInput.required = false;
+            emailInput.closest('div')?.classList.add('hidden');
+          }
+          const forgot = document.getElementById('forgotPasswordBtn');
+          if (forgot) forgot.classList.add('hidden');
+          if (submit) submit.textContent = 'Aggiorna Password';
+          if (tabs) tabs.classList.add('hidden');
+          setAuthFeedback('Link valido. Scegli una nuova password per il tuo account.');
+        }
+        applyAuthenticatedUser(session?.user || null);
+      });
+      supabaseAuthClient.auth.getSession().then(({ data, error }) => {
+        if (!error) applyAuthenticatedUser(data.session?.user || null);
+      });
+    }
     portalRafId = requestAnimationFrame(loop);
   </script>
 </body>
