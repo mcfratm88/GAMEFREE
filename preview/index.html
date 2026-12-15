@@ -12893,7 +12893,25 @@
         .nitro-ready {
             animation: pulseGlow 1.5s infinite;
         }
-    </style>
+    
+        /* ASPHALT 8 INSPIRED GARAGE OVERHAUL */
+#main-menu{padding:clamp(10px,1.8vw,26px)!important;background:radial-gradient(ellipse at 50% 46%,rgba(14,165,233,.12),transparent 42%),linear-gradient(180deg,rgba(2,6,23,.12),rgba(2,6,23,.86))!important}
+#main-menu>div:first-child{background:linear-gradient(105deg,rgba(3,10,24,.94),rgba(8,24,44,.86),rgba(3,10,24,.94))!important;border:1px solid rgba(125,211,252,.38)!important;border-radius:14px!important;box-shadow:0 14px 45px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(18px)}
+#main-menu h1{letter-spacing:.12em!important;text-shadow:0 0 24px rgba(56,189,248,.28)}
+#main-menu>div:nth-child(2){min-height:23vh;padding:2vh 0!important}
+#main-menu>div:nth-child(2)>div:first-child{background:rgba(2,8,23,.66)!important;border-color:rgba(56,189,248,.55)!important;box-shadow:0 0 26px rgba(14,165,233,.16)}
+.asphalt-garage-kicker{color:#7dd3fc;font:800 10px Orbitron,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-shadow:0 0 18px rgba(56,189,248,.65)}
+.asphalt-garage-title{margin-top:10px;color:#fff;font:900 clamp(25px,4.2vw,58px) Orbitron,sans-serif;font-style:italic;letter-spacing:-.055em;line-height:1.04;text-shadow:0 5px 24px rgba(0,0,0,.7)}
+.asphalt-garage-subtitle{margin-top:9px;color:rgba(226,232,240,.86);font-size:clamp(10px,1.05vw,13px);letter-spacing:.16em;text-transform:uppercase}
+#main-menu>div:nth-child(3){gap:clamp(8px,1vw,14px)!important}
+#main-menu>div:nth-child(3)>div{background:linear-gradient(145deg,rgba(3,10,24,.94),rgba(8,22,40,.9))!important;border:1px solid rgba(100,116,139,.55)!important;border-radius:14px!important;box-shadow:0 18px 50px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.045)!important;backdrop-filter:blur(16px)}
+#car-cards-grid{gap:7px!important}.garage-car-card{min-height:68px;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(7,15,29,.92))!important;border:1px solid rgba(100,116,139,.42)!important;border-radius:10px!important;padding:9px 10px!important}
+.garage-car-card.is-selected{border-color:rgba(56,189,248,.95)!important;background:linear-gradient(130deg,rgba(8,47,73,.92),rgba(15,23,42,.96))!important;box-shadow:0 0 0 1px rgba(56,189,248,.28),0 0 24px rgba(14,165,233,.18)!important}
+.garage-car-card .car-card-name{font:800 10px Orbitron,sans-serif;letter-spacing:.025em}.garage-car-card .car-card-meta{color:#94a3b8;font-size:9px;letter-spacing:.09em}
+#levels-grid>div{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(5,12,25,.96))!important;border-color:rgba(100,116,139,.42)!important;border-radius:10px!important;min-height:116px}
+#levels-grid>div button:not(:disabled){background:linear-gradient(100deg,#38bdf8,#67e8f9)!important;box-shadow:0 5px 18px rgba(14,165,233,.18);letter-spacing:.12em}
+@media(max-width:700px){#main-menu{overflow-y:auto!important}#main-menu>div:nth-child(2){min-height:17vh;padding:1vh 0!important}.asphalt-garage-title{font-size:clamp(22px,7vw,36px)}.asphalt-garage-subtitle{font-size:9px;letter-spacing:.08em}#levels-grid>div{min-height:106px}}
+</style>
 </head>
 <body>
 
@@ -12944,7 +12962,7 @@
             <div class="px-3.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-sm border border-sky-400/35 text-[11px] uppercase tracking-widest text-sky-300 font-semibold">
                 Showroom 3D Live — Seleziona Auto e Livello
             </div>
-            <div class="h-24 sm:h-36 md:h-44"></div>
+            <div class="mt-4 sm:mt-6 text-center"><div class="asphalt-garage-kicker">World Series • Season One</div><div class="asphalt-garage-title">RACE BEYOND<br class="sm:hidden"> LIMITS</div><div class="asphalt-garage-subtitle">Scegli la tua macchina. Domina la strada. Vola oltre il limite.</div></div>
         </div>
 
         <!-- Pannello Inferiore: Selezione 4 Auto + Statistiche + 6 Livelli Carriera -->
@@ -13478,11 +13496,17 @@
         ];
 
         // Stato Carriera in memoria (sessione corrente)
-        const careerState = {
-            unlockedLevel: 1,
-            starsByLevel: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
-            xp: 0
-        };
+        const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
+        const careerState = (() => {
+            const fresh = { unlockedLevel: 1, starsByLevel: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, xp: 0 };
+            try {
+                const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
+                if (!saved || typeof saved !== 'object') return fresh;
+                const stars = { ...fresh.starsByLevel };
+                for (let i = 1; i <= 6; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
+                return { unlockedLevel: Math.max(1, Math.min(6, Number(saved.unlockedLevel) || 1)), starsByLevel: stars, xp: Math.max(0, Number(saved.xp) || 0) };
+            } catch (e) { return fresh; }
+        })();
 
         // =========================================================================
         // 4. SINTETIZZATORE AUDIO WEB AUDIO API (MOTORE, NITRO, STUNT, CRASH)
@@ -13585,7 +13609,7 @@
         let trackGroup = null;
         let playerCarMesh = null;
 
-        let selectedCarId = 'tesla';
+        let selectedCarId = (() => { try { const saved = localStorage.getItem('gamefree_asphalt8_car_v2'); return CAR_CATALOG[saved] ? saved : 'tesla'; } catch (e) { return 'tesla'; } })();
         let activeCar = CAR_CATALOG.tesla;
         let activeLevel = LEVEL_CONFIGS[0];
         let activeTrack = TRACK_CONFIGS.amalfi;
@@ -15139,15 +15163,11 @@
             // Telecamera: Showroom orbitale 360° nel Menu oppure Inseguimento Dinamico in Gara
             if (gameState === 'MENU') {
                 showroomAngle += delta * 0.55;
-                const radius = 6.6;
-                const camOffset = new THREE.Vector3(
-                    Math.cos(showroomAngle) * radius,
-                    2.35,
-                    Math.sin(showroomAngle) * radius
-                );
+                const radius = 8.1;
+                const camOffset = new THREE.Vector3(Math.cos(showroomAngle) * radius, 2.85, Math.sin(showroomAngle) * radius);
                 camera.position.copy(carWorldPos).add(camOffset);
-                camera.lookAt(carWorldPos.clone().add(new THREE.Vector3(0, 0.65, 0)));
-                camera.fov = THREE.MathUtils.lerp(camera.fov, 50, delta * 5);
+                camera.lookAt(carWorldPos.clone().add(new THREE.Vector3(0, 0.82, 0)));
+                camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
                 const camDist = isNitroActive ? 8.6 : 9.4;
@@ -15543,19 +15563,15 @@
                 const isSelected = car.id === selectedCarId;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `arcade-btn text-left p-2.5 rounded-xl border transition-all ${
-                    isSelected
-                        ? 'bg-sky-500/20 border-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.35)]'
-                        : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500'
-                }`;
+                btn.className = `arcade-btn garage-car-card text-left border transition-all ${isSelected ? 'is-selected' : ''}`;
 
                 btn.innerHTML = `
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="w-3.5 h-3.5 rounded-full border border-white/40 inline-block" style="background:${car.badgeBg}"></span>
                         <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${car.stats.speedLabel}</span>
                     </div>
-                    <div class="font-racing text-xs font-bold text-white truncate">${car.shortName}</div>
-                    <div class="text-[10px] text-slate-400 truncate mt-0.5">${car.carClass}</div>
+                    <div class="car-card-name text-white truncate">${car.shortName}</div>
+                    <div class="car-card-meta truncate mt-1">${car.carClass}</div>
                 `;
                 btn.addEventListener('click', () => selectCar(car.id));
                 container.appendChild(btn);
@@ -15565,6 +15581,7 @@
         function selectCar(carId) {
             selectedCarId = carId;
             activeCar = CAR_CATALOG[carId];
+            try { localStorage.setItem('gamefree_asphalt8_car_v2', carId); } catch (e) {}
 
             if (playerCarMesh) {
                 scene.remove(playerCarMesh);
@@ -15590,6 +15607,10 @@
             document.getElementById('stat-bar-nitro').style.width = `${activeCar.stats.nitroPct}%`;
 
             renderCarCards();
+        }
+
+        function saveCareerProgress() {
+            try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); localStorage.setItem('gamefree_asphalt8_car_v2', selectedCarId); } catch (e) {}
         }
 
         function updatePilotBadge() {
@@ -15784,6 +15805,8 @@
                 </div>
             `).join('');
 
+            saveCareerProgress();
+
             const nextBtn = document.getElementById('btn-next-level');
             if (passed && activeLevel.level < LEVEL_CONFIGS.length) {
                 nextBtn.classList.remove('hidden');
@@ -15907,7 +15930,7 @@
 
             setupInputListeners();
             buildTrackEnvironment();
-            selectCar('tesla');
+            selectCar(selectedCarId);
             renderLevelsGrid();
 
             totalProgressS = 12;
