@@ -16585,7 +16585,7 @@ canvas{width:100%;height:100%;display:block}
 #message{position:absolute;top:27%;left:0;right:0;text-align:center;font-size:clamp(25px,7vw,48px);font-weight:1000;letter-spacing:2px;text-shadow:0 4px 12px #000;pointer-events:none}
 #controls{display:flex;justify-content:space-between;gap:10px;padding:10px 12px 14px;background:#090d1c}
 .pad{display:flex;gap:7px;align-items:center}.pad button{min-width:43px;min-height:48px;font-size:17px;background:#24304d}.pad .hit{background:#9f3157;border-color:#fb7185}.pad .special{background:#5b3aa5;border-color:#c4b5fd}
-#help{text-align:center;color:#cbd5e1;font-size:11px;padding:0 8px 8px}
+#help{text-align:center;color:#cbd5e1;font-size:11px;padding:0 8px 8px}#controls{flex-wrap:wrap;justify-content:center;align-items:center;padding:8px 8px 12px;gap:8px;flex-shrink:0}.pad{justify-content:center;flex-wrap:wrap;gap:5px}.pad button{min-width:38px;min-height:42px;padding:6px;font-size:15px}#help{position:fixed;z-index:20;left:0;right:0;bottom:0;display:block!important;visibility:visible!important;opacity:1!important;background:#050914f5;border-top:1px solid #67e8f977;color:#f8fafc;font-size:clamp(10px,1.3vw,12px);line-height:1.55;padding:7px 10px 9px;text-align:center;min-height:43px;box-shadow:0 -5px 18px #0008}body{padding-bottom:44px}@media(max-width:600px){#controls{gap:4px;padding:5px 3px 8px}.pad{gap:3px}.pad button{min-width:32px;min-height:38px;font-size:13px;padding:4px}#help{font-size:10px;padding:6px 5px;line-height:1.35;min-height:48px}}
 #start{position:absolute;inset:0;background:#070b17e9;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 .panel{max-width:430px;width:100%;padding:24px;border:1px solid #67e8f966;border-radius:20px;background:linear-gradient(145deg,#172746,#111326);box-shadow:0 20px 70px #0009}
 .panel h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px;color:#67e8f9}.panel p{color:#cbd5e1;line-height:1.5;font-size:14px}.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.choices button{padding:13px 17px;background:#0e7490;border:0}.choices button+button{background:#9333a8}
@@ -16656,11 +16656,20 @@ ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-20,-157);ctx.lineTo(-27,-178);ctx
 ctx.fillStyle=f.accent;ctx.beginPath();ctx.moveTo(-19,-163);ctx.quadraticCurveTo(0,-171,20,-161);ctx.lineTo(18,-154);ctx.quadraticCurveTo(0,-163,-18,-155);ctx.closePath();ctx.fill();
 ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(7,-161);ctx.lineTo(22,-170);ctx.stroke();
 ctx.fillStyle='#fff';ctx.fillRect(5,-155,9,4);ctx.fillStyle='#111827';ctx.fillRect(10,-155,4,4);ctx.strokeStyle='#38251f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,-159);ctx.lineTo(15,-161);ctx.moveTo(5,-139);ctx.quadraticCurveTo(11,-135,16,-140);ctx.stroke();
+// layered shoulder armor, fabric panels and metallic trim
+ctx.fillStyle='#080b16';ctx.beginPath();ctx.moveTo(-29,-116);ctx.lineTo(-38,-106);ctx.lineTo(-31,-91);ctx.lineTo(-21,-98);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(29,-116);ctx.lineTo(38,-106);ctx.lineTo(31,-91);ctx.lineTo(21,-98);ctx.closePath();ctx.fill();
+ctx.fillStyle=f.accent;ctx.beginPath();ctx.moveTo(-29,-114);ctx.lineTo(-35,-105);ctx.lineTo(-29,-96);ctx.lineTo(-23,-101);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(29,-114);ctx.lineTo(35,-105);ctx.lineTo(29,-96);ctx.lineTo(23,-101);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#ffffffaa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,-61);ctx.lineTo(-15,-54);ctx.lineTo(0,-51);ctx.lineTo(15,-54);ctx.lineTo(20,-61);ctx.stroke();
+ctx.fillStyle='#f8fafc';ctx.fillRect(-7,-65,14,4);ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(0,-59,4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#f8fafc';for(let n=0;n<3;n++){ctx.fillRect(ax-9+n*5,ay+7,3,7);ctx.fillRect(-37+n*5,-83,3,7)}
+ctx.fillStyle='#ffffff66';ctx.beginPath();ctx.arc(ax,ay-3,5,3.3,5.8);ctx.stroke();
+ctx.strokeStyle='#ffffff44';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,-165);ctx.quadraticCurveTo(-5,-174,0,-169);ctx.moveTo(-4,-163);ctx.quadraticCurveTo(6,-173,13,-168);ctx.stroke();
+ctx.fillStyle='#2b1720';ctx.fillRect(4,-158,11,2);
 // costume insignia and attack glow
 ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(f.kind==='volt'?'V':'B',0,-88);
 if(special){ctx.shadowColor=f.accent;ctx.shadowBlur=26;ctx.strokeStyle=f.accent;ctx.lineWidth=6;ctx.beginPath();ctx.arc(ax,ay,22,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
 if(f.flash>0){ctx.globalAlpha=.3;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,-92,39,79,0,0,Math.PI*2);ctx.fill()}
-ctx.restore();if(f.special>=35){ctx.fillStyle='#fde68a';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('⚡ '+Math.floor(f.special)+'%',x,y-202)}
+ctx.restore();
 }function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#172554');sky.addColorStop(.58,'#713f5c');sky.addColorStop(1,'#151827');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 ctx.fillStyle='#fbbf24';ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(W*.5,H*.27,H*.13,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
 // city skyline
