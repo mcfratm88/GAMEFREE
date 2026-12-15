@@ -8458,26 +8458,10 @@
         <h1 id="overlayTitle">SUPER MARIO BROS.</h1>
       </div>
       <div class="nes-subtitle" id="overlayText">
-        TUTTI GLI 8 MONDI (32 LIVELLI: DA 1-1 A 8-4)!<br/>
-        SOTTACQUA, NOTTE, HAMMER BRO E CASTELLO FINALE DI BOWSER!
+        8 MONDI • 32 LIVELLI IN SEQUENZA<br/>
+        SUPERA OGNI MONDO E AFFRONTA BOWSER NEL CASTELLO FINALE!
       </div>
-      <div class="world-selector" id="worldSelector">
-        <button type="button" class="world-btn active" data-world-num="1">W1</button>
-        <button type="button" class="world-btn" data-world-num="2">W2</button>
-        <button type="button" class="world-btn" data-world-num="3">W3</button>
-        <button type="button" class="world-btn" data-world-num="4">W4</button>
-        <button type="button" class="world-btn" data-world-num="5">W5</button>
-        <button type="button" class="world-btn" data-world-num="6">W6</button>
-        <button type="button" class="world-btn" data-world-num="7">W7</button>
-        <button type="button" class="world-btn" data-world-num="8">W8</button>
-      </div>
-      <div class="world-selector" id="stageSelector">
-        <button type="button" class="world-btn active" data-stage-num="1">-1</button>
-        <button type="button" class="world-btn" data-stage-num="2">-2</button>
-        <button type="button" class="world-btn" data-stage-num="3">-3</button>
-        <button type="button" class="world-btn" data-stage-num="4">-4</button>
-      </div>
-      <button id="startBtn" class="nes-btn" type="button">1 PLAYER GAME</button>
+      <button id="startBtn" class="nes-btn" type="button">NUOVA PARTITA</button>
     </div>
   </div>
 
@@ -8512,7 +8496,7 @@
     const stageSelector = document.getElementById('stageSelector');
     let selectedWorldNum = 1;
     let selectedStageNum = 1;
-    let selectedStartWorld = '1-1';
+    const selectedStartWorld = '1-1';
 
     function updateSelectedWorldLabel() {
       selectedStartWorld = `${selectedWorldNum}-${selectedStageNum}`;
