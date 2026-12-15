@@ -16763,6 +16763,7 @@ draw();
 </script></body></html></textarea>
 
   <script>
+    (() => {
     // Client Supabase Auth per il portale GameFree.
     // La configurazione del leaderboard vive in un'altra IIFE e non è visibile qui.
     const GAMEFREE_AUTH_SUPABASE_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co';
@@ -19949,6 +19950,7 @@ draw();
       });
     }
     portalRafId = requestAnimationFrame(loop);
+    })();
   </script>
 </body>
 </html>
