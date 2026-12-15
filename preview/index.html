@@ -14029,6 +14029,7 @@
 
             const wheels = [];
             const frontHubs = [];
+            const wheelMounts = [];
             const wheelPositions = [
                 { x: -1.06, y: tireRadius, z: -1.42, front: true },
                 { x:  1.06, y: tireRadius, z: -1.42, front: true },
@@ -14037,8 +14038,11 @@
             ];
 
             wheelPositions.forEach(wp => {
+                const wheelMount = new THREE.Group();
+                wheelMount.position.set(wp.x, wp.y, wp.z);
+                wheelMount.userData.baseY = wp.y;
                 const hub = new THREE.Group();
-                hub.position.set(wp.x, wp.y, wp.z);
+                wheelMount.add(hub);
 
                 const spinGroup = new THREE.Group();
                 const tire = new THREE.Mesh(new THREE.CylinderGeometry(tireRadius, tireRadius, 0.30, 18), tireMat);
@@ -14066,8 +14070,9 @@
                 hub.add(caliper);
 
                 hub.add(spinGroup);
-                root.add(hub);
+                root.add(wheelMount);
                 wheels.push(spinGroup);
+                wheelMounts.push(wheelMount);
                 if (wp.front) frontHubs.push(hub);
             });
 
@@ -14075,6 +14080,7 @@
                 bodyTiltGroup,
                 wheels,
                 frontHubs,
+                wheelMounts,
                 flames,
                 nitroLight,
                 tailBar,
@@ -15415,7 +15421,8 @@
             } else if (activeRamp) {
                 ud.bodyTiltGroup.rotation.set(onRampPitch, -steerInput * 0.08, onRampRoll);
             } else {
-                ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 : (isNitroActive ? 0.03 : 0), delta * 10);
+                const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
+                ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, -steerInput * 0.11, delta * 10);
                 ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, steerInput * (0.06 + driftAmount * 0.15), delta * 10);
             }
@@ -15424,6 +15431,17 @@
             const spinSpeed = isShowroomMode ? 1.8 : speed * 0.45;
             ud.wheels.forEach(w => { w.rotation.x -= spinSpeed * delta; });
             ud.frontHubs.forEach(h => { h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, -steerInput * 0.35, delta * 12); });
+
+            // Sospensioni indipendenti: le ruote seguono il terreno mentre il telaio oscilla.
+            const roadVibration = Math.min(0.032, speed * 0.00020);
+            const impactCompression = THREE.MathUtils.clamp(-suspensionVel * 0.014, -0.045, 0.10);
+            ud.wheelMounts.forEach((mount, index) => {
+                const phase = performance.now() * 0.012 + index * 1.75;
+                const cornerWave = Math.sin(phase) * roadVibration;
+                const axleBias = index < 2 ? 0.012 : -0.008;
+                const targetY = mount.userData.baseY - suspensionOffset + cornerWave + impactCompression + axleBias;
+                mount.position.y = THREE.MathUtils.lerp(mount.position.y, targetY, Math.min(1, delta * 15));
+            });
 
             // Fiamme 3D dagli scarichi quando il Nitro è attivo
             ud.flames.forEach(flame => {
