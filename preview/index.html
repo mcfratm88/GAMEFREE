@@ -17814,6 +17814,20 @@ draw();
         }
       }
 
+      if (theme === 'street-rivals') {
+        const bg = g.createLinearGradient(0, 0, cw, ch);
+        bg.addColorStop(0, '#111827'); bg.addColorStop(0.52, '#7f1d4e'); bg.addColorStop(1, '#0e7490');
+        g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+        g.fillStyle = 'rgba(255,255,255,.09)';
+        for (let n=0;n<8;n++) { g.save(); g.translate(cw*(n/7),0); g.rotate(-.25); g.fillRect(0,0,Math.max(3,cw*.012),ch); g.restore(); }
+        g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 12;
+        g.fillStyle = '#67e8f9'; g.font = '900 '+Math.round(ch*.17)+'px Arial'; g.fillText('STREET',cw*.5,ch*.34);
+        g.fillStyle = '#fff'; g.font = '1000 '+Math.round(ch*.2)+'px Arial'; g.fillText('RIVALS',cw*.5,ch*.57);
+        g.shadowBlur = 0;
+        g.fillStyle = '#fbbf24'; g.font = '900 '+Math.round(ch*.075)+'px Arial'; g.fillText('FIGHT  •  SPECIAL MOVES',cw*.5,ch*.83);
+        drawPosterVignette(g,cw,ch); return true;
+      }
+
       if (theme === 'space-attack') {
         // Cornice monitor CRT retro
         g.fillStyle = '#090c15';
