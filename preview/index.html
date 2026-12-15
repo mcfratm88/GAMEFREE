@@ -16921,17 +16921,17 @@ draw();
       },
       {
         id: 'web-2048', title: '2048', author: 'GameFree Web', category: 'Dal Web', badge: 'PUZZLE',
-        posterTheme: 'shooter', posterImage: '', htmlCode: makeWeb2048(),
+        posterTheme: 'web-2048', posterImage: '', htmlCode: makeWeb2048(),
         description: 'Versione GameFree giocabile direttamente nel sito: unisci le tessere uguali e raggiungi 2048.', plays: 0
       },
       {
         id: 'web-memory', title: 'Memory Challenge', author: 'GameFree Web', category: 'Dal Web', badge: 'MEMORIA',
-        posterTheme: 'chess-classic', posterImage: '', htmlCode: makeWebMemory(),
+        posterTheme: 'web-memory', posterImage: '', htmlCode: makeWebMemory(),
         description: 'Trova tutte le coppie di simboli nel minor numero di turni. Gioca direttamente su GAMEFREE.', plays: 0
       },
       {
         id: 'web-breakout', title: 'Neon Breakout', author: 'GameFree Web', category: 'Dal Web', badge: 'ARCADE',
-        posterTheme: 'street-rivals', posterImage: '', htmlCode: makeWebBreakout(),
+        posterTheme: 'web-breakout', posterImage: '', htmlCode: makeWebBreakout(),
         description: 'Rompi tutti i mattoni luminosi con la pallina: controlli da tastiera e touch, direttamente nel sito.', plays: 0
       }
     ];
@@ -17977,6 +17977,53 @@ draw();
           drawPosterVignette(g, cw, ch);
           return true;
         }
+      }
+
+      if (theme === 'web-2048') {
+        const bg = g.createLinearGradient(0,0,cw,ch);
+        bg.addColorStop(0,'#102b46'); bg.addColorStop(1,'#07111f');
+        g.fillStyle=bg; g.fillRect(0,0,cw,ch);
+        const size=Math.min(cw,ch)*.19, gap=size*.12, ox=(cw-(size*4+gap*3))*.5, oy=ch*.22;
+        const vals=[2,4,8,16,32,64,128,256,512,1024,2048,8,16,4,2,32];
+        vals.forEach((v,i)=>{const x=ox+(i%4)*(size+gap),y=oy+Math.floor(i/4)*(size+gap);
+          g.fillStyle= v>=128?'#f5bd55':v>=16?'#39b9d1':v>=8?'#67d8e8':v===4?'#a9e8f7':'#dcecff';
+          g.beginPath();g.roundRect(x,y,size,size,Math.max(5,size*.13));g.fill();
+          g.fillStyle=v>=64?'#fff':'#102033';g.textAlign='center';g.textBaseline='middle';
+          g.font='900 '+Math.round(size*(v>=1024?.25:.38))+'px Arial';g.fillText(String(v),x+size/2,y+size/2);
+        });
+        g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#67e8f9';g.font='900 '+Math.round(ch*.12)+'px Arial';g.fillText('2048',cw/2,ch*.91);
+        drawPosterVignette(g,cw,ch);return true;
+      }
+
+      if (theme === 'web-memory') {
+        const bg=g.createLinearGradient(0,0,cw,ch);bg.addColorStop(0,'#30205c');bg.addColorStop(1,'#10152d');
+        g.fillStyle=bg;g.fillRect(0,0,cw,ch);
+        const size=Math.min(cw,ch)*.19,gap=size*.13,ox=(cw-(size*4+gap*3))*.5,oy=ch*.2;
+        const symbols=['★','◆','●','♥','✦','☀','♣','⬟','♥','★','☀','◆','⬟','●','♣','✦'];
+        symbols.forEach((v,i)=>{const x=ox+(i%4)*(size+gap),y=oy+Math.floor(i/4)*(size+gap);
+          g.fillStyle=i%3===0?'#f0b84c':i%3===1?'#38bdf8':'#a78bfa';
+          g.beginPath();g.roundRect(x,y,size,size,Math.max(5,size*.12));g.fill();
+          g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=Math.max(1,size*.025);g.stroke();
+          g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 '+Math.round(size*.48)+'px Arial';g.fillText(v,x+size/2,y+size/2);
+        });
+        g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.font='900 '+Math.round(ch*.09)+'px Arial';g.fillText('MEMORY',cw/2,ch*.94);
+        drawPosterVignette(g,cw,ch);return true;
+      }
+
+      if (theme === 'web-breakout') {
+        const bg=g.createLinearGradient(0,0,cw,ch);bg.addColorStop(0,'#071b35');bg.addColorStop(1,'#090d1c');
+        g.fillStyle=bg;g.fillRect(0,0,cw,ch);
+        for(let r=0;r<4;r++)for(let c=0;c<6;c++){
+          const x=cw*.12+c*cw*.13,y=ch*.19+r*ch*.105;
+          const colors=['#22d3ee','#3b82f6','#8b5cf6','#ec4899'];
+          g.fillStyle=colors[r];g.shadowColor=colors[r];g.shadowBlur=10;
+          g.beginPath();g.roundRect(x,y,cw*.105,ch*.065,Math.max(3,cw*.012));g.fill();
+        }
+        g.shadowBlur=0;g.strokeStyle='#67e8f9';g.lineWidth=Math.max(3,cw*.012);
+        g.beginPath();g.roundRect(cw*.39,ch*.79,cw*.22,ch*.035,8);g.fillStyle='#67e8f9';g.fill();
+        g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=18;g.beginPath();ctxArcSafe(g,cw*.52,ch*.68,Math.max(5,cw*.025));g.fill();g.shadowBlur=0;
+        g.fillStyle='#67e8f9';g.textAlign='center';g.font='900 '+Math.round(ch*.105)+'px Arial';g.fillText('NEON BREAKOUT',cw/2,ch*.94);
+        drawPosterVignette(g,cw,ch);return true;
       }
 
       if (theme === 'street-rivals') {
