@@ -16860,7 +16860,7 @@ function flipperEnds(f){return{x1:f.x-Math.cos(f.angle)*f.len*.5,y1:f.y-Math.sin
 function step(dt){left=!!(keys.ArrowLeft||keys.a||keys.A);right=!!(keys.ArrowRight||keys.d||keys.D);moveFlipper(L,left);moveFlipper(R,right);if(launch||over)return;
 const steps=Math.max(1,Math.ceil(dt/8)),h=dt/steps;
 for(let k=0;k<steps;k++){
-ball.vy+=.00072*h*1000;ball.vx*=Math.pow(.9995,h/16);ball.vy*=Math.pow(.9997,h/16);
+ball.vy+=.19*(h/16);ball.vx*=Math.pow(.9995,h/16);ball.vy*=Math.pow(.9997,h/16);
 ball.x+=ball.vx*h/16;ball.y+=ball.vy*h/16;
 if(ball.x<31){ball.x=31;ball.vx=Math.abs(ball.vx)*.78}if(ball.x>389&&ball.y<505){ball.x=389;ball.vx=-Math.abs(ball.vx)*.78}
 if(ball.y<25){ball.y=25;ball.vy=Math.abs(ball.vy)*.78}
