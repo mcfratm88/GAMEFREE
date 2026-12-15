@@ -4248,13 +4248,14 @@
   </style>
 </head>
 <body>
-  <div id="multiplayerHelpOverlay" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,18,.82);backdrop-filter:blur(7px);">
-    <div role="dialog" aria-modal="true" aria-labelledby="multiplayerHelpTitle" style="width:min(100%,440px);padding:24px;border:1px solid rgba(251,191,36,.55);border-radius:22px;background:linear-gradient(145deg,#1e293b,#0f172a);box-shadow:0 24px 80px rgba(0,0,0,.65);text-align:center;color:#f8fafc;">
+  <div id="multiplayerHelpOverlay" style="position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(3,7,18,.90)!important;backdrop-filter:blur(8px);">
+    <div role="dialog" aria-modal="true" aria-labelledby="multiplayerHelpTitle" style="width:min(100%,440px);padding:24px;border:2px solid rgba(251,191,36,.75);border-radius:22px;background:linear-gradient(145deg,#1e293b,#0f172a);box-shadow:0 24px 80px rgba(0,0,0,.8);text-align:center;color:#f8fafc;">
       <div style="font-size:32px;margin-bottom:8px;">🎮</div>
       <h2 id="multiplayerHelpTitle" style="margin:0 0 12px;font-size:20px;font-weight:900;color:#fbbf24;">Gioca con un amico</h2>
-      <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#e2e8f0;">Per giocare online, entrambi scegliete <strong>Multiplayer Online</strong>. Un giocatore crea la stanza inserendo il proprio nome; poi invia all’amico il <strong>codice della stanza</strong>. L’amico dovrà inserire quel codice e premere <strong>Entra</strong>.</p>
-      <button type="button" onclick="document.getElementById('multiplayerHelpOverlay').remove()" style="border:0;border-radius:12px;padding:11px 24px;background:#fbbf24;color:#111827;font-weight:900;font-size:14px;cursor:pointer;">Ho capito</button>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#e2e8f0;">Per giocare online, entrambi scegliete <strong>Multiplayer Online</strong>. Un giocatore crea la stanza inserendo il proprio nome; poi invia all’amico il <strong>codice della stanza</strong>. L’amico inserisce quel codice e preme <strong>Entra</strong>.</p>
+      <button type="button" onclick="document.getElementById('multiplayerHelpOverlay').style.display='none'" style="border:0;border-radius:12px;padding:11px 24px;background:#fbbf24;color:#111827;font-weight:900;font-size:14px;cursor:pointer;">Ho capito</button>
     </div>
+  </div>
   </div>
 
 
@@ -4306,6 +4307,7 @@
 
     <!-- Pannello Stanza Online (Doppio Motore: Cloud Firebase + P2P Diretto WebRTC) -->
     <div id="onlinePanel" class="hidden rounded-2xl border border-amber-400/40 bg-stone-900/95 p-3.5 shadow-xl space-y-2.5">
+      <div class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-100"><strong>Per giocare con un amico:</strong> crea una stanza con il tuo nome e invia il codice all’amico. Lui dovrà inserirlo e premere <strong>Entra</strong>.</div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span id="netIndicatorDot" class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400"></span>
@@ -6261,13 +6263,14 @@
   </style>
 </head>
 <body>
-  <div id="multiplayerHelpOverlay" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,18,.82);backdrop-filter:blur(7px);">
-    <div role="dialog" aria-modal="true" aria-labelledby="multiplayerHelpTitle" style="width:min(100%,440px);padding:24px;border:1px solid rgba(251,191,36,.55);border-radius:22px;background:linear-gradient(145deg,#1e293b,#0f172a);box-shadow:0 24px 80px rgba(0,0,0,.65);text-align:center;color:#f8fafc;">
+  <div id="multiplayerHelpOverlay" style="position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(3,7,18,.90)!important;backdrop-filter:blur(8px);">
+    <div role="dialog" aria-modal="true" aria-labelledby="multiplayerHelpTitle" style="width:min(100%,440px);padding:24px;border:2px solid rgba(251,191,36,.75);border-radius:22px;background:linear-gradient(145deg,#1e293b,#0f172a);box-shadow:0 24px 80px rgba(0,0,0,.8);text-align:center;color:#f8fafc;">
       <div style="font-size:32px;margin-bottom:8px;">🎮</div>
       <h2 id="multiplayerHelpTitle" style="margin:0 0 12px;font-size:20px;font-weight:900;color:#fbbf24;">Gioca con un amico</h2>
-      <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#e2e8f0;">Per giocare online, entrambi scegliete <strong>Multiplayer Online</strong>. Un giocatore crea la stanza inserendo il proprio nome; poi invia all’amico il <strong>codice della stanza</strong>. L’amico dovrà inserire quel codice e premere <strong>Entra</strong>.</p>
-      <button type="button" onclick="document.getElementById('multiplayerHelpOverlay').remove()" style="border:0;border-radius:12px;padding:11px 24px;background:#fbbf24;color:#111827;font-weight:900;font-size:14px;cursor:pointer;">Ho capito</button>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#e2e8f0;">Per giocare online, entrambi scegliete <strong>Multiplayer Online</strong>. Un giocatore crea la stanza inserendo il proprio nome; poi invia all’amico il <strong>codice della stanza</strong>. L’amico inserisce quel codice e preme <strong>Entra</strong>.</p>
+      <button type="button" onclick="document.getElementById('multiplayerHelpOverlay').style.display='none'" style="border:0;border-radius:12px;padding:11px 24px;background:#fbbf24;color:#111827;font-weight:900;font-size:14px;cursor:pointer;">Ho capito</button>
     </div>
+  </div>
   </div>
 
 
@@ -6313,6 +6316,7 @@
 
     <!-- Pannello Stanza Online (Cloud Firebase + P2P Diretto WebRTC) -->
     <div id="onlinePanel" class="hidden rounded-2xl border border-amber-400/40 bg-slate-900/95 p-3.5 shadow-xl space-y-2.5">
+      <div class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-100"><strong>Per giocare con un amico:</strong> crea una stanza con il tuo nome e invia il codice all’amico. Lui dovrà inserirlo e premere <strong>Entra</strong>.</div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400" id="netIndicatorDot"></span>
