@@ -9611,11 +9611,12 @@
       setQ(15, 12, 'coin');
       setQ(15, 13, 'coin');
 
-      // Colonne di mattoni tipiche del 1-2
-      for (let r = 13; r <= 18; r++) {
+      // Colonne iniziali del 1-2: più basse e distanziate per evitare
+      // che Mario resti incastrato nello spazio tra i pilastri.
+      for (let r = 15; r <= 18; r++) {
         levelGrid[r][19] = 'B';
-        levelGrid[r][23] = 'B';
-        levelGrid[r][27] = 'B';
+        levelGrid[r][25] = 'B';
+        levelGrid[r][31] = 'B';
       }
       setQ(11, 21, 'mushroom');
 
