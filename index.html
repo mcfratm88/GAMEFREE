@@ -922,6 +922,8 @@
       // Configurazione Supabase per la classifica mondiale
       const SUPABASE_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
+      // Auth is handled by Supabase; the public anon key is intentionally client-side.
+      // Never place the service_role key in this browser bundle.
       const supabaseAuthClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       }) || null;
