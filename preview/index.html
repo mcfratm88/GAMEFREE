@@ -15797,6 +15797,16 @@
 </html></textarea>
 
   <script>
+    // Client Supabase Auth per il portale GameFree.
+    // La configurazione del leaderboard vive in un'altra IIFE e non è visibile qui.
+    const GAMEFREE_AUTH_SUPABASE_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co';
+    const GAMEFREE_AUTH_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
+    const supabaseAuthClient = window.supabase?.createClient(
+      GAMEFREE_AUTH_SUPABASE_URL,
+      GAMEFREE_AUTH_SUPABASE_ANON_KEY,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    ) || null;
+
     // Chiavi di salvataggio locale e categorie
     const CATEGORIES = ['Tutti', 'Corse', 'Sparatutto', 'Arcade', 'Puzzle'];
     const CATEGORY_ICONS = {
@@ -18399,14 +18409,6 @@
       gameFreeAuthForm.noValidate = true;
       gameFreeAuthForm.addEventListener('submit', submitGameFreeAuth, true);
     }
-    if (gameFreeAuthSubmit) {
-      // Fallback esplicito: gestisce anche il clic diretto sul pulsante.
-      gameFreeAuthSubmit.addEventListener('click', (e) => {
-        e.preventDefault();
-        submitGameFreeAuth(e);
-      }, true);
-    }
-
     document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
       if (!supabaseAuthClient) {
         setAuthFeedback('Servizio account non disponibile. Riprova più tardi.');
@@ -18630,77 +18632,6 @@
       });
     }
     portalRafId = requestAnimationFrame(loop);
-  </script>
-  <script>
-    // Fallback isolato: entra in funzione solo se il gestore principale non intercetta il clic.
-    (() => {
-      const form = document.getElementById('authForm');
-      const button = document.getElementById('authSubmitBtn');
-      const feedback = document.getElementById('authFeedback');
-      if (!form || !button || !feedback) return;
-      const showMessage = (message, isError = true) => {
-        feedback.textContent = message;
-        feedback.classList.remove('hidden');
-        feedback.classList.toggle('border-rose-500/30', isError);
-        feedback.classList.toggle('bg-rose-500/15', isError);
-        feedback.classList.toggle('text-rose-300', isError);
-      };
-      const fallbackSignup = async (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const name = document.getElementById('authNameInput')?.value.trim() || '';
-        const email = document.getElementById('authUserInput')?.value.trim().toLowerCase() || '';
-        const password = document.getElementById('authPassInput')?.value || '';
-        if (!name || !email || password.length < 8) {
-          showMessage('Controlla nickname, email e password: servono almeno 8 caratteri.');
-          return;
-        }
-        if (!window.supabase?.createClient) {
-          showMessage('Libreria account non caricata. Ricarica la pagina; se persiste, controlliamo il caricamento del servizio.');
-          return;
-        }
-        button.disabled = true;
-        button.textContent = 'Connessione a Supabase...';
-        try {
-          const client = window.supabase.createClient(
-            'https://tvtcspwjtoeqlitbphdr.supabase.co',
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs'
-          );
-          const { data, error } = await client.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { display_name: name.slice(0, 32), username: email.split('@')[0].slice(0, 32) },
-              emailRedirectTo: window.location.origin + window.location.pathname
-            }
-          });
-          if (error) {
-            showMessage('Supabase: ' + (error.message || 'registrazione non riuscita'));
-            return;
-          }
-          if (data.session) {
-            showMessage('Account creato e accesso effettuato. Puoi chiudere questa finestra.', false);
-          } else {
-            const box = document.getElementById('verifyEmailBox');
-            const tabs = document.getElementById('authTabsBar');
-            if (box) {
-              box.classList.remove('hidden');
-              const target = document.getElementById('verifyTargetEmail');
-              if (target) target.textContent = email;
-            }
-            form.classList.add('hidden');
-            tabs?.classList.add('hidden');
-          }
-        } catch (error) {
-          showMessage('Errore durante la registrazione: ' + (error?.message || 'errore imprevisto'));
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Invia Email di Conferma';
-        }
-      };
-      button.addEventListener('click', fallbackSignup, true);
-      form.addEventListener('submit', fallbackSignup, true);
-    })();
   </script>
 </body>
 </html>
