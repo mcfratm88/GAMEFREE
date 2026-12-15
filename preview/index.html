@@ -13881,6 +13881,26 @@
                 bodyTiltGroup.add(spareWheel);
             }
 
+            // Dettagli racing comuni: splitter, diffusore, specchietti e strisce
+            const accentMat = new THREE.MeshStandardMaterial({ color: def.accentHex, metalness: 0.58, roughness: 0.28, emissive: def.accentHex, emissiveIntensity: 0.12 });
+            const carbonMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.42, roughness: 0.72 });
+            const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.075, 0.42), carbonMat);
+            splitter.position.set(0, 0.22, -2.22); bodyTiltGroup.add(splitter);
+            const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.16, 0.34), carbonMat);
+            diffuser.position.set(0, 0.24, 2.22); bodyTiltGroup.add(diffuser);
+            [-1, 1].forEach(side => {
+                const mirrorStem = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.30), carbonMat);
+                mirrorStem.position.set(side * 1.02, carId === 'defender' ? 1.32 : 0.82, -0.78); bodyTiltGroup.add(mirrorStem);
+                const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.20), paintMat);
+                mirror.position.set(side * 1.13, carId === 'defender' ? 1.37 : 0.88, -0.78); bodyTiltGroup.add(mirror);
+                const sideBlade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.055, 2.35), accentMat);
+                sideBlade.position.set(side * 1.075, 0.39, 0.02); bodyTiltGroup.add(sideBlade);
+                const sill = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 2.8), carbonMat);
+                sill.position.set(side * 1.08, 0.22, 0.05); bodyTiltGroup.add(sill);
+            });
+            const roofMarker = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.035, 0.08), accentMat);
+            roofMarker.position.set(0, carId === 'defender' ? 1.65 : 0.95, 0); bodyTiltGroup.add(roofMarker);
+
             // Fanali posteriori LED rossi
             const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.10, 0.08), taillightMat);
             tailBar.position.set(0, carId === 'defender' ? 0.78 : 0.64, 2.30);
@@ -13965,6 +13985,15 @@
 
                 const spokeBar = new THREE.Mesh(new THREE.BoxGeometry(0.32, tireRadius * 1.25, 0.08), rimMat);
                 spinGroup.add(spokeBar);
+
+                const brakeDisc = new THREE.Mesh(new THREE.CylinderGeometry(tireRadius * 0.49, tireRadius * 0.49, 0.055, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.28 }));
+                brakeDisc.rotation.z = Math.PI / 2; hub.add(brakeDisc);
+                for (let spoke = 0; spoke < 5; spoke++) {
+                    const spokeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.035, tireRadius * 1.02, 0.055), rimMat);
+                    spokeMesh.rotation.x = spoke * Math.PI / 5; spinGroup.add(spokeMesh);
+                }
+                const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.34, 12), accentMat);
+                centerCap.rotation.z = Math.PI / 2; spinGroup.add(centerCap);
 
                 const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.14, 0.14), caliperMat);
                 caliper.position.set(0, 0.1, 0.12);
@@ -14663,6 +14692,13 @@
             const rockMat = new THREE.MeshStandardMaterial({ color: activeTrack.cliffColor, roughness: 0.88 });
             const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+            const pillarReflectMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.55 });
+            const redReflectMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            const whiteReflectMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.32 });
+            const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+            const signMat = new THREE.MeshStandardMaterial({ color: 0x0f2942, metalness: 0.35, roughness: 0.48 });
+            const accentSignMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
             const leafMat = new THREE.MeshStandardMaterial({
                 color: activeTrack.treeType === 'alpine' ? 0x14532d : (activeTrack.treeType === 'cactus' ? 0x3f6212 : 0x15803d),
                 roughness: 0.8
@@ -14713,6 +14749,41 @@
                     treeGroup.add(crown);
                 }
                 trackGroup.add(treeGroup);
+
+                // Delineatori catarifrangenti ai margini della carreggiata
+                [-1, 1].forEach(edge => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 1.05, 7), pillarReflectMat);
+                    post.position.copy(f.position).addScaledVector(f.right, edge * (ROAD_HALF_WIDTH + 1.15));
+                    post.position.y += 0.52; trackGroup.add(post);
+                    const reflector = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.20, 0.08), edge < 0 ? redReflectMat : whiteReflectMat);
+                    reflector.position.copy(post.position); reflector.position.y += 0.22; trackGroup.add(reflector);
+                });
+
+                // Lampioni e pannelli scenografici distribuiti lungo il circuito
+                if (i % 24 === 0) {
+                    const lampSide = i % 48 === 0 ? -1 : 1;
+                    const lamp = new THREE.Group();
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.12, 7.2, 8), poleMat);
+                    pole.position.y = 3.6; lamp.add(pole);
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.09, 0.10), poleMat);
+                    arm.position.set(-lampSide * 0.58, 7.0, 0); lamp.add(arm);
+                    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.28), lampGlowMat);
+                    glow.position.set(-lampSide * 1.12, 6.92, 0); lamp.add(glow);
+                    lamp.position.copy(f.position).addScaledVector(f.right, lampSide * (ROAD_HALF_WIDTH + 7.5));
+                    lamp.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(f)); trackGroup.add(lamp);
+                }
+                if (i % 40 === 0) {
+                    const signSide = i % 80 === 0 ? 1 : -1;
+                    const sign = new THREE.Group();
+                    const support = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.0, 0.16), poleMat);
+                    support.position.y = 2; sign.add(support);
+                    const panel = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.65, 0.16), signMat);
+                    panel.position.y = 4.25; sign.add(panel);
+                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.10, 0.04), accentSignMat);
+                    stripe.position.set(0, 3.62, 0.105); sign.add(stripe);
+                    sign.position.copy(f.position).addScaledVector(f.right, signSide * (ROAD_HALF_WIDTH + 12));
+                    sign.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(f)); trackGroup.add(sign);
+                }
             }
         }
 
