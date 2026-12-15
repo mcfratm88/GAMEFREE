@@ -16610,7 +16610,8 @@ function start(m){mode=m;fighters=[fighter(W*.28,'#0ea5e9','#a5f3fc',1,'volt'),f
 function reset(){running=false;overlay.style.display='flex';msg.textContent='';}
 document.getElementById('cpu').onclick=()=>start('cpu');document.getElementById('local').onclick=()=>start('local');document.getElementById('restart').onclick=()=>start(mode);
 window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(!keys[k])pressed[k]=true;keys[k]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)||'adwf hgs kjl'.replace(/ /g,'').includes(k))e.preventDefault()});
-window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});\nwindow.addEventListener('blur',()=>{keys={};pressed={}});
+window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+window.addEventListener('blur',()=>{keys={};pressed={}});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
 function spark(x,y,color){for(let i=0;i<12;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:18,color})}}
 function strike(a,b,type){if(a.stun>0||a.cool>0)return;a.cool=type==='kick'?34:22;a.anim=type==='kick'?25:17;a.attackType=type;const reach=type==='kick'?W*.115:W*.09,damage=type==='kick'?11:7;
