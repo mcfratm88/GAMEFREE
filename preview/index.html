@@ -8492,37 +8492,7 @@
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayText = document.getElementById('overlayText');
     const startBtn = document.getElementById('startBtn');
-    const worldSelector = document.getElementById('worldSelector');
-    const stageSelector = document.getElementById('stageSelector');
-    let selectedWorldNum = 1;
-    let selectedStageNum = 1;
     const selectedStartWorld = '1-1';
-
-    function updateSelectedWorldLabel() {
-      selectedStartWorld = `${selectedWorldNum}-${selectedStageNum}`;
-    }
-
-    if (worldSelector) {
-      worldSelector.querySelectorAll('.world-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          worldSelector.querySelectorAll('.world-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedWorldNum = Number(btn.getAttribute('data-world-num')) || 1;
-          updateSelectedWorldLabel();
-        });
-      });
-    }
-
-    if (stageSelector) {
-      stageSelector.querySelectorAll('.world-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stageSelector.querySelectorAll('.world-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedStageNum = Number(btn.getAttribute('data-stage-num')) || 1;
-          updateSelectedWorldLabel();
-        });
-      });
-    }
 
     const TILE = 16;
     const VIEW_W = 512;
