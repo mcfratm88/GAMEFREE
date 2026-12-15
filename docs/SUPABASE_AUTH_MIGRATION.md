@@ -39,3 +39,25 @@ Tabella `public.user_profiles`:
 - Il client non può assegnare ruoli privilegiati.
 - Non modificare la tabella `leaderboard`, le sue policy o `submit-leaderboard-score` per questa migrazione.
 - Non cambiare HTML/CSS dei giochi o sandbox degli iframe.
+
+## Implementazione frontend in corso (non ancora pubblicata)
+- Il modulo account nella branch di migrazione ora usa il client ufficiale `@supabase/supabase-js` caricato da CDN.
+- Registrazione e login chiamano Supabase Auth; il login legacy effettua il passaggio a Supabase al primo utilizzo con le credenziali inserite dall'utente.
+- La conferma è affidata al link email di Supabase; i controlli di codice locale/anteprima EmailJS non vengono usati dal nuovo flusso.
+- Dopo il primo login Supabase riuscito, la password legacy viene rimossa dal record locale; nickname e chiave email dei salvataggi restano invariati.
+- Logout usa `supabase.auth.signOut()`; la sessione viene ripristinata dal client Supabase.
+- I salvataggi di partita restano locali in questa fase. Nessuna modifica a giochi, iframe, classifica o Edge Function.
+
+## Configurazione richiesta prima del test
+Nel Supabase Dashboard del progetto, verificare:
+- Authentication > Providers > Email: provider abilitato e conferma email attiva.
+- Authentication > URL Configuration: Site URL impostato al dominio GitHub Pages.
+- Additional Redirect URLs: aggiungere l'URL esatto `https://mcfratm88.github.io/GAMEFREE/` (e l'eventuale variante senza slash se usata).
+- Configurare SMTP personalizzato prima di una distribuzione ampia; i limiti del servizio email predefinito sono adatti soltanto a test limitati.
+
+## Limiti/test ancora aperti
+- Il flusso deve essere verificato end-to-end con una casella email reale; la CI controlla solo la sintassi JavaScript.
+- Password dimenticata/recupero account e schermata di aggiornamento password sono una fase successiva.
+- Il client Supabase deve essere disponibile dalla CDN; se il caricamento è bloccato, il login fallisce in modo esplicito senza ripiegare sul vecchio confronto locale.
+- Non rimuovere ancora i record legacy non migrati: potrebbero essere l'unica copia delle vecchie credenziali sul browser dell'utente.
+- Non distribuire su `main` prima di aver configurato gli URL di redirect e completato i test manuali.
