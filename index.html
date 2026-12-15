@@ -18205,8 +18205,10 @@
         box.classList.remove('hidden');
         const codeRow = document.getElementById('verifyCodeInput')?.parentElement?.parentElement;
         if (codeRow) codeRow.classList.add('hidden');
-        const emailActions = document.getElementById('toggleEmailPreviewBtn')?.parentElement;
-        if (emailActions) emailActions.classList.add('hidden');
+        const previewToggle = document.getElementById('toggleEmailPreviewBtn');
+        const mailClientLink = document.getElementById('openMailClientLink');
+        if (previewToggle) previewToggle.classList.add('hidden');
+        if (mailClientLink) mailClientLink.classList.add('hidden');
         const legacyPreview = document.getElementById('simulatedEmailNotice');
         if (legacyPreview) legacyPreview.classList.add('hidden');
         const emailJsSettings = box.querySelector('details');
@@ -18300,6 +18302,19 @@
               emailRedirectTo: window.location.origin + window.location.pathname
             }
           });
+
+          if (!error && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            const { data: existingLogin, error: existingLoginError } = await supabaseAuthClient.auth.signInWithPassword({ email, password });
+            if (!existingLoginError && existingLogin.session && existingLogin.user) {
+              document.getElementById('authForm').reset();
+              closeAuthModal();
+              applyAuthenticatedUser(existingLogin.user);
+              showToast('Accesso effettuato con Supabase Auth.');
+            } else {
+              setAuthFeedback('Esiste già un account con questa email. Usa la scheda Login oppure recupera la password.');
+            }
+            return;
+          }
 
           if (error) {
             const { data: loginData, error: loginError } = await supabaseAuthClient.auth.signInWithPassword({ email, password });
