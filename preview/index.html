@@ -16619,7 +16619,7 @@ if(Math.abs(a.x-b.x)<reach+24&&Math.abs(a.y-b.y)<H*.19){const blocked=b.blocking
 function fireball(a){if(a.stun>0||a.special<35||a.cool>0)return;a.special-=35;a.cool=38;a.anim=22;a.attackType='special';projectiles.push({x:a.x+a.face*35,y:a.y-100,vx:a.face*W*.72,owner:a,life:2.1});}
 function control(a,left,right,jump,punch,kick,sp){if(a.stun>0)return;if(keys[left]){a.vx-=.75*(window.__fighterStep||1);a.face=-1}if(keys[right]){a.vx+=.75*(window.__fighterStep||1);a.face=1}if(pressed[jump]&&a.ground){a.vy=-H*.031;a.ground=false}if(pressed[punch])strike(a,fighters[a===fighters[0]?1:0],'punch');if(pressed[kick])strike(a,fighters[a===fighters[0]?1:0],'kick');if(pressed[sp])fireball(a)}
 function update(dt){
-const [a,b]=fighters,step=dt*60;
+const [a,b]=fighters,step=dt*60;window.__fighterStep=step;
 control(a,'a','d','w','f','h','g');
 if(mode==='local')control(b,'ArrowLeft','ArrowRight','ArrowUp','k','j','l');
 else{
@@ -16633,7 +16633,7 @@ for(const f of fighters){
 const moving=Math.abs(f.vx)>0.22;
 f.vy+=H*.0015*step;
 f.x+=f.vx*step;f.y+=f.vy*step;
-f.vx*=Math.pow(moving?.91:.82,step);
+f.vx*=Math.pow(moving?.86:.82,step);
 if(f.y>H*.73){f.y=H*.73;f.vy=0;f.ground=true}else f.ground=false;
 f.x=Math.max(38,Math.min(W-38,f.x));
 f.cool=Math.max(0,f.cool-step);f.special=Math.min(100,f.special+dt*8);
