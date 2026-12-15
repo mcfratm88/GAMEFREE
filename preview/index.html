@@ -13198,11 +13198,13 @@
             <h2 id="finish-title" class="font-racing text-2xl sm:text-3xl font-black italic text-white">
                 VITTORIA AIRBORNE!
             </h2>
+            <p id="finish-podium-line" class="mt-1 text-sm font-bold uppercase tracking-widest text-amber-300">🏆 CAMPIONE DELLA GARA</p>
 
             <!-- Stelle Valutazione (1-3) -->
             <div id="finish-stars" class="text-4xl my-3 tracking-widest text-amber-400 drop-shadow">
                 ★★★
             </div>
+            <div id="finish-xp" class="mb-3 text-xs font-extrabold uppercase tracking-wider text-cyan-300">+610 XP CARRIERA</div>
 
             <!-- Riepilogo Numerico -->
             <div class="grid grid-cols-2 gap-2.5 bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-left mb-3">
@@ -13636,6 +13638,8 @@
         let raceTime = 0;
         let score = 0;
         let collectedCoins = 0;
+        let lastRaceRank = 0;
+        let lastRankFeedbackAt = 0;
 
         // Salto, rampe, acrobazie e sospensioni
         let activeRamp = null;
@@ -15666,6 +15670,20 @@
 
         function updateHUD(slope = 0) {
             const rank = computePlayerRank();
+            if (gameState === 'RACING') {
+                if (lastRaceRank > 0 && rank !== lastRaceRank) {
+                    const now = performance.now();
+                    if (now - lastRankFeedbackAt > 1800) {
+                        if (rank < lastRaceRank) {
+                            showStuntBanner('SORPASSO!', `SEI SALITO AL ${rank}° POSTO`);
+                        } else {
+                            showStuntBanner('ATTENZIONE!', `SEI SCESO AL ${rank}° POSTO`);
+                        }
+                        lastRankFeedbackAt = now;
+                    }
+                }
+                lastRaceRank = rank;
+            }
             document.getElementById('hud-rank').textContent = `${rank}°`;
             document.getElementById('hud-lap').textContent = `${Math.min(currentLap, totalLaps)} / ${totalLaps}`;
             document.getElementById('hud-time').textContent = formatRaceTime(raceTime);
@@ -15832,6 +15850,8 @@
             raceTime = 0;
             score = 0;
             collectedCoins = 0;
+            lastRaceRank = 0;
+            lastRankFeedbackAt = 0;
 
             activeRamp = null;
             onRampPitch = 0;
@@ -15932,6 +15952,9 @@
                 ? (finalRank === 1 ? 'VITTORIA AIRBORNE!' : 'QUALIFICAZIONE OTTENUTA!')
                 : 'RITENTA LA GARA!';
             document.getElementById('finish-stars').textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+            const podiumLine = document.getElementById('finish-podium-line');
+            podiumLine.textContent = finalRank === 1 ? '🏆 CAMPIONE DELLA GARA' : (finalRank === 2 ? '🥈 SECONDO POSTO' : (finalRank === 3 ? '🥉 TERZO POSTO' : '🏁 GARA CONCLUSA'));
+            document.getElementById('finish-xp').textContent = passed ? `+${250 + earnedStars * 120} XP CARRIERA` : '0 XP • OBIETTIVI DA COMPLETARE';
             document.getElementById('finish-rank').textContent = `${finalRank}° / 4`;
             document.getElementById('finish-time').textContent = formatRaceTime(raceTime);
             document.getElementById('finish-score').textContent = String(score);
