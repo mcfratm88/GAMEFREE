@@ -18265,11 +18265,6 @@
       const rawName = document.getElementById('authNameInput').value.trim();
       const email = document.getElementById('authUserInput').value.trim().toLowerCase();
       const password = document.getElementById('authPassInput').value;
-      if (!email || !password || !isValidEmailAddress(email)) {
-        setAuthFeedback('Inserisci un indirizzo email valido e la password.');
-        return;
-      }
-
       if (authRecoveryMode) {
         if (password.length < 8) {
           setAuthFeedback('La nuova password deve contenere almeno 8 caratteri.');
@@ -18285,6 +18280,10 @@
         closeAuthModal();
         applyAuthenticatedUser(data.user);
         showToast('Password aggiornata correttamente.');
+        return;
+      }
+      if (!email || !password || !isValidEmailAddress(email)) {
+        setAuthFeedback('Inserisci un indirizzo email valido e la password.');
         return;
       }
 
@@ -18590,6 +18589,13 @@
             passInput.autocomplete = 'new-password';
             passInput.placeholder = 'Inserisci la nuova password (min. 8 caratteri)';
           }
+          const emailInput = document.getElementById('authUserInput');
+          if (emailInput) {
+            emailInput.required = false;
+            emailInput.closest('div')?.classList.add('hidden');
+          }
+          const forgot = document.getElementById('forgotPasswordBtn');
+          if (forgot) forgot.classList.add('hidden');
           if (submit) submit.textContent = 'Aggiorna Password';
           if (tabs) tabs.classList.add('hidden');
           setAuthFeedback('Link valido. Scegli una nuova password per il tuo account.');
