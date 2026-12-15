@@ -17255,6 +17255,21 @@ reset();requestAnimationFrame(animate)
     const posterCanvases = [];
     const customPosterImages = new Map();
 
+    // Render immediato del catalogo: evita che la Home resti vuota se un listener
+    // secondario dell'interfaccia incontra un errore durante l'inizializzazione.
+    try {
+      renderCategories();
+      renderGrid();
+    } catch (catalogBootError) {
+      console.error('GameFree: errore durante il caricamento iniziale del catalogo', catalogBootError);
+      const count = document.getElementById('gameCount');
+      const grid = document.getElementById('gamesGrid');
+      if (count && gamesCatalog.length) count.textContent = gamesCatalog.length + ' giochi';
+      if (grid && !grid.children.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-2xl border border-amber-400/30 bg-slate-900/80 p-6 text-center"><p class="font-bold text-white">Catalogo in caricamento</p><p class="mt-1 text-xs text-slate-300">Ricarica la pagina tra qualche secondo.</p></div>';
+      }
+    }
+
     function getUserSaveKey() {
       if (!currentUser) return '';
       return String(currentUser.email || currentUser.username || '').toLowerCase();
