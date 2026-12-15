@@ -16660,7 +16660,9 @@ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,5+Math.abs(idleBob)*.35,47+M
 if(kick&&phase>.12){path([[-12,-57],[-22,-34],[-30,-14]],19,dark);path([[12,-57],[25,-77],[48,-104+phase*13]],22,dark);ctx.fillStyle=f.accent;ctx.beginPath();ctx.ellipse(56,-104+phase*13,20,11,-.2,0,Math.PI*2);ctx.fill()}
 else{const stride=Math.sin(f.walk*2.1)*(Math.min(1,Math.abs(f.vx)/2.4))*9;path([[-12,-57],[-20-stride*.35,-33],[-26-stride,-8]],20,dark);path([[12,-57],[21+stride*.35,-32],[27+stride,-8]],20,dark);ctx.fillStyle=f.accent;ctx.beginPath();ctx.roundRect(-42,-13,31,13,5);ctx.roundRect(11,-13,33,13,5);ctx.fill()}
 ctx.fillStyle=f.accent;ctx.beginPath();ctx.ellipse(-20,-32,9,7,-.3,0,Math.PI*2);ctx.ellipse(21,-32,9,7,.3,0,Math.PI*2);ctx.fill();
-// natural breathing and shoulder movement\nctx.save();ctx.translate(0,Math.sin(f.walk*1.1)*1.1);\n// muscular torso with layered costume
+// natural breathing and shoulder movement
+ctx.save();ctx.translate(0,Math.sin(f.walk*1.1)*1.1);
+// muscular torso with layered costume
 let torso=ctx.createLinearGradient(-30,-120,30,-48);torso.addColorStop(0,'#fff');torso.addColorStop(.13,f.accent);torso.addColorStop(.55,f.color);torso.addColorStop(1,dark);
 ctx.fillStyle='#080b16';ctx.beginPath();ctx.moveTo(-17,-121);ctx.quadraticCurveTo(-34,-119,-34,-96);ctx.lineTo(-25,-61);ctx.quadraticCurveTo(0,-48,25,-61);ctx.lineTo(34,-96);ctx.quadraticCurveTo(34,-119,17,-121);ctx.closePath();ctx.fill();
 ctx.fillStyle=torso;ctx.beginPath();ctx.moveTo(-16,-120);ctx.quadraticCurveTo(-31,-117,-30,-96);ctx.lineTo(-22,-63);ctx.quadraticCurveTo(0,-54,22,-63);ctx.lineTo(30,-96);ctx.quadraticCurveTo(31,-117,16,-120);ctx.closePath();ctx.fill();
@@ -16689,7 +16691,8 @@ ctx.fillStyle='#f8fafc';for(let n=0;n<3;n++){ctx.fillRect(ax-9+n*5,ay+7,3,7);ctx
 ctx.fillStyle='#ffffff66';ctx.beginPath();ctx.arc(ax,ay-3,5,3.3,5.8);ctx.stroke();
 ctx.strokeStyle='#ffffff44';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,-165);ctx.quadraticCurveTo(-5,-174,0,-169);ctx.moveTo(-4,-163);ctx.quadraticCurveTo(6,-173,13,-168);ctx.stroke();
 ctx.fillStyle='#2b1720';ctx.fillRect(4,-158,11,2);
-ctx.restore();\n// costume insignia and attack glow
+ctx.restore();
+// costume insignia and attack glow
 ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(f.kind==='volt'?'V':'B',0,-88);
 if(special){ctx.shadowColor=f.accent;ctx.shadowBlur=26;ctx.strokeStyle=f.accent;ctx.lineWidth=6;ctx.beginPath();ctx.arc(ax,ay,22,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
 if(f.flash>0){ctx.globalAlpha=.3;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,-92,39,79,0,0,Math.PI*2);ctx.fill()}
