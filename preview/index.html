@@ -16665,7 +16665,7 @@
         nameInput.placeholder = 'Es. CyberPlayer99';
         emailInput.type = 'email';
         emailInput.placeholder = 'es. nome@dominio.it';
-        passInput.placeholder = 'Crea una password (min. 6 caratteri)';
+        passInput.placeholder = 'Crea una password (min. 8 caratteri)';
         submitBtn.className = 'w-full rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-teal-500/25 ring-1 ring-white/25 transition hover:brightness-110 active:scale-[0.99]';
         submitBtn.textContent = 'Invia Email di Conferma';
       } else {
@@ -18389,7 +18389,21 @@
       }
     }
 
-    document.getElementById('authForm').addEventListener('submit', submitGameFreeAuth, true);
+    const gameFreeAuthForm = document.getElementById('authForm');
+    const gameFreeAuthSubmit = document.getElementById('authSubmitBtn');
+    if (gameFreeAuthForm) {
+      // La validazione è gestita dal codice Supabase, così il browser non blocca
+      // silenziosamente l'evento submit prima che possiamo mostrare un messaggio.
+      gameFreeAuthForm.noValidate = true;
+      gameFreeAuthForm.addEventListener('submit', submitGameFreeAuth, true);
+    }
+    if (gameFreeAuthSubmit) {
+      // Fallback esplicito: gestisce anche il clic diretto sul pulsante.
+      gameFreeAuthSubmit.addEventListener('click', (e) => {
+        e.preventDefault();
+        submitGameFreeAuth(e);
+      }, true);
+    }
 
     document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
       if (!supabaseAuthClient) {
