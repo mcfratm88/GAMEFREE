@@ -16641,17 +16641,21 @@
                 overflow-x: hidden !important;
               }
               .board-grid {
-                width: min(94vw, 78vh, 820px) !important;
-                height: min(94vw, 78vh, 820px) !important;
-                max-width: calc(100vw - 16px) !important;
-                max-height: calc(100vh - 16px) !important;
+                width: min(97vw, 88vh, 960px) !important;
+                height: min(97vw, 88vh, 960px) !important;
+                max-width: calc(100vw - 12px) !important;
+                max-height: calc(100dvh - 12px) !important;
               }
-              .board-frame { max-width: calc(100vw - 8px); }
+              .board-frame {
+                max-width: calc(100vw - 4px);
+                padding: clamp(5px, 1.2vw, 10px) !important;
+              }
               @media (max-width: 640px) {
-                body { padding: 4px !important; }
+                body { padding: 2px !important; }
                 .board-grid {
-                  width: min(96vw, 68vh) !important;
-                  height: min(96vw, 68vh) !important;
+                  width: min(98vw, 82vh) !important;
+                  height: min(98vw, 82vh) !important;
+                  max-width: calc(100vw - 4px) !important;
                 }
               }
             </style>`;
