@@ -39,6 +39,7 @@ Deno.serve(async (req: Request) => {
   const wave = body.wave;
   if (!pilotName || pilotName.length > 16 || /[<>\x00-\x1F]/.test(pilotName)) {
     return response(400, { error: "Nome pilota non valido" }, origin);
+  }
   if (!Number.isInteger(score) || (score as number) < 0 || (score as number) > 10_000_000)
     return response(400, { error: "Punteggio non valido" }, origin);
   if (!Number.isInteger(wave) || (wave as number) < 1 || (wave as number) > 999)
