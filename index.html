@@ -1097,13 +1097,12 @@
         if (!isSupabaseConfigured()) return false;
         const cleanName = (pilotName || 'Pilota').trim().slice(0, 16) || 'Pilota';
         try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-leaderboard-score`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-              Prefer: 'return=minimal'
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
             },
             body: JSON.stringify({
               pilot_name: cleanName,
