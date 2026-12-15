@@ -13517,6 +13517,13 @@
             ctx: null,
             engineOsc: null,
             engineGain: null,
+            engineHarmonic: null,
+            harmonicGain: null,
+            turboOsc: null,
+            turboGain: null,
+            skidOsc: null,
+            skidGain: null,
+            nitroWasOn: false,
             init() {
                 if (this.ctx) {
                     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -13526,24 +13533,59 @@
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return;
                     this.ctx = new AudioCtx();
-                    this.engineOsc = this.ctx.createOscillator();
-                    this.engineGain = this.ctx.createGain();
-                    this.engineOsc.type = 'sawtooth';
-                    this.engineOsc.frequency.value = 55;
-                    this.engineGain.gain.value = 0.0;
-                    this.engineOsc.connect(this.engineGain);
-                    this.engineGain.connect(this.ctx.destination);
-                    this.engineOsc.start();
+                    const makeVoice = (type, frequency, volume) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.value = frequency;
+                        gain.gain.value = 0;
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start();
+                        return { osc, gain };
+                    };
+                    const engine = makeVoice('sawtooth', 55, 0);
+                    this.engineOsc = engine.osc;
+                    this.engineGain = engine.gain;
+                    const harmonic = makeVoice('triangle', 110, 0);
+                    this.engineHarmonic = harmonic.osc;
+                    this.harmonicGain = harmonic.gain;
+                    const turbo = makeVoice('square', 420, 0);
+                    this.turboOsc = turbo.osc;
+                    this.turboGain = turbo.gain;
+                    const skid = makeVoice('sawtooth', 920, 0);
+                    this.skidOsc = skid.osc;
+                    this.skidGain = skid.gain;
                 } catch (e) {}
             },
-            updateEngine(currentSpeed, nitroOn, active) {
+            updateEngine(currentSpeed, nitroOn, active, drift = 0) {
                 if (!this.ctx || !this.engineGain || !this.engineOsc) return;
                 try {
-                    const targetGain = active ? (nitroOn ? 0.055 : 0.035) : 0.0;
-                    const targetFreq = 48 + currentSpeed * (nitroOn ? 1.55 : 1.18);
-                    this.engineGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.08);
-                    this.engineOsc.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.06);
+                    const now = this.ctx.currentTime;
+                    const targetGain = active ? (nitroOn ? 0.043 : 0.027) : 0.0;
+                    const targetFreq = 48 + currentSpeed * (nitroOn ? 1.48 : 1.12);
+                    this.engineGain.gain.setTargetAtTime(targetGain, now, 0.08);
+                    this.engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.06);
+                    if (this.harmonicGain && this.engineHarmonic) {
+                        this.harmonicGain.gain.setTargetAtTime(active ? 0.012 : 0, now, 0.1);
+                        this.engineHarmonic.frequency.setTargetAtTime(targetFreq * 2.01, now, 0.07);
+                    }
+                    if (this.turboGain && this.turboOsc) {
+                        this.turboGain.gain.setTargetAtTime(active && nitroOn ? 0.012 : 0, now, 0.045);
+                        this.turboOsc.frequency.setTargetAtTime(360 + currentSpeed * 4.2, now, 0.05);
+                    }
+                    if (this.skidGain && this.skidOsc) {
+                        this.skidGain.gain.setTargetAtTime(active ? Math.min(0.026, Math.max(0, drift) * 0.026) : 0, now, 0.09);
+                        this.skidOsc.frequency.setTargetAtTime(680 + Math.max(0, drift) * 520, now, 0.08);
+                    }
+                    if (nitroOn && !this.nitroWasOn) this.playNitro();
+                    this.nitroWasOn = !!nitroOn;
                 } catch (e) {}
+            },
+            playNitro() {
+                if (!this.ctx) return;
+                this.beep(260, 0.12, 'sawtooth', 0.045);
+                setTimeout(() => this.beep(620, 0.18, 'triangle', 0.055), 45);
             },
             beep(freq, dur = 0.12, type = 'sine', vol = 0.08) {
                 if (!this.ctx) return;
@@ -15646,7 +15688,7 @@
 
             positionPlayerAndCamera(delta, false);
             updateHUD(slope);
-            soundFX.updateEngine(speed, isNitroActive, true);
+            soundFX.updateEngine(speed, isNitroActive, true, driftAmount);
         }
 
         // =========================================================================
