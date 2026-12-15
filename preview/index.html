@@ -16198,7 +16198,9 @@
 
       const saves = getUserSavesMap();
       const existing = saves[activeGame.id];
-      if (existing) {
+      const isMario = activeGame.id === 'game-super-mario-bros';
+      const canResume = Boolean(existing && (!isMario || existing.marioState));
+      if (canResume) {
         loadBtn.classList.remove('hidden');
         loadBtn.classList.add('flex');
         loadBtn.innerHTML = `<span>Riprendi (${existing.score || 0} pt)</span>`;
@@ -16249,9 +16251,11 @@
       renderAuthUI();
       renderGrid();
       showToast(
-        isCustomHtml
-          ? `Segnalibro partita salvato per "${activeGame.title}"!`
-          : `Partita salvata (${Math.round(simState.score)} pt) per "${activeGame.title}"!`
+        isSuperMario
+          ? `Partita di Super Mario salvata (${Math.round(marioState.gameState.score || 0)} pt)!`
+          : isCustomHtml
+            ? `Segnalibro partita salvato per "${activeGame.title}"!`
+            : `Partita salvata (${Math.round(simState.score)} pt) per "${activeGame.title}"!`
       );
     }
 
@@ -16261,7 +16265,11 @@
       const saved = saves[game.id];
       if (!saved) return false;
 
-      if (game.id === 'game-super-mario-bros' && saved.marioState) {
+      if (game.id === 'game-super-mario-bros') {
+        if (!saved.marioState) {
+          if (!silent) showToast('Questo è un vecchio segnalibro senza posizione salvata. Avvia Super Mario e premi Salva Partita per creare un nuovo salvataggio.', true);
+          return false;
+        }
         try {
           const frameWindow = document.getElementById('playCustomFrame')?.contentWindow;
           if (!frameWindow?.GameFreeMarioSave?.load?.(saved.marioState)) {
