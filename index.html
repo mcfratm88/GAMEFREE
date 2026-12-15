@@ -395,16 +395,9 @@
           <div class="space-y-2.5 p-3.5 text-xs text-slate-300">
             <p id="previewEmailGreeting" class="font-semibold text-white"></p>
             <p class="leading-relaxed text-slate-300">
-              Grazie per esserti registrato su <strong>GameFree</strong>. Per attivare il tuo account, inserisci questo codice di conferma oppure clicca il pulsante qui sotto:
+              Grazie per esserti registrato su <strong>GameFree</strong>. Questa è un'anteprima dimostrativa: inserisci il codice mostrato qui sotto per provare il flusso locale. Non equivale a una verifica email sicura.
             </p>
             <div id="previewEmailCodeBox" class="rounded-xl border border-teal-400/30 bg-slate-900 py-2 text-center font-mono text-lg font-black tracking-[0.35em] text-teal-300"></div>
-            <button
-              id="directEmailConfirmLinkBtn"
-              type="button"
-              class="w-full rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 py-2 text-xs font-extrabold text-slate-950 shadow transition hover:brightness-110"
-            >
-              ✓ Conferma e Attiva Account
-            </button>
           </div>
         </div>
 
@@ -480,7 +473,7 @@
 
       <div class="relative flex flex-1 bg-slate-950 p-2 sm:p-3">
         <canvas id="playStageCanvas" class="h-full w-full rounded-2xl border border-slate-800/90 shadow-inner"></canvas>
-        <iframe id="playCustomFrame" title="Gioco caricato" sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
+        <iframe id="playCustomFrame" title="Gioco caricato" sandbox="allow-scripts" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
         <div id="playGameOverBox" class="absolute inset-6 hidden flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/85 p-6 text-center backdrop-blur-md">
           <span class="rounded-full bg-rose-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-300 ring-1 ring-rose-500/30">Game Over</span>
           <p class="mt-2 text-2xl font-black text-white">Partita Terminata</p>
@@ -15808,17 +15801,6 @@
     const SAVED_MATCHES_STORAGE_KEY = 'gamefree_saved_matches_v1';
     const RATINGS_STORAGE_KEY = 'gamefree_game_ratings_v1';
 
-    const DEFAULT_USERS = [
-      {
-        name: 'Alex',
-        username: 'alex',
-        email: 'alex@gamefree.it',
-        password: '123',
-        role: 'player',
-        verified: true
-      }
-    ];
-
     // Stato simulazione giocabile all'interno del modale
     const simState = {
       playerX: 0.5,
@@ -15944,15 +15926,15 @@
     function loadRegisteredUsers() {
       try {
         const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        if (!raw) return [...DEFAULT_USERS];
+        if (!raw) return [];
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULT_USERS];
+        if (!Array.isArray(parsed)) return [];
         return parsed.map((u) => ({
           ...u,
           role: 'player'
         }));
       } catch (err) {
-        return [...DEFAULT_USERS];
+        return [];
       }
     }
 
@@ -18171,11 +18153,6 @@
       if (box) box.classList.toggle('hidden');
     });
 
-    document.getElementById('directEmailConfirmLinkBtn').addEventListener('click', () => {
-      document.getElementById('authFeedback').classList.add('hidden');
-      finalizeAccountVerification();
-    });
-
     document.getElementById('backToAuthFormBtn').addEventListener('click', () => {
       openAuthModal('signup');
     });
@@ -18317,8 +18294,6 @@
     const searchInputEl = getSearchInputEl();
     if (searchInputEl) {
       searchInputEl.addEventListener('input', (e) => applySearchValue(e.target.value));
-      searchInputEl.addEventListener('keyup', (e) => applySearchValue(e.target.value));
-      searchInputEl.addEventListener('change', (e) => applySearchValue(e.target.value));
       searchInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
