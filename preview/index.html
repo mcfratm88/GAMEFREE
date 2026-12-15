@@ -9288,12 +9288,13 @@
           h: 32,
           vx: -(24 + w * 2),
           vy: 0,
-          hp: 5 + Math.floor(w / 2),
+          hp: 6 + w,
+          bossWorld: w,
           alive: true,
           active: false,
           homeX: 191 * TILE,
-          jumpTimer: 1.6,
-          fireTimer: Math.max(0.95, 1.8 - w * 0.1)
+          jumpTimer: Math.max(0.9, 1.7 - w * 0.07),
+          fireTimer: Math.max(0.72, 1.65 - w * 0.11)
         });
         return;
       }
@@ -9366,6 +9367,15 @@
           idx++;
         }
 
+        // Nuova minaccia: Spinies corazzati presidiano i ponti dei mondi avanzati.
+        if (w >= 2) {
+          [48, 96, 146].forEach((col, idx) => {
+            if (w + idx >= 4) enemies.push({
+              type: 'spiny', x: col * TILE, y: 18 * TILE - 14, w: 16, h: 14,
+              vx: idx % 2 ? 34 : -34, vy: 0, alive: true, active: false
+            });
+          });
+        }
         if (w >= 5) {
           setCannon(177, 2);
           setCannon(183, 3);
@@ -10821,16 +10831,13 @@
           }
           en.fireTimer -= dt;
           if (en.fireTimer <= 0) {
-            en.fireTimer = 2.1;
+            en.fireTimer = Math.max(0.72, 1.65 - (en.bossWorld || 1) * 0.11);
             sfx.fireball();
-            bowserFires.push({
-              x: en.x - 16,
-              y: en.y + (Math.random() < 0.5 ? 6 : 18),
-              w: 18,
-              h: 8,
-              vx: -125,
-              life: 3.5
-            });
+            const fireY = en.y + (Math.random() < 0.5 ? 6 : 18);
+            bowserFires.push({ x: en.x - 16, y: fireY, w: 18, h: 8, vx: -125 - (en.bossWorld || 1) * 5, life: 3.5 });
+            if ((en.bossWorld || 1) >= 4) {
+              bowserFires.push({ x: en.x - 10, y: fireY + 13, w: 16, h: 7, vx: -145 - en.bossWorld * 4, life: 3.2 });
+            }
           }
         } else {
           en.vy = Math.min(340, en.vy + 740 * dt);
@@ -11467,8 +11474,10 @@
           ctx.fillRect(x + (animTick === 0 ? 3 : 5), y + 19, 4, 5);
           ctx.fillRect(x + (animTick === 0 ? 9 : 7), y + 19, 4, 5);
         } else if (en.type === 'bowser') {
-          // Boss Finale Bowser
-          ctx.fillStyle = NES.PIPE_MID;
+          // Boss finale con livrea diversa per ogni mondo.
+          const bossPalettes = ['#238636','#b45309','#7e22ce','#be123c','#0e7490','#4d7c0f','#1d4ed8','#991b1b'];
+          const bossColor = bossPalettes[Math.max(0, Math.min(7, (en.bossWorld || gameState.worldNum) - 1))];
+          ctx.fillStyle = bossColor;
           ctx.fillRect(x + 2, y + 2, 12, 10); // testa
           ctx.fillRect(x + 8, y + 8, 18, 18); // guscio
           // Corna e cresta
@@ -11481,9 +11490,17 @@
           ctx.fillRect(x, y + 6, 7, 6);
           ctx.fillRect(x + 4, y + 12, 8, 14);
           // Zampe e artigli
-          ctx.fillStyle = NES.PIPE_MID;
+          ctx.fillStyle = bossColor;
           ctx.fillRect(x + (animTick === 0 ? 4 : 7), y + 26, 7, 6);
           ctx.fillRect(x + (animTick === 0 ? 15 : 12), y + 26, 7, 6);
+          // Barra vita del boss visibile durante lo scontro.
+          ctx.fillStyle = '#1b1b1b';
+          ctx.fillRect(x - 2, y - 10, 32, 4);
+          ctx.fillStyle = '#e11d48';
+          ctx.fillRect(x - 2, y - 10, 32 * Math.max(0, en.hp) / (6 + (en.bossWorld || 1)), 4);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x - 2, y - 10, 32, 4);
         }
       }
     }
