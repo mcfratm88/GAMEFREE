@@ -11942,6 +11942,19 @@
         display: none;
       }
     }
+html,body{background:radial-gradient(ellipse at 50% 12%,rgba(16,185,129,.20),transparent 42%),#050b0a;color:#eafff3;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.hud{background:linear-gradient(145deg,rgba(10,28,24,.96),rgba(7,18,18,.94));border:1px solid rgba(52,211,153,.58);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 28px rgba(16,185,129,.10);backdrop-filter:blur(14px);padding:12px 16px}
+.hud-stats{gap:9px 18px}.hud-stats>div{color:#a7cfc0}.hud span.value{color:#6ee7b7;text-shadow:0 0 12px rgba(52,211,153,.5);font-variant-numeric:tabular-nums}
+.btn-hud,.btn-primary{background:linear-gradient(135deg,#a7f3d0,#34d399 58%,#10b981);border:1px solid rgba(209,250,229,.8);color:#03251b;box-shadow:0 6px 22px rgba(16,185,129,.24);border-radius:10px}
+.btn-hud-sec,.btn-secondary{background:rgba(15,35,32,.94);color:#c7f9e7;border:1px solid rgba(110,231,183,.30);border-radius:10px}
+.fruit-legend{background:rgba(8,24,21,.82);border:1px solid rgba(52,211,153,.22);border-radius:12px;color:#b7d9cc;backdrop-filter:blur(10px)}
+.stage-wrap{background:#06120f;border:1px solid rgba(110,231,183,.78);border-radius:18px;box-shadow:0 0 0 5px rgba(16,185,129,.06),0 18px 58px rgba(0,0,0,.48),0 0 42px rgba(16,185,129,.16)}
+.stage-wrap:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 36px rgba(16,185,129,.10);z-index:2}
+.overlay{background:rgba(3,12,11,.84);backdrop-filter:blur(12px)}.overlay h1{color:#6ee7b7;text-shadow:0 0 24px rgba(52,211,153,.42)}
+.badge-retro{background:rgba(16,185,129,.14);border-color:rgba(110,231,183,.48);color:#a7f3d0}
+.level-banner{background:rgba(3,20,16,.94);border-color:#6ee7b7;color:#d1fae5;box-shadow:0 0 24px rgba(16,185,129,.22)}
+.touch-btn{background:linear-gradient(145deg,#12332b,#0b211d);border:1px solid rgba(110,231,183,.6);color:#a7f3d0;box-shadow:0 5px 16px rgba(0,0,0,.25);border-radius:13px}.hint{color:#8bd9ba}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
@@ -12184,6 +12197,11 @@
     let bannerTimer = null;
     let touchStartX = 0;
     let touchStartY = 0;
+    let arcadeParticles = [];
+    let floatingScores = [];
+    let lastVisualFrame = 0;
+    function spawnArcadeBurst(x,y,color,count=18){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,f=1.4+Math.random()*4.2;arcadeParticles.push({x,y,vx:Math.cos(a)*f,vy:Math.sin(a)*f,life:.42+Math.random()*.42,maxLife:.84,size:.045+Math.random()*.075,color});}if(arcadeParticles.length>180)arcadeParticles.splice(0,arcadeParticles.length-180);}
+    function updateArcadeEffects(dt){arcadeParticles=arcadeParticles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.08,dt);p.vy*=Math.pow(.08,dt);return p.life>0;});floatingScores=floatingScores.filter(t=>{t.life-=dt;t.y-=dt*.72;return t.life>0;});}
 
     bestVal.textContent = String(bestScore);
 
@@ -12372,6 +12390,9 @@
         score += earned;
         scoreVal.textContent = String(score);
         playRetroTone(440 + earned * 6, 0.07, 'triangle', 0.05);
+        const fruitColors={apple:'#fb7185',banana:'#fde047',berry:'#c084fc',orange:'#fb923c',strawberry:'#f43f5e'};
+        spawnArcadeBurst(newHead.x+.5,newHead.y+.5,fruitColors[food.type&&food.type.id]||'#6ee7b7',22);
+        floatingScores.push({x:newHead.x+.5,y:newHead.y+.35,text:'+'+earned,life:.9});
 
         let isNewBest = false;
         if (score > bestScore) {
@@ -12393,6 +12414,7 @@
 
     function triggerGameOver(reasonMsg) {
       gameState = 'gameover';
+      if(snake.length)spawnArcadeBurst(snake[0].x+.5,snake[0].y+.5,'#fb7185',30);
       playRetroTone(170, 0.22, 'sawtooth', 0.06);
       const arena = getArenaForLevel(level);
       deathReasonText.textContent = reasonMsg || 'Partita terminata!';
@@ -12452,9 +12474,12 @@
       }
     }
 
-    function drawFruit(foodCx, foodCy, cell, fruitId) {
-      const r = cell * 0.36;
+    function drawFruit(foodCx,foodCy,cell,fruitId,nowMs=0){
+      const pulse=1+Math.sin(nowMs*.006)*.075;
+      const r=cell*.36*pulse;
       ctx.save();
+      ctx.shadowColor=fruitId==='banana'?'#fde047':fruitId==='berry'?'#c084fc':fruitId==='orange'?'#fb923c':'#fb7185';
+      ctx.shadowBlur=cell*(.28+(Math.sin(nowMs*.006)+1)*.12);
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
       ctx.beginPath();
@@ -12545,7 +12570,9 @@
       if (!size) return;
 
       const cell = size / GRID_SIZE;
-      ctx.clearRect(0, 0, size, size);
+      ctx.clearRect(0,0,size,size);
+      const bg=ctx.createLinearGradient(0,0,size,size);bg.addColorStop(0,'#071b16');bg.addColorStop(.55,'#06130f');bg.addColorStop(1,'#091b17');ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);
+      const glow=ctx.createRadialGradient(size*.5,size*.48,size*.05,size*.5,size*.48,size*.72);glow.addColorStop(0,'rgba(16,185,129,.075)');glow.addColorStop(1,'rgba(16,185,129,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
 
       const tintHue = ((level - 1) * 24) % 360;
       const gridAlpha = Math.min(0.17, 0.08 + (level - 1) * 0.012);
@@ -12572,7 +12599,7 @@
       const foodCy = (food.y + 0.5) * cell;
       const fruitId = food.type ? food.type.id : 'apple';
       const fruitPts = food.type ? food.type.points : 10;
-      drawFruit(foodCx, foodCy, cell, fruitId);
+      drawFruit(foodCx,foodCy,cell,fruitId,nowMs);
 
       ctx.save();
       ctx.font = `700 ${Math.max(9, Math.round(cell * 0.33))}px 'Courier New', monospace`;
@@ -12706,6 +12733,7 @@
     }
 
     function loop(now) {
+      const dt=lastVisualFrame?Math.min(.04,(now-lastVisualFrame)/1000):0;lastVisualFrame=now;updateArcadeEffects(dt);
       if (gameState === 'playing' && now >= levelTransitionUntil) {
         const stepMs = getStepIntervalForLevel(level);
         if (now - lastStepTime >= stepMs) {
@@ -12714,6 +12742,9 @@
         }
       }
       drawScene(now);
+      const px=canvas.width/GRID_SIZE;
+      for(const p of arcadeParticles){const alpha=Math.max(0,p.life/p.maxLife);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=px*.42;ctx.beginPath();ctx.arc(p.x*px,p.y*px,Math.max(1.2,p.size*px*(.5+alpha)),0,Math.PI*2);ctx.fill();ctx.restore();}
+      for(const t of floatingScores){ctx.save();ctx.globalAlpha=Math.min(1,t.life*1.8);ctx.font='900 '+Math.max(11,px*.55)+'px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=Math.max(2,px*.07);ctx.strokeStyle='rgba(3,12,9,.82)';ctx.strokeText(t.text,t.x*px,t.y*px);ctx.fillStyle='#d1fae5';ctx.shadowColor='#34d399';ctx.shadowBlur=px*.45;ctx.fillText(t.text,t.x*px,t.y*px);ctx.restore();}
       requestAnimationFrame(loop);
     }
 
