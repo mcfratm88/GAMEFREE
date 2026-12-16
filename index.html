@@ -746,7 +746,14 @@
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Esplora</span>
           <span class="h-1.5 w-1.5 rounded-full bg-teal-400/70"></span>
         </div>
-        <nav id="sidebarCategories" class="flex flex-wrap gap-1.5 lg:flex-col"></nav>
+        <nav id="sidebarCategories" aria-label="Categorie giochi" class="flex flex-wrap gap-1.5 lg:flex-col">
+          <button type="button" data-home-category="Tutti" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>▦　Tutti</span></button>
+          <button type="button" data-home-category="Corse" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🏎️　Corse</span></button>
+          <button type="button" data-home-category="Sparatutto" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🎯　Sparatutto</span></button>
+          <button type="button" data-home-category="Arcade" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🕹️　Arcade</span></button>
+          <button type="button" data-home-category="Puzzle" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🧩　Puzzle</span></button>
+          <button type="button" data-home-category="Dal Web" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🌐　Dal Web</span></button>
+        </nav>
       </div>
 
       <!-- Card stato Utente / Login -->
