@@ -560,7 +560,90 @@
       #sidebarAuthCard .mt-3.rounded-xl.border.border-cyan-400\/20 { padding: 11px !important; }
     }
 
-  </style>
+  
+    /* Game player: cornice immersiva e controlli coordinati */
+    #playModal {
+      padding: clamp(10px, 2.4vw, 30px) !important;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(34, 211, 238, .13), transparent 48%),
+        rgba(2, 6, 18, .94) !important;
+      backdrop-filter: blur(14px);
+    }
+    #playModalContainer:not(.table-game-mode) {
+      width: min(100%, 1440px) !important;
+      height: min(94dvh, 920px) !important;
+      border: 1px solid rgba(103, 232, 249, .22);
+      border-radius: 22px;
+      background: linear-gradient(155deg, #101b31 0%, #080e1d 62%, #10112a 100%);
+      box-shadow: 0 30px 100px rgba(0,0,0,.68), 0 0 0 1px rgba(129,140,248,.08), 0 0 55px rgba(34,211,238,.10);
+    }
+    #playModalContainer:not(.table-game-mode) > div:first-child {
+      min-height: 66px;
+      padding: 12px clamp(14px, 2.2vw, 28px);
+      border-color: rgba(148,163,184,.14);
+      background: linear-gradient(90deg, rgba(10,20,39,.98), rgba(17,24,48,.94));
+    }
+    #playModalTitle { letter-spacing: -.025em; }
+    #playModalBadge {
+      border-radius: 999px;
+      letter-spacing: .09em;
+      padding: 4px 10px;
+      box-shadow: 0 0 18px rgba(45,212,191,.10);
+    }
+    #closePlayModalBtn {
+      border-color: rgba(148,163,184,.2);
+      background: rgba(30,41,59,.65);
+      transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease;
+    }
+    #closePlayModalBtn:hover { transform: rotate(90deg); border-color: rgba(248,113,113,.5); color: #fecaca; background: rgba(127,29,29,.28); }
+    #playModalContainer:not(.table-game-mode) > div:nth-child(2) {
+      min-height: 0;
+      padding: clamp(8px, 1.5vw, 18px);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(30,64,175,.12), transparent 60%),
+        #070b16;
+    }
+    #playCustomFrame, #playStageCanvas {
+      border: 1px solid rgba(100,116,139,.24) !important;
+      border-radius: 15px !important;
+      box-shadow: 0 12px 38px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.035);
+      background: #050711;
+    }
+    #playModalContainer:not(.table-game-mode) > div:last-child {
+      padding: 12px clamp(14px, 2.2vw, 28px);
+      border-color: rgba(148,163,184,.14);
+      background: linear-gradient(90deg, rgba(10,17,34,.98), rgba(15,20,43,.98));
+    }
+    #playModalContainer:not(.table-game-mode) > div:last-child button {
+      border-radius: 11px;
+      transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+    }
+    #playModalContainer:not(.table-game-mode) > div:last-child button:hover { transform: translateY(-1px); filter: brightness(1.12); }
+    #playGameOverBox {
+      border-color: rgba(103,232,249,.25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(8,145,178,.18), transparent 60%), rgba(3,7,18,.92);
+      box-shadow: 0 20px 70px rgba(0,0,0,.55);
+    }
+    @media (max-width: 640px) {
+      #playModal { padding: 0 !important; }
+      #playModalContainer:not(.table-game-mode) {
+        width: 100% !important;
+        height: 100dvh !important;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+      }
+      #playModalContainer:not(.table-game-mode) > div:first-child { min-height: 58px; padding: 9px 11px; gap: 8px; }
+      #playModalContainer:not(.table-game-mode) > div:nth-child(2) { padding: 6px; }
+      #playModalContainer:not(.table-game-mode) > div:last-child { padding: 10px 12px; }
+      #playModalContainer:not(.table-game-mode) > div:first-child > div:last-child { gap: 6px; }
+      #saveProgressBtn, #loadProgressBtn { padding: 8px 9px; font-size: 10px; }
+      #playCustomFrame, #playStageCanvas { border-radius: 10px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #closePlayModalBtn, #playModalContainer button { transition: none !important; }
+    }
+</style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
