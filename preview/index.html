@@ -119,6 +119,90 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #334155;
     }
+
+    /* GAMEFREE NEON FUTURE — restyling della home e delle schede */
+    :root {
+      color-scheme: dark;
+      --gf-cyan: #22d3ee;
+      --gf-blue: #3b82f6;
+      --gf-violet: #a78bfa;
+      --gf-pink: #e879f9;
+    }
+    body {
+      background-color: #050713;
+      background-image:
+        radial-gradient(ellipse at 8% 2%, rgba(34,211,238,.16), transparent 34%),
+        radial-gradient(ellipse at 92% 8%, rgba(139,92,246,.18), transparent 38%),
+        radial-gradient(ellipse at 50% 48%, rgba(30,64,175,.08), transparent 58%),
+        linear-gradient(rgba(125,155,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125,155,255,.035) 1px, transparent 1px);
+      background-size: auto, auto, auto, 32px 32px, 32px 32px;
+    }
+    header.sticky {
+      background: rgba(5, 8, 24, .86) !important;
+      border-bottom-color: rgba(34,211,238,.22) !important;
+      box-shadow: 0 10px 40px rgba(2,6,23,.55), 0 1px 0 rgba(34,211,238,.08);
+    }
+    #homeLogoBtn > div:first-child {
+      background: linear-gradient(135deg,#67e8f9 0%,#3b82f6 48%,#a78bfa 100%) !important;
+      box-shadow: 0 0 18px rgba(34,211,238,.38), 0 0 38px rgba(139,92,246,.2) !important;
+      border-radius: 14px !important;
+    }
+    #homeHero {
+      isolation: isolate;
+      border: 1px solid rgba(103,232,249,.42) !important;
+      background:
+        radial-gradient(ellipse at 82% 18%,rgba(34,211,238,.2),transparent 36%),
+        radial-gradient(ellipse at 72% 88%,rgba(168,85,247,.22),transparent 42%),
+        linear-gradient(125deg,#101d3c 0%,#11112d 52%,#090d20 100%) !important;
+      box-shadow: 0 24px 80px rgba(3,7,18,.62), 0 0 36px rgba(34,211,238,.10), inset 0 1px 0 rgba(255,255,255,.12) !important;
+    }
+    #homeHero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .22;
+      background-image: linear-gradient(rgba(125,211,252,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.18) 1px,transparent 1px);
+      background-size:  32px, 32px 32px;
+      mask-image: linear-gradient(110deg,black,transparent 82%);
+    }
+    #homeHero h1, #homeHero h2 {
+      text-shadow: 0 0 28px rgba(34,211,238,.16);
+    }
+    .glass-panel {
+      background: linear-gradient(155deg,rgba(17,27,55,.94),rgba(7,12,30,.96)) !important;
+      border-color: rgba(129,140,248,.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 42px rgba(2,6,23,.48), 0 0 24px rgba(59,130,246,.055) !important;
+      backdrop-filter: blur(16px);
+    }
+    .game-card {
+      overflow: hidden;
+      border-color: rgba(125,211,252,.18) !important;
+      background: linear-gradient(155deg,rgba(18,27,54,.96),rgba(8,12,29,.98)) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 30px rgba(2,6,23,.5) !important;
+      transition: transform .28s cubic-bezier(.22,1,.36,1), border-color .28s ease, box-shadow .28s ease !important;
+    }
+    .game-card:hover {
+      transform: translateY(-7px) scale(1.012);
+      border-color: rgba(103,232,249,.72) !important;
+      box-shadow: 0 18px 42px rgba(2,6,23,.62), 0 0 28px rgba(34,211,238,.16), 0 0 54px rgba(139,92,246,.10) !important;
+    }
+    .game-card .poster-canvas { filter: saturate(1.12) contrast(1.04); }
+    button:not(:disabled) {
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    button:not(:disabled):hover { filter: brightness(1.12); }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid #67e8f9;
+      outline-offset: 3px;
+    }
+    ::selection { background: rgba(34,211,238,.35); color: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
   </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
