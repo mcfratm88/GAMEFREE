@@ -1996,13 +1996,140 @@ const Chess = function (fen) {
 
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(ellipse at top,#1e3d4c,#08131c 68%);color:#f4f7ff;font:15px system-ui;min-height:100vh}.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{color:#77e3e3;font-weight:950;letter-spacing:3px;text-decoration:none}.muted{color:#a8b8c8}.panel{padding:18px;border:1px solid #ffffff25;background:#111f2b;border-radius:18px;box-shadow:0 20px 50px #0006}h1{margin:0;color:#8de9e6}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.board{width:min(92vw,600px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));margin:18px auto;border:10px solid #51351f;border-radius:5px;overflow:hidden;background:#51351f;box-shadow:0 14px 34px #0009, inset 0 0 0 2px #c79a61}.sq{min-width:0;min-height:0;display:grid;place-items:center;position:relative;cursor:pointer;font-family:'DejaVu Sans','Segoe UI Symbol','Noto Sans Symbols 2',serif;line-height:1;user-select:none}.light{background:#f0d9b5}.dark{background:#b58863}.piece{position:relative;z-index:1;font-size:clamp(29px,8.2vw,66px);font-weight:400;line-height:1;transform:translateY(-2%);filter:drop-shadow(0 2px 1px #0007)}.white{color:#fffdf5;text-shadow:-1px -1px 0 #42372d,1px -1px 0 #42372d,-1px 1px 0 #42372d,1px 1px 0 #42372d,0 3px 3px #0008}.black{color:#24201d;text-shadow:0 1px 0 #fff8,0 3px 3px #0007}.sq.sel:after{content:"";position:absolute;inset:3px;border:4px solid #f4d45c;z-index:2}.sq.target:before{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#276f4caa;z-index:2}.sq.capture:before{width:78%;height:78%;background:transparent;border:5px solid #9a332f;z-index:2}.status{color:#8de9e6;min-height:25px;margin:12px 0}.btn{background:#8de9e6;color:#081b20;border:0;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}.foot{text-align:center;color:#8ea3b3;font-size:12px;margin-top:14px}
-</style></head><body><div class="wrap"><header class="top"><a class="brand" href="online-preview.html">GAMEFREE</a><span class="muted">SCACCHI · ONLINE 1 VS 1</span></header><section class="panel"><div class="bar"><div><h1>Scacchi</h1><div class="muted" id="room">Collegamento…</div></div><div class="muted" id="turn"> </div></div><div class="status" id="status">Attendo l'avversario…</div><div class="board" id="board"></div><div class="bar"><span class="muted" id="you"></span><button class="btn" onclick="location.href='online-preview.html'">Torna alla sala</button></div><p class="foot">Regole complete: arrocco, en passant, promozione, scacco e scacco matto.</p></section></div>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(ellipse at top,#1e3d4c,#08131c 68%);color:#f4f7ff;font:15px system-ui;min-height:100vh}.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{color:#77e3e3;font-weight:950;letter-spacing:3px;text-decoration:none}.muted{color:#a8b8c8}.panel{padding:18px;border:1px solid #ffffff25;background:#111f2b;border-radius:18px;box-shadow:0 20px 50px #0006}h1{margin:0;color:#8de9e6}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.board-frame{background:linear-gradient(145deg,#3f2b1d,#24170f);border:4px solid #63452e;box-shadow:0 24px 54px rgba(0,0,0,.8),inset 0 2px 4px rgba(255,255,255,.14);padding:10px;border-radius:18px;width:max-content;max-width:100%;margin:18px auto}.board{width:min(88vw,500px);height:min(88vw,500px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));margin:0;border:2px solid #1c110a;border-radius:8px;overflow:hidden;background:#51351f;box-shadow:none}.sq{min-width:0;min-height:0;display:grid;place-items:center;position:relative;cursor:pointer;font-family:'DejaVu Sans','Segoe UI Symbol','Noto Sans Symbols 2',serif;line-height:1;user-select:none}.light{background:#f0d9b5}.dark{background:#b58863}.piece{position:relative;z-index:1;width:86%;height:86%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 4px rgba(0,0,0,.55));transition:transform .18s ease,filter .18s ease}.piece svg{width:100%;height:100%;display:block}.sq.sel:after{content:"";position:absolute;inset:3px;border:4px solid #f4d45c;z-index:2}.sq.target:before{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#276f4caa;z-index:2}.sq.capture:before{width:78%;height:78%;background:transparent;border:5px solid #9a332f;z-index:2}.status{color:#8de9e6;min-height:25px;margin:12px 0}.btn{background:#8de9e6;color:#081b20;border:0;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}.foot{text-align:center;color:#8ea3b3;font-size:12px;margin-top:14px}
+</style></head><body><div class="wrap"><header class="top"><a class="brand" href="online-preview.html">GAMEFREE</a><span class="muted">SCACCHI · ONLINE 1 VS 1</span></header><section class="panel"><div class="bar"><div><h1>Scacchi</h1><div class="muted" id="room">Collegamento…</div></div><div class="muted" id="turn"> </div></div><div class="status" id="status">Attendo l'avversario…</div><div class="board-frame"><div class="board board-grid" id="board"></div></div><div class="bar"><span class="muted" id="you"></span><button class="btn" onclick="location.href='online-preview.html'">Torna alla sala</button></div><p class="foot">Regole complete: arrocco, en passant, promozione, scacco e scacco matto.</p></section></div>
 <script>
 (()=>{'use strict';function boot(){const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),room=q.get('room'),role=q.get('role'),name=q.get('name')||'Ospite';if(!room||!['host','guest'].includes(role)){$('status').textContent='Link partita non valido.';return}
 const sb=supabase.createClient('https://tvtcspwjtoeqlitbphdr.supabase.co','sb_publishable_1UXN1tvp_Adt7GFAA0Eiag_hxe5zwVD',{auth:{persistSession:false}}),ch=sb.channel('gamefree:chess:'+room,{config:{broadcast:{self:false}}});let game=new Chess(),selected=null,myColor=role==='host'?'w':'b',ready=false;
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-function render(){const root=$('board');root.replaceChildren();let squares=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)squares.push(String.fromCharCode(97+c)+(8-r));if(myColor==='b')squares.reverse();for(let i=0;i<64;i++){let sq=squares[i],p=game.get(sq),el=document.createElement('div');el.className='sq '+(((8-Number(sq[1]))+sq.charCodeAt(0)-97)%2?'dark':'light')+(selected===sq?' sel':'');if(selected){let moves=game.moves({square:selected,verbose:true}),m=moves.find(x=>x.to===sq);if(m)el.className+=' '+(p?'capture':'target')}if(p){let key=p.color+p.type,piece=document.createElement('span');piece.className='piece '+(p.color==='w'?'white':'black');piece.textContent=glyph[key];piece.setAttribute('aria-label',({k:'Re',q:'Donna',r:'Torre',b:'Alfiere',n:'Cavallo',p:'Pedone'})[p.type]+' '+(p.color==='w'?'bianco':'nero'));el.append(piece)}el.setAttribute('aria-label',sq+(p?' '+(p.color==='w'?'bianco ':'nero ')+({k:'re',q:'donna',r:'torre',b:'alfiere',n:'cavallo',p:'pedone'})[p.type]:' vuota'));el.onclick=()=>click(sq);root.append(el)}$('turn').textContent=game.game_over()?'Partita terminata':(game.turn()==='w'?'Turno Bianco':'Turno Nero');$('status').textContent=game.in_checkmate()?'Scacco matto! '+(game.turn()==='w'?'Nero':'Bianco')+' vince.':game.in_draw()?'Patta.':game.in_check()?'Scacco!':game.turn()===myColor?'Tocca a te.':'Turno avversario.';$('you').textContent='Giochi con '+(myColor==='w'?'Bianco':'Nero')+' · '+name}
+function getPieceSvg(color, type) {
+      const uid = `med_${color}_${type}`;
+      const isWhite = color === 'w';
+
+      const defs = isWhite
+        ? `
+          <defs>
+            <linearGradient id="body_${uid}" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="35%" stop-color="#f3e7d0" />
+              <stop offset="72%" stop-color="#cbb189" />
+              <stop offset="100%" stop-color="#8b6b43" />
+            </linearGradient>
+            <linearGradient id="metal_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="45%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <linearGradient id="gold_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="50%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#a16207" />
+            </linearGradient>
+            <radialGradient id="spec_${uid}" cx="34%" cy="22%" r="55%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        `
+        : `
+          <defs>
+            <linearGradient id="body_${uid}" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#52525b" />
+              <stop offset="32%" stop-color="#27272a" />
+              <stop offset="72%" stop-color="#141417" />
+              <stop offset="100%" stop-color="#050507" />
+            </linearGradient>
+            <linearGradient id="metal_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#71717a" />
+              <stop offset="50%" stop-color="#27272a" />
+              <stop offset="100%" stop-color="#09090b" />
+            </linearGradient>
+            <linearGradient id="gold_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="50%" stop-color="#ca8a04" />
+              <stop offset="100%" stop-color="#713f12" />
+            </linearGradient>
+            <radialGradient id="spec_${uid}" cx="34%" cy="22%" r="55%">
+              <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#e4e4e7" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        `;
+
+      const stroke = isWhite ? '#4a3219' : '#09090b';
+      const heraldic = isWhite ? '#991b1b' : '#b91c1c';
+      const shine = isWhite ? 'rgba(255,255,255,0.7)' : 'rgba(244,244,245,0.28)';
+
+      const shapes = {
+        p: `
+          <ellipse cx="22.5" cy="39.5" rx="13" ry="2.4" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M11 38.5c0-2.5 2.4-4.2 5.4-4.8l1.6-11.2h9l1.6 11.2c3 .6 5.4 2.3 5.4 4.8H11z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="33" y1="6.5" x2="33" y2="37.5" stroke="url(#gold_${uid})" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M33 4.2l-2 4.3h4l-2-4.3z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="0.9"/>
+          <path d="M33 8.8c-2.6 0-3.8 1.5-3.8 3.2 0 1.7 1.2 3.2 3.8 3.2V8.8z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="0.9"/>
+          <path d="M33 10.6l2.6 1.4-2.6 1.4v-2.8z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="0.8"/>
+          <path d="M17.2 17.5c0-3.6 2.4-6.2 5.3-6.2s5.3 2.6 5.3 6.2v1.6H17.2v-1.6z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M22.5 9.2c1.4 0 2.2 1.1 2.2 2.4h-4.4c0-1.3.8-2.4 2.2-2.4z" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="0.9"/>
+          <path d="M15.4 18.8c2.2 1.2 12 1.2 14.2 0l-1 1.7c-2.8.9-9.4.9-12.2 0l-1-1.7z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.1"/>
+          <path d="M12.5 21.6h12v7.2c0 3.8-6 6.6-6 6.6s-6-2.8-6-6.6v-7.2z" fill="${heraldic}" stroke="url(#gold_${uid})" stroke-width="1.4"/>
+          <path d="M18.5 23.1v10.1" stroke="url(#gold_${uid})" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M18.5 24.5c-1.5 1.4-1.6 3.3 0 4.6 1.6-1.3 1.5-3.2 0-4.6z" fill="url(#gold_${uid})"/>
+          <path d="M18.5 28.4c-2.2-1.8-4.2-1.2-3.8.9.3 1.3 1.8 1.5 3.8.4M18.5 28.4c2.2-1.8 4.2-1.2 3.8.9-.3 1.3-1.8 1.5-3.8.4" fill="none" stroke="url(#gold_${uid})" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="15.5" y1="29.6" x2="21.5" y2="29.6" stroke="url(#gold_${uid})" stroke-width="1.1" stroke-linecap="round"/>
+        `,
+        r: `
+          <ellipse cx="22.5" cy="39.5" rx="14.5" ry="2.5" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M9.5 38.5l2.2-3.2h21.6l2.2 3.2H9.5z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M13 35.3L14.8 17h15.4L32 35.3H13z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.4"/>
+          <path d="M10.5 17V10h4.2v2.8h4.8V10h6v2.8h4.8V10h4.2v7h-24z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M19.5 35.3v-6.2a3 3 0 016 0v6.2h-6z" fill="${stroke}"/>
+          <rect x="21.5" y="19.5" width="2" height="5" rx="1" fill="${stroke}"/>
+          <path d="M15 19.5h4.2v5.5l-2.1-1.3-2.1 1.3v-5.5z" fill="${heraldic}" stroke="url(#gold_${uid})" stroke-width="0.9"/>
+          <line x1="16.2" y1="18" x2="15" y2="33.5" stroke="${shine}" stroke-width="1.4" stroke-linecap="round"/>
+        `,
+        n: `
+          <ellipse cx="22.5" cy="39.5" rx="14.2" ry="2.5" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M24 9.5c5.5.4 9.2 4.8 9.4 11.2-2.2-2.2-4.6-3.2-7.2-3.2" fill="${heraldic}" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M10.5 38.5c.6-2.5 2.5-3.8 5-4.4 1-5.8 4.4-9.5 7.5-12.5-2.6.5-4.8 1.9-6.8 2.5-1.8.6-3.3-.6-3.8-2.2-.5-1.6.4-3.4 1.6-4.7 1.8-2 3.3-4.6 4.4-7.2.4-1 .2-2.6-.3-3.6 1.5-.3 3 .8 3.6 2 1-1.3 2.5-2.1 4-2-.2 1.3-.8 2.5-1.5 3.4 5.8 1.5 10.6 7.4 10.4 17.8-.1 2.4-.5 4.8-1 6.7 1.8.8 3.2 2 3.6 4.2H10.5z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.4"/>
+          <path d="M16.5 13.5l3.2 4.5-3.5 3.2" fill="none" stroke="url(#gold_${uid})" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M21.5 23.5c3.5 1.8 6.5 5.2 7.2 10.2" fill="none" stroke="url(#gold_${uid})" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18.2" cy="14.4" r="1.4" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="0.7"/>
+        `,
+        b: `
+          <ellipse cx="22.5" cy="39.5" rx="13.8" ry="2.4" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M10.5 38.5c.8-2.3 3-3.5 5.6-4.2l1.4-6.8h10l1.4 6.8c2.6.7 4.8 1.9 5.6 4.2h-24z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M16.2 27.5c-3.4-3.2-4.2-8.8-.8-13.6 2-2.8 4.8-4.7 7.1-5.6 2.3.9 5.1 2.8 7.1 5.6 3.4 4.8 2.6 10.4-.8 13.6H16.2z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.4"/>
+          <path d="M22.5 13v7.5M19 16.5h7" stroke="${heraldic}" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M22.5 13.5v6.5M19.5 16.5h6" stroke="url(#gold_${uid})" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="22.5" cy="6" r="2.4" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.1"/>
+          <ellipse cx="22.5" cy="27.6" rx="7" ry="1.5" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+        `,
+        q: `
+          <ellipse cx="22.5" cy="39.5" rx="14.4" ry="2.5" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M10.2 38.5c.8-2.4 3-3.6 5.5-4.3l1.2-6.5h11.2l1.2 6.5c2.5.7 4.7 1.9 5.5 4.3H10.2z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M15.8 27.7L9.2 13.5l6.8 8.2 2.4-11.2 4.1 10.8 4.1-10.8 2.4 11.2 6.8-8.2-6.6 14.2H15.8z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.4"/>
+          <circle cx="8.6" cy="11.8" r="2" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+          <circle cx="18.2" cy="8.8" r="2" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+          <circle cx="26.8" cy="8.8" r="2" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+          <circle cx="36.4" cy="11.8" r="2" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+          <circle cx="22.5" cy="24.2" r="2" fill="${heraldic}" stroke="url(#gold_${uid})" stroke-width="0.9"/>
+          <ellipse cx="22.5" cy="27.8" rx="7.8" ry="1.6" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+        `,
+        k: `
+          <ellipse cx="22.5" cy="39.5" rx="14.6" ry="2.5" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M10 38.5c.8-2.4 3-3.6 5.6-4.3l1.2-6.4h11.4l1.2 6.4c2.6.7 4.8 1.9 5.6 4.3H10z" fill="url(#metal_${uid})" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M16 27.8c-4.5-2.8-5.8-8.2-3.4-12.2 2-3.3 5.8-4.4 9.9-1.6 4.1-2.8 7.9-1.7 9.9 1.6 2.4 4 1.1 9.4-3.4 12.2H16z" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="1.4"/>
+          <path d="M22.5 13.6V4.8M18.8 8.2h7.4" stroke="url(#gold_${uid})" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M22.5 14v13.5" stroke="url(#gold_${uid})" stroke-width="1.5"/>
+          <polygon points="22.5,18.2 25,21 22.5,23.8 20,21" fill="${heraldic}" stroke="url(#gold_${uid})" stroke-width="0.9"/>
+          <ellipse cx="22.5" cy="27.8" rx="7.6" ry="1.6" fill="url(#gold_${uid})" stroke="${stroke}" stroke-width="1"/>
+        `
+      };
+
+      return `<svg viewBox="0 0 45 45" class="h-full w-full" stroke-linejoin="round">${defs}${shapes[type]}<circle cx="22.5" cy="22.5" r="19" fill="url(#spec_${uid})" pointer-events="none"/></svg>`;
+    }
+
+function render(){const root=$('board');root.replaceChildren();let squares=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)squares.push(String.fromCharCode(97+c)+(8-r));if(myColor==='b')squares.reverse();for(let i=0;i<64;i++){let sq=squares[i],p=game.get(sq),el=document.createElement('div');el.className='sq '+(((8-Number(sq[1]))+sq.charCodeAt(0)-97)%2?'dark':'light')+(selected===sq?' sel':'');if(selected){let moves=game.moves({square:selected,verbose:true}),m=moves.find(x=>x.to===sq);if(m)el.className+=' '+(p?'capture':'target')}if(p){let key=p.color+p.type,piece=document.createElement('span');piece.className='piece '+(p.color==='w'?'white':'black');piece.innerHTML=getPieceSvg(p.color,p.type);piece.setAttribute('aria-label',({k:'Re',q:'Donna',r:'Torre',b:'Alfiere',n:'Cavallo',p:'Pedone'})[p.type]+' '+(p.color==='w'?'bianco':'nero'));el.append(piece)}el.setAttribute('aria-label',sq+(p?' '+(p.color==='w'?'bianco ':'nero ')+({k:'re',q:'donna',r:'torre',b:'alfiere',n:'cavallo',p:'pedone'})[p.type]:' vuota'));el.onclick=()=>click(sq);root.append(el)}$('turn').textContent=game.game_over()?'Partita terminata':(game.turn()==='w'?'Turno Bianco':'Turno Nero');$('status').textContent=game.in_checkmate()?'Scacco matto! '+(game.turn()==='w'?'Nero':'Bianco')+' vince.':game.in_draw()?'Patta.':game.in_check()?'Scacco!':game.turn()===myColor?'Tocca a te.':'Turno avversario.';$('you').textContent='Giochi con '+(myColor==='w'?'Bianco':'Nero')+' · '+name}
 function click(sq){if(!ready||game.game_over()||game.turn()!==myColor)return;let p=game.get(sq);if(selected){let promotion='q',piece=game.get(selected);if(piece&&piece.type==='p'&&(sq[1]==='8'||sq[1]==='1')){let choice=prompt('Promozione: q = Donna, r = Torre, b = Alfiere, n = Cavallo','q');if(choice===null)return;choice=choice.toLowerCase();if(!['q','r','b','n'].includes(choice)){ $('status').textContent='Promozione non valida: scegli q, r, b oppure n.';return}promotion=choice}let move=game.move({from:selected,to:sq,promotion});if(move){selected=null;send();render();return}}if(p&&p.color===myColor)selected=sq;else selected=null;render()}
 function send(){ch.send({type:'broadcast',event:'fen',payload:{fen:game.fen(),history:game.history()}})}
 ch.on('broadcast',{event:'fen'},({payload})=>{if(payload?.fen){game.load(payload.fen);selected=null;render()}}).on('broadcast',{event:'sync_request'},()=>{if(role==='host')send()}).subscribe(async status=>{if(status==='SUBSCRIBED'){ready=true;$('room').textContent='Stanza '+room+' · '+(role==='host'?'Sei Bianco':'Sei Nero');render();if(role==='host')send();else ch.send({type:'broadcast',event:'sync_request',payload:{}})}});
