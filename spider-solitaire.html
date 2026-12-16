@@ -16,7 +16,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13p
 .board{background:linear-gradient(145deg,#0d584a,#083e35);border:1px solid #ffffff20;border-radius:20px;padding:15px;box-shadow:0 20px 60px #0005;min-height:510px}
 .piles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);align-items:start}
 .col{position:relative;min-height:390px;border-radius:10px;background:#ffffff08;outline:1px dashed #ffffff13;outline-offset:-1px}
-.card{appearance:none;text-align:left;position:absolute;left:0;top:calc(var(--i)*25px);width:100%;aspect-ratio:.70;border-radius:8px;background:linear-gradient(115deg,#fff 0%,#fff 72%,#f1f0eb 100%);color:#171717;border:1px solid #d4d4d0;box-shadow:0 3px 7px #001c16a8;user-select:none;cursor:pointer;overflow:hidden;padding:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;touch-action:manipulation}
+.card{appearance:none;text-align:left;position:absolute;left:0;top:calc(var(--i)*25px);width:100%;aspect-ratio:.70;border-radius:8px;background:linear-gradient(115deg,#fff 0%,#fff 72%,#f1f0eb 100%);color:#171717;border:1px solid #d4d4d0;box-shadow:0 3px 7px #001c16a8;user-select:none;cursor:pointer;overflow:hidden;padding:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;touch-action:none; -webkit-user-select:none; user-select:none}
 .card.red{color:#c71930}.card.black{color:#171b20}
 .card.down{background:repeating-linear-gradient(45deg,#173e68 0 4px,#244f7b 4px 8px);border:3px solid #f4e6bd;box-shadow:inset 0 0 0 2px #173e68,inset 0 0 0 4px #f4e6bd}
 .card .corner{position:absolute;z-index:4;top:5px;left:5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(12px,1.55vw,19px);font-weight:800;line-height:.88}
@@ -116,9 +116,11 @@ let dragState=null,suppressCardClick=false;
 document.addEventListener('pointerdown',e=>{
  const cardEl=e.target.closest('.card');
  if(!cardEl||cardEl.classList.contains('down')||e.button!==0)return;
+ e.preventDefault();
  const from=Number(cardEl.dataset.col),index=Number(cardEl.dataset.index);
  if(!validRun(from,index))return;
- dragState={from,index,pointerId:e.pointerId,x:e.clientX,y:e.clientY,started:false,ghost:null};
+ dragState={from,index,pointerId:e.pointerId,x:e.clientX,y:e.clientY,started:false,ghost:null,source:cardEl};
+ try{cardEl.setPointerCapture(e.pointerId)}catch(_){}
 });
 document.addEventListener('pointermove',e=>{
  if(!dragState||e.pointerId!==dragState.pointerId)return;
