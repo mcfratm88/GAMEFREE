@@ -46,7 +46,7 @@ const SU='https://tvtcspwjtoeqlitbphdr.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsIn
 const db=window.supabase?.createClient(SU,KEY);
 const suits=['denari','coppe','spade','bastoni'],names=['Asso','Due','Tre','Quattro','Cinque','Sei','Sette','Fante','Cavallo','Re'];
 const card=(s,v)=>({s,v,id:s+'-'+v}),value=c=>c.v<=7?c.v:c.v===8?8:c.v===9?9:10;
-const imgUrl=c=>{const fileName=c.v===10?'Dieci':names[c.v-1];return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(String(suits.indexOf(c.s)*10+c.v).padStart(2,'0')+' '+fileName+' di '+c.s+'.jpg')+'?width=220';};
+const imgUrl=c=>{const fileNames=['Asso','Due','Tre','Quattro','Cinque','Sei','Sette','Otto','Nove','Dieci'];return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(String(suits.indexOf(c.s)*10+c.v).padStart(2,'0')+' '+fileNames[c.v-1]+' di '+c.s+'.jpg')+'?width=220';};
 const makeDeck=()=>suits.flatMap(s=>Array.from({length:10},(_,i)=>card(s,i+1))).sort(()=>Math.random()-.5);
 let state=null,mode='cpu',selected=null,pending=null,channel=null,room='',seat=0,host=false,uid=Math.random().toString(36).slice(2),busy=false;
 const $=id=>document.getElementById(id);
