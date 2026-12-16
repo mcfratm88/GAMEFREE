@@ -699,6 +699,50 @@
       #playStartPoster { aspect-ratio: 16 / 9; }
       #playStartScreen > div.relative { padding-top: 20px; padding-bottom: 20px; }
     }
+
+    /* Header account leggibile: ricerca centrale e login sempre visibile */
+    header.sticky #sidebarAuthCard {
+      box-sizing: border-box !important;
+      width: 280px !important;
+      max-width: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding: 12px 14px !important;
+      text-align: left !important;
+      flex: 0 0 280px !important;
+      align-self: center;
+    }
+    header.sticky #sidebarAuthCard p {
+      white-space: normal !important;
+      line-height: 1.45 !important;
+    }
+    header.sticky #sidebarAuthCard button {
+      min-height: 36px;
+      white-space: normal !important;
+      line-height: 1.3 !important;
+      padding: 8px 10px !important;
+    }
+    @media (max-width: 1023px) {
+      header.sticky > div { gap: 10px !important; }
+      header.sticky #sidebarAuthCard {
+        width: auto !important;
+        flex: 1 1 220px !important;
+        min-width: 210px;
+      }
+      header.sticky #searchInput { font-size: 14px !important; }
+    }
+    @media (max-width: 640px) {
+      header.sticky #sidebarAuthCard {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0;
+      }
+      header.sticky #sidebarAuthCard .mt-3\.5 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+    }
 </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
@@ -723,21 +767,8 @@
         </button>
       </div>
 
-      <!-- Messaggio centrale tra GameFree e la barra di ricerca -->
-      <div class="order-3 flex w-full items-center justify-center lg:order-2 lg:w-auto lg:flex-1 lg:px-3">
-        <div class="flex items-center gap-2 rounded-2xl border border-teal-400/25 bg-slate-900/85 px-3.5 py-2 text-center text-[11px] font-semibold leading-snug text-slate-200 shadow-inner shadow-slate-950/50 sm:rounded-full sm:px-4 sm:text-xs">
-          <span class="hidden h-2 w-2 shrink-0 rounded-full bg-teal-400 shadow-sm shadow-teal-400 sm:inline-block"></span>
-          <p>
-            <button id="headerSignupPromptBtn" type="button" class="font-extrabold text-teal-300 underline decoration-teal-400/50 underline-offset-2 transition hover:text-teal-200">Registrati</button>
-            se vuoi salvare i giochi e
-            <button id="headerCopyPageLinkBtn" type="button" class="font-extrabold text-amber-300 underline decoration-amber-400/50 underline-offset-2 transition hover:text-amber-200">copia il link della pagina</button>
-            per giocare dove vuoi
-          </p>
-        </div>
-      </div>
-
-      <!-- Barra di ricerca sulla destra -->
-      <div class="relative order-2 ml-auto w-full max-w-[210px] sm:max-w-xs lg:order-3 lg:ml-0 lg:w-72 xl:w-80">
+      <!-- Barra di ricerca al centro della barra superiore -->
+      <div class="relative order-3 w-full max-w-none lg:order-2 lg:ml-0 lg:w-auto lg:max-w-[560px] lg:flex-1">
         <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
@@ -751,7 +782,7 @@
           class="w-full rounded-full border border-slate-700/80 bg-slate-900/85 py-2.5 pl-10 pr-4 text-xs font-medium text-white placeholder-slate-400 shadow-inner shadow-slate-950/60 transition focus:border-teal-400 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400/20 sm:text-sm"
         />
       </div>
-      <div id="sidebarAuthCard" class="order-4 w-full max-w-[250px] glass-panel rounded-2xl border border-slate-800/90 p-3 sm:w-auto"></div>
+      <div id="sidebarAuthCard" class="order-2 w-full max-w-none glass-panel rounded-2xl border border-slate-800/90 p-3 sm:w-[280px] lg:order-3 lg:w-[280px] lg:shrink-0"></div>
     </div>
   </header>
 
