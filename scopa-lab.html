@@ -56,7 +56,7 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin-b
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const SUITS=['denari','coppe','spade','bastoni'],SYMBOLS={denari:'♦',coppe:'♥',spade:'♠',bastoni:'♣'},RANKS=[1,2,3,4,5,6,7,8,9,10],NAMES={1:'Asso',8:'Fante',9:'Cavallo',10:'Re'};
-const SUPA_URL='https://tvtcspwjtoeqlitbphdr.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmUifQ.fake-placeholder';
+const SUPA_URL='https://tvtcspwjtoeqlitbphdr.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
 const COMMONS='https://commons.wikimedia.org/wiki/Special:FilePath/Carte_napoletane_al_completo.jpg';
 let client=null,channel=null,roomCode='',isHost=false,online=false,mySeat=0,state=null,selected=null,chatName='Giocatore',cpuTimer=null;
 try{client=window.supabase?.createClient(SUPA_URL, (document.querySelector('meta[name="x"]')?.content||'')||SUPA_KEY,{realtime:{params:{eventsPerSecond:10}}})||null}catch(e){}
