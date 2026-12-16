@@ -342,6 +342,85 @@
       .game-card:hover { transform: none; }
     }
 
+  
+    /* GAMEFREE POSTER STUDIO — locandine più cinematografiche */
+    .game-card > div:first-child {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(34,211,238,.13), transparent 58%),
+        linear-gradient(145deg, #111b39, #070b19) !important;
+    }
+    .game-card > div:first-child::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .48;
+      background:
+        linear-gradient(180deg, rgba(2,6,23,.02) 35%, rgba(2,6,23,.30) 100%),
+        linear-gradient(115deg, transparent 0 42%, rgba(255,255,255,.075) 50%, transparent 58%);
+      background-size: 100% 100%, 220% 100%;
+      background-position: 0 0, 130% 0;
+      transition: background-position .7s ease, opacity .3s ease;
+    }
+    .game-card:hover > div:first-child::before {
+      background-position: 0 0, -30% 0;
+      opacity: .72;
+    }
+    .game-card > div:first-child::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      border: 1px solid rgba(165,243,252,.12);
+      box-shadow: inset 0 -22px 38px rgba(2,6,23,.20), inset 0 0 24px rgba(34,211,238,.045);
+    }
+    .game-card > div:first-child > canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform: scale(1.001);
+      filter: saturate(1.18) contrast(1.06);
+    }
+    .game-card > div:first-child > span,
+    .game-card > div:first-child > button,
+    .game-card > div:first-child .play-hover-pill {
+      z-index: 3;
+    }
+    .game-card > div:first-child > span {
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 5px 16px rgba(2,6,23,.38);
+      backdrop-filter: blur(12px);
+    }
+    .game-card .play-hover-pill {
+      border: 1px solid rgba(165,243,252,.48);
+      background: linear-gradient(115deg, rgba(34,211,238,.96), rgba(59,130,246,.96)) !important;
+      color: #04111f !important;
+      font-weight: 1000;
+      letter-spacing: .08em;
+      box-shadow: 0 0 28px rgba(34,211,238,.34), 0 8px 22px rgba(2,6,23,.45);
+    }
+    .game-card > div:last-child {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(34,211,238,.055), transparent 55%),
+        linear-gradient(155deg, rgba(15,24,48,.98), rgba(7,11,25,.99));
+    }
+    .game-card h3, .game-card h4 { letter-spacing: -.025em; }
+    .game-card:hover > div:first-child > canvas {
+      filter: saturate(1.28) contrast(1.08) brightness(1.06);
+    }
+    @media (max-width: 640px) {
+      .game-card > div:first-child::before { opacity: .34; }
+      .game-card .play-hover-pill { opacity: 1; transform: translate(-50%, -50%) scale(.88); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .game-card > div:first-child::before { transition: none; }
+    }
+
   </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
