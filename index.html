@@ -17778,6 +17778,8 @@ reset();requestAnimationFrame(animate)
       }
 
       game.plays = (game.plays || 0) + 1;
+      awardPlayerXP(game.id);
+      if (currentUser) renderAuthUI();
       saveCatalogToStorage();
       renderGrid();
 
@@ -17907,6 +17909,80 @@ reset();requestAnimationFrame(animate)
       renderGrid();
     }
 
+    // Profilo giocatore: progressi locali per account su questo dispositivo.
+    const PLAYER_PROFILE_STORAGE_KEY = 'gamefree_player_profiles_v1';
+    function getPlayerProfile() {
+      if (!currentUser) return { xp: 0, launches: 0, games: [] };
+      try {
+        const all = JSON.parse(localStorage.getItem(PLAYER_PROFILE_STORAGE_KEY) || '{}');
+        const profile = all[getUserSaveKey()] || {};
+        return {
+          xp: Math.max(0, Number(profile.xp) || 0),
+          launches: Math.max(0, Number(profile.launches) || 0),
+          games: Array.isArray(profile.games) ? profile.games : []
+        };
+      } catch (_) {
+        return { xp: 0, launches: 0, games: [] };
+      }
+    }
+
+    function awardPlayerXP(gameId) {
+      if (!currentUser || !gameId) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(PLAYER_PROFILE_STORAGE_KEY) || '{}');
+        const key = getUserSaveKey();
+        const profile = all[key] && typeof all[key] === 'object' ? all[key] : { xp: 0, launches: 0, games: [] };
+        profile.xp = Math.max(0, Number(profile.xp) || 0) + 20;
+        profile.launches = Math.max(0, Number(profile.launches) || 0) + 1;
+        profile.games = Array.isArray(profile.games) ? profile.games : [];
+        if (!profile.games.includes(gameId)) profile.games.push(gameId);
+        all[key] = profile;
+        localStorage.setItem(PLAYER_PROFILE_STORAGE_KEY, JSON.stringify(all));
+      } catch (_) {
+        showToast('Impossibile salvare i progressi del profilo su questo dispositivo.', true);
+      }
+    }
+
+    function renderPlayerProfileCard() {
+      const profile = getPlayerProfile();
+      const level = Math.floor(profile.xp / 100) + 1;
+      const currentLevelXP = profile.xp % 100;
+      const progress = currentLevelXP;
+      const achievements = [
+        { name: 'Primo lancio', unlocked: profile.launches >= 1, icon: '🎮' },
+        { name: 'Appassionato', unlocked: profile.launches >= 5, icon: '🔥' },
+        { name: 'Esploratore', unlocked: profile.games.length >= 5, icon: '🧭' }
+      ];
+      return `
+        <div class="mt-3 rounded-xl border border-cyan-400/20 bg-gradient-to-br from-slate-900/95 to-indigo-950/70 p-3">
+          <div class="flex items-center gap-2.5">
+            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-2xl shadow-[0_0_18px_rgba(34,211,238,.12)]">🎮</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-black uppercase tracking-[.16em] text-cyan-300">Profilo giocatore</div>
+              <div class="text-sm font-black text-white">Livello ${level}</div>
+              <div class="text-[10px] text-slate-400">${profile.xp} XP totali</div>
+            </div>
+            <span class="rounded-lg border border-violet-300/20 bg-violet-300/10 px-2 py-1 text-[10px] font-black text-violet-200">LVL ${level}</span>
+          </div>
+          <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+            <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-400 transition-all" style="width:${progress}%"></div>
+          </div>
+          <div class="mt-1 flex justify-between text-[9px] font-semibold text-slate-500"><span>${currentLevelXP}/100 XP</span><span>Prossimo livello</span></div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="rounded-lg bg-slate-950/60 p-2"><div class="text-[9px] uppercase tracking-wider text-slate-500">Partite avviate</div><div class="text-base font-black text-white">${profile.launches}</div></div>
+            <div class="rounded-lg bg-slate-950/60 p-2"><div class="text-[9px] uppercase tracking-wider text-slate-500">Giochi provati</div><div class="text-base font-black text-white">${profile.games.length}</div></div>
+          </div>
+          <div class="mt-3 border-t border-slate-700/70 pt-2">
+            <div class="mb-1.5 text-[9px] font-black uppercase tracking-wider text-amber-300">Obiettivi</div>
+            <div class="space-y-1">
+              ${achievements.map(a => `<div class="flex items-center justify-between text-[10px]"><span class="text-slate-300">${a.icon} ${a.name}</span><span class="${a.unlocked ? 'font-black text-emerald-300' : 'text-slate-600'}">${a.unlocked ? '✓ COMPLETATO' : 'DA SBLOCCARE'}</span></div>`).join('')}
+            </div>
+          </div>
+          <p class="mt-2 text-[9px] leading-relaxed text-slate-500">+20 XP per ogni gioco avviato. Progressi salvati su questo dispositivo.</p>
+        </div>
+      `;
+    }
+
     function renderAuthUI() {
       const sidebarCard = document.getElementById('sidebarAuthCard');
       if (!sidebarCard) return;
@@ -17946,6 +18022,7 @@ reset();requestAnimationFrame(animate)
           </div>
           <div class="mt-1.5 text-sm font-extrabold text-white">${currentUser.name}</div>
           <p class="mt-0.5 truncate text-xs text-slate-400">${currentUser.email}</p>
+          ${renderPlayerProfileCard()}
           ${savesListHtml}
           <button
             id="sidebarLogoutBtn"
