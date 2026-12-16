@@ -624,9 +624,9 @@
       background: radial-gradient(ellipse at 50% 0%, rgba(8,145,178,.18), transparent 60%), rgba(3,7,18,.92);
       box-shadow: 0 20px 70px rgba(0,0,0,.55);
     }
-    #playPauseBtn, #playRestartBtn, #playFullscreenBtn { white-space: nowrap; }
+    #playPauseBtn, #playRestartBtn, #playFullscreenBtn, #playSoundToggleBtn { white-space: nowrap; }
     @media (max-width: 640px) {
-      #playPauseBtn, #playRestartBtn, #playFullscreenBtn { padding: 8px 9px; font-size: 10px; }
+      #playPauseBtn, #playRestartBtn, #playFullscreenBtn, #playSoundToggleBtn { padding: 8px 9px; font-size: 10px; }
       #playModal { padding: 0 !important; }
       #playModalContainer:not(.table-game-mode) {
         width: 100% !important;
@@ -1116,6 +1116,7 @@
           <button id="playRestartBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-400/10 px-3 py-2 text-xs font-extrabold text-violet-200 transition hover:bg-violet-400/20" aria-label="Ricomincia partita">
             ↻ <span>Ricomincia</span>
           </button>
+          <button id="playSoundToggleBtn" type="button" class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs font-extrabold text-emerald-200 transition hover:bg-emerald-400/20" aria-label="Disattiva effetti sonori" aria-pressed="true" title="Effetti sonori attivi">♫ <span id="playSoundToggleLabel">Audio ON</span></button>
           <button id="playFullscreenBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-extrabold text-slate-300 transition hover:border-cyan-400/40 hover:text-white" aria-label="Schermo intero">⛶</button>
           <button
             id="saveProgressBtn"
@@ -17912,6 +17913,8 @@ reset();requestAnimationFrame(animate)
     let portalRafId = null;
     let isCustomGameRunning = false;
     let isPortalPaused = false;
+    let gamefreeUiSoundEnabled = localStorage.getItem('gamefree_ui_sound_v1') !== 'off';
+    let gamefreeUiAudioContext = null;
     const posterCanvases = [];
     const customPosterImages = new Map();
 
@@ -18272,12 +18275,52 @@ reset();requestAnimationFrame(animate)
       }
     }
 
+    function playGameFreeUiSound(kind = 'click') {
+      if (!gamefreeUiSoundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!gamefreeUiAudioContext) gamefreeUiAudioContext = new AudioContextClass();
+        const ctx = gamefreeUiAudioContext;
+        if (ctx.state === 'suspended') ctx.resume();
+        const notes = kind === 'success' ? [523.25, 659.25] : kind === 'pause' ? [392, 293.66] : kind === 'resume' ? [392, 587.33] : kind === 'restart' ? [440, 554.37] : [660];
+        const startAt = ctx.currentTime;
+        notes.forEach((frequency, index) => {
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const at = startAt + index * 0.075;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, at);
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(0.045, at + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start(at);
+          oscillator.stop(at + 0.14);
+        });
+      } catch (error) {}
+    }
+
+    function updateGameFreeSoundButton() {
+      const button = document.getElementById('playSoundToggleBtn');
+      const label = document.getElementById('playSoundToggleLabel');
+      if (!button || !label) return;
+      label.textContent = gamefreeUiSoundEnabled ? 'Audio ON' : 'Audio OFF';
+      button.setAttribute('aria-pressed', String(gamefreeUiSoundEnabled));
+      button.setAttribute('aria-label', gamefreeUiSoundEnabled ? 'Disattiva effetti sonori' : 'Attiva effetti sonori');
+      button.title = gamefreeUiSoundEnabled ? 'Effetti sonori attivi' : 'Effetti sonori disattivati';
+      button.classList.toggle('opacity-60', !gamefreeUiSoundEnabled);
+    }
+
     function setPortalPause(paused) {
       if (isCustomGameRunning) {
         showToast('La pausa non è disponibile in questo gioco. Usa i comandi interni, se presenti.', true);
         return;
       }
+      const wasPaused = isPortalPaused;
       isPortalPaused = Boolean(paused);
+      if (wasPaused !== isPortalPaused) playGameFreeUiSound(isPortalPaused ? 'pause' : 'resume');
       const overlay = document.getElementById('playPausedOverlay');
       const button = document.getElementById('playPauseBtn');
       const label = document.getElementById('playPauseLabel');
@@ -18314,6 +18357,7 @@ reset();requestAnimationFrame(animate)
       const overlay = document.getElementById('playPausedOverlay');
       if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
       resetSimulation();
+      playGameFreeUiSound('restart');
       if (portalRafId === null) {
         lastTime = performance.now();
         portalRafId = requestAnimationFrame(loop);
@@ -20902,6 +20946,7 @@ reset();requestAnimationFrame(animate)
       const customFrame = document.getElementById('playCustomFrame');
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
+      playGameFreeUiSound('success');
       if (activeGame && activeGame.htmlCode && activeGame.htmlCode.trim().length > 0) {
         const pendingHtml = customFrame?.dataset.pendingHtml;
         if (customFrame && pendingHtml) {
@@ -20914,7 +20959,15 @@ reset();requestAnimationFrame(animate)
         stageCanvas.classList.remove('hidden');
       }
     });
-    document.getElementById('playPauseBtn').addEventListener('click', () => setPortalPause(!isPortalPaused));
+    document.getElementById('playSoundToggleBtn').addEventListener('click', () => {
+      gamefreeUiSoundEnabled = !gamefreeUiSoundEnabled;
+      localStorage.setItem('gamefree_ui_sound_v1', gamefreeUiSoundEnabled ? 'on' : 'off');
+      updateGameFreeSoundButton();
+      if (gamefreeUiSoundEnabled) playGameFreeUiSound('success');
+      showToast(gamefreeUiSoundEnabled ? 'Effetti sonori attivati.' : 'Effetti sonori disattivati.');
+    });
+    updateGameFreeSoundButton();
+        document.getElementById('playPauseBtn').addEventListener('click', () => setPortalPause(!isPortalPaused));
     document.getElementById('playResumeBtn').addEventListener('click', () => setPortalPause(false));
     document.getElementById('playRestartBtn').addEventListener('click', restartCurrentGame);
     document.getElementById('playFullscreenBtn').addEventListener('click', () => {
