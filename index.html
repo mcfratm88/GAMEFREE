@@ -789,7 +789,7 @@
             <strong class="relative mt-8 block text-lg font-black text-white">Texas Hold’em Poker</strong>
             <span class="relative mt-1 block text-[10px] font-bold text-rose-200">GIOCA ORA →</span>
           </button>
-          <a href="scopa.html" aria-label="Gioca a Scopa" class="group relative mt-7 min-h-[178px] overflow-hidden rounded-2xl border border-emerald-300/30 bg-gradient-to-br from-emerald-700/80 via-slate-900 to-amber-950 p-4 text-left shadow-xl transition hover:-translate-y-1 hover:border-amber-200/70" style="display:flex;flex-direction:column;justify-content:flex-end;background-image:linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.9)),url('https://commons.wikimedia.org/wiki/Special:FilePath/Carte_napoletane_al_completo.jpg?width=900');background-size:cover;background-position:center"><span class="absolute right-2 top-1 text-5xl opacity-80">🧹</span><span class="relative text-[9px] font-black uppercase tracking-widest text-amber-200">Carte · Classico italiano</span><strong class="relative mt-8 block text-lg font-black leading-tight text-white">Scopa</strong><span class="relative mt-1 block text-[10px] text-emerald-100">CPU · Multiplayer online</span><span class="relative mt-3 inline-block text-[10px] font-extrabold text-amber-200">GIOCA ORA →</span></a>
+          <button type="button" data-home-external-game="scopa" aria-label="Gioca a Scopa" class="group relative mt-7 min-h-[178px] overflow-hidden rounded-2xl border border-emerald-300/30 bg-gradient-to-br from-emerald-700/80 via-slate-900 to-amber-950 p-4 text-left shadow-xl transition hover:-translate-y-1 hover:border-amber-200/70" style="display:flex;flex-direction:column;justify-content:flex-end;background-image:linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.9)),url('https://commons.wikimedia.org/wiki/Special:FilePath/Carte_napoletane_al_completo.jpg?width=900');background-size:cover;background-position:center"><span class="absolute right-2 top-1 text-5xl opacity-80">🧹</span><span class="relative text-[9px] font-black uppercase tracking-widest text-amber-200">Carte · Classico italiano</span><strong class="relative mt-8 block text-lg font-black leading-tight text-white">Scopa</strong><span class="relative mt-1 block text-[10px] text-emerald-100">CPU · Multiplayer online</span><span class="relative mt-3 inline-block text-[10px] font-extrabold text-amber-200">GIOCA ORA →</span></button>
           <button type="button" data-home-game="game-super-mario-bros" class="group relative mt-7 min-h-[178px] overflow-hidden rounded-2xl border border-amber-300/25 bg-gradient-to-br from-amber-400/20 via-slate-900 to-rose-950 p-4 text-left shadow-xl transition hover:-translate-y-1 hover:border-amber-200/60"><span class="absolute -right-3 -top-5 text-7xl opacity-20">🍄</span><span class="relative text-[9px] font-black uppercase tracking-widest text-amber-200">Classico arcade</span><span class="relative mt-12 block text-lg font-black leading-tight text-white">Super Mario</span><span class="relative mt-1 block text-[10px] text-slate-300">Platform · 8 mondi</span><span class="relative mt-3 inline-block text-[10px] font-extrabold text-amber-200">GIOCA ORA →</span></button>
           </div>
         </div>
@@ -18427,10 +18427,10 @@ reset();requestAnimationFrame(animate)
 
       if (stageCanvas) stageCanvas.classList.add('hidden');
       const modalContainer = document.getElementById('playModalContainer');
-      const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
+      const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici' || game.id === 'game-scopa';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
 
-      if (game.htmlCode && game.htmlCode.trim().length > 0) {
+      if (game.externalUrl || (game.htmlCode && game.htmlCode.trim().length > 0)) {
         isCustomGameRunning = true;
         document.body.classList.add('game-playing');
         if (portalRafId !== null) {
@@ -18446,8 +18446,9 @@ reset();requestAnimationFrame(animate)
           } catch (err) {}
           if (game.id === 'game-super-mario-bros') restoreSavedMatch(game, false);
         };
-        let gameHtml = game.htmlCode;
-        if (isTableGame) {
+        if (game.externalUrl) { customFrame.dataset.pendingUrl = game.externalUrl; delete customFrame.dataset.pendingHtml; }
+        let gameHtml = game.htmlCode || '';
+        if (isTableGame && gameHtml) {
           const immersiveStyle = `
             <style id="gamefree-table-immersive">
               html { min-height: 100%; }
@@ -18480,7 +18481,7 @@ reset();requestAnimationFrame(animate)
             ? gameHtml.replace('</head>', immersiveStyle + '</head>')
             : immersiveStyle + gameHtml;
         }
-        customFrame.dataset.pendingHtml = gameHtml;
+        if (gameHtml) customFrame.dataset.pendingHtml = gameHtml;
 
       } else {
         isCustomGameRunning = false;
@@ -18516,6 +18517,7 @@ reset();requestAnimationFrame(animate)
       if (customFrame) {
         customFrame.onload = null;
         customFrame.srcdoc = '';
+        customFrame.removeAttribute('src'); delete customFrame.dataset.pendingUrl; delete customFrame.dataset.pendingHtml;
       }
       if (modal) {
         modal.classList.add('hidden');
@@ -20956,6 +20958,9 @@ reset();requestAnimationFrame(animate)
       const gridEl = document.getElementById('gamesGrid');
       if (gridEl) gridEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
+    document.querySelectorAll('[data-home-external-game]').forEach((btn) => btn.addEventListener('click', () => {
+      if (btn.getAttribute('data-home-external-game') === 'scopa') selectGame({ id:'game-scopa', title:'Scopa', category:'Carte', badge:'Classico italiano', author:'GAMEFREE', description:'Gioca a Scopa contro la CPU o sfida un amico online.', controls:'Scegli una carta e seleziona le prese possibili. Multiplayer con codice stanza.', externalUrl:'scopa.html', plays:0, posterTheme:'cards' });
+    }));
     document.querySelectorAll('[data-home-game]').forEach((btn) => btn.addEventListener('click', () => {
       const game = gamesCatalog.find((item) => item.id === btn.getAttribute('data-home-game'));
       if (game) selectGame(game);
@@ -20980,7 +20985,9 @@ reset();requestAnimationFrame(animate)
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
-      if (activeGame && activeGame.htmlCode && activeGame.htmlCode.trim().length > 0) {
+      if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
+        const pendingUrl = customFrame?.dataset.pendingUrl;
+        if (customFrame && pendingUrl) { customFrame.classList.remove('hidden'); delete customFrame.dataset.pendingUrl; customFrame.src = pendingUrl; setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 120); }
         const pendingHtml = customFrame?.dataset.pendingHtml;
         if (customFrame && pendingHtml) {
           customFrame.classList.remove('hidden');
