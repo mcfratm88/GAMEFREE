@@ -17920,7 +17920,8 @@ reset();requestAnimationFrame(animate)
     let portalRafId = null;
     let isCustomGameRunning = false;
     let isPortalPaused = false;
-    let gamefreeUiSoundEnabled = localStorage.getItem('gamefree_ui_sound_v1') !== 'off';
+    let gamefreeUiSoundEnabled = true;
+    try { gamefreeUiSoundEnabled = localStorage.getItem('gamefree_ui_sound_v1') !== 'off'; } catch (_) {}
     let gamefreeUiAudioContext = null;
     const posterCanvases = [];
     const customPosterImages = new Map();
