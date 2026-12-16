@@ -139,7 +139,7 @@ $('newGameBtn').onclick=()=>{if(online){if(isHost){state=fresh();lastScopaNotice
 const inviteParams=new URLSearchParams(location.search),inviteCode=(inviteParams.get('room')||'').trim().toUpperCase(),inviteRole=inviteParams.get('role'),inviteName=(inviteParams.get('name')||'').replace(/[<>]/g,'').trim().slice(0,18);
 if(inviteCode&&/^[A-Z0-9]{6}$/.test(inviteCode)&&(inviteRole==='host'||inviteRole==='guest')){
  chatName=inviteName||'Ospite';$('playerName').value=chatName;$('roomCode').value=inviteCode;
- $('menu').style.display='block';$('onlinePanel').style.display='block';$('roomStatus').textContent=inviteRole==='host'?'Stanza pronta: attendiamo l’avversario…':'Accesso automatico alla partita…';
+ $('menu').style.display='none';$('onlinePanel').style.display='block';$('roomStatus').textContent=inviteRole==='host'?'Tavolo online pronto: attendo l’avversario…':'Accesso automatico al tavolo online…';
  setupRoom(inviteCode,inviteRole==='host');
 }
 
