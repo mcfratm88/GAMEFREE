@@ -10982,20 +10982,23 @@
             continue;
           }
         } else if (en.type === 'lakitu') {
-          const targetX = player.x + 24;
-          en.x += Math.sign(targetX - en.x) * 52 * dt;
+          // Lakitu resta sopra Mario ma cerca di anticiparne la direzione.
+          const lead = Math.sign(player.vx || 0) * 34;
+          const targetX = player.x + lead + 24;
+          en.x += Math.max(-1, Math.min(1, (targetX - en.x) * 0.035)) * 58 * dt;
           en.y = 4.5 * TILE + Math.sin(gameState.globalTimer * 3) * 5;
           en.throwTimer -= dt;
           if (en.throwTimer <= 0) {
-            en.throwTimer = 3.2;
+            en.throwTimer = Math.max(2.15, 3.2 - (gameState.world || 1) * 0.08);
+            const aim = player.x + player.vx * 0.22 - en.x;
             enemies.push({
               type: 'spiny',
               x: en.x,
               y: en.y + 16,
               w: 16,
               h: 14,
-              vx: player.x < en.x ? -42 : 42,
-              vy: -90,
+              vx: Math.max(-92, Math.min(92, aim * 0.75)),
+              vy: -105,
               alive: true,
               active: true
             });
@@ -11024,19 +11027,22 @@
           en.jumpTimer -= dt;
           if (en.jumpTimer <= 0 && en.grounded) {
             en.vy = -240;
-            en.jumpTimer = 2.6;
+            // Salta leggermente verso Mario, senza inseguirlo fuori dalla propria zona.
+            en.vx = Math.max(-42, Math.min(42, (player.x - en.x) * 0.22));
+            en.jumpTimer = 2.35;
           }
           en.throwTimer -= dt;
           if (en.throwTimer <= 0) {
-            en.throwTimer = 1.7;
-            const dir = player.x < en.x ? -1 : 1;
+            en.throwTimer = 1.55;
+            const dx = player.x - en.x;
+            const dir = dx < 0 ? -1 : 1;
             hammerProjectiles.push({
-              x: en.x + 4,
-              y: en.y,
+              x: en.x + (dir < 0 ? -2 : en.w - 6),
+              y: en.y + 2,
               w: 8,
               h: 8,
-              vx: dir * 95,
-              vy: -210
+              vx: Math.max(-138, Math.min(138, dx * 0.62)),
+              vy: -225
             });
           }
         } else if (en.type === 'bowser') {
