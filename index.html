@@ -1147,7 +1147,7 @@
 
       <div class="relative flex flex-1 bg-slate-950 p-2 sm:p-3">
         <canvas id="playStageCanvas" class="h-full w-full rounded-2xl border border-slate-800/90 shadow-inner"></canvas>
-        <iframe id="playCustomFrame" title="Gioco caricato" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
+        <iframe id="playCustomFrame" title="Gioco caricato" allow="fullscreen; autoplay" allowfullscreen sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
         <div id="playStartScreen" class="absolute inset-2 z-20 flex items-center justify-center overflow-y-auto rounded-xl sm:inset-3">
           <div class="absolute inset-0 bg-slate-950/85 backdrop-blur-md"></div>
           <div class="relative mx-auto flex w-full max-w-2xl flex-col items-center px-5 py-8 text-center sm:px-10">
@@ -20983,6 +20983,12 @@ reset();requestAnimationFrame(animate)
       const startScreen = document.getElementById('playStartScreen');
       const customFrame = document.getElementById('playCustomFrame');
       const stageCanvas = document.getElementById('playStageCanvas');
+      // Scopa entra in modalità immersiva direttamente dal gesto dell'utente:
+      // la richiesta fullscreen qui è associata al click su "Gioca ora".
+      if (activeGame && activeGame.id === 'game-scopa') {
+        const container = document.getElementById('playModalContainer');
+        enterFullscreenTarget(container);
+      }
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
       if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
