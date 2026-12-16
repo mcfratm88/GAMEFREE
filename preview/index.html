@@ -10875,7 +10875,7 @@
         for (let j = enemies.length - 1; j >= 0; j--) {
           const en = enemies[j];
           if (!en.alive || !en.active) continue;
-          if (en.type === 'cannon_spawner' || en.type === 'podoboo' || en.type === 'piranha') continue;
+          if (en.type === 'cannon_spawner' || en.type === 'podoboo') continue;
           if (aabbOverlap(fb, en)) {
             fireballs.splice(i, 1);
             if (en.type === 'buzzy') {
