@@ -121,7 +121,7 @@ $('fold').onclick=()=>onlineMode?sendOnlineMove('fold'):act(0,'fold');$('checkCa
 const autoParams=new URLSearchParams(location.search),autoRoomCode=(autoParams.get('room')||'').trim().toUpperCase(),autoMatchRole=autoParams.get('role'),autoGuestName=(autoParams.get('name')||'').replace(/[<>]/g,'').trim().slice(0,18);
 window.autoMatchRole=autoMatchRole;
 if(autoRoomCode&&/^[A-Z0-9]{6}$/.test(autoRoomCode)&&(autoMatchRole==='host'||autoMatchRole==='guest')){
- $('modeScreen').style.display='none';$('onlinePanel').style.display='block';$('friendName').value=autoGuestName||'Ospite';$('roomCode').value=autoRoomCode;$('top').style.display='none';
+ $('modeScreen').style.display='none';$('onlinePanel').style.display='block';$('friendName').value=autoGuestName||'Ospite';$('roomCode').value=autoRoomCode;document.querySelector('.top').style.display='none';
  if(autoMatchRole==='host'){
   try{const saved=sessionStorage.getItem('gamefree_poker_host_'+autoRoomCode);if(!saved)throw new Error('Credenziali temporanee della stanza non trovate. Torna nella sala online e invia di nuovo la sfida.');onlineRoom=JSON.parse(saved);showRoom(onlineRoom);roomMsg('Sfida accettata: attendo l’avversario per avviare il tavolo…');}
   catch(e){roomMsg(e.message)}
