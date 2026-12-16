@@ -75,8 +75,8 @@ const $=id=>document.getElementById(id);let cols=[],stock=[],selected=null,histo
 const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':String(r);
 function courtFace(r,suit){
  const rank=r===11?'Jack':r===12?'Queen':'King';
- const suitFile=['Spades','Hearts','Diamonds','Clubs'][suit]||'Spades';
- const src='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+rank+'_of_'+suitFile+'.svg';
+ const suitFile=['spades','hearts','diamonds','clubs'][suit]||'spades';
+ const src='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+rank+'_of_'+suitFile+'_fr.svg';
  return '<img class="court-art" src="'+src+'" alt="'+rank+' of '+suitFile+'" draggable="false">';
 }
 function pipFace(card){if(card.r===1)return '<span class="center-suit ace">'+suits[card.suit].s+'</span>';const layouts={2:[[50,22],[50,78]],3:[[50,20],[50,50],[50,80]],4:[[30,20],[70,20],[30,80],[70,80]],5:[[30,20],[70,20],[50,50],[30,80],[70,80]],6:[[30,18],[70,18],[30,50],[70,50],[30,82],[70,82]],7:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[70,83]],8:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[50,70],[70,83]],9:[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],10:[[30,14],[70,14],[30,32],[70,32],[30,50],[70,50],[30,68],[70,68],[30,86],[70,86]]};return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>'}
@@ -85,12 +85,30 @@ function snapshot(){history.push({cols:clone(cols),stock:clone(stock),moves,scor
 function start(){clearInterval(timer);seconds=0;started=false;history=[];moves=0;score=500;completed=0;selected=null;locked=false;let deck=makeDeck();cols=Array.from({length:10},()=>[]);for(let c=0;c<10;c++){let count=c<4?6:5;for(let i=0;i<count;i++){let card=deck.pop();card.up=i===count-1;cols[c].push(card)}}stock=deck;render();updateStats()}
 function tick(){if(started)return;started=true;timer=setInterval(()=>{seconds++;$('time').textContent=fmt(seconds)},1000)}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function render(){let root=$('piles');root.innerHTML='';cols.forEach((col,ci)=>{let el=document.createElement('div');el.className='col';el.dataset.col=ci;if(!col.length){let e=document.createElement('div');e.className='empty';e.textContent='＋';el.append(e)}col.forEach((card,i)=>{let b=document.createElement('button');b.className='card '+(card.up?(suits[card.suit].c):'down');if(selected&&selected.c===ci&&i>=selected.i)b.classList.add('selected');b.style.setProperty('--i',i);b.style.top=(i*(innerWidth<650?19:25))+'px';b.style.zIndex=i+1;b.dataset.col=ci;b.dataset.index=i;b.setAttribute('aria-label',card.up?rankName(card.r)+' di '+suits[card.suit].n:'Carta coperta');if(card.up){if(card.r>=11){b.innerHTML='<span class="face-corner"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'+courtFace(card.r,card.suit)+'<span class="face-corner bottom"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'}else{b.innerHTML='<span class="corner"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'+pipFace(card)+'<span class="corner bottom"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'}b.addEventListener('click',()=>pick(ci,i))}else b.addEventListener('click',()=>{if(selected)moveTo(ci)});el.append(b)});el.addEventListener('click',e=>{if(e.target===el&&selected)moveTo(ci)});root.append(el)});$('stockCount').textContent=Math.floor(stock.length/10)+' distribuzioni rimaste';$('deal').disabled=stock.length===0;updateStats()}
+function render(){let root=$('piles');root.innerHTML='';cols.forEach((col,ci)=>{let el=document.createElement('div');el.className='col';el.dataset.col=ci;if(!col.length){let e=document.createElement('div');e.className='empty';e.textContent='＋';el.append(e)}col.forEach((card,i)=>{let b=document.createElement('button');b.className='card '+(card.up?(suits[card.suit].c):'down');if(selected&&selected.c===ci&&i>=selected.i)b.classList.add('selected');b.style.setProperty('--i',i);b.style.top=(i*(innerWidth<650?19:25))+'px';b.style.zIndex=i+1;b.dataset.col=ci;b.dataset.index=i;b.setAttribute('aria-label',card.up?rankName(card.r)+' di '+suits[card.suit].n:'Carta coperta');if(card.up){if(card.r>=11){b.innerHTML=courtFace(card.r,card.suit)}else{b.innerHTML='<span class="corner"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'+pipFace(card)+'<span class="corner bottom"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'}b.addEventListener('click',()=>pick(ci,i));b.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();if(!suppressCardClick)autoMove(ci,i)})}else b.addEventListener('click',()=>{if(selected)moveTo(ci)});el.append(b)});el.addEventListener('click',e=>{if(e.target===el&&selected)moveTo(ci)});root.append(el)});$('stockCount').textContent=Math.floor(stock.length/10)+' distribuzioni rimaste';$('deal').disabled=stock.length===0;updateStats()}
 function updateStats(){$('moves').textContent=moves;$('score').textContent=score;$('done').textContent=completed+' / 8';$('time').textContent=fmt(seconds)}
 function pick(c,i){if(suppressCardClick)return;if(locked)return;let col=cols[c];if(!col[i].up)return;if(selected&&selected.c===c&&selected.i===i){selected=null;render();return}if(selected){if(selected.c===c){selected={c,i};render();return}if(canMove(selected.c,selected.i,c)){moveTo(c);return}}selected={c,i};render()}
 function validRun(c,i){let a=cols[c];if(!a[i]||!a[i].up)return false;for(let k=i;k<a.length-1;k++)if(!a[k+1].up||a[k].suit!==a[k+1].suit||a[k].r!==a[k+1].r+1)return false;return true}
 function canMove(from,i,to){if(from===to||!validRun(from,i))return false;let moving=cols[from][i],dest=cols[to];return !dest.length||dest[dest.length-1].up&&dest[dest.length-1].r===moving.r+1}
 function moveTo(to){if(!selected)return;let {c,i}=selected;if(!canMove(c,i,to)){toast('Mossa non valida');return}snapshot();let packet=cols[c].splice(i);cols[to].push(...packet);if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;selected=null;moves++;score=Math.max(0,score-1);tick();checkComplete();render();if(completed===8)win()}
+function bestDestination(from,index){
+ let choices=[];
+ for(let d=0;d<10;d++){
+  if(!canMove(from,index,d))continue;
+  const dest=cols[d],moving=cols[from][index];
+  const top=dest.length?dest[dest.length-1]:null;
+  choices.push({d,score:!top?0:(top.suit===moving.suit?3:1)});
+ }
+ choices.sort((a,b)=>b.score-a.score);
+ return choices.length?choices[0].d:-1;
+}
+function autoMove(from,index){
+ if(!validRun(from,index)){toast('Questa sequenza non può essere spostata');return}
+ const to=bestDestination(from,index);
+ if(to<0){toast('Nessuna colonna valida');return}
+ selected={c:from,i:index};
+ moveTo(to);
+}
 function checkComplete(){for(let c=0;c<10;c++){let a=cols[c];if(a.length<13)continue;let seq=a.slice(-13);if(seq[0].r===13&&seq.every((x,i)=>x.up&&x.suit===seq[0].suit&&x.r===13-i)){cols[c]=a.slice(0,-13);completed++;score+=100;if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;checkComplete()}}}
 function deal(){if(stock.length<10||cols.some(c=>!c.length)){toast(cols.some(c=>!c.length)?'Riempi tutte le colonne prima di distribuire':'Carte terminate');return}snapshot();for(let c=0;c<10;c++){let card=stock.pop();card.up=true;cols[c].push(card)}moves++;score=Math.max(0,score-1);selected=null;tick();render()}
 function undo(){if(!history.length){toast('Nessuna mossa da annullare');return}let h=history.pop();cols=h.cols;stock=h.stock;moves=h.moves;score=h.score;completed=h.completed;selected=null;render()}
