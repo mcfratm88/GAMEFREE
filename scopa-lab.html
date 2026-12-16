@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scopa Napoletana — GAMEFREE Lab</title>
+<meta name="description" content="Scopa napoletana: sfida CPU o multiplayer privato.">
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#07130f;--panel:#10231b;--gold:#e7c77b;--muted:#a9c1b2;--felt:#14543b;--line:#315b46}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1d5038 0,#0a1c14 50%,#050d0a 100%);color:#f5f4e9;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px clamp(14px,4vw,42px);border-bottom:1px solid #ffffff1a;background:#06110dcc}
+.brand{font-weight:950;letter-spacing:.13em;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em}
+button,input{font:inherit}button{border:1px solid #c9a95e66;background:linear-gradient(135deg,#d9bb72,#98733a);color:#1b2118;font-weight:850;border-radius:12px;padding:11px 16px;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.ghost{background:#ffffff0d;color:#f5f4e9;border-color:#ffffff30}.danger{background:#5b2825;color:#fff;border-color:#a34b42}
+main{width:min(1200px,96vw);margin:24px auto 60px}.screen{background:linear-gradient(145deg,#13271eeb,#091710f5);border:1px solid #ffffff1c;border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 24px 80px #0007}
+h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin-bottom:10px}.gold{color:var(--gold)}.muted{color:var(--muted)}.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:24px}.mode{padding:22px;border-radius:17px;border:1px solid #d5bd7c44;background:#ffffff08}.mode .emoji{font-size:35px}.mode h2{margin:8px 0}.mode p{color:var(--muted);min-height:48px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.field{background:#06130d;border:1px solid #52735f;color:white;border-radius:10px;padding:12px;min-width:0}.field::placeholder{color:#91a99a}.online{display:none;margin-top:18px;padding:18px;background:#06130dbb;border:1px solid #ffffff22;border-radius:16px}.online input{flex:1}.status{color:var(--gold);font-size:14px;min-height:22px;margin-top:12px}
+#game{display:none}.game-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.scoreboard{display:flex;gap:10px;flex-wrap:wrap}.score{background:#06140e;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:100px}.score strong{display:block;color:var(--gold);font-size:21px}.table{position:relative;background:radial-gradient(ellipse,#23724f 0,#14543b 60%,#0b3827 100%);border:9px solid #50351f;border-radius:28px;box-shadow:inset 0 0 35px #06190e,0 16px 35px #0008;padding:22px 14px;min-height:360px}
+.opponent,.player{display:flex;align-items:center;justify-content:center;gap:8px;min-height:105px;flex-wrap:wrap}.table-label{text-align:center;color:#e8d9ad;font-size:12px;letter-spacing:.13em;text-transform:uppercase;margin:4px 0}.middle{min-height:135px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:10px 0}.deck-info{text-align:center;color:#f0d99c;font-size:12px;margin:2px}.hand{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:125px;padding:8px 0}
+.card{width:clamp(58px,9vw,86px);aspect-ratio:0.61;border-radius:8px;background:#f6edda;box-shadow:0 5px 12px #0006;border:1px solid #e8dfcb;position:relative;overflow:hidden;cursor:pointer;transition:transform .14s,box-shadow .14s;flex:0 0 auto}.card:hover{transform:translateY(-5px);box-shadow:0 10px 18px #0008}.card.selected{outline:3px solid #f3d16f;transform:translateY(-10px)}.card img{width:100%;height:100%;object-fit:cover;display:block}.card.back{background:repeating-linear-gradient(45deg,#7d2923,#7d2923 5px,#e6d4ad 5px,#e6d4ad 7px);border:4px double #f1e4c4}.card.back:after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#f1dfb6;text-shadow:0 2px 3px #000}
+.card.fallback{display:flex;flex-direction:column;justify-content:space-between;padding:5px;color:#17231b;font-weight:900}.card.fallback .pip{font-size:clamp(18px,3vw,27px);text-align:center;align-self:center}.card.fallback .rank{font-size:12px}.card.fallback.red{color:#a52c26}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}.hint{text-align:center;color:#e8d9ad;font-size:13px;min-height:20px}.chat{margin-top:16px;background:#06140e;border:1px solid #ffffff20;border-radius:15px;padding:14px}.chat h3{margin:0 0 8px;color:var(--gold)}.messages{height:115px;overflow:auto;font-size:13px;color:#d9e7dc}.message{padding:4px 0;border-bottom:1px solid #ffffff0d}.chat .row{margin-top:8px}.chat input{flex:1;width:100%}.rules{margin-top:16px;color:#b7cabc;font-size:13px;line-height:1.55}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#07150e;border:1px solid var(--gold);border-radius:12px;padding:11px 18px;box-shadow:0 8px 30px #0008;z-index:5;display:none}
+@media(max-width:600px){main{margin:12px auto}.table{padding:13px 6px;border-width:6px;min-height:310px}.card{width:clamp(52px,15vw,70px)}.hand{gap:5px}.middle{gap:5px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SCOPA NAPOLETANA<small>GAMEFREE · TAVOLO PRIVATO</small></div><button class="ghost" id="homeBtn">← MENU</button></header>
+<main>
+<section class="screen" id="menu">
+<h1>Una partita, <span class="gold">come al bar.</span></h1>
+<p class="muted">Mazzo napoletano da 40 carte · Regole classiche · Sfida in tempo reale</p>
+<div class="mode-grid">
+<div class="mode"><div class="emoji">🤖</div><h2>Sfida CPU</h2><p>Gioca subito contro il computer. La partita termina a 11 punti.</p><button id="cpuBtn">GIOCA CONTRO CPU</button></div>
+<div class="mode"><div class="emoji">🃏</div><h2>Multiplayer</h2><p>Crea una stanza privata oppure entra con il codice del tuo amico. Chat inclusa.</p><button id="multiBtn">GIOCA ONLINE</button></div>
+</div>
+<div class="online" id="onlinePanel">
+<h2 class="gold">Tavolo multiplayer</h2>
+<div class="row"><input class="field" id="playerName" maxlength="18" placeholder="Il tuo nome"><button id="createBtn">CREA STANZA</button></div>
+<div class="row" style="margin-top:10px"><input class="field" id="roomCode" maxlength="6" placeholder="CODICE STANZA"><button id="joinBtn">ENTRA</button></div>
+<div class="status" id="roomStatus"></div><button class="ghost" id="backBtn">INDIETRO</button>
+</div>
+<div class="rules"><b>Come si gioca:</b> ogni giocatore riceve 3 carte; sul tavolo ci sono 4 carte. Cattura una carta dello stesso valore oppure più carte la cui somma corrisponde al valore giocato. L'Asso vale 1. Una presa che svuota il tavolo è Scopa.</div>
+</section>
+<section id="game">
+<div class="game-head"><div><div class="gold" style="font-weight:900;letter-spacing:.12em">TAVOLO DI SCOPA</div><div class="muted" id="gameMode">Partita</div></div><div class="scoreboard"><div class="score"><span class="muted" id="name0">TU</span><strong id="points0">0</strong></div><div class="score"><span class="muted" id="name1">CPU</span><strong id="points1">0</strong></div><div class="score"><span class="muted">MAZZO</span><strong id="deckCount">40</strong></div></div></div>
+<div class="table">
+<div class="table-label" id="opponentLabel">AVVERSARIO</div><div class="opponent" id="opponentHand"></div>
+<div class="deck-info" id="turnInfo">Il tuo turno</div>
+<div class="middle" id="tableCards"></div>
+<div class="table-label">LE TUE CARTE</div><div class="hand" id="myHand"></div>
+</div>
+<div class="controls"><button id="newGameBtn" class="ghost">NUOVA PARTITA</button><button id="exitBtn" class="ghost">ESCI AL MENU</button></div>
+<div class="hint" id="hint">Seleziona una carta e scegli cosa catturare.</div>
+<div class="chat" id="chatPanel" style="display:none"><h3>💬 Chat del tavolo</h3><div class="messages" id="messages"></div><div class="row"><input class="field" id="chatInput" maxlength="220" placeholder="Scrivi un messaggio..."><button id="sendChat">INVIA</button></div></div>
+</section>
+</main><div class="toast" id="toast"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const SUITS=['denari','coppe','spade','bastoni'],SYMBOLS={denari:'♦',coppe:'♥',spade:'♠',bastoni:'♣'},RANKS=[1,2,3,4,5,6,7,8,9,10],NAMES={1:'Asso',8:'Fante',9:'Cavallo',10:'Re'};
+const SUPA_URL='https://tvtcspwjtoeqlitbphdr.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmUifQ.fake-placeholder';
+const COMMONS='https://commons.wikimedia.org/wiki/Special:FilePath/Carte_napoletane_al_completo.jpg';
+let client=null,channel=null,roomCode='',isHost=false,online=false,mySeat=0,state=null,selected=null,chatName='Giocatore',cpuTimer=null;
+try{client=window.supabase?.createClient(SUPA_URL, (document.querySelector('meta[name="x"]')?.content||'')||SUPA_KEY,{realtime:{params:{eventsPerSecond:10}}})||null}catch(e){}
+function deck(){return SUITS.flatMap(s=>RANKS.map(v=>({id:s+'-'+v,suit:s,value:v,rank:v})))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fresh(){let d=shuffle(deck()),s={hands:[[],[]],table:[],deck:d,turn:0,points:[0,0],scopa:[0,0],lastTaker:null,roundOver:false,matchOver:false,history:[]};s.table=d.splice(0,4);return s}
+function cardName(c){return (NAMES[c.value]||c.value)+' di '+c.suit}
+function cardImg(c){const suitRow=SUITS.indexOf(c.suit),col=c.value-1;return '<img loading="lazy" alt="'+cardName(c)+'" src="'+COMMONS+'" style="object-position:center">'}
+function cardEl(c,back=false,click=null,chosen=false){const el=document.createElement('div');el.className='card'+(back?' back':'')+(chosen?' selected':'');if(!back){const img=document.createElement('img');img.alt=cardName(c);img.src='https://upload.wikimedia.org/wikipedia/commons/8/8b/Carte_napoletane_al_completo.jpg';img.onerror=()=>{img.remove();el.classList.add('fallback');if(c.suit==='coppe'||c.suit==='denari')el.classList.add('red');el.innerHTML='<span class="rank">'+(NAMES[c.value]||c.value)+'</span><span class="pip">'+SYMBOLS[c.suit]+'</span><span class="rank" style="align-self:flex-end">'+c.value+'</span>'};el.appendChild(img);if(click)el.addEventListener('click',click)}return el}
+function pointsText(){return state.points.map(x=>x).join(' - ')}
+function render(){if(!state)return;$('points0').textContent=state.points[mySeat];$('points1').textContent=state.points[1-mySeat];$('deckCount').textContent=state.deck.length;$('name0').textContent=online?'TU':(mySeat===0?'TU':'CPU');$('name1').textContent=online?'AVVERSARIO':'CPU';$('turnInfo').textContent=state.matchOver?'PARTITA TERMINATA':state.turn===mySeat?'È IL TUO TURNO':'Turno avversario';$('hint').textContent=state.matchOver?'Partita terminata. Premi Nuova partita per ricominciare.':state.turn===mySeat?'Seleziona una carta. Se ci sono prese possibili, scegli la combinazione.':'In attesa della mossa avversaria…';
+$('myHand').replaceChildren();state.hands[mySeat].forEach(c=>$('myHand').appendChild(cardEl(c,false,()=>choose(c),selected?.id===c.id)));
+$('opponentHand').replaceChildren();state.hands[1-mySeat].forEach(()=> $('opponentHand').appendChild(cardEl(null,true)));
+$('tableCards').replaceChildren();state.table.forEach(c=>$('tableCards').appendChild(cardEl(c,false,()=>toggleCapture(c))));
+}
+function subsetsFor(card,table){const out=[];for(let mask=1;mask<(1<<table.length);mask++){let sum=0,arr=[];for(let i=0;i<table.length;i++)if(mask&(1<<i)){sum+=table[i].value;arr.push(table[i])}if(sum===card.value)out.push(arr)}return out}
+function choose(c){if(!state||state.turn!==mySeat||state.matchOver)return;selected=c;const matches=subsetsFor(c,state.table);if(matches.length===1){play(c,matches[0].map(x=>x.id))}else if(matches.length>1){window.pendingMatches=matches; $('hint').textContent='Più combinazioni possibili: tocca le carte sul tavolo da prendere.';render()}else{play(c,[])}}
+let capturePick=[];
+function toggleCapture(c){if(!selected||state.turn!==mySeat)return;const matches=subsetsFor(selected,state.table);if(!matches.length)return;capturePick=capturePick.includes(c.id)?capturePick.filter(x=>x!==c.id):[...capturePick,c.id];const ids=matches.find(m=>m.length===capturePick.length&&m.every(x=>capturePick.includes(x.id)));if(ids){const card=selected;selected=null;capturePick=[];play(card,ids.map(x=>x.id))}else{$('hint').textContent='Seleziona una combinazione valida ('+matches.map(m=>m.map(x=>x.value).join('+')).join(' oppure ')+')';}}
+function play(card,captureIds){if(!state||state.turn!==mySeat)return;const payload={cardId:card.id,captureIds};if(online&&!isHost){channel.send({type:'broadcast',event:'move-request',payload});$('hint').textContent='Mossa inviata al proprietario del tavolo…';return}applyMove(mySeat,payload);if(online)broadcastState();else{render();if(!state.matchOver&&state.turn===1-mySeat)cpuTimer=setTimeout(cpuMove,650)}}
+function applyMove(seat,p){const hand=state.hands[seat],idx=hand.findIndex(c=>c.id===p.cardId);if(idx<0)return;const card=hand[idx],valid=subsetsFor(card,state.table);let taken=[];if(p.captureIds?.length){taken=state.table.filter(c=>p.captureIds.includes(c.id));if(!valid.some(m=>m.length===taken.length&&m.every(c=>p.captureIds.includes(c.id))))return;}else if(valid.length)return;
+hand.splice(idx,1);if(taken.length){state.table=state.table.filter(c=>!p.captureIds.includes(c.id));state.history.push({seat,card,taken});state.lastTaker=seat;if(state.table.length===0)state.scopa[seat]++;}else{state.table.push(card)}
+if(taken.length){state.captured=state.captured||[[],[]];state.captured[seat]=state.captured[seat]||[];state.captured[seat].push(card,...taken)}else{state.captured=state.captured||[[],[]];state.captured[seat]=state.captured[seat]||[];state.captured[seat].push(card)}
+state.turn=1-seat;
+if(state.hands[0].length===0&&state.hands[1].length===0){if(state.deck.length){for(let p=0;p<2;p++)state.hands[p]=state.deck.splice(0,3);if(state.deck.length===0)state.roundOver=true;}else{finishRound();}}
+if(state.roundOver)finishRound();
+}
+function finishRound(){if(state.lastTaker!==null&&state.table.length){state.captured[state.lastTaker].push(...state.table);state.table=[]}const caps=state.captured||[[],[]];const score=[0,0];for(let p=0;p<2;p++){score[p]+=state.scopa[p];if(caps[p].length>caps[1-p].length)score[p]++;if(caps[p].filter(c=>c.suit==='denari').length>caps[1-p].filter(c=>c.suit==='denari').length)score[p]++;if(caps[p].some(c=>c.suit==='denari'&&c.value===7))score[p]++;const prim=caps[p].filter(c=>c.value===7).length+caps[p].filter(c=>c.value===6).length*.6+caps[p].filter(c=>c.value===5).length*.3;const opp=caps[1-p].filter(c=>c.value===7).length+caps[1-p].filter(c=>c.value===6).length*.6+caps[1-p].filter(c=>c.value===5).length*.3;if(prim>opp)score[p]++;}
+state.points=state.points.map((x,p)=>x+score[p]);state.matchOver=state.points.some(x=>x>=11);state.roundOver=true;state.turn=0;}
+function cpuMove(){if(online||!state||state.matchOver||state.turn!==1-mySeat)return;const hand=state.hands[state.turn];let best=null;for(const c of hand){const ms=subsetsFor(c,state.table);let take=ms.sort((a,b)=>b.length-a.length)[0];let val=take?(take.length*3+(take.some(x=>x.suit==='denari')?3:0)+(take.some(x=>x.suit==='denari'&&x.value===7)?8:0)):0;if(!best||val>best.val)best={c,take,val}}const c=best.c;applyMove(state.turn,{cardId:c.id,captureIds:best.take?.map(x=>x.id)||[]});render();if(state.roundOver&&!state.matchOver){setTimeout(()=>{state=fresh();render()},1400)}else if(state.matchOver){$('hint').textContent=state.points[0]===state.points[1]?'Pareggio!':state.points[mySeat]>state.points[1-mySeat]?'Hai vinto!':'Ha vinto la CPU!';}}
+function startGame(mode){online=mode==='online';mySeat=0;selected=null;capturePick=[];state=fresh();$('menu').style.display='none';$('game').style.display='block';$('gameMode').textContent=online?'Multiplayer · stanza '+roomCode:'Sfida contro CPU';$('chatPanel').style.display=online?'block':'none';$('opponentLabel').textContent=online?'AVVERSARIO':'CPU';$('newGameBtn').style.display=online&&!isHost?'none':'inline-block';render();if(online&&isHost)broadcastState()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function broadcastState(){if(channel&&isHost)channel.send({type:'broadcast',event:'game-state',payload:{state,hostName:chatName}})}
+async function setupRoom(code,host){if(!client){$('roomStatus').textContent='Connessione multiplayer non disponibile: verifica la configurazione Supabase.';return}roomCode=code;isHost=host;const roomChannel='scopa-room-'+code;channel=client.channel(roomChannel,{config:{broadcast:{self:false},presence:{key:chatName}}});channel.on('broadcast',{event:'game-state'},({payload})=>{if(!isHost&&payload?.state){state=payload.state;render()}}).on('broadcast',{event:'move-request'},({payload})=>{if(isHost&&payload){applyMove(1,payload);broadcastState();render()}}).on('broadcast',{event:'chat'},({payload})=>{addMessage(payload.name,payload.message)}).on('presence',{event:'sync'},()=>{const p=channel.presenceState();const count=Object.keys(p).length;if(count>2)toast('La stanza è pensata per due giocatori')});
+const status=await channel.subscribe(async st=>{if(st==='SUBSCRIBED'){await channel.track({name:chatName,seat:host?0:1});$('roomStatus').textContent=host?'Stanza creata! Codice: '+code+' — condividilo con l’avversario.':'Connesso alla stanza '+code+'.';if(host){startGame('online');}else{$('menu').style.display='none';$('game').style.display='block';online=true;mySeat=1;$('gameMode').textContent='Multiplayer · stanza '+code;$('chatPanel').style.display='block';$('newGameBtn').style.display='none';$('opponentLabel').textContent='AVVERSARIO';$('hint').textContent='In attesa che il proprietario inizi la partita…';}}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')$('roomStatus').textContent='Errore di connessione alla stanza.';});}
+function codeGen(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+$('cpuBtn').onclick=()=>startGame('cpu');$('multiBtn').onclick=()=>{$('onlinePanel').style.display='block';$('roomStatus').textContent='Inserisci un nome e crea o raggiungi una stanza.'};$('backBtn').onclick=()=>{$('onlinePanel').style.display='none'};$('createBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';await setupRoom(codeGen(),true)};$('joinBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';const c=$('roomCode').value.trim().toUpperCase();if(c.length<4){$('roomStatus').textContent='Inserisci un codice valido.';return}await setupRoom(c,false)};
+function addMessage(name,msg){const d=document.createElement('div');d.className='message';const b=document.createElement('b');b.textContent=name+': ';d.append(b,document.createTextNode(msg));$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
+$('sendChat').onclick=()=>{const m=$('chatInput').value.trim();if(!m||!channel)return;channel.send({type:'broadcast',event:'chat',payload:{name:chatName,message:m}});addMessage('Tu',m);$('chatInput').value=''};$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendChat').click()});
+$('newGameBtn').onclick=()=>{if(online){if(isHost){state=fresh();broadcastState();render()}}else{state=fresh();selected=null;render();if(state.turn===1-mySeat)setTimeout(cpuMove,500)}};$('exitBtn').onclick=()=>{if(channel){client.removeChannel(channel);channel=null}online=false;state=null;$('game').style.display='none';$('menu').style.display='block';$('onlinePanel').style.display='none'};$('homeBtn').onclick=()=>$('exitBtn').click();
+})();
+</script>
+</body></html>
