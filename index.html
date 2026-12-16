@@ -396,6 +396,39 @@
         </div>
       </section>
 
+      <!-- Classifica globale GAMEFREE -->
+      <section id="gamefreeWorldLeaderboard" class="relative overflow-hidden rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-[#101c35] via-[#0b1428] to-[#090d1b] p-4 shadow-2xl shadow-slate-950/70 ring-1 ring-white/5 sm:p-5">
+        <div class="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-cyan-400/10 blur-3xl"></div>
+        <div class="relative flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="rounded-lg bg-cyan-400/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-cyan-200 ring-1 ring-cyan-400/25">World ranking</span>
+            <h2 class="mt-2 text-lg font-black tracking-tight text-white sm:text-xl">Classifica mondiale GAMEFREE</h2>
+            <p class="mt-1 text-xs text-slate-400">I giocatori con più esperienza XP, aggiornati online.</p>
+          </div>
+          <button id="gamefreeLeaderboardRefresh" type="button" class="rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-3 py-2 text-xs font-bold text-cyan-100 transition hover:bg-cyan-300/20">↻ Aggiorna</button>
+        </div>
+        <div class="relative mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(240px,.7fr)]">
+          <div class="rounded-2xl border border-slate-700/70 bg-slate-950/55 p-3">
+            <div class="mb-2 grid grid-cols-[32px_minmax(0,1fr)_70px_58px] gap-2 px-2 text-[9px] font-black uppercase tracking-wider text-slate-500">
+              <span>#</span><span>Giocatore</span><span class="text-right">XP</span><span class="text-right">Livello</span>
+            </div>
+            <div id="gamefreeLeaderboardRows" class="space-y-1.5" aria-live="polite">
+              <div class="py-4 text-center text-xs text-slate-400">Caricamento classifica...</div>
+            </div>
+            <p id="gamefreeLeaderboardStatus" class="mt-3 text-[10px] text-slate-500">Classifica online condivisa.</p>
+          </div>
+          <form id="gamefreeLeaderboardForm" class="rounded-2xl border border-violet-300/20 bg-violet-950/20 p-3">
+            <div class="text-sm font-extrabold text-white">Entra in classifica</div>
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Accedi al tuo account GAMEFREE e invia i progressi del tuo profilo.</p>
+            <label for="gamefreeLeaderboardName" class="mt-3 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Nome giocatore</label>
+            <input id="gamefreeLeaderboardName" maxlength="18" minlength="3" required autocomplete="nickname" placeholder="Il tuo nickname" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"/>
+            <div id="gamefreeLeaderboardMyStats" class="mt-3 rounded-xl border border-slate-700/70 bg-slate-950/60 p-3 text-xs text-slate-300">Accedi per caricare XP e livello del tuo profilo.</div>
+            <button type="submit" class="mt-3 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg shadow-cyan-950/30 transition hover:brightness-110">Pubblica i miei progressi</button>
+            <p class="mt-2 text-[9px] leading-relaxed text-slate-500">Nickname, XP e livello saranno visibili pubblicamente nella classifica.</p>
+          </form>
+        </div>
+      </section>
+
       <!-- Anteprima Giochi Più Giocati -->
       <section id="topPlayedSection" class="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#101c35] via-[#0c1426] to-[#080d19] p-4 shadow-2xl shadow-slate-950/70 ring-1 ring-white/5 sm:p-5">
         <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-amber-400/10 blur-3xl"></div>
@@ -18086,6 +18119,7 @@ reset();requestAnimationFrame(animate)
         document.getElementById('cardSignupPlayerBtn').addEventListener('click', () => openAuthModal('signup'));
         document.getElementById('cardLoginBtn').addEventListener('click', () => openAuthModal('login'));
       }
+      if (typeof updateGamefreeLeaderboardProfile === 'function') updateGamefreeLeaderboardProfile();
     }
 
     function openAuthModal(mode = 'login') {
@@ -19543,6 +19577,96 @@ reset();requestAnimationFrame(animate)
       `;
       return overlay;
     }
+
+    // Classifica mondiale GAMEFREE: dati condivisi tramite Supabase.
+    const GAMEFREE_LB_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co/rest/v1/gamefree_leaderboard';
+    const GAMEFREE_LB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
+    const GAMEFREE_LB_HEADERS = { apikey: GAMEFREE_LB_KEY, Authorization: 'Bearer ' + GAMEFREE_LB_KEY, 'Content-Type': 'application/json' };
+
+    function gamefreeEscapeText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    async function loadGamefreeWorldLeaderboard() {
+      const rows = document.getElementById('gamefreeLeaderboardRows');
+      const status = document.getElementById('gamefreeLeaderboardStatus');
+      if (!rows) return;
+      rows.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">Aggiornamento classifica...</div>';
+      try {
+        const response = await fetch(GAMEFREE_LB_URL + '?select=player_name,xp,level,games_played,best_score,created_at&order=xp.desc,level.desc,created_at.asc&limit=10', { headers: GAMEFREE_LB_HEADERS });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const entries = await response.json();
+        if (!entries.length) {
+          rows.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">Ancora nessun giocatore. Sii il primo!</div>';
+        } else {
+          rows.innerHTML = entries.map((entry, index) => {
+            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : String(index + 1);
+            return '<div class="grid grid-cols-[32px_minmax(0,1fr)_70px_58px] items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/70 px-2 py-2">' +
+              '<span class="text-center text-xs font-black text-amber-300">' + medal + '</span>' +
+              '<span class="truncate text-xs font-bold text-slate-100">' + gamefreeEscapeText(entry.player_name) + '</span>' +
+              '<span class="text-right text-xs font-black tabular-nums text-cyan-300">' + Number(entry.xp || 0).toLocaleString('it-IT') + '</span>' +
+              '<span class="text-right text-[10px] font-bold text-violet-200">LV ' + Number(entry.level || 1) + '</span></div>';
+          }).join('');
+        }
+        if (status) status.textContent = 'Classifica globale · ' + entries.length + ' giocatori mostrati';
+      } catch (error) {
+        rows.innerHTML = '<div class="py-4 text-center text-xs text-rose-300">Classifica momentaneamente non disponibile.</div>';
+        if (status) status.textContent = 'Controlla la connessione e riprova.';
+      }
+    }
+
+    function updateGamefreeLeaderboardProfile() {
+      const stats = document.getElementById('gamefreeLeaderboardMyStats');
+      const nameInput = document.getElementById('gamefreeLeaderboardName');
+      if (!stats) return;
+      if (!currentUser) {
+        stats.textContent = 'Accedi al tuo account GAMEFREE per inviare i tuoi progressi.';
+        return;
+      }
+      const profile = getPlayerProfile();
+      const level = Math.floor(profile.xp / 100) + 1;
+      const defaultName = String(currentUser.username || (currentUser.email || '').split('@')[0] || 'Giocatore').slice(0,18);
+      if (nameInput && !nameInput.value) nameInput.value = defaultName;
+      stats.textContent = profile.xp.toLocaleString('it-IT') + ' XP · Livello ' + level + ' · ' + profile.launches + ' partite avviate';
+    }
+
+    async function submitGamefreeLeaderboard(event) {
+      event.preventDefault();
+      if (!currentUser) {
+        alert('Accedi a GAMEFREE prima di pubblicare i tuoi progressi.');
+        return;
+      }
+      const input = document.getElementById('gamefreeLeaderboardName');
+      const button = document.querySelector('#gamefreeLeaderboardForm button[type="submit"]');
+      const playerName = String(input && input.value || '').trim().replace(/\s+/g, ' ');
+      if (playerName.length < 3 || playerName.length > 18) {
+        alert('Scegli un nickname da 3 a 18 caratteri.');
+        return;
+      }
+      const profile = getPlayerProfile();
+      const xp = Math.max(0, Math.min(1000000, Math.floor(profile.xp || 0)));
+      const level = Math.max(1, Math.min(1000, Math.floor(xp / 100) + 1));
+      const payload = { player_name: playerName, xp, level, games_played: Math.max(0, Math.min(100000, profile.launches || 0)), best_score: 0 };
+      if (button) { button.disabled = true; button.textContent = 'Invio in corso...'; }
+      try {
+        const response = await fetch(GAMEFREE_LB_URL, { method: 'POST', headers: { ...GAMEFREE_LB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(payload) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        if (button) button.textContent = 'Progressi pubblicati ✓';
+        await loadGamefreeWorldLeaderboard();
+      } catch (error) {
+        alert('Non è stato possibile pubblicare i progressi. Riprova tra poco.');
+        if (button) button.textContent = 'Pubblica i miei progressi';
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
+    const gamefreeLeaderboardForm = document.getElementById('gamefreeLeaderboardForm');
+    if (gamefreeLeaderboardForm) gamefreeLeaderboardForm.addEventListener('submit', submitGamefreeLeaderboard);
+    const gamefreeLeaderboardRefresh = document.getElementById('gamefreeLeaderboardRefresh');
+    if (gamefreeLeaderboardRefresh) gamefreeLeaderboardRefresh.addEventListener('click', loadGamefreeWorldLeaderboard);
+    updateGamefreeLeaderboardProfile();
+    loadGamefreeWorldLeaderboard();
 
     function renderGrid() {
       const grid = document.getElementById('gamesGrid');
