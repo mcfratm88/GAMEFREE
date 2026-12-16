@@ -653,6 +653,14 @@
       #playStartDescription { max-width: 34rem; }
     }
     @media (prefers-reduced-motion: reduce) { #playStartButton { transition: none !important; } }
+
+    /* Locandina personalizzata nella schermata introduttiva */
+    #playStartPoster { width: 100%; height: auto; object-fit: cover; background: #070b16; }
+    #playStartScreen > div.relative { max-width: 900px; }
+    @media (max-width: 640px) {
+      #playStartPoster { aspect-ratio: 16 / 9; }
+      #playStartScreen > div.relative { padding-top: 20px; padding-bottom: 20px; }
+    }
 </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
@@ -1133,7 +1141,9 @@
           <div class="absolute inset-0 bg-slate-950/85 backdrop-blur-md"></div>
           <div class="relative mx-auto flex w-full max-w-2xl flex-col items-center px-5 py-8 text-center sm:px-10">
             <span id="playStartCategory" class="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.22em] text-cyan-200">ARCADE</span>
-            <div class="my-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-cyan-300/15 to-violet-400/15 text-3xl shadow-[0_0_45px_rgba(34,211,238,.15)]">🎮</div>
+            <div class="my-5 w-full max-w-3xl overflow-hidden rounded-2xl border border-cyan-300/20 bg-slate-950 shadow-[0_20px_65px_rgba(0,0,0,.45),0_0_35px_rgba(34,211,238,.12)]">
+              <canvas id="playStartPoster" class="block aspect-[16/7] w-full" width="1120" height="490" aria-label="Copertina del gioco"></canvas>
+            </div>
             <p class="mb-2 text-[10px] font-black uppercase tracking-[.28em] text-slate-500">Pronto a giocare?</p>
             <h2 id="playStartTitle" class="text-3xl font-black tracking-tight text-white sm:text-5xl">Titolo del gioco</h2>
             <p id="playStartDescription" class="mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">Preparati per la sfida.</p>
@@ -18269,6 +18279,13 @@ reset();requestAnimationFrame(animate)
       document.getElementById('playStartCategory').textContent = game.category || 'ARCADE';
       document.getElementById('playStartTitle').textContent = game.title || 'GAMEFREE';
       document.getElementById('playStartDescription').textContent = game.description || 'Preparati per una nuova sfida.';
+      const startPoster = document.getElementById('playStartPoster');
+      if (startPoster) {
+        const posterContext = startPoster.getContext('2d');
+        if (posterContext) {
+          drawGamePoster(posterContext, startPoster.width, startPoster.height, game.posterTheme || '', performance.now() / 1000, game.posterImage || '');
+        }
+      }
       const instructionText = game.controls || game.instructions || 'Usa i comandi indicati nel gioco. Su smartphone, se disponibili, utilizza i controlli touch sullo schermo.';
       document.getElementById('playStartInstructions').textContent = instructionText;
       if (startScreen) startScreen.classList.remove('hidden');
@@ -18277,6 +18294,7 @@ reset();requestAnimationFrame(animate)
 
       const stageCanvas = document.getElementById('playStageCanvas');
       const customFrame = document.getElementById('playCustomFrame');
+      if (stageCanvas) stageCanvas.classList.add('hidden');
       const modalContainer = document.getElementById('playModalContainer');
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
@@ -18339,7 +18357,7 @@ reset();requestAnimationFrame(animate)
         customFrame.classList.add('hidden');
         customFrame.onload = null;
         customFrame.srcdoc = '';
-        stageCanvas.classList.remove('hidden');
+        stageCanvas.classList.add('hidden');
         const restored = restoreSavedMatch(game, false);
         if (!restored) {
           resetSimulation();
