@@ -128,7 +128,7 @@ document.addEventListener('pointermove',e=>{
   if(Math.hypot(e.clientX-(dragState.x??e.clientX),e.clientY-(dragState.y??e.clientY))<5)return;
   dragState.started=true;selected={c:dragState.from,i:dragState.index};
   const source=document.querySelector('.card[data-col="'+dragState.from+'"][data-index="'+dragState.index+'"]');
-  if(source){source.classList.add('drag-source');const ghost=source.cloneNode(true);ghost.classList.remove('drag-source','selected');ghost.classList.add('drag-ghost');document.body.appendChild(ghost);dragState.ghost=ghost}
+  if(source){source.classList.add('drag-source');const rect=source.getBoundingClientRect();const ghost=source.cloneNode(true);ghost.classList.remove('drag-source','selected');ghost.classList.add('drag-ghost');ghost.style.setProperty('width',rect.width+'px','important');ghost.style.setProperty('height',rect.height+'px','important');ghost.style.setProperty('aspect-ratio','auto','important');ghost.style.setProperty('left',e.clientX+'px','important');ghost.style.setProperty('top',e.clientY+'px','important');ghost.style.setProperty('right','auto','important');ghost.style.setProperty('bottom','auto','important');ghost.style.setProperty('margin','0','important');document.body.appendChild(ghost);dragState.ghost=ghost}
   document.body.style.userSelect='none';
  }
  if(dragState.ghost){dragState.ghost.style.left=e.clientX+'px';dragState.ghost.style.top=e.clientY+'px'}
