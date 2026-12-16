@@ -773,7 +773,7 @@
             <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-300/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.18em] text-teal-200"><span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]"></span>La tua sala giochi online</div>
             <h1 class="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">Entra in partita.<br><span class="bg-gradient-to-r from-teal-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">Il divertimento parte qui.</span></h1>
             <p class="mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">Corse mozzafiato, arcade rétro, sfide da tavolo e sparatutto. Scegli il tuo gioco e inizia subito, gratis.</p>
-            <div class="mt-6 flex flex-wrap items-center gap-3"><button id="heroExploreBtn" type="button" class="rounded-xl bg-gradient-to-r from-teal-300 to-cyan-300 px-5 py-3 text-xs font-black text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5">ESPLORA I GIOCHI <span aria-hidden="true">→</span></button><span class="text-[11px] font-semibold text-slate-400">Nessun download richiesto</span></div><div class="mt-4 flex flex-wrap items-center gap-3"><a href="online-preview.html" class="group inline-flex items-center gap-2 rounded-xl border border-emerald-300/50 bg-gradient-to-r from-emerald-400/20 to-cyan-400/15 px-5 py-3 text-xs font-black text-emerald-100 shadow-lg shadow-emerald-500/15 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-emerald-400/25"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-300"></span></span>GIOCA ONLINE <span aria-hidden="true">↗</span></a><span class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-[11px] font-bold text-emerald-200"><span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.8)]"></span><strong id="homeOnlinePlayersCount" class="tabular-nums">—</strong><span>giocatori online</span></span></div>
+            <div class="mt-6 flex flex-wrap items-center gap-3"><button id="heroExploreBtn" type="button" class="rounded-xl bg-gradient-to-r from-teal-300 to-cyan-300 px-5 py-3 text-xs font-black text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5">ESPLORA I GIOCHI <span aria-hidden="true">→</span></button><span class="text-[11px] font-semibold text-slate-400">Nessun download richiesto</span></div><div class="mt-4 flex flex-wrap items-center gap-3"><a href="online-preview.html" class="group inline-flex items-center gap-2 rounded-xl border border-emerald-300/50 bg-gradient-to-r from-emerald-400/20 to-cyan-400/15 px-5 py-3 text-xs font-black text-emerald-100 shadow-lg shadow-emerald-500/15 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-emerald-400/25"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-300"></span></span>GIOCA ONLINE <span aria-hidden="true">↗</span></a><span class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-[11px] font-bold text-emerald-200"><span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.8)]"></span><strong id="homeOnlinePlayersCount" data-online-count class="tabular-nums">—</strong><span>giocatori online</span></span></div>
             <div class="mt-7 flex flex-wrap gap-2" aria-label="Filtra per categoria">
               <button type="button" data-home-category="Corse" class="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[11px] font-bold text-slate-200 transition hover:border-cyan-300/50">🏎️ Corse</button>
               <button type="button" data-home-category="Arcade" class="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[11px] font-bold text-slate-200 transition hover:border-cyan-300/50">🕹️ Arcade</button>
@@ -837,6 +837,37 @@
             <strong class="relative mt-8 block text-lg font-black text-white">Super Mario</strong>
             <span class="relative mt-1 block text-[10px] font-bold text-emerald-200">GIOCA ORA →</span>
           </button>
+        </div>
+      </section>
+
+      <!-- Accesso rapido alla sala online -->
+      <section id="homeOnlineCta" class="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#082d35] via-[#0b1c32] to-[#171438] p-5 shadow-2xl shadow-emerald-950/30 ring-1 ring-white/10 sm:p-7">
+        <div class="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-emerald-400/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-cyan-400/10 blur-3xl"></div>
+        <div class="relative flex flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.2em] text-emerald-200">
+              <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-300"></span> GAMEFREE ONLINE
+            </span>
+            <h2 class="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">La prossima sfida è online.</h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">Entra nella sala, incontra altri giocatori e lancia una partita. Scegli tra Scopa, Poker, Dama e Scacchi: la sfida ti aspetta!</p>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-200">🃏 Scopa</span>
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-200">♠️ Poker</span>
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-200">♟️ Dama</span>
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-200">♞ Scacchi</span>
+            </div>
+          </div>
+          <div class="relative flex w-full shrink-0 flex-col items-center gap-3 md:w-auto">
+            <a href="online-preview.html" class="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-emerald-200/50 bg-gradient-to-r from-emerald-300 to-cyan-300 px-7 py-4 text-sm font-black uppercase tracking-wider text-slate-950 shadow-xl shadow-emerald-500/20 transition hover:-translate-y-1 hover:shadow-emerald-400/30 md:w-auto">
+              <span class="text-xl">⚡</span> GIOCA ONLINE <span aria-hidden="true">→</span>
+            </a>
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-4 py-2 text-xs font-bold text-emerald-100">
+              <span class="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.9)]"></span>
+              <strong data-online-count class="text-sm tabular-nums">—</strong>
+              <span>giocatori online</span>
+            </span>
+          </div>
         </div>
       </section>
 
@@ -4740,8 +4771,8 @@
 
 <script>
 (function(){
-  const countEl=document.getElementById('homeOnlinePlayersCount');
-  if(!countEl||!window.supabase?.createClient)return;
+  const countEls=()=>Array.from(document.querySelectorAll('[data-online-count]'));
+  if(!countEls().length||!window.supabase?.createClient)return;
   const client=window.supabase.createClient('https://tvtcspwjtoeqlitbphdr.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const channel=client.channel('gamefree:public-lobby-v1',{config:{presence:{key:'home-counter-'+Math.random().toString(36).slice(2)}}});
   let active=true;
@@ -4749,9 +4780,11 @@
     if(!active)return;
     const seen=new Set();
     Object.values(channel.presenceState()||{}).forEach(items=>(items||[]).forEach(player=>{if(player&&player.id)seen.add(player.id)}));
-    countEl.textContent=String(seen.size);
-    const label=countEl.parentElement?.querySelector('span:last-child');
-    if(label)label.textContent=seen.size===1?'giocatore online':'giocatori online';
+    countEls().forEach(countEl=>{
+      countEl.textContent=String(seen.size);
+      const label=countEl.parentElement?.querySelector('span:last-child');
+      if(label)label.textContent=seen.size===1?'giocatore online':'giocatori online';
+    });
   }
   channel.on('presence',{event:'sync'},updateCount);
   channel.subscribe(status=>{if(status==='SUBSCRIBED')updateCount();});
