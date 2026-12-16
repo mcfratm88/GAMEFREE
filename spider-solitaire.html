@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spider Solitaire | GAMEFREE</title>
+<style>
+:root{color-scheme:dark;--bg:#071b19;--felt:#0c5145;--felt2:#0a4038;--gold:#e8c879;--muted:#a9c8bd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#174d42 0,#092722 52%,#061714 100%);font-family:Inter,system-ui,Arial,sans-serif;color:#f5f7f3}
+header{max-width:1180px;margin:auto;padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(20px,4vw,30px)}.brand span{color:white}
+a{color:inherit;text-decoration:none}.back{border:1px solid #ffffff30;padding:9px 14px;border-radius:12px;color:#d9e8e2;font-size:13px}
+main{max-width:1180px;margin:auto;padding:10px 20px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:#ffffff0c;border:1px solid #ffffff18;border-radius:13px;padding:9px 13px;min-width:76px;text-align:center}.stat small{display:block;color:#a8c9bd;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:17px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 15px}.toolbar button,.toolbar select,.modal button{background:#153b34;border:1px solid #ffffff2b;color:#f4f7f4;padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer}.toolbar button:hover,.modal button:hover{border-color:var(--gold);background:#205448}.toolbar .primary{background:linear-gradient(135deg,#e8ca80,#b88b3c);color:#18241d;border:0}.toolbar select{padding:10px}
+.board{background:linear-gradient(145deg,#0d584a,#083e35);border:1px solid #ffffff20;border-radius:20px;padding:15px;box-shadow:0 20px 60px #0005;min-height:510px}
+.piles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);align-items:start}
+.col{position:relative;min-height:390px;border-radius:10px;background:#ffffff08;outline:1px dashed #ffffff13;outline-offset:-1px}
+.card{position:absolute;left:0;top:calc(var(--i)*25px);width:100%;aspect-ratio:0.70;border-radius:8px;background:linear-gradient(145deg,#fff,#e9e9e6);color:#17221e;border:1px solid #d5d8d2;box-shadow:0 3px 7px #001c16a8;user-select:none;cursor:pointer;overflow:hidden;padding:4px 5px;font-family:Georgia,serif;font-weight:800;touch-action:manipulation}
+.card.down{background:repeating-linear-gradient(45deg,#173e68 0 5px,#244f7b 5px 10px);border:2px solid #e6d3a1;box-shadow:inset 0 0 0 2px #f4e4b7}
+.card.red{color:#c52836}.card.black{color:#202a31}.corner{display:flex;flex-direction:column;align-items:center;line-height:.9;font-size:clamp(10px,1.35vw,17px)}.corner em{font-size:clamp(9px,1.15vw,14px);font-style:normal}.center-suit{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(19px,3vw,34px);opacity:.95}
+.card.down:after{content:"";position:absolute;inset:5px;border:1px solid #e8d7aa;border-radius:4px}
+.card.selected{outline:3px solid #f4d477;outline-offset:1px;transform:translateY(-3px)}
+.card.hinted{outline:3px solid #8ef0c2;outline-offset:1px}
+.card.moving{z-index:5}
+.bottomline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#c5ded4;font-size:12px}.stock{display:flex;gap:5px;align-items:center}.stock-card{width:34px;height:47px;border-radius:5px;background:repeating-linear-gradient(45deg,#173e68 0 4px,#244f7b 4px 8px);border:2px solid #ead8aa;box-shadow:0 2px 5px #0018;cursor:pointer}.stock-card:disabled{opacity:.25;cursor:not-allowed}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff30;font-size:26px;pointer-events:none}
+.overlay{position:fixed;inset:0;background:#00110ed9;display:none;place-items:center;padding:20px;z-index:20}.overlay.show{display:grid}.modal{max-width:390px;width:100%;background:#102e28;border:1px solid #ffffff2b;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 80px #0009}.modal h2{color:var(--gold);margin:0 0 8px}.modal p{color:#c4d9d0}.modal button{margin:5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#102e28;border:1px solid #e8c87988;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}
+@media(max-width:650px){header{padding:16px 12px}main{padding:8px 8px 28px}.board{padding:7px;border-radius:13px;min-height:420px}.piles{gap:3px}.card{padding:2px 2px;border-radius:5px;top:calc(var(--i)*19px)}.col{min-height:330px}.corner{font-size:clamp(8px,2.4vw,12px)}.corner em{font-size:8px}.center-suit{font-size:clamp(13px,3.8vw,22px)}.stat{min-width:62px;padding:7px}.toolbar button,.toolbar select{padding:9px 10px;font-size:12px}}
+</style></head>
+<body>
+<header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html">← Torna al sito</a></header>
+<main>
+<div class="top"><div><h1>🕷️ Spider Solitaire</h1><div class="sub">Carte francesi · Completa le sequenze dal Re all'Asso</div></div>
+<div class="stats"><div class="stat"><small>Tempo</small><b id="time">00:00</b></div><div class="stat"><small>Mosse</small><b id="moves">0</b></div><div class="stat"><small>Punteggio</small><b id="score">500</b></div><div class="stat"><small>Completate</small><b id="done">0 / 8</b></div></div></div>
+<div class="toolbar"><label for="difficulty">Semi</label><select id="difficulty"><option value="1">1 seme</option><option value="2">2 semi</option><option value="4">4 semi</option></select><button class="primary" id="new">Nuova partita</button><button id="undo">↶ Annulla</button><button id="hint">💡 Suggerimento</button></div>
+<section class="board"><div class="piles" id="piles"></div><div class="bottomline"><div class="stock"><button class="stock-card" id="deal" aria-label="Distribuisci carte"></button><span id="stockCount">5 distribuzioni rimaste</span></div><span>Seleziona una carta scoperta e poi la colonna di destinazione.</span></div></section>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Nuova partita?</h2><p id="modalText">La partita attuale verrà sostituita.</p><button id="cancel">Continua a giocare</button><button class="primary" id="confirm">Nuova partita</button></div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const suits=[{s:'♠',c:'black',n:'picche'},{s:'♥',c:'red',n:'cuori'},{s:'♦',c:'red',n:'quadri'},{s:'♣',c:'black',n:'fiori'}],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const $=id=>document.getElementById(id);let cols=[],stock=[],selected=null,history=[],moves=0,score=500,completed=0,seconds=0,timer=null,started=false,locked=false;
+const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':String(r);
+function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function snapshot(){history.push({cols:clone(cols),stock:clone(stock),moves,score,completed});if(history.length>80)history.shift()}
+function start(){clearInterval(timer);seconds=0;started=false;history=[];moves=0;score=500;completed=0;selected=null;locked=false;let deck=makeDeck();cols=Array.from({length:10},()=>[]);for(let c=0;c<10;c++){let count=c<4?6:5;for(let i=0;i<count;i++){let card=deck.pop();card.up=i===count-1;cols[c].push(card)}}stock=deck;render();updateStats()}
+function tick(){if(started)return;started=true;timer=setInterval(()=>{seconds++;$('time').textContent=fmt(seconds)},1000)}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function render(){let root=$('piles');root.innerHTML='';cols.forEach((col,ci)=>{let el=document.createElement('div');el.className='col';el.dataset.col=ci;if(!col.length){let e=document.createElement('div');e.className='empty';e.textContent='＋';el.append(e)}col.forEach((card,i)=>{let b=document.createElement('button');b.className='card '+(card.up?(suits[card.suit].c):'down');if(selected&&selected.c===ci&&i>=selected.i)b.classList.add('selected');b.style.setProperty('--i',i);b.style.top=(i*(innerWidth<650?19:25))+'px';b.style.zIndex=i+1;b.dataset.col=ci;b.dataset.index=i;b.setAttribute('aria-label',card.up?rankName(card.r)+' di '+suits[card.suit].n:'Carta coperta');if(card.up){b.innerHTML='<span class="corner">'+rankName(card.r)+'<em>'+suits[card.suit].s+'</em></span><span class="center-suit">'+suits[card.suit].s+'</span>';b.addEventListener('click',()=>pick(ci,i))}else b.addEventListener('click',()=>{if(selected)moveTo(ci)});el.append(b)});el.addEventListener('click',e=>{if(e.target===el&&selected)moveTo(ci)});root.append(el)});$('stockCount').textContent=Math.floor(stock.length/10)+' distribuzioni rimaste';$('deal').disabled=stock.length===0;updateStats()}
+function updateStats(){$('moves').textContent=moves;$('score').textContent=score;$('done').textContent=completed+' / 8';$('time').textContent=fmt(seconds)}
+function pick(c,i){if(locked)return;let col=cols[c];if(!col[i].up)return;if(selected&&selected.c===c&&selected.i===i){selected=null;render();return}if(selected){if(selected.c===c){selected={c,i};render();return}if(canMove(selected.c,selected.i,c)){moveTo(c);return}}selected={c,i};render()}
+function validRun(c,i){let a=cols[c];if(!a[i]||!a[i].up)return false;for(let k=i;k<a.length-1;k++)if(!a[k+1].up||a[k].suit!==a[k+1].suit||a[k].r!==a[k+1].r+1)return false;return true}
+function canMove(from,i,to){if(from===to||!validRun(from,i))return false;let moving=cols[from][i],dest=cols[to];return !dest.length||dest[dest.length-1].up&&dest[dest.length-1].r===moving.r+1}
+function moveTo(to){if(!selected)return;let {c,i}=selected;if(!canMove(c,i,to)){toast('Mossa non valida');return}snapshot();let packet=cols[c].splice(i);cols[to].push(...packet);if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;selected=null;moves++;score=Math.max(0,score-1);tick();checkComplete();render();if(completed===8)win()}
+function checkComplete(){for(let c=0;c<10;c++){let a=cols[c];if(a.length<13)continue;let seq=a.slice(-13);if(seq[0].r===13&&seq.every((x,i)=>x.up&&x.suit===seq[0].suit&&x.r===13-i)){cols[c]=a.slice(0,-13);completed++;score+=100;if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;checkComplete()}}}
+function deal(){if(stock.length<10||cols.some(c=>!c.length)){toast(cols.some(c=>!c.length)?'Riempi tutte le colonne prima di distribuire':'Carte terminate');return}snapshot();for(let c=0;c<10;c++){let card=stock.pop();card.up=true;cols[c].push(card)}moves++;score=Math.max(0,score-1);selected=null;tick();render()}
+function undo(){if(!history.length){toast('Nessuna mossa da annullare');return}let h=history.pop();cols=h.cols;stock=h.stock;moves=h.moves;score=h.score;completed=h.completed;selected=null;render()}
+function hint(){let found=null;for(let c=0;c<10&&!found;c++)for(let i=0;i<cols[c].length&&!found;i++)if(validRun(c,i))for(let d=0;d<10;d++)if(canMove(c,i,d)){found={c,i,d};break}if(found){selected={c:found.c,i:found.i};render();toast('Prova a spostare la sequenza evidenziata');setTimeout(()=>{if(selected){document.querySelectorAll('.card.selected').forEach(x=>x.classList.add('hinted'))}},50)}else if(stock.length)toast('Nessuna mossa evidente: puoi distribuire nuove carte');else toast('Nessuna mossa disponibile')}
+function win(){clearInterval(timer);$('modalTitle').textContent='🎉 Hai vinto!';$('modalText').textContent='Hai completato tutte le 8 sequenze in '+fmt(seconds)+' con '+moves+' mosse.';$('cancel').style.display='none';$('confirm').textContent='Nuova partita';$('overlay').classList.add('show')}
+function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1900)}
+$('deal').onclick=deal;$('undo').onclick=undo;$('hint').onclick=hint;$('new').onclick=()=>{$('modalTitle').textContent='Nuova partita?';$('modalText').textContent='La partita attuale verrà sostituita.';$('cancel').style.display='';$('confirm').textContent='Sì, ricomincia';$('overlay').classList.add('show')};$('cancel').onclick=()=>$('overlay').classList.remove('show');$('confirm').onclick=()=>{$('overlay').classList.remove('show');start()};$('difficulty').onchange=()=>start();window.addEventListener('resize',()=>render());start();
+})();
+</script></body></html>
