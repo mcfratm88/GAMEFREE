@@ -18119,6 +18119,7 @@ reset();requestAnimationFrame(animate)
         document.getElementById('cardSignupPlayerBtn').addEventListener('click', () => openAuthModal('signup'));
         document.getElementById('cardLoginBtn').addEventListener('click', () => openAuthModal('login'));
       }
+      if (typeof updateGamefreeLeaderboardProfile === 'function') updateGamefreeLeaderboardProfile();
     }
 
     function openAuthModal(mode = 'login') {
@@ -19579,7 +19580,7 @@ reset();requestAnimationFrame(animate)
 
     // Classifica mondiale GAMEFREE: dati condivisi tramite Supabase.
     const GAMEFREE_LB_URL = 'https://tvtcspwjtoeqlitbphdr.supabase.co/rest/v1/gamefree_leaderboard';
-    const GAMEFREE_LB_KEY = 'sb_publishable_1UXN1tvp_Adt7GFAA0Eiag_hxe5zwVD';
+    const GAMEFREE_LB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2dGNzcHdqdG9lcWxpdGJwaGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzcwMTQsImV4cCI6MjExMTc1MzAxNH0.GxW-_Sst1qQx3yYVol40meQBbI3QbvNwaer007Xy6Hs';
     const GAMEFREE_LB_HEADERS = { apikey: GAMEFREE_LB_KEY, Authorization: 'Bearer ' + GAMEFREE_LB_KEY, 'Content-Type': 'application/json' };
 
     function gamefreeEscapeText(value) {
