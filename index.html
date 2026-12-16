@@ -361,7 +361,25 @@
     }
 
   
-    /* GAMEFREE POSTER STUDIO — locandine più cinematografiche */
+    /* Accesso utente nella navbar, accanto alla ricerca */
+    header.sticky #sidebarAuthCard {
+      flex: 0 1 230px; width: 230px; max-width: 230px; min-width: 170px;
+      max-height: 58px; overflow: hidden; padding: 7px 10px !important; margin: 0;
+      border-radius: 14px !important;
+      background: linear-gradient(135deg, rgba(14,32,55,.98), rgba(24,18,55,.98)) !important;
+      border-color: rgba(103,232,249,.25) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 5px 18px rgba(2,6,23,.25) !important;
+    }
+    header.sticky #sidebarAuthCard > div:first-child { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 11px !important; }
+    header.sticky #sidebarAuthCard button { min-height: 30px; padding: 6px 9px !important; font-size: 10px !important; }
+    @media (max-width: 1023px) {
+      header.sticky #sidebarAuthCard { order: 4; width: auto; max-width: 100%; min-width: 0; flex: 1 1 180px; max-height: 62px; }
+    }
+    @media (max-width: 640px) {
+      header.sticky #sidebarAuthCard { flex: 1 1 100%; width: 100%; max-width: none; }
+    }
+
+        /* GAMEFREE POSTER STUDIO — locandine più cinematografiche */
     .game-card > div:first-child {
       position: relative;
       isolation: isolate;
@@ -733,6 +751,7 @@
           class="w-full rounded-full border border-slate-700/80 bg-slate-900/85 py-2.5 pl-10 pr-4 text-xs font-medium text-white placeholder-slate-400 shadow-inner shadow-slate-950/60 transition focus:border-teal-400 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400/20 sm:text-sm"
         />
       </div>
+      <div id="sidebarAuthCard" class="order-4 w-full max-w-[250px] glass-panel rounded-2xl border border-slate-800/90 p-3 sm:w-auto"></div>
     </div>
   </header>
 
@@ -756,8 +775,7 @@
         </nav>
       </div>
 
-      <!-- Card stato Utente / Login -->
-      <div id="sidebarAuthCard" class="glass-panel rounded-2xl border border-slate-800/90 p-4"></div>
+      <!-- Accesso utente spostato nella barra superiore -->
 
     </aside>
 
