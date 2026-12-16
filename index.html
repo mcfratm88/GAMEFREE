@@ -1147,7 +1147,7 @@
 
       <div class="relative flex flex-1 bg-slate-950 p-2 sm:p-3">
         <canvas id="playStageCanvas" class="h-full w-full rounded-2xl border border-slate-800/90 shadow-inner"></canvas>
-        <iframe id="playCustomFrame" title="Gioco caricato" sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
+        <iframe id="playCustomFrame" title="Gioco caricato" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
         <div id="playStartScreen" class="absolute inset-2 z-20 flex items-center justify-center overflow-y-auto rounded-xl sm:inset-3">
           <div class="absolute inset-0 bg-slate-950/85 backdrop-blur-md"></div>
           <div class="relative mx-auto flex w-full max-w-2xl flex-col items-center px-5 py-8 text-center sm:px-10">
@@ -20987,7 +20987,13 @@ reset();requestAnimationFrame(animate)
       playGameFreeUiSound('success');
       if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
         const pendingUrl = customFrame?.dataset.pendingUrl;
-        if (customFrame && pendingUrl) { customFrame.classList.remove('hidden'); delete customFrame.dataset.pendingUrl; customFrame.src = pendingUrl; setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 120); }
+        if (customFrame && pendingUrl) {
+          if (stageCanvas) stageCanvas.classList.add('hidden');
+          customFrame.classList.remove('hidden');
+          delete customFrame.dataset.pendingUrl;
+          customFrame.src = new URL(pendingUrl, window.location.href).href;
+          setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 250);
+        }
         const pendingHtml = customFrame?.dataset.pendingHtml;
         if (customFrame && pendingHtml) {
           customFrame.classList.remove('hidden');
