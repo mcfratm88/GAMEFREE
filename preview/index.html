@@ -226,6 +226,122 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
+  
+    /* GAMEFREE HOME REFRESH — gerarchia visiva, profondità e mobile */
+    :root {
+      --gf-line: rgba(125, 211, 252, .20);
+      --gf-panel: rgba(9, 15, 34, .82);
+      --gf-glow: 0 0 32px rgba(34, 211, 238, .13);
+    }
+    html { scroll-behavior: smooth; }
+    #gamefreeMainLayout {
+      padding-right: clamp(12px, 2.2vw, 32px) !important;
+      padding-top: clamp(14px, 2vw, 28px) !important;
+      gap: clamp(14px, 1.8vw, 28px) !important;
+    }
+    #gamefreeMainLayout > aside { gap: 16px; }
+    #gamefreeMainLayout > aside > .glass-panel {
+      border-radius: 20px !important;
+      border-color: rgba(125,211,252,.20) !important;
+    }
+    #gamefreeMainLayout > main { min-width: 0; gap: clamp(20px, 2.5vw, 32px); }
+    header.sticky { backdrop-filter: blur(22px) saturate(1.35); }
+    header.sticky > div { min-height: 68px; }
+    #homeLogoBtn > div:first-child { position: relative; overflow: hidden; }
+    #homeLogoBtn > div:first-child::after {
+      content: ""; position: absolute; inset: -50%;
+      background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.42) 50%, transparent 62%);
+      transform: translateX(-65%); transition: transform .55s ease;
+    }
+    #homeLogoBtn:hover > div:first-child::after { transform: translateX(65%); }
+    #homeHero {
+      min-height: 310px;
+      border-radius: 30px !important;
+      padding: clamp(22px, 4vw, 48px) !important;
+      position: relative;
+    }
+    #homeHero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 88% 50%, rgba(34,211,238,.12), transparent 28%),
+                  linear-gradient(115deg, transparent 45%, rgba(167,139,250,.07), transparent 78%);
+      mix-blend-mode: screen;
+    }
+    #homeHero h1 { font-size: clamp(2rem, 4.2vw, 3.65rem); line-height: 1.04; letter-spacing: -.045em; }
+    #homeHero p { max-width: 560px; }
+    #homeHero button, #heroExploreBtn {
+      box-shadow: 0 8px 26px rgba(34,211,238,.22), inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    #featuredGamesSection {
+      border-radius: 26px !important;
+      padding: clamp(16px, 2vw, 24px) !important;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(34,211,238,.10), transparent 38%),
+        linear-gradient(145deg, rgba(13,24,51,.96), rgba(8,12,29,.98)) !important;
+    }
+    #featuredGamesSection button[data-home-game] {
+      min-height: 164px;
+      border-radius: 19px !important;
+      isolation: isolate;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 12px 26px rgba(2,6,23,.28);
+    }
+    #featuredGamesSection button[data-home-game]::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+      background: linear-gradient(120deg, rgba(34,211,238,.16), transparent 58%, rgba(167,139,250,.18));
+      transition: opacity .25s ease;
+    }
+    #featuredGamesSection button[data-home-game]:hover::after { opacity: 1; }
+    #featuredGamesSection button[data-home-game]:hover { transform: translateY(-4px); }
+    #gamesGrid { align-items: stretch; gap: clamp(12px, 1.5vw, 20px) !important; }
+    .game-card {
+      border-radius: 20px !important;
+      min-width: 0;
+      isolation: isolate;
+    }
+    .game-card::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      border-radius: inherit; opacity: 0;
+      box-shadow: inset 0 0 0 1px rgba(103,232,249,.52), inset 0 0 28px rgba(34,211,238,.07);
+      transition: opacity .25s ease;
+    }
+    .game-card:hover::after { opacity: 1; }
+    #gameCount {
+      border: 1px solid rgba(103,232,249,.18);
+      background: rgba(34,211,238,.09);
+      padding: 4px 11px;
+    }
+    #sidebarCategories button, #sidebarCategories a {
+      border-radius: 12px !important;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    #sidebarCategories button:hover, #sidebarCategories a:hover { transform: translateX(3px); }
+    #sidebarAuthCard { border-radius: 20px !important; }
+    input, select, textarea { accent-color: #22d3ee; }
+    @media (min-width: 1024px) {
+      #gamefreeMainLayout { grid-template-columns: 232px minmax(0, 1fr) !important; }
+      #gamefreeMainLayout > aside { position: sticky; top: 88px; }
+    }
+    @media (max-width: 1023px) {
+      #gamefreeMainLayout { padding-left: 12px !important; }
+      #gamefreeMainLayout > aside { display: grid; grid-template-columns: minmax(0,1fr); }
+      #gamefreeMainLayout > aside > .glass-panel:first-child { order: 0; }
+      #gamefreeMainLayout > aside > #sidebarAuthCard { order: 1; }
+      #gamefreeMainLayout > aside > .glass-panel:last-child { display: none !important; }
+    }
+    @media (max-width: 640px) {
+      header.sticky > div { padding-top: 10px; padding-bottom: 10px; }
+      #homeHero { min-height: 0; border-radius: 22px !important; }
+      #homeHero h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+      #featuredGamesSection { border-radius: 21px !important; }
+      #featuredGamesSection button[data-home-game] { min-height: 138px; }
+      #gamesGrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px !important; }
+      .game-card { border-radius: 15px !important; }
+      #gamefreeMainLayout { padding-right: 12px !important; padding-top: 12px !important; }
+    }
+    @media (hover: none) {
+      .play-hover-pill { opacity: 1; transform: translate(-50%, -50%) scale(.92); }
+      .game-card:hover { transform: none; }
+    }
+
   </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 </head>
