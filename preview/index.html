@@ -10603,6 +10603,25 @@
         sfx.stageClear();
         return;
       }
+      // Rotazione continua delle barre di fuoco e controllo delle collisioni.
+      for (const bar of fireBars) {
+        bar.angle = (bar.angle + bar.speed * dt) % (Math.PI * 2);
+        const px = player.x + player.w * 0.5;
+        const py = player.y + player.h * 0.5;
+        for (let segment = 1; segment <= bar.length; segment++) {
+          const fx = bar.cx + Math.cos(bar.angle) * (segment * 8);
+          const fy = bar.cy + Math.sin(bar.angle) * (segment * 8);
+          const dx = px - fx;
+          const dy = py - fy;
+          const reachX = player.w * 0.5 + 5;
+          const reachY = player.h * 0.5 + 5;
+          if (Math.abs(dx) < reachX && Math.abs(dy) < reachY && dx * dx + dy * dy < 260) {
+            damagePlayer();
+            break;
+          }
+        }
+      }
+
       // Aggiornamento Fiamme di Bowser e Martelli degli Hammer Bro
       for (let i = bowserFires.length - 1; i >= 0; i--) {
         const bf = bowserFires[i];
@@ -10668,10 +10687,10 @@
       const run = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyX'];
       const jump = keys['Space'] || keys['ArrowUp'] || keys['KeyW'] || keys['KeyZ'];
 
-      // Timer di gioco (400 secondi NES)
+      // Timer di gioco: ritmo più disteso, circa 260 secondi reali per livello.
       gameState.timeAccumulator += dt;
-      if (gameState.timeAccumulator >= 0.4) {
-        gameState.timeAccumulator -= 0.4;
+      if (gameState.timeAccumulator >= 0.65) {
+        gameState.timeAccumulator -= 0.65;
         gameState.time = Math.max(0, gameState.time - 1);
         if (gameState.time === 0) {
           triggerPlayerDeath();
@@ -10709,7 +10728,7 @@
       }
 
       // Accelerazione e velocità massima orizzontale
-      const maxSpeed = run ? 185 : 120;
+      const maxSpeed = run ? 155 : 105;
       const accel = player.grounded ? 520 : 340;
       if (left && !right) {
         player.vx = Math.max(-maxSpeed, player.vx - accel * dt);
