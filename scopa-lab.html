@@ -19,7 +19,34 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin-b
 .card.fallback{display:flex;flex-direction:column;justify-content:space-between;padding:5px;color:#17231b;font-weight:900}.card.fallback .pip{font-size:clamp(18px,3vw,27px);text-align:center;align-self:center}.card.fallback .rank{font-size:12px}.card.fallback.red{color:#a52c26}
 .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}.hint{text-align:center;color:#e8d9ad;font-size:13px;min-height:20px}.chat{margin-top:16px;background:#06140e;border:1px solid #ffffff20;border-radius:15px;padding:14px}.chat h3{margin:0 0 8px;color:var(--gold)}.messages{height:115px;overflow:auto;font-size:13px;color:#d9e7dc}.message{padding:4px 0;border-bottom:1px solid #ffffff0d}.chat .row{margin-top:8px}.chat input{flex:1;width:100%}.rules{margin-top:16px;color:#b7cabc;font-size:13px;line-height:1.55}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#07150e;border:1px solid var(--gold);border-radius:12px;padding:11px 18px;box-shadow:0 8px 30px #0008;z-index:5;display:none}
 @media(max-width:600px){main{margin:12px auto}.table{padding:13px 6px;border-width:6px;min-height:310px}.card{width:clamp(52px,15vw,70px)}.hand{gap:5px}.middle{gap:5px}}
-:fullscreen{background:#07130f;overflow:auto}:fullscreen main{width:100%;max-width:none;margin:0;padding:16px}:fullscreen #game{min-height:calc(100vh - 90px)}:fullscreen .table{min-height:45vh}:fullscreen header{position:sticky;top:0;z-index:10}
+html:fullscreen{background:#07130f;width:100%;height:100%;overflow:hidden}
+html:fullscreen body{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html:fullscreen header{flex:0 0 auto;padding:8px 18px}
+html:fullscreen main{flex:1 1 auto;width:100%;max-width:none;min-height:0;height:0;margin:0;padding:10px 16px 14px;display:flex;flex-direction:column}
+html:fullscreen #game{display:flex!important;flex:1 1 auto;min-height:0;flex-direction:column;gap:8px}
+html:fullscreen .game-head{flex:0 0 auto;margin:0}
+html:fullscreen .table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(8px,2vh,20px) 14px}
+html:fullscreen .opponent,html:fullscreen .hand{min-height:0;flex:0 1 24%;align-content:center}
+html:fullscreen .middle{flex:1 1 auto;min-height:0;align-content:center}
+html:fullscreen .card{width:clamp(58px,min(8vw,13vh),112px)}
+html:fullscreen .controls{flex:0 0 auto;margin:2px 0}
+html:fullscreen .hint{flex:0 0 auto;min-height:16px}
+html:fullscreen .chat{flex:0 0 auto;margin:0;padding:8px 12px}
+html:fullscreen .messages{height:64px}
+@media(max-width:700px){
+ html:fullscreen header{padding:6px 9px}
+ html:fullscreen .brand{font-size:12px}
+ html:fullscreen header button{padding:8px 9px;font-size:11px}
+ html:fullscreen main{padding:6px}
+ html:fullscreen .game-head{gap:5px;font-size:12px}
+ html:fullscreen .score{min-width:62px;padding:5px 8px}
+ html:fullscreen .score strong{font-size:16px}
+ html:fullscreen .table{border-width:5px;border-radius:17px;padding:5px 3px}
+ html:fullscreen .card{width:clamp(43px,min(13vw,12vh),76px)}
+ html:fullscreen .opponent,html:fullscreen .hand{gap:4px}
+ html:fullscreen .controls button{padding:7px 10px;font-size:11px}
+ html:fullscreen .chat{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -94,7 +121,7 @@ function broadcastState(){if(channel&&isHost)channel.send({type:'broadcast',even
 async function setupRoom(code,host){if(!client){$('roomStatus').textContent='Connessione multiplayer non disponibile: verifica la configurazione Supabase.';return}roomCode=code;isHost=host;const roomChannel='scopa-room-'+code;channel=client.channel(roomChannel,{config:{broadcast:{self:false},presence:{key:chatName}}});channel.on('broadcast',{event:'game-state'},({payload})=>{if(!isHost&&payload?.state){state=payload.state;render()}}).on('broadcast',{event:'move-request'},({payload})=>{if(isHost&&payload){applyMove(1,payload);broadcastState();render()}}).on('broadcast',{event:'chat'},({payload})=>{addMessage(payload.name,payload.message)}).on('presence',{event:'sync'},()=>{const p=channel.presenceState();const count=Object.keys(p).length;if(count>2)toast('La stanza è pensata per due giocatori')});
 const status=await channel.subscribe(async st=>{if(st==='SUBSCRIBED'){await channel.track({name:chatName,seat:host?0:1});$('roomStatus').textContent=host?'Stanza creata! Codice: '+code+' — condividilo con l’avversario.':'Connesso alla stanza '+code+'.';if(host){startGame('online');}else{$('menu').style.display='none';$('game').style.display='block';online=true;mySeat=1;$('gameMode').textContent='Multiplayer · stanza '+code;$('chatPanel').style.display='block';$('newGameBtn').style.display='none';$('opponentLabel').textContent='AVVERSARIO';$('hint').textContent='In attesa che il proprietario inizi la partita…';}}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')$('roomStatus').textContent='Errore di connessione alla stanza.';});}
 function codeGen(){return Math.random().toString(36).slice(2,8).toUpperCase()}
-const fullscreenBtn=$('fullscreenBtn');function syncFullscreenButton(){fullscreenBtn.textContent=document.fullscreenElement?'⤢ ESCI DA SCHERMO INTERO':'⛶ SCHERMO INTERO'}fullscreenBtn.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();}syncFullscreenButton()}catch(e){toast('Il browser non consente lo schermo intero. Riprova dal pulsante.')}};document.addEventListener('fullscreenchange',syncFullscreenButton);$('cpuBtn').onclick=()=>startGame('cpu');$('multiBtn').onclick=()=>{$('onlinePanel').style.display='block';$('roomStatus').textContent='Inserisci un nome e crea o raggiungi una stanza.'};$('backBtn').onclick=()=>{$('onlinePanel').style.display='none'};$('createBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';await setupRoom(codeGen(),true)};$('joinBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';const c=$('roomCode').value.trim().toUpperCase();if(c.length<4){$('roomStatus').textContent='Inserisci un codice valido.';return}await setupRoom(c,false)};
+const fullscreenBtn=$('fullscreenBtn');function syncFullscreenButton(){const active=!!document.fullscreenElement;document.documentElement.classList.toggle('is-fullscreen',active);document.body.classList.toggle('is-fullscreen',active);fullscreenBtn.textContent=active?'⤢ ESCI DA SCHERMO INTERO':'⛶ SCHERMO INTERO'}fullscreenBtn.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();}syncFullscreenButton()}catch(e){toast('Il browser non consente lo schermo intero. Riprova dal pulsante.')}};document.addEventListener('fullscreenchange',syncFullscreenButton);$('cpuBtn').onclick=()=>startGame('cpu');$('multiBtn').onclick=()=>{$('onlinePanel').style.display='block';$('roomStatus').textContent='Inserisci un nome e crea o raggiungi una stanza.'};$('backBtn').onclick=()=>{$('onlinePanel').style.display='none'};$('createBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';await setupRoom(codeGen(),true)};$('joinBtn').onclick=async()=>{chatName=$('playerName').value.trim()||'Giocatore';const c=$('roomCode').value.trim().toUpperCase();if(c.length<4){$('roomStatus').textContent='Inserisci un codice valido.';return}await setupRoom(c,false)};
 function addMessage(name,msg){const d=document.createElement('div');d.className='message';const b=document.createElement('b');b.textContent=name+': ';d.append(b,document.createTextNode(msg));$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
 $('sendChat').onclick=()=>{const m=$('chatInput').value.trim();if(!m||!channel)return;channel.send({type:'broadcast',event:'chat',payload:{name:chatName,message:m}});addMessage('Tu',m);$('chatInput').value=''};$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendChat').click()});
 $('newGameBtn').onclick=()=>{if(online){if(isHost){state=fresh();broadcastState();render()}}else{state=fresh();selected=null;render();if(state.turn===1-mySeat)setTimeout(cpuMove,500)}};$('exitBtn').onclick=()=>{if(channel){client.removeChannel(channel);channel=null}online=false;state=null;$('game').style.display='none';$('menu').style.display='block';$('onlinePanel').style.display='none'};$('homeBtn').onclick=()=>$('exitBtn').click();
