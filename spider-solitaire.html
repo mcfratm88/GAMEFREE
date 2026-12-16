@@ -52,7 +52,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13p
 .card.down:after{content:"";position:absolute;inset:5px;border:1px solid #e8d7aa;border-radius:4px}
 .card.selected{outline:3px solid #f4d477;outline-offset:1px;transform:translateY(-3px)}
 .card.hinted{outline:3px solid #8ef0c2;outline-offset:1px}
-.card.moving{z-index:5}
+.card.moving{z-index:5}.card.drag-source{opacity:.28}.drag-ghost{position:fixed!important;z-index:9999!important;pointer-events:none!important;opacity:.94;transform:translate(-50%,-50%) rotate(2deg);box-shadow:0 18px 35px #001c16aa!important}.col.drop-target{background:#ffffff18;border-radius:8px;outline:2px dashed #e8c879;outline-offset:3px}
 .bottomline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#c5ded4;font-size:12px}.stock{display:flex;gap:5px;align-items:center}.stock-card{width:34px;height:47px;border-radius:5px;background:repeating-linear-gradient(45deg,#173e68 0 4px,#244f7b 4px 8px);border:2px solid #ead8aa;box-shadow:0 2px 5px #0018;cursor:pointer}.stock-card:disabled{opacity:.25;cursor:not-allowed}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff30;font-size:26px;pointer-events:none}
 .overlay{position:fixed;inset:0;background:#00110ed9;display:none;place-items:center;padding:20px;z-index:20}.overlay.show{display:grid}.modal{max-width:390px;width:100%;background:#102e28;border:1px solid #ffffff2b;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 80px #0009}.modal h2{color:var(--gold);margin:0 0 8px}.modal p{color:#c4d9d0}.modal button{margin:5px}
@@ -110,6 +110,50 @@ function undo(){if(!history.length){toast('Nessuna mossa da annullare');return}l
 function hint(){let found=null;for(let c=0;c<10&&!found;c++)for(let i=0;i<cols[c].length&&!found;i++)if(validRun(c,i))for(let d=0;d<10;d++)if(canMove(c,i,d)){found={c,i,d};break}if(found){selected={c:found.c,i:found.i};render();toast('Prova a spostare la sequenza evidenziata');setTimeout(()=>{if(selected){document.querySelectorAll('.card.selected').forEach(x=>x.classList.add('hinted'))}},50)}else if(stock.length)toast('Nessuna mossa evidente: puoi distribuire nuove carte');else toast('Nessuna mossa disponibile')}
 function win(){clearInterval(timer);$('modalTitle').textContent='🎉 Hai vinto!';$('modalText').textContent='Hai completato tutte le 8 sequenze in '+fmt(seconds)+' con '+moves+' mosse.';$('cancel').style.display='none';$('confirm').textContent='Nuova partita';$('overlay').classList.add('show')}
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1900)}
+
+// Drag & drop: trascina una carta o una sequenza valida direttamente su un'altra colonna.
+let dragState=null,suppressCardClick=false;
+document.addEventListener('pointerdown',e=>{
+ const cardEl=e.target.closest('.card');
+ if(!cardEl||cardEl.classList.contains('down')||e.button!==0)return;
+ const from=Number(cardEl.dataset.col),index=Number(cardEl.dataset.index);
+ if(!validRun(from,index))return;
+ dragState={from,index,pointerId:e.pointerId,started:false,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+ if(!dragState||e.pointerId!==dragState.pointerId)return;
+ if(!dragState.started){
+  if(Math.hypot(e.clientX-(dragState.x??e.clientX),e.clientY-(dragState.y??e.clientY))<5)return;
+  dragState.started=true;selected={c:dragState.from,i:dragState.index};
+  const source=document.querySelector('.card[data-col="'+dragState.from+'"][data-index="'+dragState.index+'"]');
+  if(source){source.classList.add('drag-source');const ghost=source.cloneNode(true);ghost.classList.remove('drag-source','selected');ghost.classList.add('drag-ghost');document.body.appendChild(ghost);dragState.ghost=ghost}
+  document.body.style.userSelect='none';
+ }
+ if(dragState.ghost){dragState.ghost.style.left=e.clientX+'px';dragState.ghost.style.top=e.clientY+'px'}
+ document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');if(target)target.classList.add('drop-target');
+ e.preventDefault();
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+ if(!dragState||e.pointerId!==dragState.pointerId)return;
+ const d=dragState,wasDrag=d.started;
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');
+ if(d.ghost)d.ghost.remove();
+ document.querySelectorAll('.card.drag-source').forEach(x=>x.classList.remove('drag-source'));
+ document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));
+ document.body.style.userSelect='';
+ dragState=null;
+ if(wasDrag){
+  suppressCardClick=true;selected={c:d.from,i:d.index};
+  if(target){const to=Number(target.dataset.col);if(canMove(d.from,d.index,to))moveTo(to);else{selected=null;render();toast('Sequenza non valida per questa colonna')}}
+  else{selected=null;render()}
+  setTimeout(()=>suppressCardClick=false,250);
+ }
+});
+document.addEventListener('pointercancel',()=>{if(dragState?.ghost)dragState.ghost.remove();document.querySelectorAll('.card.drag-source').forEach(x=>x.classList.remove('drag-source'));document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));document.body.style.userSelect='';dragState=null;selected=null;render()});
+const originalPick=pick;
+function pick(c,i){if(suppressCardClick)return;originalPick(c,i)}
+
 $('deal').onclick=deal;$('undo').onclick=undo;$('hint').onclick=hint;$('new').onclick=()=>{$('modalTitle').textContent='Nuova partita?';$('modalText').textContent='La partita attuale verrà sostituita.';$('cancel').style.display='';$('confirm').textContent='Sì, ricomincia';$('overlay').classList.add('show')};$('cancel').onclick=()=>$('overlay').classList.remove('show');$('confirm').onclick=()=>{$('overlay').classList.remove('show');start()};$('difficulty').onchange=()=>start();window.addEventListener('resize',()=>render());start();
 })();
 </script></body></html>
