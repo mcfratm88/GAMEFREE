@@ -9455,7 +9455,7 @@
 
         const addFireBar = (col, row, len, spd) => {
           levelGrid[row][col] = 'X';
-          fireBars.push({ cx: col * TILE + 8, cy: row * TILE + 8, length: len, angle: col * 0.4, speed: spd });
+          fireBars.push({ cx: col * TILE + 8, cy: row * TILE + 8, length: len, baseAngle: col * 0.4, angle: col * 0.4, speed: spd });
         };
 
         setQ(14, 14, 'mushroom');
@@ -9953,11 +9953,13 @@
       // Colonne, blocchi potenziamento e barre di fuoco rotanti (Fire Bars)
       const addFireBar = (col, row, length = 5, speed = 2.1) => {
         levelGrid[row][col] = 'X';
+        const baseAngle = col * 0.5;
         fireBars.push({
           cx: col * TILE + 8,
           cy: row * TILE + 8,
           length,
-          angle: col * 0.5,
+          baseAngle,
+          angle: baseAngle,
           speed
         });
       };
@@ -10605,7 +10607,7 @@
       }
       // Rotazione continua delle barre di fuoco e controllo delle collisioni.
       for (const bar of fireBars) {
-        bar.angle = (bar.angle + bar.speed * dt) % (Math.PI * 2);
+        bar.angle = ((bar.baseAngle ?? bar.angle ?? 0) + gameState.globalTimer * (bar.speed || 2.2)) % (Math.PI * 2);
         const px = player.x + player.w * 0.5;
         const py = player.y + player.h * 0.5;
         for (let segment = 1; segment <= bar.length; segment++) {
