@@ -19646,10 +19646,21 @@ reset();requestAnimationFrame(animate)
       const profile = getPlayerProfile();
       const xp = Math.max(0, Math.min(1000000, Math.floor(profile.xp || 0)));
       const level = Math.max(1, Math.min(1000, Math.floor(xp / 100) + 1));
-      const payload = { player_name: playerName, xp, level, games_played: Math.max(0, Math.min(100000, profile.launches || 0)), best_score: 0 };
+      if (!supabaseAuthClient) {
+        alert('Servizio account temporaneamente non disponibile.');
+        return;
+      }
       if (button) { button.disabled = true; button.textContent = 'Invio in corso...'; }
       try {
-        const response = await fetch(GAMEFREE_LB_URL, { method: 'POST', headers: { ...GAMEFREE_LB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(payload) });
+        const { data: sessionData, error: sessionError } = await supabaseAuthClient.auth.getSession();
+        const session = sessionData && sessionData.session;
+        if (sessionError || !session || !session.user) throw new Error('Sessione non valida');
+        const payload = { user_id: session.user.id, player_name: playerName, xp, level, games_played: Math.max(0, Math.min(100000, profile.launches || 0)), best_score: 0 };
+        const response = await fetch(GAMEFREE_LB_URL + '?on_conflict=user_id', {
+          method: 'POST',
+          headers: { ...GAMEFREE_LB_HEADERS, Authorization: 'Bearer ' + session.access_token, Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(payload)
+        });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         if (button) button.textContent = 'Progressi pubblicati ✓';
         await loadGamefreeWorldLeaderboard();
