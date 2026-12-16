@@ -279,11 +279,29 @@
         linear-gradient(145deg, rgba(13,24,51,.96), rgba(8,12,29,.98)) !important;
     }
     #featuredGamesSection button[data-home-game] {
-      min-height: 164px;
+      min-height: 218px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: #07111f !important;
       border-radius: 19px !important;
       isolation: isolate;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 12px 26px rgba(2,6,23,.28);
     }
+    #featuredGamesSection button[data-home-game] .featured-poster-canvas {
+      position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%;
+      display: block; pointer-events: none;
+    }
+    #featuredGamesSection button[data-home-game]::before {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(2,6,23,.06) 10%, rgba(2,6,23,.18) 42%, rgba(2,6,23,.94) 100%);
+    }
+    #featuredGamesSection button[data-home-game] > span,
+    #featuredGamesSection button[data-home-game] > strong {
+      position: relative; z-index: 2;
+    }
+    #featuredGamesSection button[data-home-game] > span.absolute { display: none; }
     #featuredGamesSection button[data-home-game]::after {
       content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
       background: linear-gradient(120deg, rgba(34,211,238,.16), transparent 58%, rgba(167,139,250,.18));
@@ -20247,6 +20265,21 @@ reset();requestAnimationFrame(animate)
       grid.innerHTML = '';
       topPlayedGrid.innerHTML = '';
       posterCanvases.length = 0;
+
+      // Riutilizza le stesse locandine animate del catalogo anche nella vetrina in evidenza.
+      document.querySelectorAll('#featuredGamesSection button[data-home-game]').forEach((button) => {
+        const featuredGame = gamesCatalog.find((game) => game.id === button.getAttribute('data-home-game'));
+        if (!featuredGame) return;
+        const posterCanvas = document.createElement('canvas');
+        posterCanvas.className = 'featured-poster-canvas';
+        posterCanvas.setAttribute('aria-hidden', 'true');
+        button.prepend(posterCanvas);
+        posterCanvases.push({
+          canvas: posterCanvas,
+          theme: featuredGame.posterTheme,
+          customPosterUrl: featuredGame.posterImage || ''
+        });
+      });
 
       const searchInputEl = getSearchInputEl();
       if (searchInputEl && searchInputEl.value !== searchQuery && document.activeElement !== searchInputEl) {
