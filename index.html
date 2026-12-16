@@ -624,7 +624,9 @@
       background: radial-gradient(ellipse at 50% 0%, rgba(8,145,178,.18), transparent 60%), rgba(3,7,18,.92);
       box-shadow: 0 20px 70px rgba(0,0,0,.55);
     }
+    #playPauseBtn, #playRestartBtn, #playFullscreenBtn { white-space: nowrap; }
     @media (max-width: 640px) {
+      #playPauseBtn, #playRestartBtn, #playFullscreenBtn { padding: 8px 9px; font-size: 10px; }
       #playModal { padding: 0 !important; }
       #playModalContainer:not(.table-game-mode) {
         width: 100% !important;
@@ -1108,6 +1110,13 @@
           <p id="playModalMeta" class="mt-0.5 truncate text-xs text-slate-400">Autore • Categoria</p>
         </div>
         <div class="flex items-center gap-2">
+          <button id="playPauseBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-extrabold text-cyan-200 transition hover:bg-cyan-400/20" aria-label="Metti in pausa">
+            <span id="playPauseIcon">Ⅱ</span><span id="playPauseLabel">Pausa</span>
+          </button>
+          <button id="playRestartBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-400/10 px-3 py-2 text-xs font-extrabold text-violet-200 transition hover:bg-violet-400/20" aria-label="Ricomincia partita">
+            ↻ <span>Ricomincia</span>
+          </button>
+          <button id="playFullscreenBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-extrabold text-slate-300 transition hover:border-cyan-400/40 hover:text-white" aria-label="Schermo intero">⛶</button>
           <button
             id="saveProgressBtn"
             type="button"
@@ -1155,6 +1164,14 @@
               <span>▶</span> Gioca ora
             </button>
             <p class="mt-3 text-[10px] text-slate-500">Buon divertimento su GAMEFREE</p>
+          </div>
+        </div>
+        <div id="playPausedOverlay" class="absolute inset-0 z-30 hidden items-center justify-center bg-slate-950/85 p-6 text-center backdrop-blur-md">
+          <div class="rounded-3xl border border-cyan-300/25 bg-slate-900/90 px-8 py-7 shadow-[0_20px_70px_rgba(0,0,0,.55)]">
+            <div class="text-4xl text-cyan-300">Ⅱ</div>
+            <p class="mt-3 text-2xl font-black text-white">Partita in pausa</p>
+            <p class="mt-2 text-xs text-slate-400">La partita è sospesa. Riprendi quando vuoi.</p>
+            <button id="playResumeBtn" type="button" class="mt-5 rounded-xl bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-3 text-xs font-black uppercase tracking-wide text-slate-950">▶ Riprendi</button>
           </div>
         </div>
         <div id="playGameOverBox" class="absolute inset-6 hidden flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/85 p-6 text-center backdrop-blur-md">
@@ -17894,6 +17911,7 @@ reset();requestAnimationFrame(animate)
     let toastTimer = null;
     let portalRafId = null;
     let isCustomGameRunning = false;
+    let isPortalPaused = false;
     const posterCanvases = [];
     const customPosterImages = new Map();
 
@@ -18254,6 +18272,55 @@ reset();requestAnimationFrame(animate)
       }
     }
 
+    function setPortalPause(paused) {
+      if (isCustomGameRunning) {
+        showToast('La pausa non è disponibile in questo gioco. Usa i comandi interni, se presenti.', true);
+        return;
+      }
+      isPortalPaused = Boolean(paused);
+      const overlay = document.getElementById('playPausedOverlay');
+      const button = document.getElementById('playPauseBtn');
+      const label = document.getElementById('playPauseLabel');
+      const icon = document.getElementById('playPauseIcon');
+      if (overlay) {
+        overlay.classList.toggle('hidden', !isPortalPaused);
+        overlay.classList.toggle('flex', isPortalPaused);
+      }
+      if (label) label.textContent = isPortalPaused ? 'Riprendi' : 'Pausa';
+      if (icon) icon.textContent = isPortalPaused ? '▶' : 'Ⅱ';
+      if (button) button.setAttribute('aria-label', isPortalPaused ? 'Riprendi partita' : 'Metti in pausa');
+      if (isPortalPaused && portalRafId !== null) {
+        cancelAnimationFrame(portalRafId);
+        portalRafId = null;
+      } else if (!isPortalPaused && !isCustomGameRunning && portalRafId === null && activeGame) {
+        lastTime = performance.now();
+        portalRafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function restartCurrentGame() {
+      if (!activeGame) return;
+      if (isCustomGameRunning) {
+        const frame = document.getElementById('playCustomFrame');
+        if (frame && frame.srcdoc) {
+          frame.srcdoc = frame.srcdoc;
+          showToast('Partita riavviata!');
+        } else {
+          showToast('Premi prima “Gioca ora” per avviare il gioco.', true);
+        }
+        return;
+      }
+      isPortalPaused = false;
+      const overlay = document.getElementById('playPausedOverlay');
+      if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+      resetSimulation();
+      if (portalRafId === null) {
+        lastTime = performance.now();
+        portalRafId = requestAnimationFrame(loop);
+      }
+      showToast('Partita ricominciata!');
+    }
+
     function selectGame(game) {
       activeGame = game;
       const modal = document.getElementById('playModal');
@@ -18294,6 +18361,17 @@ reset();requestAnimationFrame(animate)
 
       const stageCanvas = document.getElementById('playStageCanvas');
       const customFrame = document.getElementById('playCustomFrame');
+      isPortalPaused = false;
+      const pauseOverlay = document.getElementById('playPausedOverlay');
+      if (pauseOverlay) { pauseOverlay.classList.add('hidden'); pauseOverlay.classList.remove('flex'); }
+      const pauseBtn = document.getElementById('playPauseBtn');
+      const restartBtn = document.getElementById('playRestartBtn');
+      if (pauseBtn) {
+        pauseBtn.classList.toggle('hidden', Boolean(game.htmlCode && game.htmlCode.trim().length > 0));
+        pauseBtn.classList.toggle('flex', !(game.htmlCode && game.htmlCode.trim().length > 0));
+      }
+      if (restartBtn) { restartBtn.classList.remove('hidden'); restartBtn.classList.add('flex'); }
+
       if (stageCanvas) stageCanvas.classList.add('hidden');
       const modalContainer = document.getElementById('playModalContainer');
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
@@ -18392,6 +18470,7 @@ reset();requestAnimationFrame(animate)
       }
       activeGame = null;
       isCustomGameRunning = false;
+      isPortalPaused = false;
       document.body.classList.remove('game-playing');
       renderGrid();
       if (portalRafId === null) {
@@ -20834,6 +20913,15 @@ reset();requestAnimationFrame(animate)
       } else if (stageCanvas) {
         stageCanvas.classList.remove('hidden');
       }
+    });
+    document.getElementById('playPauseBtn').addEventListener('click', () => setPortalPause(!isPortalPaused));
+    document.getElementById('playResumeBtn').addEventListener('click', () => setPortalPause(false));
+    document.getElementById('playRestartBtn').addEventListener('click', restartCurrentGame);
+    document.getElementById('playFullscreenBtn').addEventListener('click', () => {
+      const target = document.getElementById('playModalContainer');
+      if (!target) return;
+      if (document.fullscreenElement) exitFullscreenSafe();
+      else if (typeof target.requestFullscreen === 'function') target.requestFullscreen().catch(() => showToast('Schermo intero non disponibile.', true));
     });
     document.getElementById('closePlayModalBtn').addEventListener('click', closePlayModal);
     document.getElementById('saveProgressBtn').addEventListener('click', saveCurrentMatch);
