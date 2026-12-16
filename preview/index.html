@@ -120,6 +120,25 @@
       background: #334155;
     }
 
+
+    /* Sidebar ancorata a sinistra e contenuti allineati */
+    #gamefreeMainLayout > aside {
+      width: 100%;
+      justify-self: start;
+      align-self: start;
+    }
+    #sidebarAuthCard { text-align: left; }
+    #gamefreeMainLayout > aside > .glass-panel:last-child .mt-3 {
+      align-items: flex-start;
+    }
+    #gamefreeMainLayout > aside > .glass-panel:last-child .mt-3 p {
+      max-width: 100%;
+      text-align: left;
+    }
+    @media (min-width: 1024px) {
+      #gamefreeMainLayout { margin-left: 0; margin-right: 0; }
+    }
+
     /* GAMEFREE NEON FUTURE — restyling della home e delle schede */
     :root {
       color-scheme: dark;
@@ -259,7 +278,7 @@
   </header>
 
   <!-- Layout principale: Sidebar sinistra + Contenuto -->
-  <div class="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[232px_1fr]">
+  <div id="gamefreeMainLayout" class="relative z-10 mx-auto grid w-full max-w-none grid-cols-1 gap-6 px-3 py-6 sm:px-4 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
 
     <!-- Sidebar sinistra -->
     <aside class="space-y-5">
