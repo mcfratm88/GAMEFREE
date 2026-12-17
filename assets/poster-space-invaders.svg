@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16a34a"/><stop offset="1" stop-color="#052e16"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#fff" stroke-opacity=".08"/></pattern></defs>
+<rect width="960" height="540" fill="url(#bg)"/><rect width="960" height="540" fill="url(#grid)"/><circle cx="500" cy="175" r="290" fill="url(#glow)"/><circle cx="770" cy="80" r="155" fill="#fff" opacity=".06"/><circle cx="180" cy="400" r="220" fill="#020617" opacity=".18"/>
+<path d="M0 370 Q210 310 390 375 T780 355 T960 370 V540 H0Z" fill="#020617" opacity=".25"/>
+<g opacity=".95"><g fill='#86efac'><path d='M390 115h45v25h-20v20h-25v-20h-20v-25z'/><path d='M480 85h45v25h-20v20h-25v-20h-20V85z'/><path d='M570 115h45v25h-20v20h-25v-20h-20v-25z'/></g><g fill='#dcfce7'><rect x='390' y='200' width='220' height='12' rx='6'/><rect x='430' y='230' width='140' height='12' rx='6'/></g></g>
+<rect x="48" y="42" width="270" height="38" rx="19" fill="#020617" fill-opacity=".42" stroke="#fff" stroke-opacity=".3"/><text x="70" y="67" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="3" fill="#fff">GAMEFREE ORIGINALS</text>
+<text x="58" y="425" font-family="Arial,sans-serif" font-size="19" font-weight="800" letter-spacing="4" fill="#fff" opacity=".86">ARCADE · SPARATUTTO</text>
+<text x="56" y="478" font-family="Arial,sans-serif" font-size="39" font-weight="900" letter-spacing="1" fill="#fff">SPACE INVADERS</text>
+<text x="60" y="515" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#fff" opacity=".75">GIOCA ORA  →</text>
+<path d="M870 42h40v40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4"/><path d="M910 458v40h-40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
+</svg>
