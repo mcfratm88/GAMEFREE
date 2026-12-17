@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minigolf 3D Pro - WebGL</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #090d16; color: #f8fafc; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  #hud-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 14px; background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid #334155; z-index: 10; backdrop-filter: blur(8px);
+  }
+  .title { font-weight: 800; font-size: 1.05rem; color: #38bdf8; letter-spacing: 0.4px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    background: #1e293b; border: 1px solid #334155; border-radius: 999px;
+    padding: 4px 10px; font-size: 0.8rem; font-weight: 600;
+  }
+  .pill b { color: #fbbf24; }
+  select, button {
+    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+    padding: 5px 9px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: 0.15s;
+  }
+  select:hover, button:hover { background: #334155; border-color: #38bdf8; }
+  button.active { background: #0284c7; border-color: #38bdf8; font-weight: 700; }
+  button.pu { border-color: #a855f7; }
+  button.pu.used { opacity: 0.4; cursor: not-allowed; }
+  #viewport { position: relative; flex: 1; width: 100%; height: 100%; min-height: 320px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #243b32 0%, #101b18 62%, #080f0d 100%); }
+  canvas { display: block; width: 100%; height: 100%; }
+  #power-bar-box {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 190px; background: rgba(15, 23, 42, 0.85);
+    border: 2px solid #475569; border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column-reverse; pointer-events: none;
+  }
+  #power-fill { width: 100%; height: 0%; background: linear-gradient(to top, #22c55e, #eab308, #ef4444); }
+  #help-banner {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+    padding: 6px 16px; border-radius: 999px; font-size: 0.8rem; color: #cbd5e1;
+    pointer-events: none; white-space: nowrap;
+  }
+  #toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: #0284c7; color: #fff; padding: 8px 18px; border-radius: 999px;
+    font-weight: 700; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 20;
+  }
+  #modal {
+    position: absolute; inset: 0; background: rgba(2, 6, 23, 0.84);
+    display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px;
+  }
+  .card {
+    background: #1e293b; border: 1px solid #475569; border-radius: 14px;
+    padding: 20px; max-width: 480px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .card h2 { color: #38bdf8; margin-bottom: 12px; font-size: 1.15rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+  .stat small { display: block; color: #94a3b8; font-size: 0.75rem; }
+  .stat strong { font-size: 1.08rem; color: #f8fafc; }
+
+  #hud-top { background: linear-gradient(110deg, rgba(17,34,27,.97), rgba(26,39,31,.94)); border-bottom: 1px solid rgba(202,166,104,.42); box-shadow: 0 8px 30px rgba(0,0,0,.32); }
+  .title { color: #d7bd83; letter-spacing: .9px; text-shadow: 0 1px 14px rgba(215,189,131,.2); }
+  .pill { background: linear-gradient(135deg, rgba(43,62,47,.96), rgba(25,39,31,.96)); border-color: rgba(215,189,131,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+  .pill b { color: #e7c98b; }
+  select, button { border-radius: 9px; border-color: rgba(215,189,131,.38); background: linear-gradient(145deg,#344b38,#1d3025); box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+  /* Menu a tendina leggibili: testo chiaro nel controllo e testo scuro nel popup nativo. */
+  select {
+    color: #fffdf5 !important;
+    background-color: #24382b !important;
+    color-scheme: dark;
+    min-width: 118px;
+    max-width: 100%;
+    outline-offset: 2px;
+  }
+  select option, select optgroup {
+    color: #18251c !important;
+    background: #f5f2e8 !important;
+    font-weight: 600;
+  }
+  select:focus-visible { outline: 2px solid #e5c98d; border-color: #e5c98d; }
+  select:hover, button:hover { background: linear-gradient(145deg,#49644a,#2c4433); border-color: #e5c98d; }
+  button.active { background: linear-gradient(145deg,#9a793e,#6e542c); border-color: #e9d39f; }
+  button:disabled { opacity:.38; cursor:not-allowed; }
+  #help-banner { backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  #power-bar-box { box-shadow: 0 0 22px rgba(56,189,248,.18); }
+  #boot-screen {
+    position: absolute; inset: 0; z-index: 25; display: flex; align-items: center;
+    justify-content: center; background: radial-gradient(ellipse at center, rgba(20,40,58,.96), rgba(3,8,17,.98));
+    color: #e2e8f0; transition: opacity .35s ease;
+  }
+  #boot-screen.boot-hidden { opacity: 0; pointer-events: none; }
+  .boot-card { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;
+    padding:26px 30px; border:1px solid rgba(125,211,252,.28); border-radius:18px;
+    background:rgba(15,23,42,.86); box-shadow:0 20px 70px rgba(0,0,0,.45); max-width:min(90%,420px); }
+  .boot-card strong { color:#7dd3fc; font-size:1.08rem; }
+  .boot-card span { color:#cbd5e1; font-size:.88rem; line-height:1.5; }
+  .boot-card button { margin-top:4px; padding:9px 18px; border-radius:9px; background:#0369a1; }
+  .boot-spinner { width:34px; height:34px; border:3px solid #334155; border-top-color:#38bdf8;
+    border-radius:50%; animation:bootspin .8s linear infinite; }
+  @keyframes bootspin { to { transform:rotate(360deg); } }
+  @media (max-width:700px) {
+    #hud-top { padding:7px; gap:6px; }
+    .title { width:100%; text-align:center; }
+    .pill { font-size:.72rem; padding:4px 7px; }
+    select, button { font-size:.72rem; padding:6px 7px; }
+    #help-banner { max-width:94%; white-space:normal; text-align:center; font-size:.72rem; }
+    #power-bar-box { left:7px; height:140px; }
+  }
+
+
+  /* Premium resort interface: vetro fumé, avorio e ottone satinato. */
+  body { background:#100f0b; color:#f7f0df; }
+  #hud-top {
+    background:linear-gradient(112deg,rgba(23,30,23,.98),rgba(39,34,24,.96) 58%,rgba(24,31,25,.98));
+    border-bottom:1px solid rgba(218,184,117,.58);
+    box-shadow:0 10px 34px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,244,214,.08);
+    padding:10px 16px;
+  }
+  .title { color:#e7cf9b; font-family:Georgia,'Times New Roman',serif; font-size:1.13rem;
+    letter-spacing:1.65px; text-shadow:0 2px 18px rgba(222,183,112,.25); }
+  .pill { background:linear-gradient(145deg,rgba(66,66,48,.78),rgba(31,39,30,.9));
+    border:1px solid rgba(216,187,132,.34); color:#e9e1cf; border-radius:7px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 12px rgba(0,0,0,.16); }
+  .pill b { color:#f0d39a; }
+  select,button { color:#f8f0df; border:1px solid rgba(220,190,133,.48);
+    background:linear-gradient(145deg,#46503b,#28372b); border-radius:7px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 12px rgba(0,0,0,.2); }
+  select:hover,button:hover { background:linear-gradient(145deg,#626247,#354632); border-color:#e8ce98; }
+  button.active { background:linear-gradient(145deg,#b38d4c,#74572d); border-color:#f1d9a5; }
+  #help-banner { background:rgba(25,31,24,.78); border:1px solid rgba(222,190,132,.4);
+    color:#eee2c9; letter-spacing:.015em; box-shadow:0 10px 30px rgba(0,0,0,.34); }
+  #power-bar-box { background:rgba(23,29,23,.88); border-color:rgba(224,195,139,.65);
+    box-shadow:0 0 24px rgba(218,178,105,.2); }
+  #power-fill { background:linear-gradient(to top,#688b58,#d5b568,#c56e48); }
+  #toast { background:linear-gradient(135deg,#9b7840,#5d4729); border:1px solid #e8d09a; color:#fff8e9; }
+  .card { background:linear-gradient(145deg,#30382d,#1b241d); border:1px solid rgba(221,190,132,.55); }
+  .card h2 { color:#e5ca91; font-family:Georgia,serif; }
+  .stat { background:rgba(13,20,15,.7); border-color:rgba(221,190,132,.25); }
+  .stat strong { color:#f0dfbb; }
+  .boot-card { border-color:rgba(221,190,132,.5); background:rgba(27,34,27,.94); }
+  .boot-card strong { color:#e8cf9b; }
+  .boot-spinner { border-color:#4c5140; border-top-color:#e0bd79; }
+  @media (max-width:700px) { #hud-top { padding:7px 8px; } .title { letter-spacing:1.2px; } }
+  .hole-records { display:grid; gap:6px; max-height:190px; overflow:auto; padding-right:3px; margin-bottom:14px; }
+  .hole-record { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px;
+    border:1px solid rgba(221,190,132,.22); border-radius:8px; background:rgba(13,20,15,.58); font-size:.82rem; }
+  .hole-record span { color:#e7dfcd; }
+  .hole-record strong { color:#f0d39a; white-space:nowrap; }
+  #modal .card { max-height:92%; overflow:auto; }
+
+</style>
+</head>
+<body>
+<div id="hud-top">
+  <div class="title">⛳ MINIGOLF 3D PRO</div>
+  <div class="pill-row">
+    <div class="pill">Buca: <b id="ui-hole">1/5</b></div>
+    <div class="pill">Par: <b id="ui-par">2</b></div>
+    <div class="pill">Colpi: <b id="ui-strokes">0</b></div>
+    <div class="pill">Turno: <b id="ui-turn">G1</b></div>
+    <div class="pill" id="ui-timer-pill" style="display:none;">Tempo: <b id="ui-timer">75s</b></div>
+    <div class="pill">Medaglie: <b id="ui-medals">0</b></div>
+  </div>
+  <div class="pill-row">
+    <select id="sel-mode" title="Modalità">
+      <option value="1p">1 Giocatore</option>
+      <option value="2p">2 Giocatori (Locale)</option>
+      <option value="time">Sfida a Tempo</option>
+    </select>
+    <select id="sel-env" title="Scenario">
+      <option value="grass">Prato Classico</option>
+      <option value="night">Notte Neon</option>
+      <option value="desert">Deserto</option>
+      <option value="space">Spazio</option>
+    </select>
+    <select id="sel-weather" title="Meteo">
+      <option value="clear">Sereno</option>
+      <option value="rain">Pioggia</option>
+      <option value="snow">Neve</option>
+      <option value="wind">Vento Forte</option>
+    </select>
+    <select id="sel-club" title="Skin Mazza">
+      <option value="wood">Putter Legno</option>
+      <option value="carbon">Putter Carbonio</option>
+      <option value="gold">Putter Oro</option>
+      <option value="neon">Spada Neon</option>
+      <option value="ice">Putter Ghiaccio</option>
+    </select>
+    <select id="sel-ball" title="Skin Pallina">
+      <option value="#ffffff">Pallina Bianca</option>
+      <option value="#facc15">Pallina Oro</option>
+      <option value="#38bdf8">Pallina Ghiaccio</option>
+      <option value="#f43f5e">Pallina Rubino</option>
+    </select>
+    <button id="pu-blast" class="pu">💥 Potenza</button>
+    <button id="pu-magnet" class="pu">🧲 Calamita</button>
+    <button id="btn-cam">🎥 Visuale</button>
+    <button id="btn-replay" disabled>▶ Replay</button>
+    <button id="btn-stats">🏆 Carriera</button>
+    <button id="btn-reset">🔄 Riprova</button>
+  </div>
+</div>
+
+<div id="viewport">
+  <div id="power-bar-box"><div id="power-fill"></div></div>
+  <div style="position:absolute;top:14px;left:14px;z-index:4;padding:7px 11px;border:1px solid rgba(125,211,252,.28);border-radius:10px;background:rgba(2,6,23,.55);backdrop-filter:blur(10px);font-size:.72rem;letter-spacing:.12em;color:#bae6fd;font-weight:800;pointer-events:none">GAMEFREE <span style="color:#e6c58a">•</span> PREMIUM COURSE</div>
+  <div id="toast"></div>
+  <div id="help-banner">Tasto Sinistro + Trascina dalla pallina per mirare e caricare • Tasto Destro (o Frecce) per ruotare visuale</div>
+  <div id="modal">
+    <div class="card">
+      <h2>📊 Statistiche & Record</h2>
+      <div id="modal-content"></div>
+      <div style="text-align:right;"><button id="btn-close-modal" class="active">Chiudi</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// Caricamento robusto di Three.js: prova più CDN se una non risponde.
+let THREE;
+const bootScreen = document.createElement('div');
+bootScreen.id = 'boot-screen';
+bootScreen.innerHTML = '<div class="boot-card"><div class="boot-spinner"></div><strong>Avvio Minigolf 3D Pro</strong><span>Caricamento motore WebGL…</span></div>';
+document.getElementById('viewport').appendChild(bootScreen);
+
+window.addEventListener('error', (event) => {
+  const panel = document.getElementById('boot-screen');
+  if (panel && !panel.dataset.ready) {
+    panel.classList.add('boot-error');
+    panel.innerHTML = '<div class="boot-card"><strong>Il gioco non è riuscito ad avviarsi</strong><span>' +
+      String(event.message || 'Errore grafico').replace(/[<>&]/g, '') +
+      '</span><button onclick="location.reload()">Riprova</button></div>';
+  }
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const panel = document.getElementById('boot-screen');
+  if (panel && !panel.dataset.ready) {
+    panel.classList.add('boot-error');
+    panel.innerHTML = '<div class="boot-card"><strong>Motore 3D non disponibile</strong><span>' +
+      String(event.reason?.message || event.reason || 'Controlla la connessione internet').replace(/[<>&]/g, '') +
+      '</span><button onclick="location.reload()">Riprova</button></div>';
+  }
+});
+
+const threeSources = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://esm.sh/three@0.160.0'
+];
+let threeError;
+for (const source of threeSources) {
+  try {
+    THREE = await import(source);
+    break;
+  } catch (error) {
+    threeError = error;
+  }
+}
+if (!THREE) {
+  bootScreen.classList.add('boot-error');
+  bootScreen.innerHTML = '<div class="boot-card"><strong>Impossibile caricare il motore 3D</strong><span>Verifica la connessione e ricarica la pagina.</span><button onclick="location.reload()">Riprova</button></div>';
+  throw threeError || new Error('Three.js non disponibile');
+}
+
+// Audio sintetizzato
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function playSfx(freq, type = 'sine', dur = 0.12, vol = 0.18) {
+  try {
+    if (!actx) actx = new AudioCtx();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, actx.currentTime);
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+
+// Configurazione percorsi 3D
+const LEVELS = [
+  {
+    name: "1. Verde Smeraldo", par: 2, w: 12, d: 22,
+    start: { x: 0, z: 8.5 }, hole: { x: 0, z: -8.5 },
+    walls: [], bumpers: [], pads: [], portals: [], windmill: null
+  },
+  {
+    name: "2. Il Mulino a Vento", par: 3, w: 13, d: 24,
+    start: { x: 0, z: 9.5 }, hole: { x: 0, z: -9.5 },
+    walls: [{ x: -4.8, z: 0, w: 3.4, d: 0.8 }, { x: 4.8, z: 0, w: 3.4, d: 0.8 }],
+    bumpers: [], pads: [], portals: [],
+    windmill: { x: 0, z: 0.3, len: 4.2, speed: 1.7 }
+  },
+  {
+    name: "3. Arena dei Rimbalzi", par: 3, w: 14, d: 25,
+    start: { x: -4, z: 10 }, hole: { x: 4, z: -10 },
+    walls: [{ x: 0, z: 0, w: 0.8, d: 11 }],
+    bumpers: [{ x: -3.5, z: 1, r: 0.9 }, { x: 3.5, z: -2, r: 0.9 }, { x: 3.6, z: 4.5, r: 0.85 }],
+    pads: [{ x: -4, z: -5.5, w: 2.2, d: 2.5, vx: 0, vz: -0.22 }],
+    portals: [], windmill: null
+  },
+  {
+    name: "4. Portali Quantici", par: 4, w: 14, d: 26,
+    start: { x: 0, z: 10.5 }, hole: { x: 0, z: -10.5 },
+    walls: [{ x: 0, z: 0, w: 14, d: 1.0 }],
+    bumpers: [{ x: -3, z: -5.5, r: 0.85 }, { x: 3, z: -5.5, r: 0.85 }],
+    pads: [],
+    portals: [{ ax: -4, az: 4.5, bx: 4, bz: -4.5, r: 0.95 }],
+    windmill: null
+  },
+  {
+    name: "5. La Cittadella", par: 4, w: 15, d: 28,
+    start: { x: 0, z: 11.5 }, hole: { x: 0, z: -11.5 },
+    walls: [
+      { x: -4.5, z: 3, w: 4.2, d: 0.8 },
+      { x: 4.5, z: 3, w: 4.2, d: 0.8 },
+      { x: 0, z: -4.5, w: 7.0, d: 0.8 }
+    ],
+    bumpers: [{ x: 0, z: 6.5, r: 0.85 }],
+    pads: [{ x: -5.5, z: -1, w: 2.0, d: 3.2, vx: 0, vz: -0.25 }],
+    portals: [],
+    windmill: { x: 0, z: -7.8, len: 4.4, speed: -2.2 }
+  },
+  {
+    name: "★ Buca Segreta Galattica", par: 4, w: 16, d: 28, secret: true,
+    start: { x: -5, z: 11.5 }, hole: { x: 5, z: -11.5 },
+    walls: [{ x: -1.2, z: -0.5, w: 0.9, d: 15 }],
+    bumpers: [{ x: -4.5, z: 2, r: 0.95 }, { x: 4.2, z: 2.5, r: 0.95 }, { x: 4.2, z: -4, r: 0.95 }],
+    pads: [{ x: -5.2, z: -7, w: 2.4, d: 2.4, vx: 0.25, vz: 0 }],
+    portals: [{ ax: -4.5, az: -2.5, bx: 2.8, bz: 8.5, r: 0.95 }],
+    windmill: { x: 4.2, z: -0.8, len: 4.0, speed: 2.5 }
+  }
+];
+
+const state = {
+  mode: '1p',
+  env: 'grass',
+  weather: 'clear',
+  club: 'wood',
+  ballColor: '#ffffff',
+  levelIdx: 0,
+  turn: 0,
+  players: [
+    { name: 'G1', x: 0, z: 8.5, vx: 0, vz: 0, strokes: 0, total: 0, done: false, color: '#ffffff' },
+    { name: 'G2', x: 0, z: 8.5, vx: 0, vz: 0, strokes: 0, total: 0, done: false, color: '#38bdf8' }
+  ],
+  aiming: false,
+  aimAngle: 0, // 0 = verso -Z
+  power: 0,
+  camYaw: 0,
+  camTop: false,
+  puBlast: false,
+  puMagnet: false,
+  puBlastUsed: false,
+  puMagnetUsed: false,
+  timer: 75,
+  timerOn: false,
+  portalCd: 0,
+  stats: { shots: 0, holes: 0, hio: 0, medals: 0, bestStrokes: null, tournaments: 0 },
+  holeRecords: {}
+};
+const CAREER_KEY = 'gamefree_minigolf3d_career_v2';
+try {
+  const savedCareer = JSON.parse(localStorage.getItem(CAREER_KEY) || 'null');
+  if (savedCareer && savedCareer.stats) {
+    Object.assign(state.stats, savedCareer.stats);
+    if (savedCareer.holeRecords && typeof savedCareer.holeRecords === 'object') state.holeRecords = savedCareer.holeRecords;
+  }
+} catch (e) {}
+function saveCareer() {
+  try { localStorage.setItem(CAREER_KEY, JSON.stringify({ stats: state.stats, holeRecords: state.holeRecords, savedAt: Date.now() })); } catch (e) {}
+}
+
+// Setup Three.js
+const viewport = document.getElementById('viewport');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9db7a1);
+scene.fog = new THREE.FogExp2(0x9aa995, 0.0065);
+
+const viewportSize = () => ({
+  width: Math.max(1, viewport.clientWidth),
+  height: Math.max(320, viewport.clientHeight)
+});
+const initialSize = viewportSize();
+const camera = new THREE.PerspectiveCamera(48, initialSize.width / initialSize.height, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setSize(initialSize.width, initialSize.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.physicallyCorrectLights = true;
+viewport.appendChild(renderer.domElement);
+
+function resizeGame() {
+  const size = viewportSize();
+  camera.aspect = size.width / size.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(size.width, size.height, false);
+}
+window.addEventListener('resize', resizeGame);
+if ('ResizeObserver' in window) new ResizeObserver(resizeGame).observe(viewport);
+
+// Luci 3D
+const hemiLight = new THREE.HemisphereLight(0xffefd4, 0x35402d, 1.28);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffd69a, 2.75);
+dirLight.position.set(-14, 22, 12);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.near = 2;
+dirLight.shadow.camera.far = 70;
+const dCam = 22;
+dirLight.shadow.camera.left = -dCam;
+dirLight.shadow.camera.right = dCam;
+dirLight.shadow.camera.top = dCam;
+dirLight.shadow.camera.bottom = -dCam;
+scene.add(dirLight);
+const fillLight = new THREE.DirectionalLight(0xd5dfd0, 0.48);
+fillLight.position.set(12, 10, -14);
+scene.add(fillLight);
+const rimLight = new THREE.PointLight(0xffd69a, 0.72, 55);
+rimLight.position.set(0, 8, 0);
+scene.add(rimLight);
+
+// Gruppi scena
+const courseGroup = new THREE.Group();
+scene.add(courseGroup);
+const fxGroup = new THREE.Group();
+scene.add(fxGroup);
+const trailGroup = new THREE.Group();
+scene.add(trailGroup);
+const ballTrail = [];
+let surfaceZones = [];
+let lastShotFrames = [];
+let replayFrames = [];
+let replayIndex = 0;
+let replayActive = false;
+let replayBall = 0;
+
+// Palline 3D con micro-fossette procedurali e finitura satinata.
+const BALL_R = 0.34;
+const ballGeo = new THREE.SphereGeometry(BALL_R, 48, 40);
+const ballTextureCanvas = document.createElement('canvas');
+ballTextureCanvas.width = 512; ballTextureCanvas.height = 256;
+const ballTextureCtx = ballTextureCanvas.getContext('2d');
+ballTextureCtx.fillStyle = '#ffffff'; ballTextureCtx.fillRect(0, 0, 512, 256);
+for (let row = 0; row < 17; row++) {
+  for (let col = 0; col < 34; col++) {
+    const x = col * 15 + (row % 2) * 7.5 + 7.5;
+    const y = row * 15 + 7.5;
+    const grad = ballTextureCtx.createRadialGradient(x - 1.4, y - 1.5, 0.4, x, y, 4.5);
+    grad.addColorStop(0, 'rgba(110,120,130,0.28)');
+    grad.addColorStop(0.55, 'rgba(190,198,205,0.16)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ballTextureCtx.fillStyle = grad;
+    ballTextureCtx.beginPath(); ballTextureCtx.arc(x, y, 4.5, 0, Math.PI * 2); ballTextureCtx.fill();
+  }
+}
+const ballDimpleTexture = new THREE.CanvasTexture(ballTextureCanvas);
+ballDimpleTexture.wrapS = THREE.RepeatWrapping;
+ballDimpleTexture.colorSpace = THREE.SRGBColorSpace;
+const ballMat1 = new THREE.MeshStandardMaterial({ color: 0xffffff, map: ballDimpleTexture, roughness: 0.3, metalness: 0.04 });
+const ballMat2 = new THREE.MeshStandardMaterial({ color: 0x38bdf8, map: ballDimpleTexture, roughness: 0.3, metalness: 0.04 });
+const ballMesh1 = new THREE.Mesh(ballGeo, ballMat1);
+const ballMesh2 = new THREE.Mesh(ballGeo, ballMat2);
+ballMesh1.castShadow = true;
+ballMesh2.castShadow = true;
+scene.add(ballMesh1, ballMesh2);
+
+// Mazza da golf 3D realistica (Putter)
+const putterGroup = new THREE.Group();
+const putterHeadMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 });
+const putterShaftMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.3, roughness: 0.4 });
+const putterGripMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+
+const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, 0.24), putterHeadMat);
+headMesh.position.set(0, 0.12, 0);
+headMesh.castShadow = true;
+
+const shaftPivot = new THREE.Group();
+shaftPivot.position.set(0.36, 0.18, 0);
+shaftPivot.rotation.z = -0.24; // Inclinazione realistica verso il giocatore
+const shaftMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 3.1, 16), putterShaftMat);
+shaftMesh.position.y = 1.55;
+shaftMesh.castShadow = true;
+const gripMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.85, 16), putterGripMat);
+gripMesh.position.y = 2.75;
+shaftPivot.add(shaftMesh, gripMesh);
+
+const swingPivot = new THREE.Group();
+swingPivot.position.set(0, 3.0, 0);
+const clubHolder = new THREE.Group();
+clubHolder.position.set(0, -3.0, 0);
+clubHolder.add(headMesh, shaftPivot);
+swingPivot.add(clubHolder);
+putterGroup.add(swingPivot);
+scene.add(putterGroup);
+
+// Linea di mira 3D (puntini luminosi)
+const aimDots = [];
+const dotGeo = new THREE.SphereGeometry(0.11, 12, 12);
+const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+for (let i = 0; i < 14; i++) {
+  const m = new THREE.Mesh(dotGeo, dotMat);
+  m.visible = false;
+  scene.add(m);
+  aimDots.push(m);
+}
+
+// Particelle effetto visivo + Meteo
+const particles = [];
+const partGeo = new THREE.SphereGeometry(0.12, 8, 8);
+function spawnBurst(x, y, z, colorHex, count = 24) {
+  for (let i = 0; i < count; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+    const mesh = new THREE.Mesh(partGeo, mat);
+    mesh.position.set(x, y, z);
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.06 + Math.random() * 0.18;
+    fxGroup.add(mesh);
+    particles.push({
+      mesh,
+      vx: Math.cos(a) * sp,
+      vy: 0.08 + Math.random() * 0.22,
+      vz: Math.sin(a) * sp,
+      life: 1.0
+    });
+  }
+}
+
+const weatherGroup = new THREE.Group();
+scene.add(weatherGroup);
+const weatherItems = [];
+const dropGeo = new THREE.BoxGeometry(0.04, 0.45, 0.04);
+const dropMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.65 });
+for (let i = 0; i < 180; i++) {
+  const m = new THREE.Mesh(dropGeo, dropMat);
+  m.position.set((Math.random() - 0.5) * 34, Math.random() * 20, (Math.random() - 0.5) * 40);
+  m.visible = false;
+  weatherGroup.add(m);
+  weatherItems.push(m);
+}
+
+let windmillPivot = null;
+let flagCloth = null;
+let foliageAnimations = [];
+let waterAnimations = [];
+let lampAnimations = [];
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.opacity = '0', 2200);
+}
+
+function applyEnvironment() {
+  const palettes = {
+    grass:  { bg: 0x0b132b, turf: 0x16a34a, rim: 0x78350f },
+    night:  { bg: 0x030712, turf: 0x0f172a, rim: 0x0284c7 },
+    desert: { bg: 0x451a03, turf: 0xd97706, rim: 0xfef3c7 },
+    space:  { bg: 0x020617, turf: 0x1e1b4b, rim: 0xa855f7 }
+  }[state.env];
+  scene.background.setHex(palettes.bg);
+  scene.fog.color.setHex(palettes.bg);
+  buildLevel(state.levelIdx);
+}
+
+function applyClubSkin() {
+  const skins = {
+    wood:   { head: 0x78350f, shaft: 0xd97706, emissive: 0x000000 },
+    carbon: { head: 0x1e293b, shaft: 0x334155, emissive: 0x000000 },
+    gold:   { head: 0xfacc15, shaft: 0xeab308, emissive: 0x422006 },
+    neon:   { head: 0xf43f5e, shaft: 0x38bdf8, emissive: 0x0284c7 },
+    ice:    { head: 0x7dd3fc, shaft: 0xe0f2fe, emissive: 0x0369a1 }
+  }[state.club];
+  putterHeadMat.color.setHex(skins.head);
+  putterHeadMat.emissive.setHex(skins.emissive);
+  putterShaftMat.color.setHex(skins.shaft);
+  putterShaftMat.emissive.setHex(skins.emissive);
+}
+
+function buildLevel(idx) {
+  while (courseGroup.children.length) courseGroup.remove(courseGroup.children[0]);
+  windmillPivot = null;
+  flagCloth = null;
+  foliageAnimations = [];
+  waterAnimations = [];
+  lampAnimations = [];
+
+  const lv = LEVELS[idx];
+  const palettes = {
+    grass:  { turf: 0x16a34a, rim: 0x78350f, wall: 0xe2e8f0 },
+    night:  { turf: 0x0f2942, rim: 0x38bdf8, wall: 0x38bdf8 },
+    desert: { turf: 0xd97706, rim: 0x92400e, wall: 0xfef3c7 },
+    space:  { turf: 0x1e1b4b, rim: 0xc084fc, wall: 0xe879f9 }
+  }[state.env];
+
+  // Base pista con texture procedurale di erba e righe di taglio.
+  const turfCanvas = document.createElement('canvas');
+  turfCanvas.width = turfCanvas.height = 512;
+  const turfCtx = turfCanvas.getContext('2d');
+  turfCtx.fillStyle = '#' + palettes.turf.toString(16).padStart(6, '0');
+  turfCtx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 5200; i++) {
+    const x = (i * 97) % 512, y = (i * 193) % 512;
+    turfCtx.strokeStyle = i % 2 ? 'rgba(220,255,205,.075)' : 'rgba(4,35,13,.11)';
+    turfCtx.lineWidth = i % 5 === 0 ? 2 : 1;
+    turfCtx.beginPath(); turfCtx.moveTo(x, y);
+    turfCtx.lineTo(x + ((i % 3) - 1) * 2, y + 3 + (i % 5)); turfCtx.stroke();
+  }
+  for (let y = 0; y < 512; y += 64) {
+    turfCtx.fillStyle = 'rgba(255,255,255,.025)';
+    turfCtx.fillRect(0, y, 512, 32);
+  }
+  // Micro-fibre, variazioni cromatiche e minuscole ombre: effetto tappeto erboso ravvicinato.
+  let seed = 73129;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 14500; i++) {
+    const x = rand() * 512, y = rand() * 512, h = 2 + rand() * 7;
+    const light = rand() > .52;
+    turfCtx.strokeStyle = light ? `rgba(211,231,157,${.035 + rand()*.10})` : `rgba(5,24,10,${.045 + rand()*.11})`;
+    turfCtx.lineWidth = .45 + rand() * .8;
+    turfCtx.beginPath(); turfCtx.moveTo(x, y); turfCtx.quadraticCurveTo(x + (rand()-.5)*2, y-h*.5, x+(rand()-.5)*3, y-h); turfCtx.stroke();
+  }
+  for (let i = 0; i < 1800; i++) {
+    const x = rand()*512, y = rand()*512, r = .35 + rand()*1.25;
+    turfCtx.fillStyle = rand()>.5 ? 'rgba(226,211,142,.11)' : 'rgba(8,28,12,.13)';
+    turfCtx.beginPath(); turfCtx.ellipse(x,y,r,r*.55,rand()*Math.PI,0,Math.PI*2); turfCtx.fill();
+  }
+  const turfTexture = new THREE.CanvasTexture(turfCanvas);
+  turfTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  turfTexture.wrapS = turfTexture.wrapT = THREE.RepeatWrapping;
+  turfTexture.repeat.set(2, 4);
+  turfTexture.colorSpace = THREE.SRGBColorSpace;
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: turfTexture, roughness: 0.96, metalness: 0.0 });
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(lv.w, 0.6, lv.d), floorMat);
+  floor.position.y = -0.3;
+  floor.receiveShadow = true;
+  courseGroup.add(floor);
+
+  // Fascia di ghiaia decorativa sul bordo esterno del resort.
+  const gravelMat = new THREE.MeshStandardMaterial({ color: 0x77796a, roughness: 1, metalness: 0 });
+  const gravel = new THREE.Mesh(new THREE.BoxGeometry(lv.w + 1.45, .08, lv.d + 1.45), gravelMat);
+  gravel.position.set(0, -.49, 0);
+  courseGroup.add(gravel);
+
+  // Aree speciali: sabbia rallentante e acqua con penalità.
+  surfaceZones = [
+    { type: 'sand', x: -lv.w * 0.27, z: 0.5, rx: Math.min(1.65, lv.w * 0.13), rz: 1.75 },
+    { type: 'water', x: lv.w * 0.27, z: -lv.d * 0.18, rx: Math.min(1.45, lv.w * 0.12), rz: 1.55 }
+  ];
+  for (const zone of surfaceZones) {
+    const isWater = zone.type === 'water';
+    const patch = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 40),
+      new THREE.MeshStandardMaterial({
+        color: isWater ? 0x167da0 : 0xc9a66c,
+        roughness: isWater ? 0.12 : 1,
+        metalness: isWater ? 0.48 : 0,
+        transparent: true, opacity: isWater ? 0.78 : 0.98
+      })
+    );
+    patch.rotation.x = -Math.PI / 2;
+    patch.scale.set(zone.rx, zone.rz, 1);
+    patch.position.set(zone.x, 0.012, zone.z);
+    courseGroup.add(patch);
+    if (isWater) {
+      patch.material = new THREE.MeshPhysicalMaterial({
+        color: 0x287f91, roughness: 0.16, metalness: 0.28, transparent: true,
+        opacity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, reflectivity: 0.92
+      });
+      // Fondo scuro sotto il velo d'acqua per dare profondità al bacino.
+      const basin = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color:0x102e35, roughness:.38, metalness:.16 }));
+      basin.rotation.x = -Math.PI/2; basin.scale.set(zone.rx*.99, zone.rz*.99, 1); basin.position.set(zone.x,-.035,zone.z); courseGroup.add(basin);
+      for (let r = 0; r < 4; r++) {
+        const ripple = new THREE.Mesh(new THREE.RingGeometry(.22 + r*.16, .255 + r*.16, 64),
+          new THREE.MeshBasicMaterial({ color:r%2 ? 0xb5e7df : 0x79cbd5, transparent:true, opacity:.28-r*.045, side:THREE.DoubleSide }));
+        ripple.rotation.x = -Math.PI/2;
+        ripple.position.set(zone.x, .035 + r*.002, zone.z);
+        ripple.userData = { phase:r*.72, base: .72 + r*.09 };
+        courseGroup.add(ripple); waterAnimations.push(ripple);
+      }
+      const glintMat = new THREE.MeshBasicMaterial({ color:0xe4f7e5, transparent:true, opacity:.34 });
+      for (let i=0;i<9;i++) {
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(.035 + (i%3)*.012,8,6),glintMat);
+        glint.position.set(zone.x+(rand()-.5)*zone.rx*1.35,.055,zone.z+(rand()-.5)*zone.rz*1.35);
+        glint.userData = { phase:i*.83, homeX:glint.position.x, homeZ:glint.position.z };
+        courseGroup.add(glint); waterAnimations.push(glint);
+      }
+    }
+  }
+
+  // Basamento premium in pietra scura, leggermente più largo del campo.
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x26332b, roughness: 0.72, metalness: 0.08 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(lv.w + 2.0, 0.42, lv.d + 2.0), plinthMat);
+  plinth.position.set(0, -0.79, 0);
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  courseGroup.add(plinth);
+  const brassLineMat = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.72, roughness: 0.28 });
+  const brassLine = new THREE.Mesh(new THREE.BoxGeometry(lv.w + 1.94, 0.045, lv.d + 1.94), brassLineMat);
+  brassLine.position.set(0, -0.55, 0);
+  courseGroup.add(brassLine);
+
+  // Texture procedurale di legno con venature per le sponde.
+  const woodCanvas = document.createElement('canvas');
+  woodCanvas.width = 512; woodCanvas.height = 128;
+  const woodCtx = woodCanvas.getContext('2d');
+  const woodGrad = woodCtx.createLinearGradient(0, 0, 0, 128);
+  woodGrad.addColorStop(0, '#9a7046'); woodGrad.addColorStop(.48, '#68472d'); woodGrad.addColorStop(1, '#3f2d20');
+  woodCtx.fillStyle = woodGrad; woodCtx.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 95; i++) {
+    const y = (i * 37) % 128;
+    woodCtx.strokeStyle = i % 3 === 0 ? 'rgba(238,196,135,.20)' : 'rgba(20,12,7,.16)';
+    woodCtx.lineWidth = i % 7 === 0 ? 2 : 1;
+    woodCtx.beginPath(); woodCtx.moveTo(0, y);
+    woodCtx.bezierCurveTo(120, y - 9, 300, y + 8, 512, y - 3); woodCtx.stroke();
+  }
+  const woodTexture = new THREE.CanvasTexture(woodCanvas);
+  woodTexture.colorSpace = THREE.SRGBColorSpace;
+  woodTexture.wrapS = THREE.RepeatWrapping;
+  woodTexture.wrapT = THREE.RepeatWrapping;
+  woodTexture.repeat.set(2, 1);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTexture, roughness: 0.42, metalness: 0.04 });
+  const rimH = 0.75, rimT = 0.55;
+  const topRim = new THREE.Mesh(new THREE.BoxGeometry(lv.w + rimT * 2, rimH, rimT), rimMat);
+  topRim.position.set(0, rimH / 2 - 0.1, -lv.d / 2 - rimT / 2);
+  const botRim = topRim.clone();
+  botRim.position.z = lv.d / 2 + rimT / 2;
+  const leftRim = new THREE.Mesh(new THREE.BoxGeometry(rimT, rimH, lv.d), rimMat);
+  leftRim.position.set(-lv.w / 2 - rimT / 2, rimH / 2 - 0.1, 0);
+  const rightRim = leftRim.clone();
+  rightRim.position.x = lv.w / 2 + rimT / 2;
+  [topRim, botRim, leftRim, rightRim].forEach(m => { m.castShadow = true; m.receiveShadow = true; courseGroup.add(m); });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xc49b62, metalness: 0.48, roughness: 0.34 });
+  const capParts = [
+    [lv.w + rimT * 2, .075, .12, 0, rimH + .005, -lv.d / 2 - rimT / 2],
+    [lv.w + rimT * 2, .075, .12, 0, rimH + .005, lv.d / 2 + rimT / 2],
+    [.12, .075, lv.d, -lv.w / 2 - rimT / 2, rimH + .005, 0],
+    [.12, .075, lv.d, lv.w / 2 + rimT / 2, rimH + .005, 0]
+  ];
+  capParts.forEach(([w,h,d,x,y,z]) => {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), capMat);
+    cap.position.set(x,y,z); cap.castShadow = true; courseGroup.add(cap);
+  });
+  // Filetti continui in ottone lucidato sulle sponde in legno.
+  const goldInlayMat = new THREE.MeshStandardMaterial({ color:0xe0bd78, metalness:.9, roughness:.19, emissive:0x4a3210, emissiveIntensity:.12 });
+  const inlays = [
+    [lv.w+rimT*2,.028,.035,0,rimH-.12,-lv.d/2-rimT/2],
+    [lv.w+rimT*2,.028,.035,0,rimH-.12,lv.d/2+rimT/2],
+    [.035,.028,lv.d,-lv.w/2-rimT/2,rimH-.12,0],
+    [.035,.028,lv.d,lv.w/2+rimT/2,rimH-.12,0]
+  ];
+  inlays.forEach(([w,h,d,x,y,z]) => { const line=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),goldInlayMat); line.position.set(x,y,z); courseGroup.add(line); });
+  const boltGeo = new THREE.CylinderGeometry(.075,.075,.035,16);
+  const boltMat = new THREE.MeshStandardMaterial({ color: 0xd7bd83, metalness: .82, roughness: .22 });
+  for (const x of [-lv.w/2-rimT/2, lv.w/2+rimT/2]) {
+    for (const z of [-lv.d/2-rimT/2, lv.d/2+rimT/2]) {
+      const bolt = new THREE.Mesh(boltGeo, boltMat);
+      bolt.rotation.x = Math.PI / 2;
+      bolt.position.set(x, rimH + .05, z);
+      courseGroup.add(bolt);
+    }
+  }
+
+  // Buca + Bandierina
+  // Bocca incassata: interno scuro, parete cilindrica e ghiera metallica smussata.
+  const holeCup = new THREE.Mesh(new THREE.CylinderGeometry(.54,.49,.42,48,1,true),
+    new THREE.MeshStandardMaterial({ color:0x111713, roughness:.34, metalness:.32, side:THREE.DoubleSide }));
+  holeCup.position.set(lv.hole.x,-.17,lv.hole.z); courseGroup.add(holeCup);
+  const holeDepth = new THREE.Mesh(new THREE.CircleGeometry(.49,48),new THREE.MeshBasicMaterial({color:0x020403}));
+  holeDepth.rotation.x=-Math.PI/2; holeDepth.position.set(lv.hole.x,-.385,lv.hole.z); courseGroup.add(holeDepth);
+  const cupRim = new THREE.Mesh(new THREE.TorusGeometry(.555,.075,14,64),
+    new THREE.MeshStandardMaterial({ color:0xb9a16d, metalness:.94, roughness:.2, envMapIntensity:1.4 }));
+  cupRim.rotation.x=Math.PI/2; cupRim.position.set(lv.hole.x,.055,lv.hole.z); cupRim.castShadow=true; courseGroup.add(cupRim);
+  const innerLip = new THREE.Mesh(new THREE.TorusGeometry(.475,.018,8,64),new THREE.MeshStandardMaterial({color:0x4c5147,metalness:.78,roughness:.28}));
+  innerLip.rotation.x=Math.PI/2; innerLip.position.set(lv.hole.x,-.015,lv.hole.z); courseGroup.add(innerLip);
+
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04, 0.04, 3.2, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+  );
+  pole.position.set(lv.hole.x, 1.6, lv.hole.z);
+  pole.castShadow = true;
+  flagCloth = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.02, 0.58, 8, 4),
+    new THREE.MeshStandardMaterial({ color: 0xb83b32, roughness: 0.68, side: THREE.DoubleSide })
+  );
+  flagCloth.position.set(lv.hole.x + 0.52, 2.82, lv.hole.z);
+  flagCloth.castShadow = true;
+  courseGroup.add(pole, flagCloth);
+
+  // Muri interni
+  const wallMat = new THREE.MeshStandardMaterial({ color: palettes.wall, roughness: 0.4 });
+  for (const w of lv.walls) {
+    const wm = new THREE.Mesh(new THREE.BoxGeometry(w.w, 0.75, w.d), wallMat);
+    wm.position.set(w.x, 0.37, w.z);
+    wm.castShadow = true; wm.receiveShadow = true;
+    courseGroup.add(wm);
+  }
+
+  // Respingenti elastici
+  const bumpMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, roughness: 0.3 });
+  for (const b of lv.bumpers) {
+    const bm = new THREE.Mesh(new THREE.CylinderGeometry(b.r, b.r, 0.65, 24), bumpMat);
+    bm.position.set(b.x, 0.32, b.z);
+    bm.castShadow = true;
+    courseGroup.add(bm);
+  }
+
+  // Piastre acceleranti
+  const padMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+  for (const pad of lv.pads) {
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(pad.w, 0.05, pad.d), padMat);
+    pm.position.set(pad.x, 0.025, pad.z);
+    courseGroup.add(pm);
+  }
+
+  // Portali
+  for (const pt of lv.portals) {
+    const pA = new THREE.Mesh(new THREE.CylinderGeometry(pt.r, pt.r, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+    pA.position.set(pt.ax, 0.04, pt.az);
+    const pB = new THREE.Mesh(new THREE.CylinderGeometry(pt.r, pt.r, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    pB.position.set(pt.bx, 0.04, pt.bz);
+    courseGroup.add(pA, pB);
+  }
+
+  // Mulino rotante 3D
+  if (lv.windmill) {
+    const wm = lv.windmill;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 1.1), rimMat);
+    base.position.set(wm.x, 1.6, wm.z - 0.65);
+    base.castShadow = true;
+    courseGroup.add(base);
+
+    windmillPivot = new THREE.Group();
+    windmillPivot.position.set(wm.x, 1.8, wm.z);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 });
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(wm.len * 2, 0.35, 0.18), bladeMat);
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.35, wm.len * 2, 0.18), bladeMat);
+    blade1.castShadow = true; blade2.castShadow = true;
+    // Fasce decorative e mozzo metallico: dettagli solidali alle pale animate.
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.48, metalness: 0.12 });
+    const trimA = new THREE.Mesh(new THREE.BoxGeometry(wm.len * 1.72, 0.075, 0.205), trimMat);
+    const trimB = new THREE.Mesh(new THREE.BoxGeometry(0.075, wm.len * 1.72, 0.205), trimMat);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.34, 32),
+      new THREE.MeshStandardMaterial({ color: 0xd7a64b, metalness: 0.72, roughness: 0.24 }));
+    hub.rotation.x = Math.PI / 2;
+    hub.castShadow = true;
+    windmillPivot.add(blade1, blade2, trimA, trimB, hub);
+    courseGroup.add(windmillPivot);
+  }
+
+  // Giardino del resort: alberi, siepi, rocce e aiuole fuori dal piano di gioco.
+  const gardenGroup = new THREE.Group();
+  courseGroup.add(gardenGroup);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x60432d, roughness: 0.94 });
+  const leafMats = [
+    new THREE.MeshStandardMaterial({ color: 0x315b39, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ color: 0x477448, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ color: 0x6a874b, roughness: 0.95 })
+  ];
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x77796f, roughness: 1 });
+  const shrubMat = new THREE.MeshStandardMaterial({ color: 0x244d32, roughness: 0.95 });
+  const flowerMats = [0xe8c878, 0xd98982, 0xf2eee0].map(color =>
+    new THREE.MeshStandardMaterial({ color, roughness: 0.72, emissive: color, emissiveIntensity: 0.035 })
+  );
+  const treeSpots = [
+    [-lv.w/2-2.0, -lv.d/2-1.6], [lv.w/2+2.0, -lv.d/2-1.6],
+    [-lv.w/2-2.0, lv.d/2+1.6], [lv.w/2+2.0, lv.d/2+1.6],
+    [-lv.w/2-2.35, 0], [lv.w/2+2.35, 0]
+  ];
+  treeSpots.forEach(([x,z], index) => {
+    const tree = new THREE.Group();
+    tree.position.set(x, 0, z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,1.65,10), trunkMat);
+    trunk.position.y = .82; trunk.castShadow = true; tree.add(trunk);
+    for (let k=0;k<4;k++) {
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(.72 + (k%2)*.12, 1), leafMats[(index+k)%leafMats.length]);
+      const a = k*Math.PI/2;
+      crown.position.set(Math.cos(a)*.34, 1.72+(k%2)*.35, Math.sin(a)*.34);
+      crown.scale.set(1.0,1.05,0.92);
+      crown.castShadow = true; crown.receiveShadow = true; tree.add(crown);
+    }
+    gardenGroup.add(tree);
+    foliageAnimations.push({ object: tree, phase: index*.9, amount: .018 });
+  });
+
+  // Siepi basse e gruppi di pietre per incorniciare il percorso.
+  for (let side of [-1,1]) {
+    for (let i=0;i<5;i++) {
+      const z = -lv.d*.38 + i*(lv.d*.19);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(.48, 12, 10), shrubMat);
+      bush.position.set(side*(lv.w/2+1.12), .28, z);
+      bush.scale.set(1.45,.62,.78); bush.castShadow = true; gardenGroup.add(bush);
+      if (i%2===0) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.34,0), rockMat);
+        rock.position.set(side*(lv.w/2+1.72), .18, z+.55);
+        rock.scale.set(1.3,.7,1); rock.rotation.set(.2,i,.35);
+        rock.castShadow = true; gardenGroup.add(rock);
+      }
+    }
+  }
+
+  // Aiuole con fiori e piccoli punti luce lungo il perimetro.
+  for (let i=0;i<12;i++) {
+    const side = i%2===0 ? -1 : 1;
+    const z = -lv.d*.42 + Math.floor(i/2)*(lv.d*.14);
+    const x = side*(lv.w/2+1.05);
+    const flower = new THREE.Mesh(new THREE.SphereGeometry(.075,8,8), flowerMats[i%flowerMats.length]);
+    flower.position.set(x, .48, z); gardenGroup.add(flower);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.24,6), trunkMat);
+    stem.position.set(x,.34,z); gardenGroup.add(stem);
+  }
+
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0x26352c, metalness: .78, roughness: .3 });
+  const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffe6ad, emissive: 0xffc66d, emissiveIntensity: 1.4 });
+  for (const [x,z] of [[-lv.w/2-2.2,-lv.d/2-1.0],[lv.w/2+2.2,-lv.d/2-1.0],[-lv.w/2-2.2,lv.d/2+1.0],[lv.w/2+2.2,lv.d/2+1.0]]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,2.4,10),lampMat);
+    post.position.set(x,1.2,z); post.castShadow = true; gardenGroup.add(post);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),lampGlow);
+    head.position.set(x,2.42,z); gardenGroup.add(head);
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshBasicMaterial({color:0xffd88a,transparent:true,opacity:.10,depthWrite:false}));
+    halo.position.copy(head.position); gardenGroup.add(halo);
+    lampAnimations.push({ halo, head, phase: lampAnimations.length * 1.37 });
+  }
+}
+
+function loadLevel(idx) {
+  const maxLv = state.stats.medals >= 3 ? LEVELS.length - 1 : LEVELS.length - 2;
+  if (idx > maxLv) idx = 0;
+  state.levelIdx = idx;
+  const lv = LEVELS[idx];
+
+  state.players.forEach((p, i) => {
+    p.x = lv.start.x + (state.mode === '2p' ? (i === 0 ? -0.55 : 0.55) : 0);
+    p.z = lv.start.z;
+    p.vx = 0; p.vz = 0;
+    p.strokes = 0;
+    p.done = false;
+  });
+  state.turn = 0;
+  state.aimAngle = 0;
+  state.camYaw = 0;
+  state.puBlast = false;
+  state.puMagnet = false;
+  state.puBlastUsed = false;
+  state.puMagnetUsed = false;
+  replayActive = false;
+  replayFrames = [];
+  lastShotFrames = [];
+  document.getElementById('btn-replay').disabled = true;
+  document.getElementById('pu-blast').classList.remove('used', 'active');
+  document.getElementById('pu-magnet').classList.remove('used', 'active');
+
+  buildLevel(idx);
+  syncHUD();
+}
+
+function syncHUD() {
+  const lv = LEVELS[state.levelIdx];
+  const visibleCount = state.stats.medals >= 3 ? LEVELS.length : LEVELS.length - 1;
+  document.getElementById('ui-hole').textContent = `${state.levelIdx + 1}/${visibleCount}`;
+  document.getElementById('ui-par').textContent = lv.par;
+  const p = state.players[state.turn];
+  document.getElementById('ui-strokes').textContent = p.strokes;
+  document.getElementById('ui-turn').textContent = state.mode === '2p' ? p.name : 'G1';
+  document.getElementById('ui-medals').textContent = state.stats.medals;
+  document.getElementById('ui-timer-pill').style.display = state.mode === 'time' ? 'inline-block' : 'none';
+  document.getElementById('ui-timer').textContent = Math.ceil(state.timer) + 's';
+}
+
+function ballMoving() {
+  const p = state.players[state.turn];
+  return Math.hypot(p.vx, p.vz) > 0.004;
+}
+
+// Input controllato (Tasto sinistro = mira/tiro, Tasto destro = ruota camera)
+let dragMode = null; // 'aim' | 'cam'
+let startPointer = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  startPointer = { x: e.clientX, y: e.clientY };
+  if (e.button === 2) {
+    dragMode = 'cam';
+    return;
+  }
+  if (ballMoving() || state.players[state.turn].done) return;
+  dragMode = 'aim';
+  state.aiming = true;
+  state.power = 0;
+});
+
+window.addEventListener('pointermove', e => {
+  if (!dragMode) return;
+  const dx = e.clientX - startPointer.x;
+  const dy = e.clientY - startPointer.y;
+  if (dragMode === 'cam') {
+    state.camYaw -= dx * 0.008;
+    startPointer = { x: e.clientX, y: e.clientY };
+    return;
+  }
+  if (dragMode === 'aim') {
+    state.aimAngle = state.camYaw - dx * 0.007;
+    state.power = Math.max(0, Math.min(1, dy / 170));
+    document.getElementById('power-fill').style.height = (state.power * 100) + '%';
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (dragMode === 'aim' && state.aiming) {
+    state.aiming = false;
+    document.getElementById('power-fill').style.height = '0%';
+    if (state.power > 0.06) {
+      const p = state.players[state.turn];
+      lastShotFrames = [{ x: p.x, z: p.z, player: state.turn }];
+      replayFrames = [];
+      replayActive = false;
+      document.getElementById('btn-replay').disabled = true;
+      const boost = state.puBlast ? 1.55 : 1.0;
+      const spd = state.power * 0.44 * boost;
+      p.vx = -Math.sin(state.aimAngle) * spd;
+      p.vz = -Math.cos(state.aimAngle) * spd;
+      p.strokes++;
+      p.total++;
+      state.stats.shots++;
+      if (state.puBlast) {
+        state.puBlast = false;
+        state.puBlastUsed = true;
+        document.getElementById('pu-blast').classList.remove('active');
+        document.getElementById('pu-blast').classList.add('used');
+      }
+      playSfx(190 + state.power * 240, 'triangle', 0.14, 0.22);
+      syncHUD();
+    }
+    state.power = 0;
+  }
+  dragMode = null;
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') state.camYaw += 0.08;
+  if (e.key === 'ArrowRight') state.camYaw -= 0.08;
+});
+
+// UI bindings
+document.getElementById('sel-mode').addEventListener('change', e => {
+  state.mode = e.target.value;
+  state.timer = 75;
+  state.timerOn = state.mode === 'time';
+  loadLevel(0);
+});
+document.getElementById('sel-env').addEventListener('change', e => { state.env = e.target.value; applyEnvironment(); });
+document.getElementById('sel-weather').addEventListener('change', e => {
+  state.weather = e.target.value;
+  weatherItems.forEach(m => m.visible = state.weather !== 'clear');
+});
+document.getElementById('sel-club').addEventListener('change', e => { state.club = e.target.value; applyClubSkin(); });
+document.getElementById('sel-ball').addEventListener('change', e => {
+  state.ballColor = e.target.value;
+  ballMat1.color.set(state.ballColor);
+});
+document.getElementById('btn-cam').addEventListener('click', () => {
+  state.camTop = !state.camTop;
+  toast(state.camTop ? '🎥 Visuale dall\'alto' : '🎥 Visuale 3D dinamica');
+});
+document.getElementById('btn-reset').addEventListener('click', () => loadLevel(state.levelIdx));
+
+document.getElementById('pu-blast').addEventListener('click', () => {
+  if (state.puBlastUsed) return;
+  state.puBlast = !state.puBlast;
+  document.getElementById('pu-blast').classList.toggle('active', state.puBlast);
+  toast(state.puBlast ? '💥 Tiro Esplosivo attivo!' : 'Tiro Esplosivo disattivato');
+});
+document.getElementById('pu-magnet').addEventListener('click', () => {
+  if (state.puMagnetUsed) return;
+  state.puMagnet = true;
+  state.puMagnetUsed = true;
+  document.getElementById('pu-magnet').classList.add('used');
+  toast('🧲 Calamita attiva per questo turno!');
+});
+
+document.getElementById('btn-replay').addEventListener('click', () => {
+  if (replayFrames.length < 3 || replayActive) return;
+  replayActive = true;
+  replayIndex = 0;
+  replayBall = replayFrames[0].player || 0;
+  toast('▶ Replay ultimo colpo');
+});
+document.getElementById('btn-stats').addEventListener('click', () => {
+  const avg = state.stats.holes > 0 ? (state.stats.shots / state.stats.holes).toFixed(2) : '-';
+  document.getElementById('modal-content').innerHTML = `
+    <div class="grid">
+      <div class="stat"><small>Tiri Totali</small><strong>${state.stats.shots}</strong></div>
+      <div class="stat"><small>Buche Completate</small><strong>${state.stats.holes}</strong></div>
+      <div class="stat"><small>Hole-in-One</small><strong>${state.stats.hio}</strong></div>
+      <div class="stat"><small>Medaglie</small><strong>🏅 ${state.stats.medals}</strong></div>
+      <div class="stat"><small>Media Colpi/Buca</small><strong>${avg}</strong></div>
+      <div class="stat"><small>Buca Segreta</small><strong>${state.stats.medals >= 3 ? 'Sbloccata!' : 'Servono 3 medaglie'}</strong></div>
+      <div class="stat"><small>Media colpi per buca</small><strong>${avg}</strong></div>
+      <div class="stat"><small>Record personale</small><strong>${state.stats.bestStrokes ?? '—'}</strong></div>
+      <div class="stat"><small>Tornei completati</small><strong>${state.stats.tournaments}</strong></div>
+    </div>
+    <h3 style="color:#e5ca91;font:700 1rem Georgia,serif;margin:12px 0 8px">🏅 Medaglie e record per buca</h3>
+    <div class="hole-records">
+      ${LEVELS.map((lv, i) => {
+        const rec = state.holeRecords[i];
+        const medalIcon = rec ? ({oro:'🥇', argento:'🥈', bronzo:'🥉'}[rec.medal] || '✓') : '—';
+        return `<div class="hole-record"><span>${lv.name.replace(/^\d+\. /,'')}</span><strong>${rec ? `${medalIcon} ${rec.strokes} colpi` : 'Da giocare'}</strong></div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('modal').style.display = 'flex';
+});
+document.getElementById('btn-close-modal').addEventListener('click', () => {
+  document.getElementById('modal').style.display = 'none';
+});
+
+// Loop principale 60 FPS
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.033, clock.getDelta());
+  const lv = LEVELS[state.levelIdx];
+
+  if (windmillPivot && lv.windmill) {
+    windmillPivot.rotation.z += lv.windmill.speed * dt;
+  }
+  if (flagCloth) {
+    flagCloth.rotation.y = Math.sin(clock.elapsedTime * 2.1) * 0.10;
+    flagCloth.rotation.z = Math.sin(clock.elapsedTime * 1.7) * 0.035;
+  }
+  foliageAnimations.forEach(item => {
+    item.object.rotation.z = Math.sin(clock.elapsedTime * 1.15 + item.phase) * item.amount;
+    item.object.rotation.x = Math.cos(clock.elapsedTime * .85 + item.phase) * item.amount * .55;
+  });
+  // Lanterne del resort: alone calde e morbide, senza luci dinamiche costose.
+  lampAnimations.forEach(item => {
+    const pulse = (Math.sin(clock.elapsedTime * 1.65 + item.phase) + 1) * 0.5;
+    item.halo.material.opacity = 0.075 + pulse * 0.075;
+    const glowScale = 0.94 + pulse * 0.12;
+    item.halo.scale.setScalar(glowScale);
+    item.head.material.emissiveIntensity = 1.05 + pulse * 0.55;
+  });
+  waterAnimations.forEach((item, index) => {
+    const phase = clock.elapsedTime * 0.72 + (item.userData.phase || 0);
+    if (item.geometry?.type === 'RingGeometry') {
+      const pulse = (Math.sin(phase) + 1) * .5;
+      const scale = item.userData.base + pulse * .48;
+      item.scale.set(scale, scale, 1);
+      item.material.opacity = .10 + pulse * .23;
+    } else {
+      item.position.x = item.userData.homeX + Math.sin(phase*1.4) * .11;
+      item.position.z = item.userData.homeZ + Math.cos(phase) * .075;
+      item.material.opacity = .12 + (Math.sin(phase*2.1)+1)*.14;
+    }
+  });
+  courseGroup.children.forEach((obj, index) => {
+    if (obj.geometry?.type === 'TorusGeometry' && obj.material?.color?.getHex() === 0x7dd3fc) {
+      obj.rotation.z += dt * 0.55;
+      obj.material.opacity = 0.55 + Math.sin(clock.elapsedTime * 2.2 + index) * 0.18;
+    }
+  });
+  if (state.portalCd > 0) state.portalCd -= dt;
+
+  if (state.mode === 'time' && state.timerOn) {
+    state.timer -= dt;
+    if (state.timer <= 0) {
+      state.timer = 0;
+      state.timerOn = false;
+      toast('⏱️ Tempo scaduto! Nuova partita.');
+      setTimeout(() => { state.timer = 75; state.timerOn = true; loadLevel(0); }, 1500);
+    }
+    document.getElementById('ui-timer').textContent = Math.ceil(state.timer) + 's';
+  }
+
+  const p = state.players[state.turn];
+  const hw = lv.w / 2;
+  const hd = lv.d / 2;
+
+  if (!p.done && ballMoving()) {
+    if (state.weather === 'wind') {
+      p.vx += 0.0014;
+      p.vz -= 0.0008;
+    }
+    if (state.puMagnet) {
+      const dxH = lv.hole.x - p.x;
+      const dzH = lv.hole.z - p.z;
+      const dH = Math.hypot(dxH, dzH);
+      if (dH < 4.5 && dH > 0.05) {
+        p.vx += (dxH / dH) * 0.011;
+        p.vz += (dzH / dH) * 0.011;
+      }
+    }
+
+    p.x += p.vx;
+    p.z += p.vz;
+    const activeSurface = surfaceZones.find(zone =>
+      Math.abs(p.x - zone.x) < zone.rx && Math.abs(p.z - zone.z) < zone.rz
+    );
+    if (activeSurface?.type === 'sand') {
+      p.vx *= 0.94; p.vz *= 0.94;
+    } else {
+      p.vx *= 0.985; p.vz *= 0.985;
+    }
+    if (activeSurface?.type === 'water') {
+      p.x = LEVELS[state.levelIdx].start.x;
+      p.z = LEVELS[state.levelIdx].start.z;
+      p.vx = 0; p.vz = 0;
+      p.strokes += 1;
+      toast('💦 Acqua! Penalità +1 colpo');
+      spawnBurst(activeSurface.x, 0.45, activeSurface.z, 0x38bdf8, 22);
+      syncHUD();
+    }
+
+    // Registra traiettoria dell'ultimo colpo per il replay.
+    if (!replayActive && lastShotFrames.length < 520) {
+      lastShotFrames.push({ x: p.x, z: p.z, player: state.turn });
+    }
+
+    // Bordi esterni
+    if (p.x - BALL_R < -hw) { p.x = -hw + BALL_R; p.vx = Math.abs(p.vx) * 0.82; playSfx(310, 'sine', 0.06, 0.1); }
+    if (p.x + BALL_R > hw)  { p.x = hw - BALL_R;  p.vx = -Math.abs(p.vx) * 0.82; playSfx(310, 'sine', 0.06, 0.1); }
+    if (p.z - BALL_R < -hd) { p.z = -hd + BALL_R; p.vz = Math.abs(p.vz) * 0.82; playSfx(310, 'sine', 0.06, 0.1); }
+    if (p.z + BALL_R > hd)  { p.z = hd - BALL_R;  p.vz = -Math.abs(p.vz) * 0.82; playSfx(310, 'sine', 0.06, 0.1); }
+
+    // Muri interni
+    for (const w of lv.walls) {
+      const minX = w.x - w.w / 2, maxX = w.x + w.w / 2;
+      const minZ = w.z - w.d / 2, maxZ = w.z + w.d / 2;
+      const cx = Math.max(minX, Math.min(p.x, maxX));
+      const cz = Math.max(minZ, Math.min(p.z, maxZ));
+      const dx = p.x - cx, dz = p.z - cz;
+      const dist = Math.hypot(dx, dz);
+      if (dist < BALL_R) {
+        const nx = dist > 0 ? dx / dist : 0;
+        const nz = dist > 0 ? dz / dist : 1;
+        p.x = cx + nx * (BALL_R + 0.01);
+        p.z = cz + nz * (BALL_R + 0.01);
+        const dot = p.vx * nx + p.vz * nz;
+        p.vx -= 1.82 * dot * nx;
+        p.vz -= 1.82 * dot * nz;
+        playSfx(290, 'square', 0.06, 0.08);
+      }
+    }
+
+    // Respingenti
+    for (const b of lv.bumpers) {
+      const dx = p.x - b.x, dz = p.z - b.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < BALL_R + b.r) {
+        const safeDist = Math.max(0.0001, dist);
+        const nx = dx / safeDist, nz = dz / safeDist;
+        p.x = b.x + nx * (BALL_R + b.r + 0.02);
+        p.z = b.z + nz * (BALL_R + b.r + 0.02);
+        const sp = Math.max(0.22, Math.hypot(p.vx, p.vz) * 1.25);
+        p.vx = nx * sp;
+        p.vz = nz * sp;
+        playSfx(520, 'triangle', 0.12, 0.18);
+        spawnBurst(b.x + nx * b.r, 0.4, b.z + nz * b.r, 0xf43f5e, 12);
+      }
+    }
+
+    // Piastre acceleranti
+    for (const pad of lv.pads) {
+      if (Math.abs(p.x - pad.x) < pad.w / 2 && Math.abs(p.z - pad.z) < pad.d / 2) {
+        p.vx += pad.vx * 0.06;
+        p.vz += pad.vz * 0.06;
+      }
+    }
+
+    // Portali
+    if (state.portalCd <= 0) {
+      for (const pt of lv.portals) {
+        if (Math.hypot(p.x - pt.ax, p.z - pt.az) < pt.r) {
+          p.x = pt.bx; p.z = pt.bz;
+          state.portalCd = 0.8;
+          playSfx(760, 'sine', 0.18, 0.2);
+          spawnBurst(pt.bx, 0.4, pt.bz, 0xa855f7, 18);
+        } else if (Math.hypot(p.x - pt.bx, p.z - pt.bz) < pt.r) {
+          p.x = pt.ax; p.z = pt.az;
+          state.portalCd = 0.8;
+          playSfx(760, 'sine', 0.18, 0.2);
+          spawnBurst(pt.ax, 0.4, pt.az, 0x38bdf8, 18);
+        }
+      }
+    }
+
+    // Collisione mulino
+    if (lv.windmill && windmillPivot) {
+      const wm = lv.windmill;
+      // Pala orizzontale vicina al suolo quando passa in basso
+      const ang = windmillPivot.rotation.z;
+      const cosA = Math.abs(Math.cos(ang));
+      const sinA = Math.abs(Math.sin(ang));
+      if (cosA > 0.88 || sinA > 0.88) {
+        if (Math.abs(p.x - wm.x) < wm.len && Math.abs(p.z - wm.z) < 0.48) {
+          p.z = wm.z + (p.z >= wm.z ? 0.55 : -0.55);
+          p.vz = (p.z >= wm.z ? 0.22 : -0.22);
+          playSfx(240, 'sawtooth', 0.1, 0.12);
+        }
+      }
+    }
+
+    // Imbucata
+    const distHole = Math.hypot(p.x - lv.hole.x, p.z - lv.hole.z);
+    if (distHole < 0.56 && Math.hypot(p.vx, p.vz) < 0.34) {
+      p.vx = 0; p.vz = 0;
+      p.x = lv.hole.x; p.z = lv.hole.z;
+      p.done = true;
+      state.puMagnet = false;
+      state.stats.holes++;
+      if (p.strokes === 1) state.stats.hio++;
+      const medal = p.strokes <= lv.par - 1 ? 'oro' : p.strokes <= lv.par ? 'argento' : p.strokes <= lv.par + 1 ? 'bronzo' : null;
+      const previousRecord = state.holeRecords[state.levelIdx];
+      if (!previousRecord || p.strokes < previousRecord.strokes) {
+        state.holeRecords[state.levelIdx] = { strokes: p.strokes, medal, par: lv.par };
+      }
+      if (p.strokes <= lv.par) {
+        state.stats.medals++;
+        if (state.stats.medals === 3) toast('🌟 Hai sbloccato la Buca Segreta Galattica!');
+      }
+      if (state.stats.bestStrokes === null || p.strokes < state.stats.bestStrokes) state.stats.bestStrokes = p.strokes;
+      state.stats.tournaments = Math.max(state.stats.tournaments, Math.floor(state.stats.holes / 5));
+      saveCareer();
+      if (state.mode === 'time') state.timer += 15;
+      playSfx(523, 'sine', 0.12, 0.2);
+      setTimeout(() => playSfx(659, 'sine', 0.12, 0.2), 110);
+      setTimeout(() => playSfx(784, 'sine', 0.25, 0.22), 220);
+      spawnBurst(lv.hole.x, 0.5, lv.hole.z, 0xfbbf24, 42);
+      if (medal) toast(({oro:'🥇 MEDAGLIA D’ORO',argento:'🥈 MEDAGLIA D’ARGENTO',bronzo:'🥉 MEDAGLIA DI BRONZO'})[medal] + ` · ${p.strokes} colpi`);
+      else toast(`Buca completata · ${p.strokes} colpi`);
+      syncHUD();
+
+      setTimeout(() => {
+        if (state.mode === '2p') {
+          const other = state.players[1 - state.turn];
+          if (!other.done) {
+            state.turn = 1 - state.turn;
+            syncHUD();
+            return;
+          }
+        }
+        loadLevel(state.levelIdx + 1);
+      }, 1250);
+    } else if (!ballMoving()) {
+      if (lastShotFrames.length > 3 && !replayFrames.length) {
+        replayFrames = lastShotFrames.slice();
+        document.getElementById('btn-replay').disabled = false;
+      }
+      state.puMagnet = false;
+      if (state.mode === '2p') {
+        const other = state.players[1 - state.turn];
+        if (!other.done) state.turn = 1 - state.turn;
+      }
+      syncHUD();
+    }
+  }
+
+  // Aggiorna mesh palline 3D
+  ballMesh1.visible = !state.players[0].done;
+  ballMesh1.position.set(state.players[0].x, BALL_R, state.players[0].z);
+
+  ballMesh2.visible = state.mode === '2p' && !state.players[1].done;
+  ballMesh2.position.set(state.players[1].x, BALL_R, state.players[1].z);
+  for (let i = 0; i < 2; i++) {
+    const bp = state.players[i];
+    const mesh = i === 0 ? ballMesh1 : ballMesh2;
+    const speed = Math.hypot(bp.vx, bp.vz);
+    if (speed > 0.006 && mesh.visible) {
+      mesh.rotation.x += speed * 0.18;
+      mesh.rotation.z += bp.vx * 0.12;
+      if (Math.random() < 0.32) {
+        const bead = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 8, 8),
+          new THREE.MeshBasicMaterial({ color: i === 0 ? 0x7dd3fc : 0x38bdf8, transparent: true, opacity: 0.72 })
+        );
+        bead.position.set(bp.x, 0.12, bp.z);
+        trailGroup.add(bead);
+        ballTrail.push({ mesh: bead, life: 1 });
+      }
+    }
+  }
+  for (let i = ballTrail.length - 1; i >= 0; i--) {
+    const t = ballTrail[i];
+    t.life -= 0.035;
+    t.mesh.material.opacity = Math.max(0, t.life * 0.72);
+    t.mesh.scale.setScalar(Math.max(0.01, t.life));
+    if (t.life <= 0) {
+      trailGroup.remove(t.mesh);
+      t.mesh.geometry.dispose();
+      t.mesh.material.dispose();
+      ballTrail.splice(i, 1);
+    }
+  }
+
+  // Aggiorna Mazza 3D & Puntini di Mira
+  const activeP = state.players[state.turn];
+  const showClub = !ballMoving() && !activeP.done;
+  putterGroup.visible = showClub;
+  if (showClub) {
+    putterGroup.position.set(activeP.x, 0, activeP.z);
+    putterGroup.rotation.y = state.aimAngle;
+    // Swing a pendolo realistico indietro lungo +Z locale
+    swingPivot.rotation.x = state.aiming ? -state.power * 0.65 : 0;
+  }
+
+  for (let i = 0; i < aimDots.length; i++) {
+    const showDot = showClub && state.aiming && state.power > 0.05;
+    aimDots[i].visible = showDot;
+    if (showDot) {
+      const stepDist = (i + 1) * (0.45 + state.power * 0.55);
+      aimDots[i].position.set(
+        activeP.x - Math.sin(state.aimAngle) * stepDist,
+        0.16,
+        activeP.z - Math.cos(state.aimAngle) * stepDist
+      );
+      aimDots[i].material.color.setHex(state.puBlast ? 0xf43f5e : 0xffffff);
+    }
+  }
+
+  // Particelle FX
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.mesh.position.x += pt.vx;
+    pt.mesh.position.y += pt.vy;
+    pt.mesh.position.z += pt.vz;
+    pt.vy -= 0.012;
+    pt.life -= 0.025;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life));
+    if (pt.life <= 0) {
+      fxGroup.remove(pt.mesh);
+      particles.splice(i, 1);
+    }
+  }
+
+  // Meteo 3D
+  if (state.weather !== 'clear') {
+    for (const m of weatherItems) {
+      if (state.weather === 'wind') {
+        m.rotation.z = Math.PI / 2.2;
+        m.position.x += 0.45;
+        if (m.position.x > 17) m.position.x = -17;
+      } else {
+        m.rotation.z = 0;
+        m.position.y -= state.weather === 'rain' ? 0.42 : 0.11;
+        if (m.position.y < 0) m.position.y = 18;
+      }
+    }
+  }
+
+  // Riproduzione visuale dell'ultimo colpo (senza alterare fisica o punteggio).
+  if (replayActive && replayFrames.length) {
+    const frame = replayFrames[Math.min(replayIndex, replayFrames.length - 1)];
+    const replayMesh = frame.player === 1 ? ballMesh2 : ballMesh1;
+    replayMesh.visible = true;
+    replayMesh.position.set(frame.x, BALL_R, frame.z);
+    replayIndex += 2;
+    if (replayIndex >= replayFrames.length) {
+      replayActive = false;
+      replayMesh.position.set(state.players[frame.player || 0].x, BALL_R, state.players[frame.player || 0].z);
+      toast('Replay completato');
+    }
+  }
+
+  // Camera fluida: durante il replay stringe l'inquadratura sulla traiettoria.
+  let cameraFocus = activeP;
+  if (replayActive && replayFrames.length) {
+    const replayFrame = replayFrames[Math.min(replayIndex, replayFrames.length - 1)];
+    cameraFocus = replayFrame;
+  }
+  const replayCamera = replayActive;
+  const target = new THREE.Vector3(cameraFocus.x, replayCamera ? 0.24 : 0.3, cameraFocus.z);
+  const desiredCam = replayCamera
+    ? new THREE.Vector3(cameraFocus.x + 4.8, 3.5, cameraFocus.z + 5.6)
+    : state.camTop
+      ? new THREE.Vector3(activeP.x, 22, activeP.z + 2.5)
+      : new THREE.Vector3(
+          activeP.x + Math.sin(state.camYaw) * 8.2,
+          5.8,
+          activeP.z + Math.cos(state.camYaw) * 8.2
+        );
+  camera.position.lerp(desiredCam, replayCamera ? 0.075 : 0.12);
+  camera.lookAt(target);
+
+  renderer.render(scene, camera);
+  if (!bootScreen.dataset.ready) {
+    bootScreen.dataset.ready = '1';
+    bootScreen.classList.add('boot-hidden');
+    setTimeout(() => bootScreen.remove(), 450);
+  }
+}
+
+applyClubSkin();
+loadLevel(0);
+animate();
+</script>
+</body>
+</html>
