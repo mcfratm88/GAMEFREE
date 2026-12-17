@@ -498,6 +498,7 @@ let ballInHand = false;
 let pottedThisTurn = [];
 let foulThisTurn = false;
 let firstContactId = null;
+let shotLegalTargetIds = [];
 let gameOver = false;
 
 let stats = { shots: 0, potted: 0, streak: 0, fouls: 0 };
@@ -866,6 +867,15 @@ function shootCueBall(angle, powerPct) {
   const cueBall = balls[0];
   if (!cueBall.active) return;
 
+  // Congela i bersagli legali all'inizio del tiro: le bilie imbucate durante
+  // questo stesso tiro non devono cambiare retroattivamente il primo contatto.
+  const groupAtStart = playerGroups[turn];
+  const groupTargets = balls.filter(b => b.active && b.id !== 0 &&
+    (groupAtStart === 'solid' ? b.id >= 1 && b.id <= 7 :
+     groupAtStart === 'stripe' ? b.id >= 9 && b.id <= 15 : b.id !== 8));
+  shotLegalTargetIds = groupTargets.length ? groupTargets.map(b => b.id) :
+    (groupAtStart ? [8] : balls.filter(b => b.active && b.id !== 0 && b.id !== 8).map(b => b.id));
+
   const speed = (powerPct / 100) * 19 * selectedCue.powerBonus;
   cueBall.vx = Math.cos(angle) * speed;
   cueBall.vy = Math.sin(angle) * speed;
@@ -1087,13 +1097,9 @@ function evaluateTurn() {
   const cuePotted = pottedThisTurn.some(b => b.id === 0);
   const eightPotted = pottedThisTurn.some(b => b.id === 8);
   const objectBalls = pottedThisTurn.filter(b => b.id !== 0 && b.id !== 8);
-  const myGroupAtShot = playerGroups[turn];
-  const remainingAtShot = balls.filter(b => b.active && b.id !== 0 && b.id !== 8 && (myGroupAtShot === 'solid' ? b.id <= 7 : myGroupAtShot === 'stripe' ? b.id >= 9 : true));
-  const wrongFirstContact = firstContactId === null ||
-    (firstContactId === 8 && (!myGroupAtShot || remainingAtShot.length > 0)) ||
-    (myGroupAtShot && remainingAtShot.length > 0 && firstContactId !== 8 &&
-      (myGroupAtShot === 'solid' ? firstContactId >= 9 : firstContactId <= 8)) ||
-    (myGroupAtShot && remainingAtShot.length === 0 && firstContactId !== 8);
+  // La legalità si valuta rispetto alla disposizione prima del tiro,
+  // non rispetto alle bilie ancora attive dopo eventuali imbucate.
+  const wrongFirstContact = firstContactId === null || !shotLegalTargetIds.includes(firstContactId);
 
   if (eightPotted) {
     const myGroup = playerGroups[turn];
