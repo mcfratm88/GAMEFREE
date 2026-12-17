@@ -18102,7 +18102,6 @@ reset();requestAnimationFrame(animate)
       renderSidebarFavorites();
       renderGrid();
     }
-    let activeGame = null;
     let toastTimer = null;
     let portalRafId = null;
     let isCustomGameRunning = false;
@@ -18112,6 +18111,7 @@ reset();requestAnimationFrame(animate)
     let gamefreeUiAudioContext = null;
     const posterCanvases = [];
     const customPosterImages = new Map();
+    let activeGame = null;
 
     // Render immediato del catalogo: evita che la Home resti vuota se un listener
     // secondario dell'interfaccia incontra un errore durante l'inizializzazione.
