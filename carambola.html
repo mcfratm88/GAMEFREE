@@ -22,6 +22,31 @@ main{max-width:1500px;margin:0 auto;padding:18px clamp(14px,2vw,28px)}.intro{dis
 <div class="layout"><div class="table-shell"><div class="canvas-wrap"><canvas id="table" width="1000" height="570" aria-label="Tavolo pool: trascina dalla bianca per mirare e tira"></canvas></div><div class="table-foot"><span>POOL · 8 BALL · MATCH</span><span>GAMEFREE EDITION</span></div></div>
 <aside class="panel"><div class="full"><h3>🎱 Partita Palla 8</h3><p class="tip">Trascina dalla bianca per mirare. Premi TIRA per colpire; imbuca le tue 7 biglie e poi la 8.</p></div><div class="full rule"></div><div class="full"><div class="label">Regole</div><select id="mode" style="width:100%;margin-top:8px;background:#10271e;color:#f5f1e7;border:1px solid #38614b;border-radius:10px;padding:12px"><option value="eight">Palla 8 americana</option></select><div class="label" style="margin-top:14px">Partita</div><select id="target" style="width:100%;margin-top:8px;background:#10271e;color:#f5f1e7;border:1px solid #38614b;border-radius:10px;padding:12px"><option value="8ball">Palla 8</option></select></div><div><div class="label"><span>Potenza</span><span id="powerValue">62%</span></div><input id="power" class="power" type="range" min="15" max="100" value="62"></div><div class="turn"><strong id="turnTitle">Il tuo turno</strong><span id="turnText">Imbuca il tuo gruppo e poi la 8 nera.</span></div><div class="full notice" id="notice">Pronto al tiro: imbuca le tue biglie, poi la 8!</div><button class="btn full" id="shoot">TIRA 🎱</button><button class="btn secondary full" id="reset">Nuova partita</button><div class="full rule"></div><div class="full tip">Regole Palla 8: 1–7 piene, 9–15 rigate. Prima imbuca tutte le tue, poi dichiara/imbuca la 8. Imbucare la 8 prima del tempo o la bianca insieme alla 8 comporta sconfitta.</div></aside></div>
 </main>
+<script>
+// Render immediato di sicurezza: mostra il tavolo anche se WebGL/Three.js non si carica
+(function(){
+ const cv=document.getElementById('table');if(!cv)return;const ctx=cv.getContext('2d');
+ function draw(){
+  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#160d07';ctx.fillRect(0,0,w,h);
+  // cornice in legno e bordo interno
+  ctx.shadowColor='#000';ctx.shadowBlur=22;ctx.fillStyle='#6b3b1b';ctx.fillRect(35,25,w-70,h-50);ctx.shadowBlur=0;
+  ctx.fillStyle='#b17b42';ctx.fillRect(52,42,w-104,h-84);
+  ctx.fillStyle='#07583b';ctx.fillRect(72,62,w-144,h-124);
+  // sponde verdi e panno
+  ctx.strokeStyle='#073b29';ctx.lineWidth=24;ctx.strokeRect(84,74,w-168,h-148);
+  // sei buche ben visibili con bordino
+  const pockets=[[84,74],[w/2,74],[w-84,74],[84,h-74],[w/2,h-74],[w-84,h-74]];
+  pockets.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fillStyle='#120b07';ctx.fill();ctx.strokeStyle='#b17b42';ctx.lineWidth=5;ctx.stroke()});
+  // palline in triangolo e bianca
+  const palette=['#f5f0e4','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d','#111','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d'];
+  let nums=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15],i=0;
+  for(let row=0;row<5;row++)for(let col=0;col<=row;col++){let x=w*.69+row*19,y=h*.5+(col-row/2)*22,n=nums[i++];ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fillStyle=palette[n];ctx.fill();ctx.strokeStyle='#ffffff88';ctx.lineWidth=1;ctx.stroke();if(n){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y)}}
+  ctx.beginPath();ctx.arc(w*.31,h*.5,12,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#ddd';ctx.stroke();
+ }
+ draw();window.addEventListener('resize',draw);
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 (()=> {
