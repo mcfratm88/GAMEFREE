@@ -1264,6 +1264,13 @@ function drawTable() {
   ctx.closePath();
   ctx.fillStyle = grad;
   ctx.fill();
+  // Riflesso morbido della lampada sospesa sul panno: resta confinato all'area di gioco.
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(itl.x,itl.y); ctx.lineTo(itr.x,itr.y); ctx.lineTo(ibr.x,ibr.y); ctx.lineTo(ibl.x,ibl.y); ctx.closePath(); ctx.clip();
+  const lampGlow=ctx.createRadialGradient(canvas.width*.49,canvas.height*.17,8,canvas.width*.49,canvas.height*.42,410);
+  lampGlow.addColorStop(0,"rgba(255,244,215,.18)"); lampGlow.addColorStop(.42,"rgba(255,238,200,.055)"); lampGlow.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=lampGlow; ctx.fillRect(TABLE_X,TABLE_Y,TABLE_W,TABLE_H);
+  ctx.restore();
   ctx.lineWidth = 2;
   ctx.strokeStyle = 'rgba(0,0,0,0.45)';
   ctx.stroke();
