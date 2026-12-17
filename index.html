@@ -19130,6 +19130,20 @@ reset();requestAnimationFrame(animate)
     function drawGamePoster(g, cw, ch, theme, timeSec, customImageUrl = '') {
       g.clearRect(0, 0, cw, ch);
 
+      // Fondo di sicurezza: evita locandine completamente vuote se un tema non ha
+      // ancora un disegno disponibile o un'immagine personalizzata sta caricando.
+      const fallbackBg = g.createLinearGradient(0, 0, cw, ch);
+      fallbackBg.addColorStop(0, '#12304a');
+      fallbackBg.addColorStop(0.52, '#11152f');
+      fallbackBg.addColorStop(1, '#07101f');
+      g.fillStyle = fallbackBg;
+      g.fillRect(0, 0, cw, ch);
+      const fallbackGlow = g.createRadialGradient(cw * 0.72, ch * 0.24, 1, cw * 0.72, ch * 0.24, Math.max(cw, ch) * 0.72);
+      fallbackGlow.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
+      fallbackGlow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      g.fillStyle = fallbackGlow;
+      g.fillRect(0, 0, cw, ch);
+
       if (customImageUrl) {
         let img = customPosterImages.get(customImageUrl);
         if (!img) {
