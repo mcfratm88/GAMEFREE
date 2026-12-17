@@ -486,6 +486,7 @@ let turn = 1; // 1 or 2
 let playerGroups = { 1: null, 2: null }; // 'solid' or 'stripe'
 let balls = [];
 let pockets = [];
+let pocketAnimations = [];
 let aimAngle = 0;
 let isDraggingAim = false;
 let isPullingCue = false;
@@ -571,6 +572,7 @@ function startNewMatch() {
 
   initPockets();
   initBalls();
+  pocketAnimations = [];
   turn = 1;
   playerGroups = { 1: null, 2: null };
   moving = false;
@@ -929,6 +931,7 @@ function cpuTakeTurn() {
 
 // --- PHYSICS LOOP ---
 function updatePhysics() {
+  pocketAnimations = pocketAnimations.filter(anim => { anim.progress = Math.min(1, anim.progress + 0.055); return anim.progress < 1; });
   if (!moving) return;
 
   const substeps = 4;
@@ -978,6 +981,7 @@ function updatePhysics() {
           b.active = false;
           b.vx = 0;
           b.vy = 0;
+          pocketAnimations.push({ id:b.id, x:b.x, y:b.y, pocketX:p.x, pocketY:p.y, progress:0, stripe:b.stripe, rollAngle:b.rollAngle||0 });
           pocketed = true;
           pottedThisTurn.push(b);
           playSound('pocket');
@@ -1277,6 +1281,14 @@ function drawBalls() {
     const p = project(b.x, b.y);
     const r = BALL_R * p.scale;
 
+    const speed = Math.hypot(b.vx || 0, b.vy || 0);
+    if (speed > 5) {
+      const tail = project(b.x - b.vx / speed * Math.min(25, speed * 1.8), b.y - b.vy / speed * Math.min(25, speed * 1.8));
+      ctx.save(); ctx.globalAlpha = Math.min(.22, speed * .012);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tail.x, tail.y);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = r * .8; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+    }
+
     // Shadow
     ctx.beginPath();
     ctx.ellipse(p.x + 3, p.y + 4, r, r * 0.85, 0, 0, Math.PI * 2);
@@ -1337,6 +1349,19 @@ function drawBalls() {
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fillStyle = shine;
     ctx.fill();
+  }
+}
+
+  for (const anim of pocketAnimations) {
+    const t = anim.progress, ease = t * t * (3 - 2 * t);
+    const x = anim.x + (anim.pocketX - anim.x) * ease;
+    const y = anim.y + (anim.pocketY - anim.y) * ease;
+    const p = project(x, y), r = BALL_R * p.scale * (1 - ease * .78);
+    ctx.save(); ctx.globalAlpha = 1 - ease * .72;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + r * .55, r * 1.12, r * .62, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y - ease * r * .35, Math.max(1,r), 0, Math.PI * 2); ctx.fillStyle = anim.stripe ? '#f8fafc' : BALL_COLORS[anim.id]; ctx.fill();
+    if (anim.stripe) { ctx.beginPath(); ctx.ellipse(p.x, p.y - ease * r * .35, r * .96, r * .38, anim.rollAngle, 0, Math.PI * 2); ctx.fillStyle = BALL_COLORS[anim.id]; ctx.fill(); }
+    ctx.restore();
   }
 }
 
