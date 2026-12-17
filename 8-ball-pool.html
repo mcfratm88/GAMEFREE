@@ -277,6 +277,7 @@
   .shop-item-desc { font-size: 0.75rem; color: #8b949e; }
 
   .fullscreen-btn { border-color: #2563eb; color: #bfdbfe; }
+  .tournament-pill { color:#fbbf24; font-size:.78rem; font-weight:800; letter-spacing:.04em; padding:5px 8px; border:1px solid rgba(251,191,36,.25); border-radius:12px; background:rgba(120,75,10,.18); }
   @media (max-width: 850px) {
     header { padding: 7px 10px; gap: 7px; }
     .title { font-size: 1rem; }
@@ -313,6 +314,7 @@
     <button id="btnSound" class="active" onclick="toggleSound()">Audio: ON</button>
     <button id="btnTournament" onclick="toggleTournament()">🏆 Torneo: OFF</button>
     <button id="btnFormat" onclick="cycleTournamentLength()">Formato: BO3</button>
+    <span id="tournamentScore" class="tournament-pill" style="align-self:center;display:none">0 - 0</span>
     <button onclick="openShop()">🛒 Negozio & Stili</button>
     <button class="primary" onclick="newMatchPrompt()">Nuova Partita</button>
   </div>
@@ -663,6 +665,9 @@ function updateHUD() {
   const label = (g) => g === 'solid' ? 'Piene (1-7)' : g === 'stripe' ? 'Strisce (9-15)' : 'Aperto';
   document.getElementById('groupP1').textContent = label(playerGroups[1]);
   document.getElementById('groupP2').textContent = label(playerGroups[2]);
+  const scoreEl=document.getElementById("tournamentScore");
+  scoreEl.style.display=tournamentMode ? "inline" : "none";
+  scoreEl.textContent=tournamentWins[1] + " - " + tournamentWins[2];
 }
 
 // Spin Pad
@@ -1480,6 +1485,20 @@ function drawAimAndCue() {
     };
     const targetEnd = rayEnd(firstHit.x, firstHit.y, nx, ny);
     const targetStartP = project(firstHit.x, firstHit.y), targetEndP = project(targetEnd.x, targetEnd.y);
+    // Guida verso la buca: evidenzia una tasca solo se la linea dei centri è compatibile.
+    let pocketGuide=null;
+    for (const pocket of pockets) {
+      const px=pocket.x-firstHit.x, py=pocket.y-firstHit.y, plen=Math.hypot(px,py)||1;
+      const alignment=(px*nx+py*ny)/plen, miss=Math.abs(px*ny-py*nx);
+      if (alignment>.88 && miss<48 && (!pocketGuide || plen<pocketGuide.distance)) pocketGuide={pocket,distance:plen};
+    }
+    if (pocketGuide) {
+      const pocketPoint=project(pocketGuide.pocket.x,pocketGuide.pocket.y);
+      ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(targetStartP.x,targetStartP.y); ctx.lineTo(pocketPoint.x,pocketPoint.y);
+      ctx.strokeStyle="rgba(255,190,70,.95)"; ctx.lineWidth=3; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(pocketPoint.x,pocketPoint.y,POCKET_R*pocketPoint.scale+5,0,Math.PI*2);
+      ctx.strokeStyle="rgba(255,190,70,.9)"; ctx.lineWidth=2; ctx.stroke();
+    }
     ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(targetStartP.x, targetStartP.y); ctx.lineTo(targetEndP.x, targetEndP.y);
     ctx.strokeStyle = 'rgba(63,220,140,.95)'; ctx.lineWidth = 2.4; ctx.stroke();
