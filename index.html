@@ -9600,7 +9600,7 @@
     }
 
     #gameWrapper canvas {
-      image-rendering: auto;
+      image-rendering: pixelated;
       filter: saturate(1.12) contrast(1.035);
     }
 
@@ -12172,15 +12172,18 @@
     }
 
     function drawMario() {
-      if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 18) % 2 === 0) return;
+      if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 18) % 2 === 0) {
+        return;
+      }
 
       const x = Math.round(player.x - gameState.cameraX);
       const y = Math.round(player.y);
+
       ctx.save();
       if (player.starTimer > 0) {
         const starColors = ['#fcfc00', '#80d010', '#fc9838', '#38bdf8'];
         ctx.shadowColor = starColors[Math.floor(gameState.globalTimer * 20) % starColors.length];
-        ctx.shadowBlur = 5;
+        ctx.shadowBlur = 10;
       }
       if (player.facing === -1) {
         ctx.translate(x + player.w, y);
@@ -12189,90 +12192,99 @@
         ctx.translate(x, y);
       }
 
-      // Sprite a griglia NES: ogni carattere rappresenta un singolo pixel.
-      const palette = {
-        '.': null,
-        R: player.hasFire ? '#fcfcfc' : '#d82800',
-        U: player.hasFire ? '#d82800' : '#0058f8',
-        H: '#6b3208',
-        S: '#fcbcb0',
-        K: '#111111',
-        Y: '#fcfc00',
-        W: '#fcfcfc'
-      };
-      const small = [
-        '....RRRRRR......',
-        '...RRRRRRRR.....',
-        '..RRRRRRRRRR....',
-        '..RRRRRRRRRR....',
-        '..HHHRRRRR......',
-        '.HHHSSSSSS......',
-        '.HHSSSSSSSS.....',
-        '.HHSSSSSKSSS....',
-        '..HHSSSSSKSSS...',
-        '...HHHHSSSSSS...',
-        '...HHHHHHSSSS...',
-        '....HHHHHHHH....',
-        '....RRRRRRRR....',
-        '...UUUUUUUU.....',
-        '..UUUU..UUUU....',
-        '.HHHH...HHHH....'
-      ];
-      const big = [
-        '....RRRRRR......',
-        '...RRRRRRRR.....',
-        '..RRRRRRRRRR....',
-        '..RRRRRRRRRRR...',
-        '..HHHRRRRR......',
-        '.HHHSSSSSS......',
-        '.HHSSSSSSSS.....',
-        '.HHSSSSSSKSS....',
-        '..HHSSSSSSKSS...',
-        '...HHHHSSSSSS...',
-        '...HHHHHHSSSS...',
-        '....HHHHHHHH....',
-        '....RRRRRRRR....',
-        '...RRRRRRRRRR...',
-        '..RRRRRRRRRRRR..',
-        '.RRRRRRRRRRRRRR.',
-        '.RRRRRRRRRRRRRR.',
-        '..UUUUUUUUUUUU..',
-        '..UUYUUUUYUUUU..',
-        '..UUYUUUUYUUUU..',
-        '...UUUUUUUUUU...',
-        '...UUUUUUUUUU...',
-        '...UUUUUUUUUU...',
-        '..UUUUU..UUUUU..',
-        '..UUUUU..UUUUU..',
-        '..HHHH...HHHH...',
-        '.HHHHHH.HHHHHH..',
-        '.HHHHHH.HHHHHH..',
-        '.HHHHHH.HHHHHH..',
-        '.HHHHHH.HHHHHH..'
-      ];
+      const step = Math.floor(player.walkFrame) % 3;
 
-      const sprite = player.isBig ? big : small;
-      const frame = player.grounded ? Math.floor(player.walkFrame) % 2 : 2;
-      for (let row = 0; row < sprite.length; row++) {
-        let pixels = sprite[row];
-        // Due pose semplici di camminata, mantenendo la silhouette classica.
-        if (row >= sprite.length - 2 && frame === 1) {
-          pixels = player.isBig
-            ? (row === sprite.length - 2 ? '.HHHHHH..HHHHHH.' : '.HHHHHH..HHHHHH.')
-            : (row === sprite.length - 2 ? '..HHHH..HHHH....' : '..HHHH..HHHH....');
-        } else if (row >= sprite.length - 2 && frame === 2) {
-          pixels = player.isBig
-            ? '..HHHH...HHHH...'
-            : '...HHH...HHH....';
+      if (!player.isBig) {
+        // Small Mario 16x16 pixel art
+        // Cappello rosso
+        ctx.fillStyle = NES.MARIO_RED;
+        ctx.fillRect(3, 0, 8, 2);
+        ctx.fillRect(2, 2, 11, 2);
+
+        // Capelli e viso
+        ctx.fillStyle = NES.MARIO_BROWN;
+        ctx.fillRect(2, 4, 4, 3);
+        ctx.fillStyle = NES.MARIO_SKIN;
+        ctx.fillRect(6, 4, 6, 5);
+        // Occhio e baffi
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(9, 4, 1, 2);
+        ctx.fillRect(8, 7, 5, 1);
+
+        // Maglia e salopette
+        ctx.fillStyle = NES.MARIO_RED;
+        ctx.fillRect(3, 9, 8, 4);
+        ctx.fillStyle = '#0058f8';
+        ctx.fillRect(4, 10, 6, 4);
+        // Bottoni gialli
+        ctx.fillStyle = '#fcfc00';
+        ctx.fillRect(5, 10, 1, 1);
+        ctx.fillRect(8, 10, 1, 1);
+
+        // Mani
+        ctx.fillStyle = NES.MARIO_SKIN;
+        ctx.fillRect(1, 10, 2, 2);
+        ctx.fillRect(11, 10, 2, 2);
+
+        // Scarpe marroni animate
+        ctx.fillStyle = NES.MARIO_BROWN;
+        if (!player.grounded) {
+          ctx.fillRect(2, 13, 4, 3);
+          ctx.fillRect(9, 12, 4, 3);
+        } else if (step === 1) {
+          ctx.fillRect(1, 14, 5, 2);
+          ctx.fillRect(8, 14, 5, 2);
+        } else {
+          ctx.fillRect(3, 14, 4, 2);
+          ctx.fillRect(7, 14, 4, 2);
         }
-        for (let col = 0; col < pixels.length; col++) {
-          const color = palette[pixels[col]];
-          if (color) {
-            ctx.fillStyle = color;
-            ctx.fillRect(col, row, 1, 1);
-          }
+      } else {
+        // Super Mario / Fire Mario 16x30 pixel art
+        const hatAndOveralls = player.hasFire ? NES.MARIO_FIRE_WHITE : NES.MARIO_RED;
+        const shirtAndPants = player.hasFire ? NES.MARIO_RED : '#0058f8';
+
+        // Cappello
+        ctx.fillStyle = hatAndOveralls;
+        ctx.fillRect(3, 0, 9, 3);
+        ctx.fillRect(2, 3, 12, 3);
+
+        // Viso e capelli
+        ctx.fillStyle = NES.MARIO_BROWN;
+        ctx.fillRect(2, 6, 4, 5);
+        ctx.fillStyle = NES.MARIO_SKIN;
+        ctx.fillRect(6, 6, 7, 7);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(10, 7, 1, 3);
+        ctx.fillRect(9, 11, 5, 2);
+
+        // Busto e salopette
+        ctx.fillStyle = shirtAndPants;
+        ctx.fillRect(2, 13, 10, 7);
+        ctx.fillStyle = hatAndOveralls;
+        ctx.fillRect(3, 15, 8, 11);
+        ctx.fillStyle = '#fcfc00';
+        ctx.fillRect(4, 16, 2, 2);
+        ctx.fillRect(8, 16, 2, 2);
+
+        // Guanti/mani
+        ctx.fillStyle = NES.MARIO_SKIN;
+        ctx.fillRect(0, 17, 2, 3);
+        ctx.fillRect(12, 17, 2, 3);
+
+        // Scarpe
+        ctx.fillStyle = NES.MARIO_BROWN;
+        if (!player.grounded) {
+          ctx.fillRect(1, 26, 5, 4);
+          ctx.fillRect(9, 25, 5, 4);
+        } else if (step === 1) {
+          ctx.fillRect(0, 26, 6, 4);
+          ctx.fillRect(8, 26, 6, 4);
+        } else {
+          ctx.fillRect(2, 26, 5, 4);
+          ctx.fillRect(7, 26, 5, 4);
         }
       }
+
       ctx.restore();
     }
 
