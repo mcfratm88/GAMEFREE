@@ -798,6 +798,7 @@
         </div>
         <nav id="sidebarCategories" aria-label="Categorie giochi" class="flex flex-wrap gap-1.5 lg:flex-col">
           <button type="button" data-home-category="Tutti" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>▦　Tutti</span></button>
+          <button type="button" data-home-category="⭐ Preferiti" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-amber-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>⭐　Preferiti</span></button>
           <button type="button" data-home-category="Corse" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🏎️　Corse</span></button>
           <button type="button" data-home-category="Sparatutto" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🎯　Sparatutto</span></button>
           <button type="button" data-home-category="Arcade" class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800/80 lg:w-full lg:text-sm"><span>🕹️　Arcade</span></button>
@@ -18031,6 +18032,14 @@ reset();requestAnimationFrame(animate)
     let pendingVerification = null;
     let selectedCategory = 'Tutti';
     let searchQuery = '';
+    let favoriteGameIds = [];
+    try { favoriteGameIds = JSON.parse(localStorage.getItem('gamefree_favorites_v1') || '[]'); } catch (_) { favoriteGameIds = []; }
+    if (!Array.isArray(favoriteGameIds)) favoriteGameIds = [];
+    function toggleFavoriteGame(gameId) {
+      favoriteGameIds = favoriteGameIds.includes(gameId) ? favoriteGameIds.filter((id) => id !== gameId) : [...favoriteGameIds, gameId];
+      try { localStorage.setItem('gamefree_favorites_v1', JSON.stringify(favoriteGameIds)); } catch (_) {}
+      renderGrid();
+    }
     let activeGame = null;
     let toastTimer = null;
     let portalRafId = null;
@@ -20442,7 +20451,7 @@ reset();requestAnimationFrame(animate)
       };
 
       const filteredInCategory = gamesCatalog.filter((g) => {
-        const matchesCat = selectedCategory === 'Tutti' || g.category === selectedCategory;
+        const matchesCat = selectedCategory === 'Tutti' || (selectedCategory === '⭐ Preferiti' ? favoriteGameIds.includes(g.id) : g.category === selectedCategory);
         return matchesCat && matchesQuery(g);
       });
 
@@ -20551,14 +20560,21 @@ reset();requestAnimationFrame(animate)
         const userSaves = getUserSavesMap();
         const savedEntry = currentUser ? userSaves[game.id] : null;
         const ratingStats = getGameRatingStats(game.id);
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `game-card group flex flex-col overflow-hidden rounded-2xl border text-left ${
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.className = `game-card group flex flex-col overflow-hidden rounded-2xl border text-left cursor-pointer ${
           isSelected
             ? 'border-teal-400 bg-[#101c33] ring-2 ring-teal-400/25'
             : 'border-slate-800/90 bg-[#0e1628] hover:border-teal-400/50'
         }`;
-        card.addEventListener('click', () => selectGame(game));
+        card.addEventListener('click', (event) => {
+          if (event.target.closest('.favorite-toggle')) return;
+          selectGame(game);
+        });
+        card.addEventListener('keydown', (event) => {
+          if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('.favorite-toggle')) { event.preventDefault(); selectGame(game); }
+        });
 
         const posterBox = document.createElement('div');
         posterBox.className = 'relative aspect-[16/10] w-full overflow-hidden bg-slate-950';
@@ -20572,6 +20588,15 @@ reset();requestAnimationFrame(animate)
         badgeOverlay.className = 'absolute left-2.5 top-2.5 rounded-lg border border-white/10 bg-slate-950/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300 backdrop-blur-md';
         badgeOverlay.textContent = game.badge;
         posterBox.appendChild(badgeOverlay);
+        const favoriteBtn = document.createElement('button');
+        favoriteBtn.type = 'button';
+        favoriteBtn.className = 'favorite-toggle absolute right-2.5 bottom-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-slate-950/85 text-xl shadow-lg backdrop-blur transition hover:scale-110';
+        favoriteBtn.setAttribute('aria-label', favoriteGameIds.includes(game.id) ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti');
+        favoriteBtn.setAttribute('aria-pressed', favoriteGameIds.includes(game.id) ? 'true' : 'false');
+        favoriteBtn.textContent = favoriteGameIds.includes(game.id) ? '★' : '☆';
+        favoriteBtn.style.color = favoriteGameIds.includes(game.id) ? '#fbbf24' : '#e2e8f0';
+        favoriteBtn.addEventListener('click', (event) => { event.stopPropagation(); toggleFavoriteGame(game.id); });
+        posterBox.appendChild(favoriteBtn);
 
         if (savedEntry) {
           const saveTag = document.createElement('span');
