@@ -28,16 +28,16 @@ main{max-width:1500px;margin:0 auto;padding:18px clamp(14px,2vw,28px)}.intro{dis
  const cv=document.getElementById('table');if(!cv)return;const ctx=cv.getContext('2d');
  function draw(){
   const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#160d07';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#17191d';ctx.fillRect(0,0,w,h);
   // cornice in legno e bordo interno
-  ctx.shadowColor='#000';ctx.shadowBlur=22;ctx.fillStyle='#6b3b1b';ctx.fillRect(35,25,w-70,h-50);ctx.shadowBlur=0;
-  ctx.fillStyle='#b17b42';ctx.fillRect(52,42,w-104,h-84);
-  ctx.fillStyle='#07583b';ctx.fillRect(72,62,w-144,h-124);
+  ctx.shadowColor='#000';ctx.shadowBlur=22;ctx.fillStyle='#34383e';ctx.fillRect(35,25,w-70,h-50);ctx.shadowBlur=0;
+  ctx.fillStyle='#9ca3aa';ctx.fillRect(52,42,w-104,h-84);
+  ctx.fillStyle='#0876b5';ctx.fillRect(72,62,w-144,h-124);
   // sponde verdi e panno
-  ctx.strokeStyle='#073b29';ctx.lineWidth=24;ctx.strokeRect(84,74,w-168,h-148);
+  ctx.strokeStyle='#075b91';ctx.lineWidth=24;ctx.strokeRect(84,74,w-168,h-148);
   // sei buche ben visibili con bordino
   const pockets=[[84,74],[w/2,74],[w-84,74],[84,h-74],[w/2,h-74],[w-84,h-74]];
-  pockets.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fillStyle='#120b07';ctx.fill();ctx.strokeStyle='#b17b42';ctx.lineWidth=5;ctx.stroke()});
+  pockets.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fillStyle='#120b07';ctx.fill();ctx.strokeStyle='#aeb5bc';ctx.lineWidth=7;ctx.stroke()});
   // palline in triangolo e bianca
   const palette=['#f5f0e4','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d','#111','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d'];
   let nums=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15],i=0;
@@ -59,7 +59,7 @@ const camera=new THREE.OrthographicCamera(-6,6,3.4,-3.4,.1,100);camera.position.
 scene.add(new THREE.HemisphereLight('#d8f4e3','#3d2411',2.2));const key=new THREE.DirectionalLight('#fff0d3',3.3);key.position.set(-5,12,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
 const tableW=10,tableL=5.5,ballR=.145,rail=.35,fieldW=tableW-rail*2,fieldL=tableL-rail*2;
 function mat(color,rough=.45,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
-const wood=mat('#4b2411',.3),edge=mat('#8b552b',.24),inlay=mat('#c08a4d',.22,.18),felt=mat('#08704c',.88),cushion=mat('#073b29',.62),black=mat('#030403',.18),pocketLeather=mat('#21150e',.48),white=mat('#fff9eb',.2),gold=mat('#c49a58',.3,.15);
+const wood=mat('#292d33',.32),edge=mat('#8e969f',.22,.22),inlay=mat('#c3c9ce',.2,.25),felt=mat('#087bbd',.72),cushion=mat('#08649b',.48),black=mat('#020305',.16),pocketLeather=mat('#444b53',.42),white=mat('#fff9eb',.2),gold=mat('#c49a58',.3,.15);
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(tableW+.92,.54,tableL+.92,wood,0,-.36,0);box(tableW+.56,.12,tableL+.56,edge,0,-.055,0);box(tableW+.32,.045,tableL+.32,inlay,0,.012,0);box(tableW+.16,.12,tableL+.16,cushion,0,.055,0);box(fieldW,.045,fieldL,felt,0,.115,0);
 for(let x of [-4.3,4.3])for(let z of [-2.2,2.2]){box(.48,1.1,.48,wood,x,-.95,z);box(.58,.1,.58,black,x,-1.5,z)}
@@ -69,7 +69,7 @@ pocketPositions.forEach(([x,z])=>{
   const well=new THREE.Mesh(new THREE.CylinderGeometry(.29,.19,.28,40,1,true),pocketLeather);well.position.set(x,-.015,z);well.castShadow=true;scene.add(well);
   const bottom=new THREE.Mesh(new THREE.CircleGeometry(.19,40),black);bottom.rotation.x=-Math.PI/2;bottom.position.set(x,-.16,z);scene.add(bottom);
   const mouth=new THREE.Mesh(new THREE.CircleGeometry(.29,40),black);mouth.rotation.x=-Math.PI/2;mouth.position.set(x,.142,z);scene.add(mouth);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.275,.045,14,48),pocketLeather);rim.rotation.x=Math.PI/2;rim.position.set(x,.15,z);rim.castShadow=true;scene.add(rim);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.275,.045,14,48),edge);rim.rotation.x=Math.PI/2;rim.position.set(x,.15,z);rim.castShadow=true;scene.add(rim);
   const trim=new THREE.Mesh(new THREE.TorusGeometry(.31,.012,8,48),inlay);trim.rotation.x=Math.PI/2;trim.position.set(x,.13,z);scene.add(trim);
 });
 // Sponde in gomma sagomate e separate per lasciare liberi gli imbocchi delle buche.
@@ -89,7 +89,7 @@ const colors=['#f7f2e7','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#2784
 function makeBall(n,x,z){let m=mat(colors[n],.19);const mesh=new THREE.Mesh(ballGeo,m);mesh.position.set(x,ballR+.13,z);mesh.castShadow=true;scene.add(mesh);if(n>=9&&n!==8){let stripe=new THREE.Mesh(stripeGeo,white);stripe.rotation.z=Math.PI/2;stripe.position.y=0;mesh.add(stripe)}if(n>0){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const g=canvas.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(64,64,43,0,Math.PI*2);g.fill();g.fillStyle='#111';g.font='bold 52px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(n,64,66);const tex=new THREE.CanvasTexture(canvas);const label=new THREE.Mesh(new THREE.SphereGeometry(ballR*.46,24,16),new THREE.MeshBasicMaterial({map:tex}));label.position.set(0,ballR*.72,0);mesh.add(label)}const b={n,mesh,x,z,vx:0,vz:0,active:true};balls.push(b);return b}
 function reset(){balls.forEach(b=>scene.remove(b.mesh));balls=[];makeBall(0,-2.45,0);let nums=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15],idx=0;for(let row=0;row<5;row++)for(let col=0;col<=row;col++){let n=nums[idx++],x=2.1+row*.255,z=(col-row/2)*.29;makeBall(n,x,z)}group=[null,null];turn=shots=run=0;won=rolling=false;aimPoint.set(-3.7,0,0);notice.textContent='Break! Inizia il giocatore 1.';document.getElementById('turnTitle').textContent='Il tuo turno';document.getElementById('turnText').textContent='Rompi il triangolo e scegli il gruppo imbucando una biglia.';stats();updateCamera();render()}
 function stats(){scoreEl.textContent='P'+(turn+1);runEl.textContent=group[turn]?(group[turn]==='solid'?'Piene':'Rigate'):'Aperto';shotsEl.textContent=shots}
-const cue=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,3.5,16),mat('#a87945',.3));scene.add(cue);cue.visible=false;const cueTip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.16,16),mat('#e9e2d1'));cue.add(cueTip);cueTip.position.y=1.72;
+const cue=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,3.5,16),mat('#c47a3c',.28));scene.add(cue);cue.visible=false;const cueTip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.16,16),mat('#f3f5f7'));cue.add(cueTip);cueTip.position.y=1.72;
 const aimLine=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff4c9',transparent:true,opacity:.8}));scene.add(aimLine);
 const hitRing=new THREE.Mesh(new THREE.TorusGeometry(ballR*1.15,.018,8,32),gold);hitRing.rotation.x=Math.PI/2;scene.add(hitRing);
 function updateAim(){let b=balls.find(b=>b.n===0&&b.active);if(!b||rolling||won){cue.visible=false;aimLine.visible=false;hitRing.visible=false;return}let dx=b.x-aimPoint.x,dz=b.z-aimPoint.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len;cue.visible=true;cue.position.set(b.x-ux*1.95,.28,b.z-uz*1.95);cue.rotation.set(Math.PI/2,0,Math.atan2(uz,ux));aimLine.visible=true;let pts=[new THREE.Vector3(b.x,.22,b.z),new THREE.Vector3(b.x+ux*4,.22,b.z+uz*4)];aimLine.geometry.dispose();aimLine.geometry.setFromPoints(pts);let hit=null,dist=Infinity;balls.filter(o=>o.active&&o.n!==0).forEach(o=>{let vx=o.x-b.x,vz=o.z-b.z,t=vx*ux+vz*uz,perp=Math.abs(vx*uz-vz*ux);if(t>0&&perp<ballR*1.8&&t<dist){dist=t;hit=o}});hitRing.visible=!!hit;if(hit){hitRing.position.set(hit.x,.22,hit.z)}}
