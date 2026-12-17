@@ -311,6 +311,8 @@
     <button id="btnMode" onclick="toggleMode()">Modalità: vs CPU</button>
     <button id="btnView" onclick="toggleView()">Vista: 3D Prospettiva</button>
     <button id="btnSound" class="active" onclick="toggleSound()">Audio: ON</button>
+    <button id="btnTournament" onclick="toggleTournament()">🏆 Torneo: OFF</button>
+    <button id="btnFormat" onclick="cycleTournamentLength()">Formato: BO3</button>
     <button onclick="openShop()">🛒 Negozio & Stili</button>
     <button class="primary" onclick="newMatchPrompt()">Nuova Partita</button>
   </div>
@@ -457,16 +459,17 @@ const TABLES = [
 ];
 
 const CUES = [
-  { id: 'wood', name: 'Legno Standard', color1: '#d97706', color2: '#451a03', aimLen: 150, powerBonus: 1.0, price: 0, unlocked: true },
-  { id: 'carbon', name: 'Fibra di Carbonio', color1: '#475569', color2: '#0f172a', aimLen: 220, powerBonus: 1.08, price: 200, unlocked: false },
-  { id: 'gold', name: 'Stecca d\'Oro', color1: '#fbbf24', color2: '#78350f', aimLen: 280, powerBonus: 1.15, price: 350, unlocked: false },
-  { id: 'neon', name: 'Plasma Neon', color1: '#38bdf8', color2: '#312e81', aimLen: 340, powerBonus: 1.22, price: 500, unlocked: false }
+  { id: 'wood', name: 'Legno Standard', color1: '#d97706', color2: '#451a03', aimLen: 150, powerBonus: 1.0, precision: 0, control: 1.0, price: 0, unlocked: true },
+  { id: 'carbon', name: 'Fibra di Carbonio', color1: '#475569', color2: '#0f172a', aimLen: 220, powerBonus: 1.08, precision: 1.2, control: 1.12, price: 200, unlocked: false },
+  { id: 'gold', name: 'Stecca d\'Oro', color1: '#fbbf24', color2: '#78350f', aimLen: 280, powerBonus: 1.15, precision: 2.2, control: 1.2, price: 350, unlocked: false },
+  { id: 'neon', name: 'Plasma Neon', color1: '#38bdf8', color2: '#312e81', aimLen: 340, powerBonus: 1.22, precision: 3.2, control: 1.3, price: 500, unlocked: false }
 ];
 
 let selectedTable = TABLES[0];
 let selectedCue = CUES[0];
 let coins = 500;
 let currentBet = 50;
+let tournamentMode = false, tournamentBestOf = 3, tournamentWins = {1:0,2:0}, tournamentRound = 0;
 
 // --- GAME STATE ---
 const canvas = document.getElementById('poolCanvas');
@@ -565,12 +568,15 @@ function initBalls() {
 }
 
 function startNewMatch() {
+  if (!tournamentMode || tournamentRound === 0) {
   if (coins < currentBet) {
     coins = 100;
     showToast('Ricarica bonus di 100 monete!');
   }
   coins -= currentBet;
   updateCoinsUI();
+  }
+  if (tournamentMode) tournamentRound++;
   document.getElementById('potDisplay').textContent = currentBet * 2;
 
   initPockets();
@@ -586,10 +592,21 @@ function startNewMatch() {
   stats = { shots: 0, potted: 0, streak: 0, fouls: 0 };
   updateStatsUI();
   updateHUD();
-  showToast('Partita iniziata! Tocca al Giocatore 1');
+  showToast(tournamentMode ? 'Torneo · Round ' + tournamentRound + ' · ' + tournamentWins[1] + '-' + tournamentWins[2] : 'Partita iniziata! Tocca al Giocatore 1');
 }
 
 function newMatchPrompt() {
+  if (tournamentMode) { tournamentMode=false; tournamentRound=0; tournamentWins={1:0,2:0}; document.getElementById("btnTournament").textContent="🏆 Torneo: OFF"; }
+  startNewMatch();
+}
+function cycleTournamentLength() {
+  tournamentBestOf = tournamentBestOf === 3 ? 5 : 3;
+  document.getElementById("btnFormat").textContent = "Formato: BO" + tournamentBestOf;
+  if (tournamentMode) showToast("Torneo al meglio di " + tournamentBestOf);
+}
+function toggleTournament() {
+  tournamentMode = !tournamentMode; tournamentRound=0; tournamentWins={1:0,2:0};
+  document.getElementById("btnTournament").textContent = tournamentMode ? "🏆 Torneo: ON" : "🏆 Torneo: OFF";
   startNewMatch();
 }
 
@@ -718,7 +735,7 @@ function renderShop() {
     div.innerHTML = `
       <div class="shop-preview" style="background: linear-gradient(90deg, ${c.color2}, ${c.color1});"></div>
       <div class="shop-item-title">${c.name}</div>
-      <div class="shop-item-desc">Mira: ${c.aimLen}px | Pot: +${Math.round((c.powerBonus-1)*100)}%</div>
+      <div class="shop-item-desc">Mira: ${c.aimLen}px · Precisione: +${c.precision.toFixed(1)} · Potenza: +${Math.round((c.powerBonus-1)*100)}% · Controllo spin: ${Math.round(c.control*100)}%</div>
       <button class="${isSel ? 'active' : (c.unlocked ? '' : 'primary')}" onclick="buyOrSelectCue('${c.id}')">
         ${isSel ? 'In Uso' : (c.unlocked ? 'Seleziona' : 'Acquista 🪙 ' + c.price)}
       </button>
@@ -879,8 +896,8 @@ function shootCueBall(angle, powerPct) {
   const speed = (powerPct / 100) * 19 * selectedCue.powerBonus;
   cueBall.vx = Math.cos(angle) * speed;
   cueBall.vy = Math.sin(angle) * speed;
-  cueBall.spinX = spin.x;
-  cueBall.spinY = spin.y;
+  cueBall.spinX = spin.x * selectedCue.control;
+  cueBall.spinY = spin.y * selectedCue.control;
 
   moving = true;
   pottedThisTurn = [];
@@ -955,7 +972,7 @@ function cpuTakeTurn() {
 
 // --- PHYSICS LOOP ---
 function updatePhysics() {
-  pocketAnimations = pocketAnimations.filter(anim => { anim.progress = Math.min(1, anim.progress + 0.055); return anim.progress < 1; });
+  pocketAnimations = pocketAnimations.filter(anim => { anim.progress = Math.min(1, anim.progress + 0.038); return anim.progress < 1; });
   if (!moving) return;
 
   const substeps = 4;
@@ -1001,15 +1018,17 @@ function updatePhysics() {
       // Check pockets
       let pocketed = false;
       for (let p of pockets) {
-        if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R) {
-          b.active = false;
-          b.vx = 0;
-          b.vy = 0;
-          pocketAnimations.push({ id:b.id, x:b.x, y:b.y, pocketX:p.x, pocketY:p.y, progress:0, stripe:b.stripe, rollAngle:b.rollAngle||0 });
-          pocketed = true;
-          pottedThisTurn.push(b);
-          playSound('pocket');
-          break;
+        const pocketDx=p.x-b.x, pocketDy=p.y-b.y, pocketDist=Math.hypot(pocketDx,pocketDy);
+        const speedInto=(b.vx*pocketDx+b.vy*pocketDy)/(pocketDist||1);
+        if (pocketDist < POCKET_R + 1 && (speedInto > 0.35 || pocketDist < POCKET_R * .68)) {
+          b.active=false; b.vx=0; b.vy=0;
+          pocketAnimations.push({id:b.id,x:b.x,y:b.y,pocketX:p.x,pocketY:p.y,progress:0,stripe:b.stripe,rollAngle:b.rollAngle||0,entryAngle:Math.atan2(pocketDy,pocketDx)});
+          pocketed=true; pottedThisTurn.push(b); playSound('pocket'); break;
+        } else if (pocketDist < POCKET_R + 3 && pocketDist > 0) {
+          const tangentX=-pocketDy/pocketDist, tangentY=pocketDx/pocketDist;
+          const tangentSpeed=b.vx*tangentX+b.vy*tangentY;
+          b.vx += tangentX*tangentSpeed*.18; b.vy += tangentY*tangentSpeed*.18;
+          b.vx *= .94; b.vy *= .94;
         }
       }
       if (pocketed) continue;
@@ -1160,16 +1179,22 @@ function evaluateTurn() {
 }
 
 function endGame(winner, reason) {
-  gameOver = true;
-  updateHUD();
-  if (winner === 1) {
-    const prize = currentBet * 2;
-    coins += prize;
-    updateCoinsUI();
-    showToast(`🏆 Giocatore 1 vince +${prize} monete! (${reason})`);
-  } else {
-    showToast(`❌ ${vsCPU ? 'La CPU' : 'Giocatore 2'} vince! (${reason})`);
+  gameOver = true; updateHUD();
+  if (tournamentMode) {
+    tournamentWins[winner]++;
+    const needed = Math.ceil(tournamentBestOf / 2);
+    const score = tournamentWins[1] + "-" + tournamentWins[2];
+    if (tournamentWins[winner] >= needed) {
+      tournamentMode=false; document.getElementById("btnTournament").textContent="🏆 Torneo: OFF";
+      showToast("🏆 " + (winner===1 ? "Giocatore 1" : (vsCPU ? "CPU" : "Giocatore 2")) + " vince il torneo " + score + "! " + reason);
+    } else {
+      showToast("Round al Giocatore " + winner + "! Torneo " + score + " · nuova manche tra poco");
+      setTimeout(() => { if (tournamentMode) startNewMatch(); },1900);
+    }
+    return;
   }
+  if (winner===1) { const prize=currentBet*2; coins+=prize; updateCoinsUI(); showToast("🏆 Giocatore 1 vince +" + prize + " monete! (" + reason + ")"); }
+  else showToast("❌ " + (vsCPU ? "La CPU" : "Giocatore 2") + " vince! (" + reason + ")");
 }
 
 // --- RENDERING ---
@@ -1179,6 +1204,10 @@ function drawTable() {
   const br = project(TABLE_X + TABLE_W, TABLE_Y + TABLE_H);
   const bl = project(TABLE_X, TABLE_Y + TABLE_H);
 
+  // Illuminazione ambientale calda da sala biliardo.
+  const roomLight = ctx.createRadialGradient(canvas.width*.5, canvas.height*.36, 25, canvas.width*.5, canvas.height*.42, 470);
+  roomLight.addColorStop(0, "rgba(255,235,190,.13)"); roomLight.addColorStop(.58, "rgba(255,205,130,.035)"); roomLight.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = roomLight; ctx.fillRect(0,0,canvas.width,canvas.height);
   // Outer Frame (Wood/Metal)
   ctx.save();
   ctx.beginPath();
@@ -1383,9 +1412,10 @@ function drawBalls() {
 
   for (const anim of pocketAnimations) {
     const t = anim.progress, ease = t * t * (3 - 2 * t);
-    const x = anim.x + (anim.pocketX - anim.x) * ease;
-    const y = anim.y + (anim.pocketY - anim.y) * ease;
-    const p = project(x, y), r = BALL_R * p.scale * (1 - ease * .78);
+    const swirl = Math.sin(ease * Math.PI * 2) * (1-ease) * 3;
+    const x = anim.x + (anim.pocketX - anim.x) * ease + Math.cos(anim.entryAngle||0) * swirl;
+    const y = anim.y + (anim.pocketY - anim.y) * ease + Math.sin(anim.entryAngle||0) * swirl;
+    const p = project(x, y), r = BALL_R * p.scale * (1 - ease * .86);
     ctx.save(); ctx.globalAlpha = 1 - ease * .72;
     ctx.beginPath(); ctx.ellipse(p.x, p.y + r * .55, r * 1.12, r * .62, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fill();
     ctx.beginPath(); ctx.arc(p.x, p.y - ease * r * .35, Math.max(1,r), 0, Math.PI * 2); ctx.fillStyle = anim.stripe ? '#f8fafc' : BALL_COLORS[anim.id]; ctx.fill();
@@ -1409,7 +1439,7 @@ function drawAimAndCue() {
     const along = rx * dirX + ry * dirY;
     if (along <= 0 || along >= hitDistance) continue;
     const perpendicularSq = rx * rx + ry * ry - along * along;
-    const radiusSq = (BALL_R * 2) * (BALL_R * 2);
+    const radiusSq = (BALL_R * 2 + (selectedCue.precision || 0)) * (BALL_R * 2 + (selectedCue.precision || 0));
     if (perpendicularSq <= radiusSq) {
       const distance = along - Math.sqrt(Math.max(0, radiusSq - perpendicularSq));
       if (distance > 0 && distance < hitDistance) {
