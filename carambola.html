@@ -38,13 +38,28 @@ const wood=mat('#75421e',.28),edge=mat('#bd8b4d',.25),felt=mat('#08704c',.85),cu
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(tableW+.8,.48,tableL+.8,wood,0,-.34,0);box(tableW+.25,.13,tableL+.25,edge,0,-.06,0);box(tableW,.08,tableL,cushion,0,.03,0);box(fieldW,.04,fieldL,felt,0,.095,0);
 for(let x of [-4.3,4.3])for(let z of [-2.2,2.2]){box(.48,1.1,.48,wood,x,-.95,z);box(.58,.1,.58,black,x,-1.5,z)}
-// Six true recessed pockets, black cups with gold lips
+// Buche da pool realistiche: imbocco scuro nel panno, bordo arrotondato e imbuto profondo
 const pocketPositions=[[-4.82,-2.62],[0,-2.62],[4.82,-2.62],[-4.82,2.62],[0,2.62],[4.82,2.62]];
-pocketPositions.forEach(([x,z])=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,10,32),edge);ring.rotation.x=Math.PI/2;ring.position.set(x,.12,z);scene.add(ring);const cup=new THREE.Mesh(new THREE.CylinderGeometry(.23,.29,.12,32),black);cup.position.set(x,.02,z);scene.add(cup)});
-for(let i=0;i<18;i++){let x=-4.5+i*.53;const d=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.07),gold);d.position.set(x,.13,-2.72);scene.add(d);const d2=d.clone();d2.position.z=2.72;scene.add(d2)}
-// Rail walls are split around the pockets
-for(let z of [-2.65,2.65]){box(4.4,.22,.22,cushion,-2.7,.16,z);box(4.4,.22,.22,cushion,2.7,.16,z)}
-for(let x of [-4.85,4.85])box(.22,.22,4.7,cushion,x,.16,0);
+pocketPositions.forEach(([x,z])=>{
+  const opening=new THREE.Mesh(new THREE.CylinderGeometry(.30,.34,.22,40),black);
+  opening.position.set(x,.005,z);scene.add(opening);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.285,.055,12,40),wood);
+  lip.rotation.x=Math.PI/2;lip.position.set(x,.125,z);scene.add(lip);
+  const funnel=new THREE.Mesh(new THREE.CylinderGeometry(.24,.16,.34,32,1,true),black);
+  funnel.position.set(x,-.12,z);scene.add(funnel);
+  const bottom=new THREE.Mesh(new THREE.CircleGeometry(.17,32),black);
+  bottom.rotation.x=-Math.PI/2;bottom.position.set(x,-.29,z);scene.add(bottom);
+});
+// Sponde divise in corrispondenza delle sei aperture, con imbocchi liberi
+for(let z of [-2.65,2.65]){
+  box(4.05,.22,.22,cushion,-2.92,.16,z);
+  box(4.05,.22,.22,cushion,2.92,.16,z);
+}
+for(let x of [-4.85,4.85]){
+  box(.22,.22,1.95,cushion,x,.16,-1.55);
+  box(.22,.22,1.95,cushion,x,.16,1.55);
+}
+for(let i=0;i<16;i++){let x=-4.25+i*.57;const d=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.07),gold);d.position.set(x,.13,-2.72);scene.add(d);const d2=d.clone();d2.position.z=2.72;scene.add(d2)}
 const ballGeo=new THREE.SphereGeometry(ballR,32,24), stripeGeo=new THREE.CylinderGeometry(ballR*.43,ballR*.43,ballR*1.95,32);
 let balls=[],group=[null,null],turn=0,shots=0,run=0,rolling=false,won=false,aimPoint=new THREE.Vector3(-2,0,0),drag=false,shotCam=0,velPower=62,firstPocket=null,sunk=[],scratch=false;
 const colors=['#f7f2e7','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d','#111111','#f2c52a','#2873c8','#d93026','#7138a8','#ed7924','#278447','#8b1e2d'];
