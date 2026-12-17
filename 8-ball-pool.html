@@ -1258,7 +1258,9 @@ function evaluateTurn() {
     }
   }
 
-  if (!keepTurn) {
+  if (trainingMode) {
+    turn = 1; // In allenamento il giocatore può ripetere i colpi senza passare alla CPU.
+  } else if (!keepTurn) {
     turn = turn === 1 ? 2 : 1;
   }
   updateHUD();
@@ -1287,6 +1289,7 @@ function endGame(winner, reason) {
     }
     return;
   }
+  if (trainingMode) { showToast("Allenamento completato: puoi iniziare un nuovo esercizio."); return; }
   if (winner===1) { const prize=currentBet*2; coins+=prize; updateCoinsUI(); showToast("🏆 Giocatore 1 vince +" + prize + " monete! (" + reason + ")"); }
   else showToast("❌ " + (vsCPU ? "La CPU" : "Giocatore 2") + " vince! (" + reason + ")");
 }
