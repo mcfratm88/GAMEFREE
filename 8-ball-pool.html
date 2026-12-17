@@ -645,10 +645,9 @@ function updateHUD() {
 // Spin Pad
 const spinPad = document.getElementById('spinPad');
 const spinDot = document.getElementById('spinDot');
-spinPad.addEventListener('pointerdown', (e) => {
+function setSpinFromPointer(e) {
   const rect = spinPad.getBoundingClientRect();
-  const cx = rect.width / 2;
-  const cy = rect.height / 2;
+  const cx = rect.width / 2, cy = rect.height / 2;
   let dx = (e.clientX - rect.left - cx) / (cx - 6);
   let dy = (e.clientY - rect.top - cy) / (cy - 6);
   const dist = Math.hypot(dx, dy);
@@ -656,13 +655,19 @@ spinPad.addEventListener('pointerdown', (e) => {
   spin = { x: dx, y: dy };
   spinDot.style.left = (50 + dx * 40) + '%';
   spinDot.style.top = (50 + dy * 40) + '%';
-
-  let txt = [];
-  if (dy < -0.25) txt.push('Alto');
-  if (dy > 0.25) txt.push('Basso');
-  if (dx < -0.25) txt.push('Sinistro');
-  if (dx > 0.25) txt.push('Destro');
-  document.getElementById('spinLabel').textContent = txt.length ? txt.join(' + ') : 'Centro';
+  const labels = [];
+  if (dy < -0.25) labels.push('Colpo alto');
+  if (dy > 0.25) labels.push('Retro');
+  if (dx < -0.25) labels.push('Effetto sinistro');
+  if (dx > 0.25) labels.push('Effetto destro');
+  document.getElementById('spinLabel').textContent = labels.length ? labels.join(' · ') : 'Centro';
+}
+spinPad.addEventListener('pointerdown', (e) => {
+  spinPad.setPointerCapture?.(e.pointerId);
+  setSpinFromPointer(e);
+});
+spinPad.addEventListener('pointermove', (e) => {
+  if (e.buttons & 1) setSpinFromPointer(e);
 });
 
 function resetSpin() {
@@ -1341,28 +1346,76 @@ function drawAimAndCue() {
   if (!cueBall.active) return;
 
   const start = project(cueBall.x, cueBall.y);
-  const aimEndWorld = {
-    x: cueBall.x + Math.cos(aimAngle) * selectedCue.aimLen,
-    y: cueBall.y + Math.sin(aimAngle) * selectedCue.aimLen
-  };
-  const end = project(aimEndWorld.x, aimEndWorld.y);
+  const dirX = Math.cos(aimAngle), dirY = Math.sin(aimAngle);
+  const maxLen = selectedCue.aimLen * 3.2;
+  let firstHit = null, hitDistance = maxLen;
+  for (const target of balls) {
+    if (!target.active || target.id === 0) continue;
+    const rx = target.x - cueBall.x, ry = target.y - cueBall.y;
+    const along = rx * dirX + ry * dirY;
+    if (along <= 0 || along >= hitDistance) continue;
+    const perpendicularSq = rx * rx + ry * ry - along * along;
+    const radiusSq = (BALL_R * 2) * (BALL_R * 2);
+    if (perpendicularSq <= radiusSq) {
+      const distance = along - Math.sqrt(Math.max(0, radiusSq - perpendicularSq));
+      if (distance > 0 && distance < hitDistance) {
+        hitDistance = distance;
+        firstHit = target;
+      }
+    }
+  }
+  const endWorld = { x: cueBall.x + dirX * hitDistance, y: cueBall.y + dirY * hitDistance };
+  const end = project(endWorld.x, endWorld.y);
 
-  // Dashed aim line
   ctx.save();
+  // Aim line stops at the first ball instead of passing through the rack.
   ctx.beginPath();
-  ctx.setLineDash([6, 6]);
+  ctx.setLineDash([7, 6]);
   ctx.moveTo(start.x, start.y);
   ctx.lineTo(end.x, end.y);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+  ctx.strokeStyle = 'rgba(255,255,255,.82)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Ghost ball ring
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.arc(end.x, end.y, BALL_R * end.scale * 0.85, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.stroke();
+  // Predicted object-ball direction after impact.
+  if (firstHit) {
+    const impactX = firstHit.x + dirX * BALL_R * 2;
+    const impactY = firstHit.y + dirY * BALL_R * 2;
+    const pocketTarget = pockets.reduce((best, p) => {
+      const d = Math.hypot(p.x - firstHit.x, p.y - firstHit.y);
+      return !best || d < best.d ? { p, d } : best;
+    }, null);
+    if (pocketTarget) {
+      const a = Math.atan2(pocketTarget.p.y - firstHit.y, pocketTarget.p.x - firstHit.x);
+      const guideLen = Math.min(150, pocketTarget.d);
+      const guideEnd = project(firstHit.x + Math.cos(a) * guideLen, firstHit.y + Math.sin(a) * guideLen);
+      const hitPoint = project(impactX, impactY);
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(hitPoint.x, hitPoint.y);
+      ctx.lineTo(guideEnd.x, guideEnd.y);
+      ctx.strokeStyle = 'rgba(63,220,140,.9)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    const ghost = project(firstHit.x - dirX * BALL_R * 2, firstHit.y - dirY * BALL_R * 2);
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(ghost.x, ghost.y, BALL_R * ghost.scale, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#42e695';
+    ctx.fill();
+  } else {
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    ctx.fill();
+  }
 
   // Cue Stick
   const powerOffset = (parseInt(document.getElementById('powerSlider').value, 10) / 100) * 28;
