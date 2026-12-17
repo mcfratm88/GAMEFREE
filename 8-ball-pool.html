@@ -497,6 +497,7 @@ let moving = false;
 let ballInHand = false;
 let pottedThisTurn = [];
 let foulThisTurn = false;
+let firstContactId = null;
 let gameOver = false;
 
 let stats = { shots: 0, potted: 0, streak: 0, fouls: 0 };
@@ -874,6 +875,7 @@ function shootCueBall(angle, powerPct) {
   moving = true;
   pottedThisTurn = [];
   foulThisTurn = false;
+  firstContactId = null;
 
   if (turn === 1) {
     stats.shots++;
@@ -1044,6 +1046,9 @@ function updatePhysics() {
           const velAlongNormal = dvx * nx + dvy * ny;
 
           if (velAlongNormal < 0) {
+            if (firstContactId === null && (a.id === 0 || b.id === 0)) {
+              firstContactId = a.id === 0 ? b.id : a.id;
+            }
             // Impulso normale: le biglie trasferiscono velocità in modo più naturale.
             const restitution = 0.965;
             const normalImpulse = -(1 + restitution) * velAlongNormal / 2;
@@ -1082,6 +1087,12 @@ function evaluateTurn() {
   const cuePotted = pottedThisTurn.some(b => b.id === 0);
   const eightPotted = pottedThisTurn.some(b => b.id === 8);
   const objectBalls = pottedThisTurn.filter(b => b.id !== 0 && b.id !== 8);
+  const myGroupAtShot = playerGroups[turn];
+  const remainingAtShot = balls.filter(b => b.active && b.id !== 0 && b.id !== 8 && (myGroupAtShot === 'solid' ? b.id <= 7 : myGroupAtShot === 'stripe' ? b.id >= 9 : true));
+  const wrongFirstContact = firstContactId === null ||
+    (myGroupAtShot && remainingAtShot.length > 0 && firstContactId !== 8 &&
+      (myGroupAtShot === 'solid' ? firstContactId >= 9 : firstContactId <= 8)) ||
+    (myGroupAtShot && remainingAtShot.length > 0 && firstContactId === 8);
 
   if (eightPotted) {
     const myGroup = playerGroups[turn];
@@ -1096,7 +1107,7 @@ function evaluateTurn() {
 
   let keepTurn = false;
 
-  if (cuePotted) {
+  if (cuePotted || wrongFirstContact) {
     foulThisTurn = true;
     ballInHand = true;
     if (turn === 1) {
@@ -1104,7 +1115,7 @@ function evaluateTurn() {
       stats.streak = 0;
       updateStatsUI();
     }
-    showToast('Fallo! Bilia bianca in buca.');
+    showToast(cuePotted ? 'Fallo! Bilia bianca in buca: posizionala sul tavolo.' : 'Fallo! Devi colpire prima una tua bilia: posiziona la bianca.');
   } else if (objectBalls.length > 0) {
     if (!playerGroups[1]) {
       const first = objectBalls[0];
