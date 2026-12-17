@@ -989,7 +989,7 @@
           Login
         </button>
         <button id="tabSignupPlayerBtn" type="button" class="rounded-xl py-2 text-xs font-bold text-slate-300 transition hover:text-white">
-          Iscriviti con Email
+          Registrati con Email
         </button>
       </div>
 
@@ -18745,62 +18745,14 @@ reset();requestAnimationFrame(animate)
       if (!sidebarCard) return;
 
       if (currentUser) {
-        const userSaves = Object.values(getUserSavesMap());
-        const savesListHtml =
-          userSaves.length > 0
-            ? `
-              <div class="mt-3 border-t border-slate-800/80 pt-2.5">
-                <div class="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Partite Salvate (${userSaves.length})</div>
-                <div class="space-y-1.5">
-                  ${userSaves
-                    .slice(0, 3)
-                    .map(
-                      (s) => `
-                        <button
-                          type="button"
-                          data-resume-game-id="${s.gameId}"
-                          class="resume-saved-btn flex w-full items-center justify-between rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-left text-[11px] transition hover:border-teal-400/50"
-                        >
-                          <span class="truncate font-bold text-slate-200">${s.gameTitle}</span>
-                          <span class="ml-2 shrink-0 font-extrabold text-teal-300">${s.score} pt</span>
-                        </button>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            `
-            : '';
-
+        const avatarInitials = String(currentUser.name || currentUser.email || 'G')
+          .trim().split(/\\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
         sidebarCard.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Account Verificato</span>
-            <span class="rounded-md bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300 ring-1 ring-emerald-400/30">Email ✓</span>
-          </div>
-          <div class="mt-1.5 text-sm font-extrabold text-white">${currentUser.name}</div>
-          <p class="mt-0.5 truncate text-xs text-slate-400">${currentUser.email}</p>
-          ${renderPlayerProfileCard()}
-          ${savesListHtml}
-          <button
-            id="sidebarLogoutBtn"
-            type="button"
-            class="mt-3 w-full rounded-xl border border-slate-700 bg-slate-900/90 py-1.5 text-xs font-bold text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200"
-          >
-            Esci
+          <button id="sidebarLogoutBtn" type="button" title="Esci dall’account" aria-label="Avatar utente: clicca per uscire"
+            class="mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 border-cyan-300/70 bg-gradient-to-br from-cyan-400 to-violet-500 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/20">
+            ${avatarInitials || 'G'}
           </button>
         `;
-
-        sidebarCard.querySelectorAll('.resume-saved-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const gId = btn.getAttribute('data-resume-game-id');
-            const targetGame = gamesCatalog.find((g) => g.id === gId);
-            if (targetGame) {
-              selectGame(targetGame);
-            } else {
-              showToast('Gioco non più presente nel catalogo.', true);
-            }
-          });
-        });
 
         document.getElementById('sidebarLogoutBtn').addEventListener('click', async () => {
           if (!supabaseAuthClient) {
@@ -18836,7 +18788,7 @@ reset();requestAnimationFrame(animate)
               type="button"
               class="w-full rounded-xl border border-slate-700 bg-slate-900/90 py-2 text-xs font-bold text-white transition hover:border-teal-400"
             >
-              Hai già un account? Login
+              Login
             </button>
           </div>
         `;
