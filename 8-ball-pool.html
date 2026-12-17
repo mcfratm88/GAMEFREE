@@ -310,6 +310,9 @@
   <div class="title">🎱 8 Ball Pool 3D</div>
   <div class="controls-bar">
     <button id="btnMode" onclick="toggleMode()">Modalità: vs CPU</button>
+    <select id="cpuLevel" aria-label="Difficoltà CPU" onchange="setCpuDifficulty(this.value)" style="background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;padding:6px 8px;font-weight:600"><option value="easy">CPU facile</option><option value="medium" selected>CPU media</option><option value="hard">CPU difficile</option></select>
+    <button id="btnTraining" onclick="toggleTraining()">🎯 Allenamento: OFF</button>
+    <button id="btnReplay" onclick="replayLastShot()" disabled>▶ Replay</button>
     <button id="btnView" onclick="toggleView()">Vista: 3D Prospettiva</button>
     <button id="btnSound" class="active" onclick="toggleSound()">Audio: ON</button>
     <button id="btnTournament" onclick="toggleTournament()">🏆 Torneo: OFF</button>
@@ -356,6 +359,9 @@
       <div class="stat-row"><span>Serie consecutiva:</span><span class="stat-val" id="statStreak">0</span></div>
       <div class="stat-row"><span>Falli commessi:</span><span class="stat-val" id="statFouls">0</span></div>
       <div class="stat-row"><span>Precisione:</span><span class="stat-val" id="statAcc">0%</span></div>
+      <div class="stat-row"><span>Vittorie totali:</span><span class="stat-val" id="careerWins">0</span></div>
+      <div class="stat-row"><span>Bilie imbucate totali:</span><span class="stat-val" id="careerPotted">0</span></div>
+      <div class="stat-row"><span>Record serie:</span><span class="stat-val" id="careerStreak">0</span></div>
     </div>
   </aside>
 
@@ -478,6 +484,7 @@ function loadProgress() {
     const saved = JSON.parse(localStorage.getItem('gamefree_pool_progress_v1') || 'null');
     if (!saved) return;
     if (Number.isFinite(saved.coins)) coins = Math.max(0, Math.floor(saved.coins));
+    if (saved.career && typeof saved.career === "object") career = { ...career, ...saved.career };
     TABLES.forEach(t => { if (Array.isArray(saved.tables) && saved.tables.includes(t.id)) t.unlocked = true; });
     CUES.forEach(c => { if (Array.isArray(saved.cues) && saved.cues.includes(c.id)) c.unlocked = true; });
     selectedTable = TABLES.find(t => t.id === saved.selectedTable && t.unlocked) || TABLES[0];
@@ -489,12 +496,16 @@ function saveProgress() {
     localStorage.setItem('gamefree_pool_progress_v1', JSON.stringify({
       coins, tables: TABLES.filter(t => t.unlocked).map(t => t.id),
       cues: CUES.filter(c => c.unlocked).map(c => c.id),
-      selectedTable: selectedTable.id, selectedCue: selectedCue.id
+      selectedTable: selectedTable.id, selectedCue: selectedCue.id, career
     }));
   } catch (e) { /* Il gioco resta utilizzabile anche senza salvataggio locale. */ }
 }
 loadProgress();
 let tournamentMode = false, tournamentBestOf = 3, tournamentWins = {1:0,2:0}, tournamentRound = 0;
+let cpuDifficulty = "medium";
+let trainingMode = false;
+let career = { wins: 0, losses: 0, potted: 0, bestStreak: 0 };
+let shotRecording = [], lastShotReplay = [], replaying = false, replayTimer = null;
 
 // --- GAME STATE ---
 const canvas = document.getElementById('poolCanvas');
@@ -593,7 +604,10 @@ function initBalls() {
 }
 
 function startNewMatch() {
-  if (!tournamentMode || tournamentRound === 0) {
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  replaying = false; lastShotReplay = []; shotRecording = [];
+  document.getElementById("btnReplay").disabled = true;
+  if (!trainingMode && (!tournamentMode || tournamentRound === 0)) {
   if (coins < currentBet) {
     coins = 100;
     showToast('Ricarica bonus di 100 monete!');
@@ -617,7 +631,7 @@ function startNewMatch() {
   stats = { shots: 0, potted: 0, streak: 0, fouls: 0 };
   updateStatsUI();
   updateHUD();
-  showToast(tournamentMode ? 'Torneo · Round ' + tournamentRound + ' · ' + tournamentWins[1] + '-' + tournamentWins[2] : 'Partita iniziata! Tocca al Giocatore 1');
+  showToast(trainingMode ? "Allenamento iniziato: prova i colpi senza puntare monete." : (tournamentMode ? 'Torneo · Round ' + tournamentRound + ' · ' + tournamentWins[1] + '-' + tournamentWins[2] : 'Partita iniziata! Tocca al Giocatore 1'));
 }
 
 function newMatchPrompt() {
@@ -629,7 +643,33 @@ function cycleTournamentLength() {
   document.getElementById("btnFormat").textContent = "Formato: BO" + tournamentBestOf;
   if (tournamentMode) showToast("Torneo al meglio di " + tournamentBestOf);
 }
+function toggleTraining() {
+  trainingMode = !trainingMode;
+  document.getElementById("btnTraining").textContent = trainingMode ? "🎯 Allenamento: ON" : "🎯 Allenamento: OFF";
+  if (trainingMode && tournamentMode) { tournamentMode = false; document.getElementById("btnTournament").textContent = "🏆 Torneo: OFF"; }
+  startNewMatch();
+}
+function setCpuDifficulty(level) {
+  cpuDifficulty = ["easy","medium","hard"].includes(level) ? level : "medium";
+  showToast("Difficoltà CPU: " + (cpuDifficulty === "easy" ? "facile" : cpuDifficulty === "hard" ? "difficile" : "media"));
+}
+function replayLastShot() {
+  if (moving || replaying || !lastShotReplay.length) return;
+  const saved = balls.map(b => ({...b}));
+  replaying = true;
+  let frame = 0;
+  replayTimer = setInterval(() => {
+    const snap = lastShotReplay[Math.min(frame, lastShotReplay.length - 1)];
+    snap.forEach((p, i) => { if (balls[i]) { balls[i].x=p.x; balls[i].y=p.y; balls[i].active=p.active; balls[i].vx=0; balls[i].vy=0; } });
+    frame++;
+    if (frame >= lastShotReplay.length) {
+      clearInterval(replayTimer); replayTimer = null;
+      balls = saved; replaying = false;
+    }
+  }, 42);
+}
 function toggleTournament() {
+  trainingMode = false; document.getElementById("btnTraining").textContent = "🎯 Allenamento: OFF";
   tournamentMode = !tournamentMode; tournamentRound=0; tournamentWins={1:0,2:0};
   document.getElementById("btnTournament").textContent = tournamentMode ? "🏆 Torneo: ON" : "🏆 Torneo: OFF";
   startNewMatch();
@@ -674,6 +714,9 @@ function updateCoinsUI() {
 }
 
 function updateStatsUI() {
+  document.getElementById("careerWins").textContent = career.wins;
+  document.getElementById("careerPotted").textContent = career.potted;
+  document.getElementById("careerStreak").textContent = career.bestStreak;
   document.getElementById('statShots').textContent = stats.shots;
   document.getElementById('statPotted').textContent = stats.potted;
   document.getElementById('statStreak').textContent = stats.streak;
@@ -924,6 +967,7 @@ function shootCueBall(angle, powerPct) {
   shotLegalTargetIds = groupTargets.length ? groupTargets.map(b => b.id) :
     (groupAtStart ? [8] : balls.filter(b => b.active && b.id !== 0 && b.id !== 8).map(b => b.id));
 
+  shotRecording = [];
   const speed = (powerPct / 100) * 19 * selectedCue.powerBonus;
   cueBall.vx = Math.cos(angle) * speed;
   cueBall.vy = Math.sin(angle) * speed;
@@ -995,16 +1039,20 @@ function cpuTakeTurn() {
     bestShot = Math.atan2(t.y - cueBall.y, t.x - cueBall.x);
   }
 
-  aimAngle = (bestShot || 0) + (Math.random() - 0.5) * 0.04;
+  const error = cpuDifficulty === "easy" ? 0.22 : cpuDifficulty === "hard" ? 0.012 : 0.075;
+  const minPower = cpuDifficulty === "easy" ? 42 : cpuDifficulty === "hard" ? 68 : 55;
+  const maxPower = cpuDifficulty === "easy" ? 66 : cpuDifficulty === "hard" ? 94 : 82;
+  aimAngle = (bestShot || 0) + (Math.random() - 0.5) * error;
   setTimeout(() => {
-    shootCueBall(aimAngle, 65 + Math.random() * 20);
-  }, 600);
+    if (!gameOver && turn === 2) shootCueBall(aimAngle, minPower + Math.random() * (maxPower-minPower));
+  }, cpuDifficulty === "hard" ? 430 : 650);
 }
 
 // --- PHYSICS LOOP ---
 function updatePhysics() {
   pocketAnimations = pocketAnimations.filter(anim => { anim.progress = Math.min(1, anim.progress + 0.038); return anim.progress < 1; });
-  if (!moving) return;
+  if (!moving || replaying) return;
+  if (shotRecording.length < 220) shotRecording.push(balls.map(b => ({x:b.x,y:b.y,active:b.active})));
 
   const substeps = 4;
   const friction = Math.pow(0.986, 1 / substeps);
@@ -1144,6 +1192,10 @@ function updatePhysics() {
   const anyMoving = balls.some(b => b.active && (Math.abs(b.vx) > 0 || Math.abs(b.vy) > 0));
   if (!anyMoving) {
     moving = false;
+    if (shotRecording.length > 1) {
+      lastShotReplay = shotRecording.slice();
+      document.getElementById("btnReplay").disabled = false;
+    }
     evaluateTurn();
   }
 }
@@ -1194,7 +1246,9 @@ function evaluateTurn() {
       if (turn === 1) {
         stats.potted += objectBalls.length;
         stats.streak++;
-        updateStatsUI();
+        career.potted += objectBalls.length;
+        career.bestStreak = Math.max(career.bestStreak, stats.streak);
+        saveProgress(); updateStatsUI();
       }
     }
   } else {
@@ -1209,13 +1263,17 @@ function evaluateTurn() {
   }
   updateHUD();
 
-  if (vsCPU && turn === 2 && !gameOver) {
+  if (vsCPU && turn === 2 && !gameOver && !trainingMode) {
     setTimeout(cpuTakeTurn, 700);
   }
 }
 
 function endGame(winner, reason) {
   gameOver = true; updateHUD();
+  if (!trainingMode && !tournamentMode) {
+    if (winner === 1) career.wins++; else career.losses++;
+    saveProgress(); updateStatsUI();
+  }
   if (tournamentMode) {
     tournamentWins[winner]++;
     const needed = Math.ceil(tournamentBestOf / 2);
