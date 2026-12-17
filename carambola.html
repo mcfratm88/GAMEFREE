@@ -61,39 +61,47 @@ const tableW=10,tableL=5.5,ballR=.145,rail=.35,fieldW=tableW-rail*2,fieldL=table
 function mat(color,rough=.45,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 const wood=mat('#182b27',.38),edge=mat('#aeb6bd',.2,.3),inlay=mat('#d3d8dc',.18,.25),felt=mat('#379fbb',.78),cushion=mat('#0876a4',.42),black=mat('#010204',.12),pocketLeather=mat('#4b5158',.34),white=mat('#fff9eb',.12),gold=mat('#d4b26b',.25,.2);
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-box(tableW+1.02,.62,tableL+1.02,wood,0,-.42,0);box(tableW+.78,.10,tableL+.78,edge,0,-.105,0);box(tableW+.58,.06,tableL+.58,wood,0,-.035,0);box(tableW+.25,.13,tableL+.25,cushion,0,.055,0);box(fieldW,.045,fieldL,felt,0,.115,0);
+// Piano e struttura: cornice scura ampia, fascia metallica grigia e panno blu.
+box(tableW+1.02,.62,tableL+1.02,wood,0,-.42,0);
+box(tableW+.78,.10,tableL+.78,edge,0,-.105,0);
+box(tableW+.58,.06,tableL+.58,wood,0,-.035,0);
+box(tableW+.25,.13,tableL+.25,cushion,0,.055,0);
+box(fieldW,.045,fieldL,felt,0,.115,0);
 for(let x of [-4.3,4.3])for(let z of [-2.2,2.2]){box(.48,1.1,.48,wood,x,-.95,z);box(.58,.1,.58,black,x,-1.5,z)}
-// Pocket set fedele al riferimento: pad grigio squadrato con raccordo arrotondato,
- // foro nero incassato e imboccatura centrale che taglia la sponda.
+// Sei aperture integrate nella cornice: pads grigie agli angoli, buche centrali tagliate
+// nella sponda. Niente anelli appoggiati sopra: ogni bordo è costruito a segmenti.
 const pocketPositions=[[-4.72,-2.62],[0,-2.62],[4.72,-2.62],[-4.72,2.62],[0,2.62],[4.72,2.62]];
-pocketPositions.forEach(([x,z],i)=>{
- const corner=(i===0||i===2||i===3||i===5),r=corner?.32:.28;
- // piastra metallica grigia, più larga nelle tasche angolari
- const pad=new THREE.Mesh(new THREE.BoxGeometry(corner?.78:.66,.10,corner?.78:.58),edge);
- pad.position.set(x,.025,z);pad.castShadow=true;pad.receiveShadow=true;scene.add(pad);
- // foro nero profondo e circolare, sovrapposto alla piastra
- const hole=new THREE.Mesh(new THREE.CircleGeometry(r,64),black);
- hole.rotation.x=-Math.PI/2;hole.position.set(x,.082,z);scene.add(hole);
- // collarino grigio alto e arrotondato
- const rim=new THREE.Mesh(new THREE.TorusGeometry(r+.055,.07,20,64),edge);
- rim.rotation.x=Math.PI/2;rim.position.set(x,.105,z);rim.castShadow=true;scene.add(rim);
- // gola interna nera per dare profondità, senza anello decorativo chiaro
- const throat=new THREE.Mesh(new THREE.TorusGeometry(r-.012,.028,12,64),black);
- throat.rotation.x=Math.PI/2;throat.position.set(x,.112,z);scene.add(throat);
- // ombra della cavità
- const depth=new THREE.Mesh(new THREE.CircleGeometry(r*.72,48),black);
- depth.rotation.x=-Math.PI/2;depth.position.set(x,-.10,z);scene.add(depth);
-});
-// Sponde in gomma sagomate e separate per lasciare liberi gli imbocchi delle buche.
-for(let z of [-2.62,2.62]){
-  box(3.72,.25,.28,cushion,-2.82,.18,z);box(3.72,.25,.28,cushion,2.82,.18,z);
+const pocketBlack=mat('#020305',.16),padGrey=mat('#aeb5bc',.32,.12),rubberBlue=mat('#0876a4',.38);
+function pocket(x,z,r,corner){
+ // angolo/pad grigio di raccordo sotto il foro
+ if(corner){const p=box(.82,.13,.82,padGrey,x,.105,z);p.geometry.dispose();p.geometry=new THREE.BoxGeometry(.82,.13,.82)}
+ // buca nera incassata, con gola cilindrica che scende sotto il piano
+ const opening=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.78,.34,48,1,true),pocketBlack);
+ opening.position.set(x,-.015,z);opening.castShadow=true;scene.add(opening);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(r*.78,48),pocketBlack);
+ floor.rotation.x=-Math.PI/2;floor.position.set(x,-.19,z);scene.add(floor);
+ // bordo metallico spesso e morbido
+ const lip=new THREE.Mesh(new THREE.TorusGeometry(r,.085,18,64),padGrey);
+ lip.rotation.x=Math.PI/2;lip.position.set(x,.17,z);lip.castShadow=true;scene.add(lip);
 }
-for(let x of [-4.78,4.78]){
-  box(.28,.25,1.72,cushion,x,.18,-1.62);box(.28,.25,1.72,cushion,x,.18,1.62);
+pocketPositions.forEach(([x,z],i)=>pocket(x,z,.31,i!==1&&i!==4));
+// Sponde blu divise in tratti con terminali diagonali verso le tasche.
+// Longitudinali: due segmenti per ogni lato, spazio ampio per la buca centrale.
+for(let z of [-2.48,2.48]){
+ box(3.55,.25,.30,rubberBlue,-2.78,.18,z);
+ box(3.55,.25,.30,rubberBlue,2.78,.18,z);
+ // tagli obliqui interni dei segmenti presso la buca centrale
+ box(.34,.25,.30,rubberBlue,-.18,.18,z).rotation.y=-.55;
+ box(.34,.25,.30,rubberBlue,.18,.18,z).rotation.y=.55;
 }
-// Rivestimento interno delle sponde, leggermente smussato visivamente.
-for(let z of [-2.46,2.46]){box(3.65,.045,.045,edge,-2.82,.31,z);box(3.65,.045,.045,edge,2.82,.31,z)}
-for(let x of [-4.62,4.62]){box(.045,.045,1.65,edge,x,.31,-1.62);box(.045,.045,1.65,edge,x,.31,1.62)}
+// Sponde laterali in due segmenti, lasciando libera la zona degli angoli
+for(let x of [-4.68,4.68]){
+ box(.30,.25,1.68,rubberBlue,x,.18,-1.58);
+ box(.30,.25,1.68,rubberBlue,x,.18,1.58);
+}
+// bordo interno metallico continuo a tratti, in contrasto con il blu
+for(let z of [-2.31,2.31]){box(3.5,.045,.045,edge,-2.78,.31,z);box(3.5,.045,.045,edge,2.78,.31,z)}
+for(let x of [-4.51,4.51]){box(.045,.045,1.58,edge,x,.31,-1.58);box(.045,.045,1.58,edge,x,.31,1.58)}
 for(let i=0;i<16;i++){let x=-4.25+i*.57;const d=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.07),gold);d.position.set(x,.13,-2.72);scene.add(d);const d2=d.clone();d2.position.z=2.72;scene.add(d2)}
 const ballGeo=new THREE.SphereGeometry(ballR,40,32), stripeGeo=new THREE.CylinderGeometry(ballR*.43,ballR*.43,ballR*1.95,40);
 let balls=[],group=[null,null],turn=0,shots=0,run=0,rolling=false,won=false,aimPoint=new THREE.Vector3(-2,0,0),drag=false,shotCam=0,velPower=62,firstPocket=null,sunk=[],scratch=false;
