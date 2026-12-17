@@ -471,6 +471,29 @@ let selectedTable = TABLES[0];
 let selectedCue = CUES[0];
 let coins = 500;
 let currentBet = 50;
+
+// Progressi locali: monete, tavoli e stecche sbloccati restano disponibili al prossimo accesso.
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('gamefree_pool_progress_v1') || 'null');
+    if (!saved) return;
+    if (Number.isFinite(saved.coins)) coins = Math.max(0, Math.floor(saved.coins));
+    TABLES.forEach(t => { if (Array.isArray(saved.tables) && saved.tables.includes(t.id)) t.unlocked = true; });
+    CUES.forEach(c => { if (Array.isArray(saved.cues) && saved.cues.includes(c.id)) c.unlocked = true; });
+    selectedTable = TABLES.find(t => t.id === saved.selectedTable && t.unlocked) || TABLES[0];
+    selectedCue = CUES.find(c => c.id === saved.selectedCue && c.unlocked) || CUES[0];
+  } catch (e) { /* Memoria locale non disponibile: si continua con i valori iniziali. */ }
+}
+function saveProgress() {
+  try {
+    localStorage.setItem('gamefree_pool_progress_v1', JSON.stringify({
+      coins, tables: TABLES.filter(t => t.unlocked).map(t => t.id),
+      cues: CUES.filter(c => c.unlocked).map(c => c.id),
+      selectedTable: selectedTable.id, selectedCue: selectedCue.id
+    }));
+  } catch (e) { /* Il gioco resta utilizzabile anche senza salvataggio locale. */ }
+}
+loadProgress();
 let tournamentMode = false, tournamentBestOf = 3, tournamentWins = {1:0,2:0}, tournamentRound = 0;
 
 // --- GAME STATE ---
@@ -647,6 +670,7 @@ function updatePowerDisplay() {
 
 function updateCoinsUI() {
   document.getElementById('coinCount').textContent = coins;
+  saveProgress();
 }
 
 function updateStatsUI() {
@@ -762,6 +786,7 @@ function buyOrSelectTable(id) {
   } else {
     showToast('Monete insufficienti!');
   }
+  saveProgress();
   renderShop();
 }
 
@@ -778,6 +803,7 @@ function buyOrSelectCue(id) {
   } else {
     showToast('Monete insufficienti!');
   }
+  saveProgress();
   renderShop();
 }
 
@@ -1033,6 +1059,11 @@ function updatePhysics() {
           const tangentX=-pocketDy/pocketDist, tangentY=pocketDx/pocketDist;
           const tangentSpeed=b.vx*tangentX+b.vy*tangentY;
           b.vx += tangentX*tangentSpeed*.18; b.vy += tangentY*tangentSpeed*.18;
+          // Se sfiora il bordo entrando troppo piano, il labbro restituisce parte dell'impulso.
+          if (speedInto > 0) {
+            b.vx -= (pocketDx/pocketDist) * speedInto * .28;
+            b.vy -= (pocketDy/pocketDist) * speedInto * .28;
+          }
           b.vx *= .94; b.vy *= .94;
         }
       }
@@ -1497,7 +1528,15 @@ function drawAimAndCue() {
     for (const pocket of pockets) {
       const px=pocket.x-firstHit.x, py=pocket.y-firstHit.y, plen=Math.hypot(px,py)||1;
       const alignment=(px*nx+py*ny)/plen, miss=Math.abs(px*ny-py*nx);
-      if (alignment>.88 && miss<48 && (!pocketGuide || plen<pocketGuide.distance)) pocketGuide={pocket,distance:plen};
+      // Non suggerire una buca se un'altra bilia ostruisce il corridoio di imbucata.
+      const blocked = balls.some(other => {
+        if (!other.active || other.id === 0 || other.id === firstHit.id) return false;
+        const segLenSq = px*px + py*py;
+        const t = Math.max(0, Math.min(1, ((other.x-firstHit.x)*px + (other.y-firstHit.y)*py) / segLenSq));
+        const nearX = firstHit.x + t*px, nearY = firstHit.y + t*py;
+        return Math.hypot(other.x-nearX, other.y-nearY) < BALL_R*2.15 && t > .04 && t < .94;
+      });
+      if (alignment>.88 && miss<48 && !blocked && (!pocketGuide || plen<pocketGuide.distance)) pocketGuide={pocket,distance:plen};
     }
     if (pocketGuide) {
       const pocketPoint=project(pocketGuide.pocket.x,pocketGuide.pocket.y);
