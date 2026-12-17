@@ -946,17 +946,20 @@ function updatePhysics() {
       b.vx *= friction;
       b.vy *= friction;
 
-      // Apply longitudinal spin gradually
-      if (b.id === 0 && (b.spinY || b.spinX)) {
-        const spd = Math.hypot(b.vx, b.vy);
-        if (spd > 0.2) {
-          const dirX = b.vx / spd;
-          const dirY = b.vy / spd;
-          b.vx += dirX * (-b.spinY * 0.015);
-          b.vy += dirY * (-b.spinY * 0.015);
-          b.spinY *= 0.99;
-        }
+      // Spin e attrito di rotolamento: lo spin si trasferisce gradualmente al moto.
+      const speedNow = Math.hypot(b.vx, b.vy);
+      if (speedNow > 0.2 && (b.spinY || b.spinX)) {
+        const dirX = b.vx / speedNow;
+        const dirY = b.vy / speedNow;
+        const longitudinal = (b.spinY || 0) * 0.012;
+        b.vx += dirX * -longitudinal;
+        b.vy += dirY * -longitudinal;
+        const side = (b.spinX || 0) * 0.009;
+        b.vx += -dirY * side;
+        b.vy += dirX * side;
       }
+      b.spinX = (b.spinX || 0) * 0.992;
+      b.spinY = (b.spinY || 0) * 0.992;
 
       if (Math.hypot(b.vx, b.vy) < 0.06) {
         b.vx = 0;
@@ -1020,12 +1023,26 @@ function updatePhysics() {
           const velAlongNormal = dvx * nx + dvy * ny;
 
           if (velAlongNormal < 0) {
-            const restitution = 0.94;
-            const imp = -(1 + restitution) * velAlongNormal / 2;
-            a.vx -= imp * nx;
-            a.vy -= imp * ny;
-            b.vx += imp * nx;
-            b.vy += imp * ny;
+            // Impulso normale: le biglie trasferiscono velocità in modo più naturale.
+            const restitution = 0.965;
+            const normalImpulse = -(1 + restitution) * velAlongNormal / 2;
+            a.vx -= normalImpulse * nx;
+            a.vy -= normalImpulse * ny;
+            b.vx += normalImpulse * nx;
+            b.vy += normalImpulse * ny;
+
+            // Attrito tangenziale: introduce un leggero effetto laterale tra le superfici.
+            const tx = -ny, ty = nx;
+            const relativeTangent = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty;
+            const tangentImpulse = Math.max(-normalImpulse * 0.12, Math.min(normalImpulse * 0.12, -relativeTangent * 0.16));
+            a.vx -= tangentImpulse * tx;
+            a.vy -= tangentImpulse * ty;
+            b.vx += tangentImpulse * tx;
+            b.vy += tangentImpulse * ty;
+
+            // Una parte dell'urto genera rotazione visiva e spin residuo.
+            a.spinX = (a.spinX || 0) - tangentImpulse * 0.018;
+            b.spinX = (b.spinX || 0) + tangentImpulse * 0.018;
             playSound('ball', Math.abs(velAlongNormal) / 14);
           }
         }
