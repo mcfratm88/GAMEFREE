@@ -1425,44 +1425,59 @@ function drawAimAndCue() {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Predicted object-ball direction after impact.
+  // Previsione geometrica: traiettoria della bilia colpita, rimbalzo e deviazione della bianca.
   if (firstHit) {
-    const impactX = firstHit.x + dirX * BALL_R * 2;
-    const impactY = firstHit.y + dirY * BALL_R * 2;
-    const pocketTarget = pockets.reduce((best, p) => {
-      const d = Math.hypot(p.x - firstHit.x, p.y - firstHit.y);
-      return !best || d < best.d ? { p, d } : best;
-    }, null);
-    if (pocketTarget) {
-      const a = Math.atan2(pocketTarget.p.y - firstHit.y, pocketTarget.p.x - firstHit.x);
-      const guideLen = Math.min(150, pocketTarget.d);
-      const guideEnd = project(firstHit.x + Math.cos(a) * guideLen, firstHit.y + Math.sin(a) * guideLen);
-      const hitPoint = project(impactX, impactY);
-      ctx.setLineDash([4, 5]);
-      ctx.beginPath();
-      ctx.moveTo(hitPoint.x, hitPoint.y);
-      ctx.lineTo(guideEnd.x, guideEnd.y);
-      ctx.strokeStyle = 'rgba(63,220,140,.9)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    const nx0 = firstHit.x - cueBall.x, ny0 = firstHit.y - cueBall.y;
+    const nLen = Math.hypot(nx0, ny0) || 1;
+    const nx = nx0 / nLen, ny = ny0 / nLen;
+    const hitPoint = project(firstHit.x - nx * BALL_R, firstHit.y - ny * BALL_R);
+    const ghost = project(firstHit.x - nx * BALL_R * 2, firstHit.y - ny * BALL_R * 2);
+
+    // La bilia obiettivo prosegue lungo la linea dei centri; se non entra in buca, rimbalza sulla sponda.
+    const minX = TABLE_X + RAIL + BALL_R, maxX = TABLE_X + TABLE_W - RAIL - BALL_R;
+    const minY = TABLE_Y + RAIL + BALL_R, maxY = TABLE_Y + TABLE_H - RAIL - BALL_R;
+    const rayEnd = (x, y, vx, vy) => {
+      const tx = vx > 0 ? (maxX - x) / vx : vx < 0 ? (minX - x) / vx : Infinity;
+      const ty = vy > 0 ? (maxY - y) / vy : vy < 0 ? (minY - y) / vy : Infinity;
+      const t = Math.max(0, Math.min(tx > 0 ? tx : Infinity, ty > 0 ? ty : Infinity, 900));
+      return { x: x + vx * t, y: y + vy * t, hitX: tx <= ty };
+    };
+    const targetEnd = rayEnd(firstHit.x, firstHit.y, nx, ny);
+    const targetStartP = project(firstHit.x, firstHit.y), targetEndP = project(targetEnd.x, targetEnd.y);
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(targetStartP.x, targetStartP.y); ctx.lineTo(targetEndP.x, targetEndP.y);
+    ctx.strokeStyle = 'rgba(63,220,140,.95)'; ctx.lineWidth = 2.4; ctx.stroke();
+
+    // Secondo tratto dopo il rimbalzo sulla sponda.
+    if (targetEnd.x > minX + 1 && targetEnd.x < maxX - 1 || targetEnd.y > minY + 1 && targetEnd.y < maxY - 1) {
+      const rvx = targetEnd.hitX ? -nx : nx, rvy = targetEnd.hitX ? ny : -ny;
+      const bounceEnd = rayEnd(targetEnd.x, targetEnd.y, rvx, rvy);
+      const bounceP = project(bounceEnd.x, bounceEnd.y);
+      ctx.beginPath(); ctx.moveTo(targetEndP.x, targetEndP.y); ctx.lineTo(bounceP.x, bounceP.y);
+      ctx.strokeStyle = 'rgba(63,220,140,.48)'; ctx.lineWidth = 1.8; ctx.stroke();
     }
-    const ghost = project(firstHit.x - dirX * BALL_R * 2, firstHit.y - dirY * BALL_R * 2);
+
+    // La bianca devia lungo la componente tangenziale dell'urto.
+    const dot = dirX * nx + dirY * ny;
+    let tx = dirX - dot * nx, ty = dirY - dot * ny;
+    const tangentLen = Math.hypot(tx, ty);
+    if (tangentLen > .12) {
+      tx /= tangentLen; ty /= tangentLen;
+      const cueEnd = rayEnd(cueBall.x + nx * BALL_R * .25, cueBall.y + ny * BALL_R * .25, tx, ty);
+      const cueEndP = project(cueEnd.x, cueEnd.y);
+      ctx.beginPath(); ctx.moveTo(end.x, end.y); ctx.lineTo(cueEndP.x, cueEndP.y);
+      ctx.strokeStyle = 'rgba(56,189,248,.82)'; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+
     ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(ghost.x, ghost.y, BALL_R * ghost.scale, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(end.x, end.y, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#42e695';
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(ghost.x, ghost.y, BALL_R * ghost.scale, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hitPoint.x, hitPoint.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#42e695'; ctx.fill();
   } else {
     ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(end.x, end.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(end.x, end.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill();
   }
 
   // Cue Stick
