@@ -698,7 +698,6 @@ function renderShop() {
     `;
     tGrid.appendChild(div);
   });
-
   const cGrid = document.getElementById('cueShopGrid');
   cGrid.innerHTML = '';
   CUES.forEach(c => {
@@ -998,3 +997,378 @@ function updatePhysics() {
         const a = balls[i];
         const b = balls[j];
         if (!a.active || !b.active) continue;
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < BALL_R * 2 && dist > 0) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = BALL_R * 2 - dist;
+          a.x -= nx * overlap * 0.5;
+          a.y -= ny * overlap * 0.5;
+          b.x += nx * overlap * 0.5;
+          b.y += ny * overlap * 0.5;
+
+          const dvx = b.vx - a.vx;
+          const dvy = b.vy - a.vy;
+          const velAlongNormal = dvx * nx + dvy * ny;
+
+          if (velAlongNormal < 0) {
+            const restitution = 0.94;
+            const imp = -(1 + restitution) * velAlongNormal / 2;
+            a.vx -= imp * nx;
+            a.vy -= imp * ny;
+            b.vx += imp * nx;
+            b.vy += imp * ny;
+            playSound('ball', Math.abs(velAlongNormal) / 14);
+          }
+        }
+      }
+    }
+  }
+
+  const anyMoving = balls.some(b => b.active && (Math.abs(b.vx) > 0 || Math.abs(b.vy) > 0));
+  if (!anyMoving) {
+    moving = false;
+    evaluateTurn();
+  }
+}
+
+function evaluateTurn() {
+  const cuePotted = pottedThisTurn.some(b => b.id === 0);
+  const eightPotted = pottedThisTurn.some(b => b.id === 8);
+  const objectBalls = pottedThisTurn.filter(b => b.id !== 0 && b.id !== 8);
+
+  if (eightPotted) {
+    const myGroup = playerGroups[turn];
+    const remaining = balls.filter(b => b.active && b.id !== 0 && b.id !== 8 && (myGroup === 'solid' ? b.id <= 7 : b.id >= 9));
+    if (cuePotted || !myGroup || remaining.length > 0) {
+      endGame(turn === 1 ? 2 : 1, 'Palla 8 imbucata irregolarmente!');
+    } else {
+      endGame(turn, 'Palla 8 in buca! Vittoria!');
+    }
+    return;
+  }
+
+  let keepTurn = false;
+
+  if (cuePotted) {
+    foulThisTurn = true;
+    ballInHand = true;
+    if (turn === 1) {
+      stats.fouls++;
+      stats.streak = 0;
+      updateStatsUI();
+    }
+    showToast('Fallo! Bilia bianca in buca.');
+  } else if (objectBalls.length > 0) {
+    if (!playerGroups[1]) {
+      const first = objectBalls[0];
+      const g = first.id <= 7 ? 'solid' : 'stripe';
+      playerGroups[turn] = g;
+      playerGroups[turn === 1 ? 2 : 1] = g === 'solid' ? 'stripe' : 'solid';
+      showToast(`Gruppi assegnati: ${g === 'solid' ? 'Piene' : 'Strisce'}`);
+    }
+
+    const myGroup = playerGroups[turn];
+    const validPot = objectBalls.some(b => (myGroup === 'solid' ? b.id <= 7 : b.id >= 9));
+    if (validPot) {
+      keepTurn = true;
+      if (turn === 1) {
+        stats.potted += objectBalls.length;
+        stats.streak++;
+        updateStatsUI();
+      }
+    }
+  } else {
+    if (turn === 1) {
+      stats.streak = 0;
+      updateStatsUI();
+    }
+  }
+
+  if (!keepTurn) {
+    turn = turn === 1 ? 2 : 1;
+  }
+  updateHUD();
+
+  if (vsCPU && turn === 2 && !gameOver) {
+    setTimeout(cpuTakeTurn, 700);
+  }
+}
+
+function endGame(winner, reason) {
+  gameOver = true;
+  updateHUD();
+  if (winner === 1) {
+    const prize = currentBet * 2;
+    coins += prize;
+    updateCoinsUI();
+    showToast(`🏆 Giocatore 1 vince +${prize} monete! (${reason})`);
+  } else {
+    showToast(`❌ ${vsCPU ? 'La CPU' : 'Giocatore 2'} vince! (${reason})`);
+  }
+}
+
+// --- RENDERING ---
+function drawTable() {
+  const tl = project(TABLE_X, TABLE_Y);
+  const tr = project(TABLE_X + TABLE_W, TABLE_Y);
+  const br = project(TABLE_X + TABLE_W, TABLE_Y + TABLE_H);
+  const bl = project(TABLE_X, TABLE_Y + TABLE_H);
+
+  // Outer Frame (Wood/Metal)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(tl.x, tl.y);
+  ctx.lineTo(tr.x, tr.y);
+  ctx.lineTo(br.x, br.y);
+  ctx.lineTo(bl.x, bl.y);
+  ctx.closePath();
+  const frameGrad = ctx.createLinearGradient(tl.x, tl.y, bl.x, bl.y + 25);
+  frameGrad.addColorStop(0, '#aeb8c2');
+  frameGrad.addColorStop(.07, selectedTable.rail);
+  frameGrad.addColorStop(.72, selectedTable.rail);
+  frameGrad.addColorStop(1, '#101820');
+  ctx.shadowColor = 'rgba(0,0,0,.72)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 13;
+  ctx.fillStyle = frameGrad;
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(220,230,240,0.28)';
+  ctx.stroke();
+
+  // 3D front thickness
+  if (is3DView) {
+    ctx.beginPath();
+    ctx.moveTo(bl.x, bl.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(br.x - 10, br.y + 24);
+    ctx.lineTo(bl.x + 10, bl.y + 24);
+    ctx.closePath();
+    ctx.fillStyle = '#090d16';
+    ctx.fill();
+  }
+
+  // Inner Felt
+  const itl = project(TABLE_X + RAIL, TABLE_Y + RAIL);
+  const itr = project(TABLE_X + TABLE_W - RAIL, TABLE_Y + RAIL);
+  const ibr = project(TABLE_X + TABLE_W - RAIL, TABLE_Y + TABLE_H - RAIL);
+  const ibl = project(TABLE_X + RAIL, TABLE_Y + TABLE_H - RAIL);
+
+  const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 40, canvas.width / 2, canvas.height / 2, 420);
+  grad.addColorStop(0, selectedTable.felt);
+  grad.addColorStop(1, selectedTable.feltDark);
+
+  ctx.beginPath();
+  ctx.moveTo(itl.x, itl.y);
+  ctx.lineTo(itr.x, itr.y);
+  ctx.lineTo(ibr.x, ibr.y);
+  ctx.lineTo(ibl.x, ibl.y);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.stroke();
+
+  // Soft felt nap and the raised rubber cushion edge
+  ctx.save();
+  ctx.globalAlpha = .075;
+  ctx.strokeStyle = '#d8f5df';
+  ctx.lineWidth = .7;
+  for (let i = 0; i < 28; i++) {
+    const yy = TABLE_Y + RAIL + 8 + i * 12;
+    const a = project(TABLE_X + RAIL + 8, yy);
+    const b = project(TABLE_X + TABLE_W - RAIL - 8, yy + 2);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(5,20,13,.62)';
+  ctx.beginPath(); ctx.moveTo(itl.x, itl.y); ctx.lineTo(itr.x, itr.y); ctx.lineTo(ibr.x, ibr.y); ctx.lineTo(ibl.x, ibl.y); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(230,245,235,.22)';
+  ctx.beginPath(); ctx.moveTo(itl.x+2, itl.y+2); ctx.lineTo(itr.x-2, itr.y+2); ctx.lineTo(ibr.x-2, ibr.y-2); ctx.lineTo(ibl.x+2, ibl.y-2); ctx.closePath(); ctx.stroke();
+  ctx.restore();
+
+  // Head string line
+  const hsTop = project(TABLE_X + RAIL + (TABLE_W - 2 * RAIL) * 0.25, TABLE_Y + RAIL);
+  const hsBot = project(TABLE_X + RAIL + (TABLE_W - 2 * RAIL) * 0.25, TABLE_Y + TABLE_H - RAIL);
+  ctx.beginPath();
+  ctx.moveTo(hsTop.x, hsTop.y);
+  ctx.lineTo(hsBot.x, hsBot.y);
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Realistic cushion lips, leather pocket mouths and dark pocket wells
+  for (let p of pockets) {
+    const pp = project(p.x, p.y);
+    const rx = POCKET_R * pp.scale * (p.x === (TABLE_X + TABLE_W / 2) ? 1.12 : 1.02);
+    const ry = POCKET_R * pp.scale * (is3DView ? 0.82 : 1.0);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.75)';
+    ctx.shadowBlur = 7 * pp.scale;
+    ctx.beginPath();
+    ctx.ellipse(pp.x, pp.y + 1.5 * pp.scale, rx + 4 * pp.scale, ry + 4 * pp.scale, 0, 0, Math.PI * 2);
+    const lip = ctx.createLinearGradient(pp.x-rx, pp.y-ry, pp.x+rx, pp.y+ry);
+    lip.addColorStop(0, '#d4d8dc'); lip.addColorStop(.28, '#555d66'); lip.addColorStop(.62, '#171d24'); lip.addColorStop(1, '#87909a');
+    ctx.fillStyle = lip; ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.ellipse(pp.x, pp.y, rx, ry, 0, 0, Math.PI * 2);
+    const hole = ctx.createRadialGradient(pp.x-rx*.2, pp.y-ry*.25, 1, pp.x, pp.y, rx*1.1);
+    hole.addColorStop(0, '#020304'); hole.addColorStop(.72, '#050709'); hole.addColorStop(1, '#20262c');
+    ctx.fillStyle = hole; ctx.fill();
+    ctx.lineWidth = 1.2 * pp.scale;
+    ctx.strokeStyle = 'rgba(230,238,245,.38)'; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Cushion diamonds and fine rail inlays
+  const left = TABLE_X + RAIL + 34, right = TABLE_X + TABLE_W - RAIL - 34;
+  for (let i = 0; i < 7; i++) {
+    const x = left + (right-left) * i / 6;
+    for (const y of [TABLE_Y + 9, TABLE_Y + TABLE_H - 9]) {
+      const d = project(x, y);
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = 'rgba(225,232,238,.72)';
+      ctx.fillRect(-2.2*d.scale, -2.2*d.scale, 4.4*d.scale, 4.4*d.scale);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBalls() {
+  // Sort by Y for proper 3D overlap
+  const sorted = [...balls].filter(b => b.active).sort((a, b) => a.y - b.y);
+
+  for (let b of sorted) {
+    const p = project(b.x, b.y);
+    const r = BALL_R * p.scale;
+
+    // Shadow
+    ctx.beginPath();
+    ctx.ellipse(p.x + 3, p.y + 4, r, r * 0.85, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    // Base Sphere
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = b.stripe ? '#f8fafc' : BALL_COLORS[b.id];
+    ctx.fill();
+
+    // Stripe band
+    if (b.stripe) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = BALL_COLORS[b.id];
+      ctx.fillRect(p.x - r, p.y - r * 0.52, r * 2, r * 1.04);
+      ctx.restore();
+    }
+
+    // Number circle
+    if (b.id > 0) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.46, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.fillStyle = '#090d16';
+      ctx.font = `bold ${Math.max(8, Math.round(r * 0.65))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.id, p.x, p.y + 0.5);
+    }
+
+    // Specular highlight
+    const shine = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 1, p.x, p.y, r);
+    shine.addColorStop(0, 'rgba(255,255,255,0.65)');
+    shine.addColorStop(0.4, 'rgba(255,255,255,0.1)');
+    shine.addColorStop(1, 'rgba(0,0,0,0.35)');
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = shine;
+    ctx.fill();
+  }
+}
+
+function drawAimAndCue() {
+  if (moving || gameOver || ballInHand) return;
+  const cueBall = balls[0];
+  if (!cueBall.active) return;
+
+  const start = project(cueBall.x, cueBall.y);
+  const aimEndWorld = {
+    x: cueBall.x + Math.cos(aimAngle) * selectedCue.aimLen,
+    y: cueBall.y + Math.sin(aimAngle) * selectedCue.aimLen
+  };
+  const end = project(aimEndWorld.x, aimEndWorld.y);
+
+  // Dashed aim line
+  ctx.save();
+  ctx.beginPath();
+  ctx.setLineDash([6, 6]);
+  ctx.moveTo(start.x, start.y);
+  ctx.lineTo(end.x, end.y);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Ghost ball ring
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, BALL_R * end.scale * 0.85, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.stroke();
+
+  // Cue Stick
+  const powerOffset = (parseInt(document.getElementById('powerSlider').value, 10) / 100) * 28;
+  const stickStartWorld = {
+    x: cueBall.x - Math.cos(aimAngle) * (BALL_R + 8 + powerOffset),
+    y: cueBall.y - Math.sin(aimAngle) * (BALL_R + 8 + powerOffset)
+  };
+  const stickEndWorld = {
+    x: cueBall.x - Math.cos(aimAngle) * (240 + powerOffset),
+    y: cueBall.y - Math.sin(aimAngle) * (240 + powerOffset)
+  };
+  const s1 = project(stickStartWorld.x, stickStartWorld.y);
+  const s2 = project(stickEndWorld.x, stickEndWorld.y);
+
+  const stickGrad = ctx.createLinearGradient(s1.x, s1.y, s2.x, s2.y);
+  stickGrad.addColorStop(0, '#f8fafc');
+  stickGrad.addColorStop(0.06, selectedCue.color1);
+  stickGrad.addColorStop(1, selectedCue.color2);
+
+  ctx.beginPath();
+  ctx.moveTo(s1.x, s1.y);
+  ctx.lineTo(s2.x, s2.y);
+  ctx.strokeStyle = stickGrad;
+  ctx.lineWidth = 7 * s1.scale;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  updatePhysics();
+  drawTable();
+  drawBalls();
+  drawAimAndCue();
+  requestAnimationFrame(loop);
+}
+
+// Start
+startNewMatch();
+loop();
+</script>
+</body>
+</html>
