@@ -9578,6 +9578,130 @@
       border-radius: 6px;
       box-shadow: 0 5px 0 #000, inset 0 1px 0 rgba(255,255,255,.2);
     }
+  
+    /* Tema 2 — Cartoon HD: colori morbidi, profondità e interfaccia moderna */
+    body {
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(80, 190, 255, .34), transparent 34%),
+        radial-gradient(ellipse at 84% 12%, rgba(255, 190, 92, .25), transparent 32%),
+        linear-gradient(160deg, #173d68 0%, #14264b 48%, #10172f 100%);
+      color: #fff;
+    }
+
+    #gameWrapper {
+      border: 5px solid rgba(255,255,255,.92);
+      outline: 0;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #72d4ff, #b4edff 62%, #79c95b);
+      box-shadow:
+        0 0 0 1px rgba(30, 64, 110, .55),
+        0 18px 48px rgba(0, 0, 0, .38),
+        0 0 46px rgba(91, 190, 255, .25);
+    }
+
+    #gameWrapper canvas {
+      image-rendering: auto;
+      filter: saturate(1.12) contrast(1.035);
+    }
+
+    #gameWrapper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      border-radius: 16px;
+      box-shadow: inset 0 0 34px rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(255,255,255,.10), transparent 34%, transparent 72%, rgba(20,40,70,.08));
+      opacity: 1;
+    }
+
+    #overlayScreen {
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(65, 157, 224, .52), transparent 62%),
+        linear-gradient(180deg, rgba(13, 35, 68, .68), rgba(8, 20, 42, .84));
+      backdrop-filter: blur(3px);
+    }
+
+    .nes-title-box {
+      background: linear-gradient(145deg, #ff9a42 0%, #ef563f 52%, #d93b55 100%);
+      border: 3px solid #fff4d8;
+      outline: 0;
+      border-radius: 18px;
+      box-shadow: 0 10px 0 rgba(112, 42, 42, .55), 0 16px 30px rgba(0,0,0,.28);
+      padding: 22px 30px;
+    }
+
+    .nes-title-box h1 {
+      color: #fff9e9;
+      text-shadow: 0 3px 0 rgba(125, 43, 35, .55), 0 7px 18px rgba(0,0,0,.3);
+      letter-spacing: .5px;
+    }
+
+    .nes-subtitle {
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,.72);
+      line-height: 1.9;
+    }
+
+    .nes-btn {
+      background: linear-gradient(180deg, #6be65e 0%, #20b94b 100%);
+      border: 2px solid rgba(255,255,255,.95);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 #147a39, 0 12px 24px rgba(0,0,0,.28);
+      padding: 15px 26px;
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+
+    .nes-btn:hover {
+      background: linear-gradient(180deg, #8af477 0%, #2ccc59 100%);
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 0 #147a39, 0 16px 28px rgba(0,0,0,.3);
+    }
+
+    .world-btn {
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #3768a7, #203e70);
+      box-shadow: 0 4px 0 rgba(8,20,45,.8);
+    }
+
+    .world-btn.active {
+      background: linear-gradient(180deg, #ffc45b, #f28a32);
+      color: #44230b;
+      border-color: #fff4d8;
+    }
+
+    #touchControls {
+      background: linear-gradient(180deg, rgba(31, 57, 91, .94), rgba(12, 27, 52, .98));
+      border-radius: 16px;
+      margin-top: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.24);
+    }
+
+    .touch-btn {
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,.78);
+      box-shadow: 0 5px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.24);
+    }
+
+    .touch-btn.btn-a {
+      background: linear-gradient(145deg, #ff7770, #df354b);
+      border-color: #ffd5d1;
+    }
+
+    .touch-btn.btn-b {
+      background: linear-gradient(145deg, #ffb85b, #e8792d);
+      border-color: #ffe0ad;
+    }
+
+    #controlsHint {
+      color: #d7eaff;
+      text-shadow: 0 2px 5px rgba(0,0,0,.5);
+    }
+
   </style>
 </head>
 <body>
@@ -12604,129 +12728,6 @@
   </script>
 </body>
 </html>
-
-    /* Tema 2 — Cartoon HD: colori morbidi, profondità e interfaccia moderna */
-    body {
-      background:
-        radial-gradient(ellipse at 18% 8%, rgba(80, 190, 255, .34), transparent 34%),
-        radial-gradient(ellipse at 84% 12%, rgba(255, 190, 92, .25), transparent 32%),
-        linear-gradient(160deg, #173d68 0%, #14264b 48%, #10172f 100%);
-      color: #fff;
-    }
-
-    #gameWrapper {
-      border: 5px solid rgba(255,255,255,.92);
-      outline: 0;
-      border-radius: 22px;
-      background: linear-gradient(180deg, #72d4ff, #b4edff 62%, #79c95b);
-      box-shadow:
-        0 0 0 1px rgba(30, 64, 110, .55),
-        0 18px 48px rgba(0, 0, 0, .38),
-        0 0 46px rgba(91, 190, 255, .25);
-    }
-
-    #gameWrapper canvas {
-      image-rendering: auto;
-      filter: saturate(1.12) contrast(1.035);
-    }
-
-    #gameWrapper::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      border-radius: 16px;
-      box-shadow: inset 0 0 34px rgba(255,255,255,.12);
-      background: linear-gradient(135deg, rgba(255,255,255,.10), transparent 34%, transparent 72%, rgba(20,40,70,.08));
-      opacity: 1;
-    }
-
-    #overlayScreen {
-      border-radius: 16px;
-      background:
-        radial-gradient(ellipse at 50% 20%, rgba(65, 157, 224, .52), transparent 62%),
-        linear-gradient(180deg, rgba(13, 35, 68, .68), rgba(8, 20, 42, .84));
-      backdrop-filter: blur(3px);
-    }
-
-    .nes-title-box {
-      background: linear-gradient(145deg, #ff9a42 0%, #ef563f 52%, #d93b55 100%);
-      border: 3px solid #fff4d8;
-      outline: 0;
-      border-radius: 18px;
-      box-shadow: 0 10px 0 rgba(112, 42, 42, .55), 0 16px 30px rgba(0,0,0,.28);
-      padding: 22px 30px;
-    }
-
-    .nes-title-box h1 {
-      color: #fff9e9;
-      text-shadow: 0 3px 0 rgba(125, 43, 35, .55), 0 7px 18px rgba(0,0,0,.3);
-      letter-spacing: .5px;
-    }
-
-    .nes-subtitle {
-      color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,.72);
-      line-height: 1.9;
-    }
-
-    .nes-btn {
-      background: linear-gradient(180deg, #6be65e 0%, #20b94b 100%);
-      border: 2px solid rgba(255,255,255,.95);
-      border-radius: 14px;
-      box-shadow: 0 6px 0 #147a39, 0 12px 24px rgba(0,0,0,.28);
-      padding: 15px 26px;
-      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
-    }
-
-    .nes-btn:hover {
-      background: linear-gradient(180deg, #8af477 0%, #2ccc59 100%);
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-      box-shadow: 0 8px 0 #147a39, 0 16px 28px rgba(0,0,0,.3);
-    }
-
-    .world-btn {
-      border: 2px solid rgba(255,255,255,.9);
-      border-radius: 10px;
-      background: linear-gradient(180deg, #3768a7, #203e70);
-      box-shadow: 0 4px 0 rgba(8,20,45,.8);
-    }
-
-    .world-btn.active {
-      background: linear-gradient(180deg, #ffc45b, #f28a32);
-      color: #44230b;
-      border-color: #fff4d8;
-    }
-
-    #touchControls {
-      background: linear-gradient(180deg, rgba(31, 57, 91, .94), rgba(12, 27, 52, .98));
-      border-radius: 16px;
-      margin-top: 12px;
-      box-shadow: 0 12px 30px rgba(0,0,0,.24);
-    }
-
-    .touch-btn {
-      border-radius: 16px;
-      border: 2px solid rgba(255,255,255,.78);
-      box-shadow: 0 5px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.24);
-    }
-
-    .touch-btn.btn-a {
-      background: linear-gradient(145deg, #ff7770, #df354b);
-      border-color: #ffd5d1;
-    }
-
-    .touch-btn.btn-b {
-      background: linear-gradient(145deg, #ffb85b, #e8792d);
-      border-color: #ffe0ad;
-    }
-
-    #controlsHint {
-      color: #d7eaff;
-      text-shadow: 0 2px 5px rgba(0,0,0,.5);
-    }
 </textarea>
 
   <!-- Sorgente HTML del gioco precaricato Snake Retrò Classico (con Nuova Partita, Ostacoli e 10 Livelli) -->
