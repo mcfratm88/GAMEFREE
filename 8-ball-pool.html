@@ -937,8 +937,12 @@ function updatePhysics() {
     // Move & wall collisions
     for (let b of balls) {
       if (!b.active) continue;
-      b.x += b.vx / substeps;
-      b.y += b.vy / substeps;
+      const stepDx = b.vx / substeps;
+      const stepDy = b.vy / substeps;
+      b.x += stepDx;
+      b.y += stepDy;
+      // Rotazione visiva: la superficie avanza in proporzione alla distanza percorsa.
+      b.rollAngle = (b.rollAngle || 0) + Math.hypot(stepDx, stepDy) / BALL_R;
       b.vx *= friction;
       b.vy *= friction;
 
@@ -1269,15 +1273,24 @@ function drawBalls() {
       ctx.beginPath();
       ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.clip();
+      // La fascia gira insieme alla biglia, dando la sensazione di rotolamento.
+      ctx.translate(p.x, p.y);
+      ctx.rotate((b.rollAngle || 0) * 0.72);
       ctx.fillStyle = BALL_COLORS[b.id];
-      ctx.fillRect(p.x - r, p.y - r * 0.52, r * 2, r * 1.04);
+      ctx.fillRect(-r * 1.2, -r * 0.48, r * 2.4, r * 0.96);
       ctx.restore();
     }
 
     // Number circle
     if (b.id > 0) {
+      // Il bollino numerato si sposta sulla superficie mentre la sfera ruota.
+      const travelDir = Math.atan2(b.vy || 0, b.vx || 0);
+      const roll = b.rollAngle || 0;
+      const patchX = p.x - Math.sin(travelDir) * Math.sin(roll) * r * 0.30;
+      const patchY = p.y + Math.cos(travelDir) * Math.sin(roll) * r * 0.30;
+      const patchR = r * (0.46 - Math.abs(Math.sin(roll)) * 0.045);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 0.46, 0, Math.PI * 2);
+      ctx.arc(patchX, patchY, patchR, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
@@ -1285,14 +1298,19 @@ function drawBalls() {
       ctx.font = `bold ${Math.max(8, Math.round(r * 0.65))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(b.id, p.x, p.y + 0.5);
+      ctx.fillText(b.id, patchX, patchY + 0.5);
     }
 
     // Specular highlight
-    const shine = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 1, p.x, p.y, r);
-    shine.addColorStop(0, 'rgba(255,255,255,0.65)');
-    shine.addColorStop(0.4, 'rgba(255,255,255,0.1)');
-    shine.addColorStop(1, 'rgba(0,0,0,0.35)');
+    const shineAngle = Math.atan2(b.vy || 0, b.vx || 0) + (b.rollAngle || 0) * 0.18;
+    const shine = ctx.createRadialGradient(
+      p.x + Math.cos(shineAngle + Math.PI) * r * 0.38,
+      p.y + Math.sin(shineAngle + Math.PI) * r * 0.38,
+      1, p.x, p.y, r
+    );
+    shine.addColorStop(0, 'rgba(255,255,255,0.72)');
+    shine.addColorStop(0.4, 'rgba(255,255,255,0.12)');
+    shine.addColorStop(1, 'rgba(0,0,0,0.38)');
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fillStyle = shine;
