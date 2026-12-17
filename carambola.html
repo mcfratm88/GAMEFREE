@@ -25,6 +25,7 @@ main{max-width:1280px;margin:0 auto;padding:26px 20px 40px}.intro{display:flex;a
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 (()=> {
+const power=document.getElementById('power'),pv=document.getElementById('powerValue'),scoreEl=document.getElementById('score'),runEl=document.getElementById('run'),shotsEl=document.getElementById('shots'),notice=document.getElementById('notice');
 const host=document.querySelector('.canvas-wrap'), oldCanvas=document.querySelector('#table');
 oldCanvas.remove();
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(host.clientWidth,host.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; host.appendChild(renderer.domElement);
