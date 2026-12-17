@@ -63,25 +63,31 @@ const wood=mat('#182b27',.38),edge=mat('#aeb6bd',.2,.3),inlay=mat('#d3d8dc',.18,
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(tableW+1.02,.62,tableL+1.02,wood,0,-.42,0);box(tableW+.78,.10,tableL+.78,edge,0,-.105,0);box(tableW+.58,.06,tableL+.58,wood,0,-.035,0);box(tableW+.25,.13,tableL+.25,cushion,0,.055,0);box(fieldW,.045,fieldL,felt,0,.115,0);
 for(let x of [-4.3,4.3])for(let z of [-2.2,2.2]){box(.48,1.1,.48,wood,x,-.95,z);box(.58,.1,.58,black,x,-1.5,z)}
-// Buche da pool professionale: aperture a goccia agli angoli e ovali sui lati,
- // con bordo metallico sagomato, imbocco nero e gola profonda (non semplici cerchi).
- const pocketPositions=[[-4.67,-2.57],[0,-2.57],[4.67,-2.57],[-4.67,2.57],[0,2.57],[4.67,2.57]];
- pocketPositions.forEach(([x,z],i)=>{
-   const corner=(i===0||i===2||i===3||i===5), rx=corner?.31:.37, rz=corner?.31:.25;
-   // Cavità scura ellittica, leggermente sotto il piano del panno
-   const hole=new THREE.Mesh(new THREE.CylinderGeometry(rx*.82,rx*.68,.32,48,1,true),black);
-   hole.scale.z=rz/rx;hole.position.set(x,-.025,z);hole.castShadow=true;scene.add(hole);
-   const inner=new THREE.Mesh(new THREE.CircleGeometry(1,48),black);
-   inner.scale.set(rx*.68,rz*.68,1);inner.rotation.x=-Math.PI/2;inner.position.set(x,-.18,z);scene.add(inner);
-   // Labbro argento ellittico: angoli più ampi e buche centrali allungate
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.075,14,56),edge);
-   rim.scale.set(rx,rz,1);rim.rotation.x=Math.PI/2;rim.position.set(x,.145,z);rim.castShadow=true;scene.add(rim);
-   const highlight=new THREE.Mesh(new THREE.TorusGeometry(1,.018,8,56),inlay);
-   highlight.scale.set(rx*.91,rz*.91,1);highlight.rotation.x=Math.PI/2;highlight.position.set(x,.17,z);scene.add(highlight);
-   // fondo visibile nella tasca
-   const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,48),black);
-   shadow.scale.set(rx*.55,rz*.52,1);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,-.12,z);scene.add(shadow);
- });
+// Buche modellate sul riferimento: imbocco nero quasi circolare, spesso collarino grigio
+// e spigoli/corner-pad grigi agli angoli. Le centrali sono incassate nella sponda.
+const pocketPositions=[[-4.72,-2.62],[0,-2.62],[4.72,-2.62],[-4.72,2.62],[0,2.62],[4.72,2.62]];
+pocketPositions.forEach(([x,z],i)=>{
+  const corner=(i===0||i===2||i===3||i===5);
+  const radius=corner?.34:.29;
+  // fondo nero della buca, visibile dall'alto
+  const cavity=new THREE.Mesh(new THREE.CircleGeometry(radius,64),black);
+  cavity.rotation.x=-Math.PI/2;cavity.position.set(x,.135,z);scene.add(cavity);
+  // collarino grigio chiaro spesso, con profilo arrotondato come nella foto
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(radius+.045,.065,18,64),edge);
+  rim.rotation.x=Math.PI/2;rim.position.set(x,.145,z);rim.castShadow=true;scene.add(rim);
+  // bordo interno scuro che dà profondità all'imbocco
+  const inner=new THREE.Mesh(new THREE.TorusGeometry(radius-.015,.025,12,64),black);
+  inner.rotation.x=Math.PI/2;inner.position.set(x,.155,z);scene.add(inner);
+  if(corner){
+    // piastre grigie agli angoli, raccordate visivamente al bordo del tavolo
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(.78,.09,.78),edge);
+    pad.position.set(x<0?-4.72:4.72,.035,z<0?-2.62:2.62);
+    pad.castShadow=true;scene.add(pad);
+    // apertura nera sopra la piastra per mantenerla leggibile come tasca
+    const hole=new THREE.Mesh(new THREE.CircleGeometry(radius,64),black);
+    hole.rotation.x=-Math.PI/2;hole.position.set(x,.095,z);scene.add(hole);
+  }
+});
 // Sponde in gomma sagomate e separate per lasciare liberi gli imbocchi delle buche.
 for(let z of [-2.62,2.62]){
   box(3.72,.25,.28,cushion,-2.82,.18,z);box(3.72,.25,.28,cushion,2.82,.18,z);
