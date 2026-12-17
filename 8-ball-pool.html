@@ -1090,9 +1090,10 @@ function evaluateTurn() {
   const myGroupAtShot = playerGroups[turn];
   const remainingAtShot = balls.filter(b => b.active && b.id !== 0 && b.id !== 8 && (myGroupAtShot === 'solid' ? b.id <= 7 : myGroupAtShot === 'stripe' ? b.id >= 9 : true));
   const wrongFirstContact = firstContactId === null ||
+    (firstContactId === 8 && (!myGroupAtShot || remainingAtShot.length > 0)) ||
     (myGroupAtShot && remainingAtShot.length > 0 && firstContactId !== 8 &&
       (myGroupAtShot === 'solid' ? firstContactId >= 9 : firstContactId <= 8)) ||
-    (myGroupAtShot && remainingAtShot.length > 0 && firstContactId === 8);
+    (myGroupAtShot && remainingAtShot.length === 0 && firstContactId !== 8);
 
   if (eightPotted) {
     const myGroup = playerGroups[turn];
