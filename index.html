@@ -17745,7 +17745,8 @@ reset();requestAnimationFrame(animate)
         category: 'Sparatutto',
         badge: 'SPARATUTTO',
         posterTheme: 'space-attack',
-        posterImage: 'assets/poster-space-attack.svg'',
+        posterImage: 'assets/poster-space-attack.svg',
+        htmlCode: spaceAttackSourceEl ? spaceAttackSourceEl.value : '',
         description: "Combattimento spaziale arcade al neon: sfiora i proiettili nemici per caricare l'impulso EMP, potenzia le armi nell'Hangar e abbatti i Boss.",
         plays: 0
       },
@@ -17756,7 +17757,8 @@ reset();requestAnimationFrame(animate)
         category: 'Puzzle',
         badge: 'DA TAVOLO',
         posterTheme: 'dama-italiana',
-        posterImage: 'assets/poster-dama-italiana.svg'',
+        posterImage: 'assets/poster-dama-italiana.svg',
+        htmlCode: damaItalianaSourceEl ? damaItalianaSourceEl.value : '',
         description: 'La classica Dama Italiana su damiera 8x8 con presa obbligatoria, presa massima, orologio digitale e sfida 1G vs CPU, 2G Locale o Multiplayer Online.',
         plays: 0
       },
@@ -17767,7 +17769,8 @@ reset();requestAnimationFrame(animate)
         category: 'Puzzle',
         badge: 'DA TAVOLO',
         posterTheme: 'scacchi-classici',
-        posterImage: 'assets/poster-scacchi-classici.svg'',
+        posterImage: 'assets/poster-scacchi-classici.svg',
+        htmlCode: scacchiClassiciSourceEl ? scacchiClassiciSourceEl.value : '',
         description: 'Gli Scacchi Classici su scacchiera 8x8 con pezzi araldici rinascimentali, arrocco, en passant, promozione, orologio digitale e sfida 1G vs CPU, 2G Locale o Multiplayer Online.',
         plays: 0
       },
@@ -17778,7 +17781,8 @@ reset();requestAnimationFrame(animate)
         category: 'Arcade',
         badge: 'ARCADE',
         posterTheme: 'super-mario-8bit',
-        posterImage: 'assets/poster-super-mario.svg'',
+        posterImage: 'assets/poster-super-mario.svg',
+        htmlCode: superMarioSourceEl ? superMarioSourceEl.value : '',
         description: 'Il leggendario platform 8-Bit con tutti gli 8 Mondi (32 livelli da 1-1 a 8-4), Funghi, Fiore di Fuoco, Super Stella, tubi segreti e castello finale di Bowser.',
         plays: 0
       },
@@ -17789,7 +17793,8 @@ reset();requestAnimationFrame(animate)
         category: 'Arcade',
         badge: 'ARCADE',
         posterTheme: 'snake-retro',
-        posterImage: 'assets/poster-snake-retro.svg'',
+        posterImage: 'assets/poster-snake-retro.svg',
+        htmlCode: snakeRetroSourceEl ? snakeRetroSourceEl.value : '',
         description: 'Il grande classico Snake potenziato: avvia una Nuova Partita, raccogli i 5 frutti speciali e supera 10 livelli ricchi di ostacoli a velocità crescente.',
         plays: 0
       },
@@ -17800,7 +17805,8 @@ reset();requestAnimationFrame(animate)
         category: 'Arcade',
         badge: 'PICCHIADURO',
         posterTheme: 'street-rivals',
-        posterImage: 'assets/poster-street-rivals.svg'',
+        posterImage: 'assets/poster-street-rivals.svg',
+        htmlCode: streetFighterSourceEl ? streetFighterSourceEl.value : '',
         description: 'Picchiaduro arcade uno contro uno: sfida la CPU o un amico in locale, salta, colpisci e scatena mosse speciali.',
         plays: 0
       },
@@ -17811,13 +17817,15 @@ reset();requestAnimationFrame(animate)
         category: 'Corse',
         badge: 'CORSE 3D',
         posterTheme: 'asphalt-8',
-        posterImage: 'assets/poster-asphalt-8.svg'',
+        posterImage: 'assets/poster-asphalt-8.svg',
+        htmlCode: asphalt8SourceEl ? asphalt8SourceEl.value : '',
         description: 'Sfreccia in 3D con 4 supercar tra Costiera Amalfitana, Passo dello Stelvio e Canyon Rosso: usa il Nitro, schiva le barriere e conquista 6 livelli Carriera con acrobazie Airborne.',
         plays: 0
       },
       {
         id: 'web-texas-holdem', title: 'Texas Hold’em Poker', author: 'GameFree Originals', category: 'Dal Web', badge: 'POKER',
-        posterTheme: 'web-texas-holdem', posterImage: 'assets/poster-texas-holdem.svg'Texas Hold’em per 6 giocatori: sfida cinque avversari IA, gestisci le fiches e gioca tutte le fasi della mano.', plays: 0
+        posterTheme: 'web-texas-holdem', posterImage: 'assets/poster-texas-holdem.svg', htmlCode: makeWebTexasHoldem(),
+        description: 'Texas Hold’em per 6 giocatori: sfida cinque avversari IA, gestisci le fiches e gioca tutte le fasi della mano.', plays: 0
       },
       {
         id: 'game-scopa-napoletana',
@@ -17826,7 +17834,8 @@ reset();requestAnimationFrame(animate)
         category: 'Carte',
         badge: 'CARTE · MULTIPLAYER',
         posterTheme: 'scopa-napoletana',
-        posterImage: 'assets/poster-scopa-napoletana.svg'scopa-lab.html',
+        posterImage: 'assets/poster-scopa-napoletana.svg',
+        externalUrl: 'scopa-lab.html',
         description: 'La Scopa Napoletana con mazzo tradizionale, sfida contro CPU e multiplayer online con stanze private, codice e chat.',
         plays: 0
       },
@@ -17837,7 +17846,8 @@ reset();requestAnimationFrame(animate)
         category: 'Puzzle',
         badge: 'PUZZLE · SOLITAIRE',
         posterTheme: 'mahjong-solitaire',
-        posterImage: 'assets/poster-mahjong-solitaire.svg'mahjong-solitaire.html',
+        posterImage: 'assets/poster-mahjong-solitaire.svg',
+        externalUrl: 'mahjong-solitaire.html',
         description: 'Il classico Mahjong Solitaire: abbina le tessere libere, libera il tabellone e completa tutte le coppie.',
         plays: 0
       },
@@ -17848,35 +17858,42 @@ reset();requestAnimationFrame(animate)
         category: 'Carte',
         badge: 'CARTE · SOLITAIRE',
         posterTheme: 'spider-solitaire',
-        posterImage: 'assets/poster-spider-solitaire.svg'spider-solitaire.html',
+        posterImage: 'assets/poster-spider-solitaire.svg',
+        externalUrl: 'spider-solitaire.html',
         description: 'Il classico Spider Solitaire con carte francesi, modalità da 1, 2 o 4 semi, trascinamento, doppio clic per spostare e suggerimenti con destinazione evidenziata.',
         plays: 0
       },
       {
         id: 'web-2048', title: '2048', author: 'GameFree Web', category: 'Dal Web', badge: 'PUZZLE',
-        posterTheme: 'web-2048', posterImage: 'assets/poster-2048.svg'Versione GameFree giocabile direttamente nel sito: unisci le tessere uguali e raggiungi 2048.', plays: 0
+        posterTheme: 'web-2048', posterImage: 'assets/poster-2048.svg', htmlCode: makeWeb2048(),
+        description: 'Versione GameFree giocabile direttamente nel sito: unisci le tessere uguali e raggiungi 2048.', plays: 0
       },
       {
         id: 'web-memory', title: 'Memory Challenge', author: 'GameFree Web', category: 'Dal Web', badge: 'MEMORIA',
-        posterTheme: 'web-memory', posterImage: 'assets/poster-memory-challenge.svg'Trova tutte le coppie di simboli nel minor numero di turni. Gioca direttamente su GAMEFREE.', plays: 0
+        posterTheme: 'web-memory', posterImage: 'assets/poster-memory-challenge.svg', htmlCode: makeWebMemory(),
+        description: 'Trova tutte le coppie di simboli nel minor numero di turni. Gioca direttamente su GAMEFREE.', plays: 0
       },
       {
         id: 'web-breakout', title: 'Neon Breakout', author: 'GameFree Web', category: 'Dal Web', badge: 'ARCADE',
-        posterTheme: 'web-breakout', posterImage: 'assets/poster-neon-breakout.svg'Rompi tutti i mattoni luminosi con la pallina: controlli da tastiera e touch, direttamente nel sito.', plays: 0
+        posterTheme: 'web-breakout', posterImage: 'assets/poster-neon-breakout.svg', htmlCode: makeWebBreakout(),
+        description: 'Rompi tutti i mattoni luminosi con la pallina: controlli da tastiera e touch, direttamente nel sito.', plays: 0
       },
       {
         id: 'web-pacman', title: 'Pac-Man', author: 'GameFree Web', category: 'Dal Web', badge: 'ARCADE',
-        posterTheme: 'web-pacman', posterImage: 'assets/poster-pac-man.svg'Attraversa il labirinto, raccogli i puntini e sfuggi ai fantasmi. Versione GameFree giocabile nel sito.', plays: 0
+        posterTheme: 'web-pacman', posterImage: 'assets/poster-pac-man.svg', htmlCode: makeWebPacman(),
+        description: 'Attraversa il labirinto, raccogli i puntini e sfuggi ai fantasmi. Versione GameFree giocabile nel sito.', plays: 0
       },
       {
         id: 'web-tetris', title: 'Tetris', author: 'GameFree Web', category: 'Dal Web', badge: 'PUZZLE',
-        posterTheme: 'web-tetris', posterImage: 'assets/poster-tetris.svg'Inc centra i tetramini, completa le righe e aumenta il punteggio. Giocabile da tastiera.', plays: 0
+        posterTheme: 'web-tetris', posterImage: 'assets/poster-tetris.svg', htmlCode: makeWebTetris(),
+        description: 'Inc centra i tetramini, completa le righe e aumenta il punteggio. Giocabile da tastiera.', plays: 0
       },
       {
         id: 'web-bubble', title: 'Bubble Shooter', author: 'GameFree Web', category: 'Dal Web', badge: 'PUZZLE',
-        posterTheme: 'web-bubble', posterImage: 'assets/poster-bubble-shooter.svg'Mira, lancia e abbina gruppi di bolle colorate. Versione GameFree per mouse e touch.', plays: 0
+        posterTheme: 'web-bubble', posterImage: 'assets/poster-bubble-shooter.svg', htmlCode: makeWebBubble(),
+        description: 'Mira, lancia e abbina gruppi di bolle colorate. Versione GameFree per mouse e touch.', plays: 0
       },
-      { id:'web-invaders', title:'Space Invaders', author:'GameFree Web', category:'Dal Web', badge:'SPARATUTTO', posterTheme:'web-invaders', posterImage:'assets/poster-space-invaders.svg'Difendi la Terra dalle ondate aliene.' },
+      { id:'web-invaders', title:'Space Invaders', author:'GameFree Web', category:'Dal Web', badge:'SPARATUTTO', posterTheme:'web-invaders', posterImage: 'assets/poster-space-invaders.svg', htmlCode:makeWebInvaders(), description:'Difendi la Terra dalle ondate aliene.' },
       ,{
         id: 'game-minigolf-3d-pro-premium-2',
         title: 'Minigolf 3D Pro – Realistic Premium 2.0',
@@ -17884,7 +17901,8 @@ reset();requestAnimationFrame(animate)
         category: 'Sport',
         badge: '3D PREMIUM',
         posterTheme: 'web-golf',
-        posterImage: 'assets/poster-minigolf-3d-pro.svg'minigolf-3d-pro-realistic-premium-2.html',
+        posterImage: 'assets/poster-minigolf-3d-pro.svg',
+        externalUrl: 'minigolf-3d-pro-realistic-premium-2.html',
         description: 'Un percorso di minigolf 3D realistico in un resort di lusso: affronta ostacoli, mulino rotante, sfide e record personali.'
       }
     ];
