@@ -490,6 +490,7 @@ let pocketAnimations = [];
 let aimAngle = 0;
 let isDraggingAim = false;
 let isPullingCue = false;
+let cueAnimation = null;
 let pullStart = { x: 0, y: 0 };
 let spin = { x: 0, y: 0 }; // -1 to 1
 let moving = false;
@@ -576,6 +577,7 @@ function startNewMatch() {
   turn = 1;
   playerGroups = { 1: null, 2: null };
   moving = false;
+  cueAnimation = null;
   ballInHand = false;
   gameOver = false;
   resetSpin();
@@ -844,9 +846,19 @@ window.addEventListener('keydown', (e) => {
 });
 
 function triggerShoot() {
-  if (moving || gameOver || ballInHand || (vsCPU && turn === 2)) return;
+  if (moving || cueAnimation || gameOver || ballInHand || (vsCPU && turn === 2)) return;
   const powerPct = parseInt(document.getElementById('powerSlider').value, 10);
-  shootCueBall(aimAngle, powerPct);
+  cueAnimation = { started: performance.now(), angle: aimAngle, powerPct };
+}
+
+function updateCueAnimation() {
+  if (!cueAnimation) return;
+  const elapsed = performance.now() - cueAnimation.started;
+  if (elapsed >= 148) {
+    const shot = cueAnimation;
+    cueAnimation = null;
+    shootCueBall(shot.angle, shot.powerPct);
+  }
 }
 
 function shootCueBall(angle, powerPct) {
@@ -1366,7 +1378,7 @@ function drawBalls() {
 }
 
 function drawAimAndCue() {
-  if (moving || gameOver || ballInHand) return;
+  if ((moving && !cueAnimation) || gameOver || ballInHand) return;
   const cueBall = balls[0];
   if (!cueBall.active) return;
 
@@ -1444,12 +1456,24 @@ function drawAimAndCue() {
 
   // Cue Stick
   const powerOffset = (parseInt(document.getElementById('powerSlider').value, 10) / 100) * 28;
+  let cueMotionOffset = 0;
+  if (cueAnimation) {
+    const elapsed = performance.now() - cueAnimation.started;
+    if (elapsed < 92) {
+      const t = Math.max(0, elapsed / 92);
+      cueMotionOffset = 34 * (t * t * (3 - 2 * t));
+    } else {
+      const t = Math.min(1, (elapsed - 92) / 56);
+      const ease = t * t * (3 - 2 * t);
+      cueMotionOffset = 34 - 43 * ease;
+    }
+  }
   const stickStartWorld = {
-    x: cueBall.x - Math.cos(aimAngle) * (BALL_R + 8 + powerOffset),
+    x: cueBall.x - Math.cos(aimAngle) * (BALL_R + 8 + powerOffset + cueMotionOffset),
     y: cueBall.y - Math.sin(aimAngle) * (BALL_R + 8 + powerOffset)
   };
   const stickEndWorld = {
-    x: cueBall.x - Math.cos(aimAngle) * (240 + powerOffset),
+    x: cueBall.x - Math.cos(aimAngle) * (240 + powerOffset + cueMotionOffset),
     y: cueBall.y - Math.sin(aimAngle) * (240 + powerOffset)
   };
   const s1 = project(stickStartWorld.x, stickStartWorld.y);
@@ -1472,6 +1496,7 @@ function drawAimAndCue() {
 
 function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  updateCueAnimation();
   updatePhysics();
   drawTable();
   drawBalls();
