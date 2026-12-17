@@ -59,29 +59,29 @@ const camera=new THREE.OrthographicCamera(-6,6,3.4,-3.4,.1,100);camera.position.
 scene.add(new THREE.HemisphereLight('#d8f4e3','#3d2411',2.2));const key=new THREE.DirectionalLight('#fff0d3',3.3);key.position.set(-5,12,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
 const tableW=10,tableL=5.5,ballR=.145,rail=.35,fieldW=tableW-rail*2,fieldL=tableL-rail*2;
 function mat(color,rough=.45,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
-const wood=mat('#75421e',.28),edge=mat('#bd8b4d',.25),felt=mat('#08704c',.85),cushion=mat('#06472e',.65),black=mat('#080604',.25),white=mat('#fff9eb',.2),gold=mat('#e5c27b',.25,.25);
+const wood=mat('#4b2411',.3),edge=mat('#8b552b',.24),inlay=mat('#c08a4d',.22,.18),felt=mat('#08704c',.88),cushion=mat('#073b29',.62),black=mat('#030403',.18),pocketLeather=mat('#21150e',.48),white=mat('#fff9eb',.2),gold=mat('#c49a58',.3,.15);
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-box(tableW+.8,.48,tableL+.8,wood,0,-.34,0);box(tableW+.25,.13,tableL+.25,edge,0,-.06,0);box(tableW,.08,tableL,cushion,0,.03,0);box(fieldW,.04,fieldL,felt,0,.095,0);
+box(tableW+.92,.54,tableL+.92,wood,0,-.36,0);box(tableW+.56,.12,tableL+.56,edge,0,-.055,0);box(tableW+.32,.045,tableL+.32,inlay,0,.012,0);box(tableW+.16,.12,tableL+.16,cushion,0,.055,0);box(fieldW,.045,fieldL,felt,0,.115,0);
 for(let x of [-4.3,4.3])for(let z of [-2.2,2.2]){box(.48,1.1,.48,wood,x,-.95,z);box(.58,.1,.58,black,x,-1.5,z)}
-// Buche realistiche ma compatte: il panno resta ben visibile e il tavolo non viene coperto
-const pocketPositions=[[-4.82,-2.62],[0,-2.62],[4.82,-2.62],[-4.82,2.62],[0,2.62],[4.82,2.62]];
+// Sei imbocchi con interno concavo scuro, rivestimento tipo cuoio e labbro morbido.
+const pocketPositions=[[-4.78,-2.58],[0,-2.58],[4.78,-2.58],[-4.78,2.58],[0,2.58],[4.78,2.58]];
 pocketPositions.forEach(([x,z])=>{
-  const hole=new THREE.Mesh(new THREE.CircleGeometry(.255,40),black);
-  hole.rotation.x=-Math.PI/2;hole.position.set(x,.118,z);scene.add(hole);
-  const lip=new THREE.Mesh(new THREE.TorusGeometry(.255,.035,12,40),edge);
-  lip.rotation.x=Math.PI/2;lip.position.set(x,.145,z);scene.add(lip);
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.19,32),black);
-  shadow.rotation.x=-Math.PI/2;shadow.position.set(x,-.12,z);scene.add(shadow);
+  const well=new THREE.Mesh(new THREE.CylinderGeometry(.29,.19,.28,40,1,true),pocketLeather);well.position.set(x,-.015,z);well.castShadow=true;scene.add(well);
+  const bottom=new THREE.Mesh(new THREE.CircleGeometry(.19,40),black);bottom.rotation.x=-Math.PI/2;bottom.position.set(x,-.16,z);scene.add(bottom);
+  const mouth=new THREE.Mesh(new THREE.CircleGeometry(.29,40),black);mouth.rotation.x=-Math.PI/2;mouth.position.set(x,.142,z);scene.add(mouth);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.275,.045,14,48),pocketLeather);rim.rotation.x=Math.PI/2;rim.position.set(x,.15,z);rim.castShadow=true;scene.add(rim);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(.31,.012,8,48),inlay);trim.rotation.x=Math.PI/2;trim.position.set(x,.13,z);scene.add(trim);
 });
-// Sponde mantenute sul perimetro, con aperture moderate intorno alle buche centrali
-for(let z of [-2.65,2.65]){
-  box(4.15,.22,.22,cushion,-2.72,.16,z);
-  box(4.15,.22,.22,cushion,2.72,.16,z);
+// Sponde in gomma sagomate e separate per lasciare liberi gli imbocchi delle buche.
+for(let z of [-2.62,2.62]){
+  box(3.72,.25,.28,cushion,-2.82,.18,z);box(3.72,.25,.28,cushion,2.82,.18,z);
 }
-for(let x of [-4.85,4.85]){
-  box(.22,.22,1.9,cushion,x,.16,-1.55);
-  box(.22,.22,1.9,cushion,x,.16,1.55);
+for(let x of [-4.78,4.78]){
+  box(.28,.25,1.72,cushion,x,.18,-1.62);box(.28,.25,1.72,cushion,x,.18,1.62);
 }
+// Rivestimento interno delle sponde, leggermente smussato visivamente.
+for(let z of [-2.46,2.46]){box(3.65,.045,.045,edge,-2.82,.31,z);box(3.65,.045,.045,edge,2.82,.31,z)}
+for(let x of [-4.62,4.62]){box(.045,.045,1.65,edge,x,.31,-1.62);box(.045,.045,1.65,edge,x,.31,1.62)}
 for(let i=0;i<16;i++){let x=-4.25+i*.57;const d=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.07),gold);d.position.set(x,.13,-2.72);scene.add(d);const d2=d.clone();d2.position.z=2.72;scene.add(d2)}
 const ballGeo=new THREE.SphereGeometry(ballR,32,24), stripeGeo=new THREE.CylinderGeometry(ballR*.43,ballR*.43,ballR*1.95,32);
 let balls=[],group=[null,null],turn=0,shots=0,run=0,rolling=false,won=false,aimPoint=new THREE.Vector3(-2,0,0),drag=false,shotCam=0,velPower=62,firstPocket=null,sunk=[],scratch=false;
