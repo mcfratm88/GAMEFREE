@@ -157,7 +157,7 @@
 <div id="hud-top">
   <div class="title">⛳ MINIGOLF 3D PRO</div>
   <div class="pill-row">
-    <div class="pill">Buca: <b id="ui-hole">1/5</b></div>
+    <div class="pill">Buca: <b id="ui-hole">1/14</b></div>
     <div class="pill">Par: <b id="ui-par">2</b></div>
     <div class="pill">Colpi: <b id="ui-strokes">0</b></div>
     <div class="pill">Turno: <b id="ui-turn">G1</b></div>
@@ -326,6 +326,63 @@ const LEVELS = [
     pads: [{ x: -5.5, z: -1, w: 2.0, d: 3.2, vx: 0, vz: -0.25 }],
     portals: [],
     windmill: { x: 0, z: -7.8, len: 4.4, speed: -2.2 }
+  },
+  {
+    name: "6. Ponte Sospeso", par: 3, w: 14, d: 26,
+    start: { x: 0, z: 10 }, hole: { x: 0, z: -10 },
+    walls: [{ x: -3.2, z: 1, w: 7.6, d: 0.7 }, { x: 3.2, z: -4, w: 7.6, d: 0.7 }],
+    bumpers: [{ x: 0, z: -1.5, r: 0.9 }], pads: [], portals: [], windmill: null
+  },
+  {
+    name: "7. Labirinto Verde", par: 4, w: 15, d: 28,
+    start: { x: -4.5, z: 11 }, hole: { x: 4.5, z: -11 },
+    walls: [{ x: -1.5, z: 5, w: 0.8, d: 8 }, { x: 2, z: 0, w: 0.8, d: 10 }, { x: -1.5, z: -5, w: 7, d: 0.8 }],
+    bumpers: [{ x: 4, z: 4, r: 0.8 }], pads: [], portals: [], windmill: null
+  },
+  {
+    name: "8. Dune Dorate", par: 3, w: 15, d: 27,
+    start: { x: 0, z: 10.5 }, hole: { x: 0, z: -10.5 },
+    walls: [{ x: -4, z: 0, w: 5, d: 0.8 }, { x: 4, z: -3, w: 5, d: 0.8 }],
+    bumpers: [], pads: [{ x: 0, z: -4, w: 3, d: 4, vx: 0, vz: -0.3 }], portals: [], windmill: null
+  },
+  {
+    name: "9. Corridoio Laser", par: 4, w: 14, d: 28,
+    start: { x: 0, z: 11 }, hole: { x: 0, z: -11 },
+    walls: [{ x: -4.5, z: 0, w: 5, d: 0.7 }, { x: 4.5, z: 0, w: 5, d: 0.7 }, { x: 0, z: -6, w: 8, d: 0.7 }],
+    bumpers: [{ x: -3, z: -4, r: 0.8 }, { x: 3, z: 3, r: 0.8 }], pads: [], portals: [], windmill: { x: 0, z: 6, len: 3.5, speed: 2.4 }
+  },
+  {
+    name: "10. Isola Vulcanica", par: 4, w: 16, d: 29,
+    start: { x: -5, z: 11.5 }, hole: { x: 5, z: -11.5 },
+    walls: [{ x: 0, z: 2, w: 0.8, d: 12 }, { x: 2, z: -6, w: 8, d: 0.8 }],
+    bumpers: [{ x: -4, z: -3, r: 0.9 }, { x: 4, z: 4, r: 0.9 }],
+    pads: [{ x: 0, z: -8, w: 3, d: 2.5, vx: 0.18, vz: -0.18 }], portals: [], windmill: null
+  },
+  {
+    name: "11. Giardino degli Specchi", par: 4, w: 15, d: 28,
+    start: { x: 0, z: 11 }, hole: { x: 0, z: -11 },
+    walls: [{ x: -3.5, z: 3, w: 7, d: 0.8 }, { x: 3.5, z: -3, w: 7, d: 0.8 }, { x: 0, z: 0, w: 0.8, d: 7 }],
+    bumpers: [{ x: -4, z: -7, r: 0.85 }, { x: 4, z: 7, r: 0.85 }], pads: [], portals: [{ ax: -4, az: -1, bx: 4, bz: 5, r: 0.95 }], windmill: null
+  },
+  {
+    name: "12. Canyon Estremo", par: 4, w: 14, d: 30,
+    start: { x: -4, z: 12 }, hole: { x: 4, z: -12 },
+    walls: [{ x: -1, z: 5, w: 8, d: 0.8 }, { x: 2, z: -1, w: 8, d: 0.8 }, { x: -1, z: -7, w: 8, d: 0.8 }],
+    bumpers: [{ x: 4, z: 1, r: 0.9 }], pads: [{ x: -4, z: -5, w: 2, d: 3, vx: 0.25, vz: 0 }], portals: [], windmill: null
+  },
+  {
+    name: "13. Orbita Blu", par: 3, w: 16, d: 28,
+    start: { x: 0, z: 11 }, hole: { x: 0, z: -11 },
+    walls: [{ x: -5, z: 0, w: 5, d: 0.8 }, { x: 5, z: 0, w: 5, d: 0.8 }],
+    bumpers: [{ x: -3.5, z: -5, r: 1 }, { x: 3.5, z: 5, r: 1 }],
+    pads: [{ x: 0, z: 3, w: 3, d: 2, vx: 0, vz: -0.28 }], portals: [{ ax: -4, az: -7, bx: 4, bz: 7, r: 0.95 }], windmill: null
+  },
+  {
+    name: "14. Gran Finale", par: 5, w: 16, d: 30,
+    start: { x: -5, z: 12 }, hole: { x: 5, z: -12 },
+    walls: [{ x: 0, z: 5, w: 10, d: 0.8 }, { x: -2, z: 0, w: 0.8, d: 10 }, { x: 2, z: -5, w: 10, d: 0.8 }],
+    bumpers: [{ x: -4, z: -4, r: 0.9 }, { x: 4, z: 3, r: 0.9 }, { x: 0, z: -9, r: 0.85 }],
+    pads: [{ x: 0, z: 1, w: 2.5, d: 2.5, vx: 0.15, vz: -0.25 }], portals: [], windmill: { x: 0, z: -2, len: 4.2, speed: 2.8 }
   },
   {
     name: "★ Buca Segreta Galattica", par: 4, w: 16, d: 28, secret: true,
