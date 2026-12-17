@@ -21392,6 +21392,13 @@ reset();requestAnimationFrame(animate)
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
+      if (activeGame && (activeGame.id === 'game-mahjong-solitaire' || activeGame.id === 'game-spider-solitaire')) {
+        const gameUrl = activeGame.id === 'game-mahjong-solitaire'
+          ? 'https://mcfratm88.github.io/GAMEFREE/mahjong-solitaire.html'
+          : 'https://mcfratm88.github.io/GAMEFREE/spider-solitaire.html';
+        window.location.href = gameUrl;
+        return;
+      }
       if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
         const pendingUrl = customFrame?.dataset.pendingUrl;
         if (customFrame && pendingUrl) {
