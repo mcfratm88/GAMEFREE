@@ -130,6 +130,21 @@ body{
  .board .card{width:64px;height:90px;font-size:23px}
 }
 
+
+/* Carte XL: maggiore visibilità al tavolo */
+.seat .cards{gap:10px}
+.seat .cards .card{width:82px;height:116px;font-size:23px;border-radius:9px}
+.seat .cards .card img{object-fit:contain;background:#fff}
+.board{gap:16px;min-height:150px}
+.board .card{width:108px;height:150px;font-size:35px;border-radius:10px}
+.board .card img{object-fit:contain;background:#fff}
+@media(max-width:600px){
+ .seat .cards{gap:6px}
+ .seat .cards .card{width:60px;height:84px;font-size:17px}
+ .board{gap:8px;min-height:115px}
+ .board .card{width:76px;height:106px;font-size:25px}
+}
+
 </style>
 </head>
 <body>
