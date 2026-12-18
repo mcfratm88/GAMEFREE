@@ -18626,6 +18626,14 @@ reset();requestAnimationFrame(animate)
         }
         stageCanvas.classList.add('hidden');
         customFrame.classList.add('hidden');
+        // A ogni avvio si azzera completamente il documento precedente:
+        // srcdoc ha precedenza su src e può impedire il caricamento del gioco successivo.
+        customFrame.onload = null;
+        customFrame.onerror = null;
+        customFrame.srcdoc = '';
+        customFrame.removeAttribute('src');
+        delete customFrame.dataset.pendingUrl;
+        delete customFrame.dataset.pendingHtml;
         customFrame.onload = () => {
           try {
             customFrame.focus();
