@@ -339,7 +339,7 @@ h1{font-weight:650;letter-spacing:-.5px}
 .card .center-suit.pips .pip{transform:translate(-50%,-50%) scale(1.12)}
 .card .center-suit.pips .pip.flip{transform:translate(-50%,-50%) rotate(180deg) scale(1.12)}
 @media(max-width:700px){.card .center-suit.pips .pip{font-size:clamp(8px,21cqi,15px)!important}}
-</style></head>
+.card .center-suit.pips.ten .pip{font-size:clamp(7px,18cqi,14px)!important;transform:translate(-50%,-50%) scale(1)!important}.card .center-suit.pips.ten .pip.flip{transform:translate(-50%,-50%) rotate(180deg) scale(1)!important}@media(max-width:700px){.card .center-suit.pips.ten .pip{font-size:clamp(6px,16cqi,12px)!important}}</style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
 <main>
@@ -373,7 +373,7 @@ function pipFace(card){
   9:[[34,14],[66,14],[34,32],[66,32],[50,50],[34,68],[66,68],[34,86],[66,86]],
   10:[[34,13],[66,13],[34,31],[66,31],[34,50],[66,50],[34,69],[66,69],[34,87],[66,87]]
  };
- return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>';
+ return '<span class="center-suit pips '+(card.r===10?'ten':'')+'">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>';
 }
 function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function snapshot(){history.push({cols:clone(cols),stock:clone(stock),moves,score,completed});if(history.length>80)history.shift()}
