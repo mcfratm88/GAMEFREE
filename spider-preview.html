@@ -410,14 +410,14 @@ function undo(){if(!history.length){toast('Nessuna mossa da annullare');return}l
 let hintCursor=0;
 function hint(){
  const options=[];
- for(let c=0;c<10;c++)for(let i=0;i<cols[c].length;i++){if(!validRun(c,i))continue;for(let d=0;d<10;d++)if(canMove(c,i,d))options.push({c,i,d})}
+ for(let c=0;c<10;c++)for(let i=0;i<cols[c].length;i++){if(!validRun(c,i))continue;for(let d=0;d<10;d++)if(canMove(c,i,d)){const moving=cols[c][i],dest=cols[d],top=dest[dest.length-1],reveals=i>0&&!cols[c][i-1].up,empty=!dest.length,sameSuit=!!top&&top.suit===moving.suit;let value=(reveals?100:0)+(sameSuit?30:0)+(empty?5:0)+(cols[c].length-i<4?8:0);options.push({c,i,d,value,reveals,sameSuit,empty})}}
  if(!options.length){hintCursor=0;toast(stock.length?'Nessuna mossa disponibile: distribuisci nuove carte':'Nessuna mossa disponibile');return}
- const found=options[hintCursor%options.length];hintCursor=(hintCursor+1)%options.length;
+ options.sort((a,b)=>b.value-a.value);const found=options[0];
  selected=null;render();
  document.querySelectorAll('.hint-source,.hint-target,.hint-destination').forEach(el=>el.classList.remove('hint-source','hint-target','hint-destination'));
  const sourceCol=document.querySelector('.col[data-col="'+found.c+'"]');
  if(sourceCol)sourceCol.querySelectorAll('.card').forEach((el,idx)=>{if(idx>=found.i)el.classList.add('hint-source')});
- toast('Suggerimento: prima la carta da spostare');
+ toast(found.reveals?'Mossa consigliata: libera una carta coperta!':found.sameSuit?'Mossa consigliata: costruisci una sequenza dello stesso seme':found.empty?'Mossa consigliata: usa la colonna vuota':'Mossa consigliata: sposta la sequenza utile');
  setTimeout(()=>{
   document.querySelectorAll('.hint-source').forEach(el=>el.classList.remove('hint-source'));
   const destCol=document.querySelector('.col[data-col="'+found.d+'"]');
