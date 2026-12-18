@@ -18631,7 +18631,19 @@ reset();requestAnimationFrame(animate)
             customFrame.focus();
             if (customFrame.contentWindow) customFrame.contentWindow.focus();
           } catch (err) {}
+          const loadingScreen = document.getElementById('playStartScreen');
+          const loadingButton = document.getElementById('playStartButton');
+          if (loadingScreen) loadingScreen.classList.add('hidden');
+          if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Gioca ora'; }
           if (game.id === 'game-super-mario-bros') restoreSavedMatch(game, false);
+        };
+        customFrame.onerror = () => {
+          const loadingScreen = document.getElementById('playStartScreen');
+          const loadingDescription = document.getElementById('playStartDescription');
+          const loadingButton = document.getElementById('playStartButton');
+          if (loadingScreen) loadingScreen.classList.remove('hidden');
+          if (loadingDescription) loadingDescription.textContent = 'Non è stato possibile caricare il gioco. Controlla la connessione e riprova.';
+          if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Riprova'; }
         };
         if (game.externalUrl) { customFrame.dataset.pendingUrl = game.externalUrl; delete customFrame.dataset.pendingHtml; }
         let gameHtml = game.htmlCode || '';
@@ -21181,7 +21193,14 @@ reset();requestAnimationFrame(animate)
       const startScreen = document.getElementById('playStartScreen');
       const customFrame = document.getElementById('playCustomFrame');
       const stageCanvas = document.getElementById('playStageCanvas');
-      if (startScreen) startScreen.classList.add('hidden');
+      const loadsInFrame = Boolean(activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0)));
+      if (startScreen && !loadsInFrame) startScreen.classList.add('hidden');
+      if (loadsInFrame) {
+        const loadingDescription = document.getElementById('playStartDescription');
+        if (loadingDescription) loadingDescription.textContent = 'Caricamento del gioco in corso…';
+        const loadingButton = document.getElementById('playStartButton');
+        if (loadingButton) { loadingButton.disabled = true; loadingButton.textContent = 'Caricamento…'; }
+      }
       playGameFreeUiSound('success');
       if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
         const pendingUrl = customFrame?.dataset.pendingUrl;
