@@ -333,6 +333,12 @@ h1{font-weight:650;letter-spacing:-.5px}
 .card .center-suit.pips .pip{font-size:clamp(7px,17cqi,13px)!important;line-height:1!important;transform:translate(-50%,-50%);white-space:nowrap;max-width:22%;text-align:center}
 .card .center-suit.pips .pip.flip{transform:translate(-50%,-50%) rotate(180deg)}
 @media(max-width:700px){.card .center-suit.pips .pip{font-size:clamp(6px,16cqi,11px)!important}}
+/* Larger but tidy suit symbols on number cards: scale with card width */
+.card .center-suit.pips .pip{font-size:clamp(9px,23cqi,18px)!important;font-weight:900!important;line-height:1!important;max-width:none!important;text-shadow:0 1px 1px #fff8!important}
+.card .center-suit.pips{inset:4px 2px;overflow:hidden}
+.card .center-suit.pips .pip{transform:translate(-50%,-50%) scale(1.12)}
+.card .center-suit.pips .pip.flip{transform:translate(-50%,-50%) rotate(180deg) scale(1.12)}
+@media(max-width:700px){.card .center-suit.pips .pip{font-size:clamp(8px,21cqi,15px)!important}}
 </style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
