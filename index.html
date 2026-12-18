@@ -20745,7 +20745,6 @@ reset();requestAnimationFrame(animate)
       const filtered = foundInOtherCategory.length > 0 ? foundInOtherCategory : filteredInCategory;
 
       const topPlayed = [...gamesCatalog]
-        .filter((g) => (g.plays || 0) > 0)
         .sort((a, b) => (b.plays || 0) - (a.plays || 0))
         .slice(0, 3);
 
