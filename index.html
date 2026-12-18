@@ -21218,6 +21218,16 @@ reset();requestAnimationFrame(animate)
           customFrame.srcdoc = pendingHtml;
           setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 90);
         }
+        // Fallback: alcuni browser/WebView non notificano sempre l'evento load
+        // dell'iframe sandboxato. Evita che la schermata "Caricamento" resti bloccata.
+        setTimeout(() => {
+          if (activeGame && customFrame && !customFrame.classList.contains('hidden')) {
+            const loadingScreen = document.getElementById('playStartScreen');
+            const loadingButton = document.getElementById('playStartButton');
+            if (loadingScreen) loadingScreen.classList.add('hidden');
+            if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Gioca ora'; }
+          }
+        }, 1800);
       } else if (stageCanvas) {
         stageCanvas.classList.remove('hidden');
       }
