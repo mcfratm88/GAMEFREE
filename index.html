@@ -21193,7 +21193,7 @@ reset();requestAnimationFrame(animate)
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
       if (activeGame?.id === 'game-scopa-napoletana' && customFrame?.dataset.pendingUrl) {
-        window.location.href = new URL(customFrame.dataset.pendingUrl, window.location.href).href;
+        window.open(new URL(customFrame.dataset.pendingUrl, window.location.href).href, '_blank', 'noopener');
         return;
       }
       if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
