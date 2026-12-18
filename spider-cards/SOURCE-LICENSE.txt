@@ -1,0 +1,6 @@
+Card artwork source: Block52 Playing Cards
+Repository: https://github.com/block52/cards
+License: MIT
+Copyright (c) 2026 Block52
+
+The 12 SVG court-card files in this folder (J/Q/K for spades, hearts, diamonds and clubs) are copied from the Block52 cards project. The upstream MIT license permits reuse, modification and distribution provided this notice and the copyright notice are retained.
