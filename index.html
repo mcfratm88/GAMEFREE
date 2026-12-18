@@ -18703,7 +18703,7 @@ reset();requestAnimationFrame(animate)
       modal.classList.add('flex');
 
       const container = document.getElementById('playModalContainer') || modal;
-      enterFullscreenTarget(container);
+      if (game.id !== 'game-scopa-napoletana') enterFullscreenTarget(container);
     }
 
     function closePlayModal() {
