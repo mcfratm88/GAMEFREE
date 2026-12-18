@@ -395,8 +395,8 @@ if(players.length&&(!players[0]||players[0].eliminated||players[0].stack<=0)){$(
 if(!players.length)players=names.map((name,i)=>({name,stack:1000,folded:false,hole:[],bet:0,total:0,status:''}));
 $('winner').textContent='';$('winner').classList.remove('show');moveDeadline=0;handNo++;dealer=(handNo-1)%6;deck=shuffle(suits.flatMap(s=>Array.from({length:13},(_,i)=>({r:['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i],v:i+2,s}))));board=[];pot=0;street='preflop';currentBet=0;acted=new Set();done=false;
 players.forEach(p=>{p.folded=!!p.eliminated||p.stack<=0;p.hole=[];p.bet=0;p.total=0;p.status=p.eliminated?'Eliminato':'';if(!p.folded){p.hole=[draw(),draw()] }});
-function blind(i,n){let p=players[i],v=Math.min(n,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;p.status='BUI '+v}
-let live=players.map((p,i)=>p.stack>0?i:-1).filter(i=>i>=0);let sb=live.length===2?dealer:nextSeat(dealer,p=>p.stack>0),bb=nextSeat(sb,p=>p.stack>0);blind(sb,10);blind(bb,20);currentBet=Math.max(...players.map(p=>p.bet));turn=nextSeat(bb,p=>p.stack>0&&!p.folded);log('Mano '+handNo+' iniziata.');render();advanceBots();
+function blind(i,n){let p=players[i],v=Math.min(n,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;p.status=p.stack===0?'All-in':'BUI '+v;if(p.stack===0)acted.add(i)}
+let live=players.map((p,i)=>p.stack>0?i:-1).filter(i=>i>=0);let sb=live.length===2?dealer:nextSeat(dealer,p=>p.stack>0),bb=nextSeat(sb,p=>p.stack>0);blind(sb,10);blind(bb,20);currentBet=Math.max(...players.map(p=>p.bet));turn=nextSeat(bb,p=>p.stack>0&&!p.folded);log('Mano '+handNo+' iniziata.');render();if(players.some(p=>!p.folded&&!p.eliminated&&p.stack>0))advanceBots();else advance();
 }
 function scoreFive(cs){
 let vals=cs.map(c=>c.v).sort((a,b)=>b-a),counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
@@ -426,19 +426,30 @@ let contributed=0;
 let need=currentBet-p.bet;
 if(kind==='fold'){p.folded=true;p.status='Fold';log(p.name+' passa.')}
 else if(kind==='call'){let v=Math.min(need,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;contributed=v;p.status=v?'Call '+v:'Check';log(p.name+(v?' chiama '+v+'.':' fa check.'))}
-else if(kind==='raise'){let target=Math.max(currentBet+10,amount);let v=Math.min(p.stack,target-p.bet);if(v<=need){act(i,'call');return}p.stack-=v;p.bet+=v;p.total+=v;pot+=v;contributed=v;currentBet=p.bet;acted.clear();p.status='Rilancio';log(p.name+' rilancia a '+currentBet+'.')}
+else if(kind==='raise'){let target=Math.max(currentBet+10,amount);let v=Math.min(p.stack,target-p.bet);if(v<=need){act(i,'call');return}p.stack-=v;p.bet+=v;p.total+=v;pot+=v;contributed=v;currentBet=p.bet;acted.clear();players.forEach((q,j)=>{if(q.folded||q.stack===0)acted.add(j)});p.status=p.stack===0?'All-in':'Rilancio';log(p.name+' rilancia a '+currentBet+'.')}
 acted.add(i);
 if(alive().length===1){let w=alive()[0];w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.');pot=0;finishHand();return}
 if(contributed>0)animateBetToPot(i,contributed);
 advance();
 }
 function roundComplete(){let active=alive();return active.every(p=>acted.has(players.indexOf(p))&&(p.bet===currentBet||p.stack===0))}
+function runoutToShowdown(){
+while(board.length<5)board.push(draw());
+street='river';players.forEach(p=>{p.bet=0;p.status=p.folded?'Fold':(p.stack===0?'All-in':p.status)});currentBet=0;acted.clear();players.forEach((p,i)=>{if(p.folded||p.stack===0)acted.add(i)});render();showdown();
+}
 function advance(){
 if(alive().length<=1){let w=alive()[0];if(w){w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.')}pot=0;finishHand();return}
-if(roundComplete()){if(street==='river'){showdown();return}if(street==='preflop'){board.push(draw(),draw(),draw());street='flop'}else if(street==='flop'){board.push(draw());street='turn'}else if(street==='turn'){board.push(draw());street='river'}players.forEach(p=>{p.bet=0;p.status=p.folded?'Fold':''});currentBet=0;acted.clear();turn=nextSeat(dealer,p=>!p.folded&&p.stack>0);render();advanceBots();return}
-turn=nextSeat(turn,p=>!p.folded&&p.stack>0&&!acted.has(players.indexOf(p))&&(p.bet<currentBet||!acted.has(players.indexOf(p))));render();advanceBots();
+if(roundComplete()){
+ if(street==='river'){showdown();return}
+ if(players.filter(p=>!p.folded&&!p.eliminated&&p.stack>0).length<=1){runoutToShowdown();return}
+ if(street==='preflop'){board.push(draw(),draw(),draw());street='flop'}else if(street==='flop'){board.push(draw());street='turn'}else if(street==='turn'){board.push(draw());street='river'}
+ players.forEach(p=>{p.bet=0;p.status=p.folded?'Fold':(p.stack===0?'All-in':'')});currentBet=0;acted.clear();players.forEach((p,i)=>{if(p.folded||p.stack===0)acted.add(i)});turn=nextSeat(dealer,p=>!p.folded&&!p.eliminated&&p.stack>0);render();advanceBots();return
 }
-function advanceBots(){if(done||turn===0)return;setTimeout(()=>{if(done||turn===0)return;let p=players[turn];if(!p||p.folded||p.stack<=0||acted.has(turn)){turn=nextSeat(turn,q=>!q.folded&&q.stack>0&&!acted.has(players.indexOf(q)));render();advanceBots();return}let need=currentBet-p.bet,st=strength(p),roll=Math.random(),kind='call';if(need===0&&st<2&&roll<.12)kind='fold';else if(st>=3&&roll<.28&&p.stack>need+20)kind='raise';else if(st===0&&need>80&&roll<.55)kind='fold';else if(st===1&&need>120&&roll<.3)kind='fold';act(turn,kind,kind==='raise'?currentBet+40:0)},320)}
+const next=nextSeat(turn,p=>!p.folded&&!p.eliminated&&p.stack>0&&!acted.has(players.indexOf(p))&&(p.bet<currentBet||!acted.has(players.indexOf(p))));
+if(next===turn&&(!players[turn]||players[turn].folded||players[turn].stack<=0)){runoutToShowdown();return}
+turn=next;render();advanceBots();
+}
+function advanceBots(){if(done||turn===0)return;setTimeout(()=>{if(done||turn===0)return;let p=players[turn];if(!p||p.folded||p.eliminated||p.stack<=0||acted.has(turn)){const next=nextSeat(turn,q=>!q.folded&&!q.eliminated&&q.stack>0&&!acted.has(players.indexOf(q)));if(next===turn){runoutToShowdown();return}turn=next;render();advanceBots();return}let need=currentBet-p.bet,st=strength(p),roll=Math.random(),kind='call';if(need===0&&st<2&&roll<.12)kind='fold';else if(st>=3&&roll<.28&&p.stack>need+20)kind='raise';else if(st===0&&need>80&&roll<.55)kind='fold';else if(st===1&&need>120&&roll<.3)kind='fold';act(turn,kind,kind==='raise'?currentBet+40:0)},320)}
 function showdown(){
 let contenders=alive();let scores=contenders.map(p=>({p,score:evaluate([...p.hole,...board])})).sort((a,b)=>cmp(b.score,a.score));let best=scores[0].score,winners=scores.filter(x=>cmp(x.score,best)===0);let share=Math.floor(pot/winners.length);winners.forEach(x=>{x.p.stack+=share;x.p.status='Vince '+share+' · '+rankName[best[0]]});$('winner').textContent='🏆 VINCITORE'+(winners.length>1?'I':'')+': '+winners.map(x=>x.p.name).join(' e ')+' 🏆';$('winner').classList.add('show');log(winners.map(x=>x.p.name).join(' e ')+' vince '+pot+' con '+rankName[best[0]]+'.');pot=0;finishHand();
 }
