@@ -21192,11 +21192,7 @@ reset();requestAnimationFrame(animate)
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
-      if (activeGame?.id === 'game-scopa-napoletana' && customFrame?.dataset.pendingUrl) {
-        window.location.href = new URL(customFrame.dataset.pendingUrl, window.location.href).href;
-        return;
-      }
-      if (activeGame && customFrame?.dataset.pendingUrl) {
+      if (activeGame && customFrame?.dataset.pendingUrl && activeGame.id !== 'game-scopa-napoletana') {
         window.open(new URL(customFrame.dataset.pendingUrl, window.location.href).href, '_blank', 'noopener');
         return;
       }
