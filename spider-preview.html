@@ -340,7 +340,7 @@ function courtFace(r,suit){
  const rank=r===11?'Jack':r===12?'Queen':'King';
  const suitFile=['spades','hearts','diamonds','clubs'][suit];
  const suitName=suits[suit].n;
- const file=rank+'_of_'+suitFile+'_fr.svg';
+ const file=rank+'_of_'+suitFile+'.svg';
  const src='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(file).replace(/%20/g,'_');
  return '<img class="court-art" src="'+src+'" alt="'+rank+' di '+suitName+'" loading="eager" draggable="false">';
 }
