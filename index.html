@@ -5299,23 +5299,23 @@
     const clientSessionId = 'DAMA-' + crypto.randomUUID().slice(0, 8).toUpperCase();
     let customFirebaseConfigMem = null;
 
-    const rawAppId = typeof __app_id !== 'undefined' &amp;&amp; __app_id ? String(__app_id) : 'dama-italiana-online';
+    const rawAppId = typeof __app_id !== 'undefined' && __app_id ? String(__app_id) : 'dama-italiana-online';
     const cleanAppId = rawAppId.replace(/[\/\\]/g, '_');
 
     function resolveFirebaseConfig() {
-      if (customFirebaseConfigMem &amp;&amp; customFirebaseConfigMem.apiKey &amp;&amp; customFirebaseConfigMem.projectId) {
+      if (customFirebaseConfigMem && customFirebaseConfigMem.apiKey && customFirebaseConfigMem.projectId) {
         return customFirebaseConfigMem;
       }
       try {
-        if (typeof __firebase_config !== 'undefined' &amp;&amp; __firebase_config) {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          if (parsed &amp;&amp; parsed.apiKey &amp;&amp; parsed.projectId) return parsed;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         }
       } catch (e) {}
       return null;
     }
 
-    // Stato Rete &amp; Multiplayer
+    // Stato Rete & Multiplayer
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -5400,7 +5400,7 @@
     let cpuTimer = null;
 
     // =========================================================================
-    // OROLOGIO DI PARTITA &amp; TIMER ALLE MOSSE (Timestamp Reali)
+    // OROLOGIO DI PARTITA & TIMER ALLE MOSSE (Timestamp Reali)
     // =========================================================================
     let timerSetting = 'move_30'; // 'move_15' | 'move_30' | 'move_60' | 'game_180' | 'game_300' | 'game_600' | 'none'
     let timerType = 'move';       // 'move' | 'game' | 'none'
@@ -5438,7 +5438,7 @@
     function shouldClockRun() {
       if (!gameStarted || timerType === 'none' || gameOver) return false;
       if (isOnlineMode) {
-        return Boolean(currentRoomId &amp;&amp; onlineOpponentConnected);
+        return Boolean(currentRoomId && onlineOpponentConnected);
       }
       return true;
     }
@@ -5447,7 +5447,7 @@
     function formatClockDisplay(ms) {
       if (timerType === 'none') return '∞';
       const clamped = Math.max(0, ms);
-      if (clamped < 10000 &amp;&amp; clamped > 0) {
+      if (clamped < 10000 && clamped > 0) {
         const secs = Math.floor(clamped / 1000);
         const tenths = Math.floor((clamped % 1000) / 100);
         return `${String(secs).padStart(2, '0')}.${tenths}`;
@@ -5499,8 +5499,8 @@
       blackClockBadgeEl.textContent = formatClockDisplay(blackRemainingMs);
 
       const running = shouldClockRun();
-      applyPlayerClockStyle(whiteClockBadgeEl, whiteTimerBarEl, whiteRemainingMs, timerLimitMs, running &amp;&amp; turn === 'W');
-      applyPlayerClockStyle(blackClockBadgeEl, blackTimerBarEl, blackRemainingMs, timerLimitMs, running &amp;&amp; turn === 'B');
+      applyPlayerClockStyle(whiteClockBadgeEl, whiteTimerBarEl, whiteRemainingMs, timerLimitMs, running && turn === 'W');
+      applyPlayerClockStyle(blackClockBadgeEl, blackTimerBarEl, blackRemainingMs, timerLimitMs, running && turn === 'B');
     }
 
     function handleTimeoutExpired(expiredColor) {
@@ -5528,7 +5528,7 @@
         if (turn === 'W') {
           whiteRemainingMs = Math.max(0, whiteRemainingMs - delta);
           const secLeft = Math.ceil(whiteRemainingMs / 1000);
-          if (whiteRemainingMs > 0 &amp;&amp; secLeft <= 5 &amp;&amp; secLeft !== lastTickSecondPlayed) {
+          if (whiteRemainingMs > 0 && secLeft <= 5 && secLeft !== lastTickSecondPlayed) {
             lastTickSecondPlayed = secLeft;
             playTickSound();
           }
@@ -5539,7 +5539,7 @@
         } else {
           blackRemainingMs = Math.max(0, blackRemainingMs - delta);
           const secLeft = Math.ceil(blackRemainingMs / 1000);
-          if (blackRemainingMs > 0 &amp;&amp; secLeft <= 5 &amp;&amp; secLeft !== lastTickSecondPlayed) {
+          if (blackRemainingMs > 0 && secLeft <= 5 && secLeft !== lastTickSecondPlayed) {
             lastTickSecondPlayed = secLeft;
             playTickSound();
           }
@@ -5562,7 +5562,7 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx &amp;&amp; audioCtx.state === 'suspended') {
+      if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
       return audioCtx;
@@ -5606,7 +5606,7 @@
     }
 
     // =========================================================================
-    // GESTIONE PULSANTI MODALITÀ &amp; SCHERMATA INIZIALE "GIOCA"
+    // GESTIONE PULSANTI MODALITÀ & SCHERMATA INIZIALE "GIOCA"
     // =========================================================================
     function updateModeButtonsUI() {
       const activeClass = 'flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2 text-xs font-extrabold text-stone-950 shadow transition active:scale-95';
@@ -5673,7 +5673,7 @@
             auth = getAuth(app);
 
             // Attende sempre il completamento dell'autenticazione prima di ogni query
-            if (typeof __initial_auth_token !== 'undefined' &amp;&amp; __initial_auth_token &amp;&amp; !customFirebaseConfigMem) {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !customFirebaseConfigMem) {
               try {
                 const cred = await signInWithCustomToken(auth, __initial_auth_token);
                 currentUser = cred.user;
@@ -5775,7 +5775,7 @@
 
       updateOnlineBadgesUI();
 
-      if (gameOver &amp;&amp; data.winnerColor) {
+      if (gameOver && data.winnerColor) {
         endGame(data.winnerColor, data.endReason || 'normal', false);
       } else {
         winBannerEl.classList.add('hidden');
@@ -5881,7 +5881,7 @@
           const wasConnected = onlineOpponentConnected;
           onlineOpponentConnected = Boolean(data.blackSessionId);
 
-          if (!wasConnected &amp;&amp; onlineOpponentConnected) {
+          if (!wasConnected && onlineOpponentConnected) {
             lastClockRefAt = Date.now();
             setOnlineMessage('Avversario connesso! Partita iniziata.');
             playClickSound(580, true);
@@ -6050,7 +6050,7 @@
         });
 
         peer.on('connection', (conn) => {
-          if (peerConn &amp;&amp; peerConn.open) {
+          if (peerConn && peerConn.open) {
             conn.on('open', () => {
               conn.send({ type: 'ROOM_FULL' });
               setTimeout(() => conn.close(), 250);
@@ -6076,7 +6076,7 @@
 
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'SYNC_STATE' &amp;&amp; msg.payload) {
+            if (msg.type === 'SYNC_STATE' && msg.payload) {
               applyIncomingRoomState(msg.payload);
             } else if (msg.type === 'REQUEST_RESTART') {
               resetOnlineMatchState();
@@ -6095,7 +6095,7 @@
 
         peer.on('error', (err) => {
           setRoomButtonsLoading(false);
-          if (err &amp;&amp; err.type === 'unavailable-id') {
+          if (err && err.type === 'unavailable-id') {
             createP2PRoom();
             return;
           }
@@ -6113,7 +6113,7 @@
         return;
       }
 
-      if (currentRoomId === code &amp;&amp; myOnlineColor === 'W') {
+      if (currentRoomId === code && myOnlineColor === 'W') {
         setOnlineMessage('Sei già l\'Host in questa scheda: apri un\'altra scheda per entrare come Neri!', true);
         return;
       }
@@ -6167,7 +6167,7 @@
               disconnectFromRoom(true);
               return;
             }
-            if (msg.type === 'SYNC_STATE' &amp;&amp; msg.payload) {
+            if (msg.type === 'SYNC_STATE' && msg.payload) {
               applyIncomingRoomState(msg.payload);
             }
           });
@@ -6185,7 +6185,7 @@
         peer.on('error', (err) => {
           clearTimeout(joinGuard);
           setRoomButtonsLoading(false);
-          if (err &amp;&amp; err.type === 'peer-unavailable') {
+          if (err && err.type === 'peer-unavailable') {
             setOnlineMessage('Stanza P2P non trovata! Verifica il codice a 6 caratteri.', true);
           } else {
             setOnlineMessage(`Errore P2P (${err?.type || 'rete'})`, true);
@@ -6233,7 +6233,7 @@
           setOnlineMessage('Errore sincronizzazione Cloud', true);
         }
       } else if (activeTransport === 'p2p') {
-        if (peerConn &amp;&amp; peerConn.open) {
+        if (peerConn && peerConn.open) {
           try {
             peerConn.send({ type: 'SYNC_STATE', payload });
           } catch (err) {
@@ -6275,7 +6275,7 @@
     }
 
     function inside(r, c) {
-      return r >= 0 &amp;&amp; r < 8 &amp;&amp; c >= 0 &amp;&amp; c < 8;
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
     }
 
     function getDirections(piece) {
@@ -6309,12 +6309,12 @@
         if (!inside(lr, lc)) continue;
         const target = grid[mr][mc];
         if (
-          target &amp;&amp;
-          target.color !== piece.color &amp;&amp;
-          !grid[lr][lc] &amp;&amp;
+          target &&
+          target.color !== piece.color &&
+          !grid[lr][lc] &&
           (piece.king || !target.king)
         ) {
-          const reachesPromo = !piece.king &amp;&amp; ((piece.color === 'W' &amp;&amp; lr === 0) || (piece.color === 'B' &amp;&amp; lr === 7));
+          const reachesPromo = !piece.king && ((piece.color === 'W' && lr === 0) || (piece.color === 'B' && lr === 7));
           if (reachesPromo) {
             if (1 > best) best = 1;
           } else {
@@ -6345,13 +6345,13 @@
         if (!grid[nr][nc]) {
           normals.push({ fromR: r, fromC: c, toR: nr, toC: nc, capture: null, chainLen: 0 });
         } else if (
-          grid[nr][nc].color !== piece.color &amp;&amp;
+          grid[nr][nc].color !== piece.color &&
           (piece.king || !grid[nr][nc].king)
         ) {
           const lr = r + dr * 2;
           const lc = c + dc * 2;
-          if (inside(lr, lc) &amp;&amp; !grid[lr][lc]) {
-            const reachesPromo = !piece.king &amp;&amp; ((piece.color === 'W' &amp;&amp; lr === 0) || (piece.color === 'B' &amp;&amp; lr === 7));
+          if (inside(lr, lc) && !grid[lr][lc]) {
+            const reachesPromo = !piece.king && ((piece.color === 'W' && lr === 0) || (piece.color === 'B' && lr === 7));
             let chainLen = 1;
             if (!reachesPromo) {
               const clone = grid.map((row) => row.map((cell) => (cell ? { ...cell } : null)));
@@ -6380,7 +6380,7 @@
 
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          if (lockedPiece &amp;&amp; (lockedPiece.r !== r || lockedPiece.c !== c)) continue;
+          if (lockedPiece && (lockedPiece.r !== r || lockedPiece.c !== c)) continue;
           const p = board[r][c];
           if (!p || p.color !== color) continue;
           const moves = getMovesForPiece(board, r, c);
@@ -6400,13 +6400,13 @@
 
     function recomputeMoves() {
       validMoves = getAllLegalMoves(turn);
-      if (validMoves.length === 0 &amp;&amp; !gameOver) {
+      if (validMoves.length === 0 && !gameOver) {
         endGame(turn === 'W' ? 'B' : 'W', 'normal', false);
         return;
       }
       if (lockedPiece) {
         selectedPos = { ...lockedPiece };
-      } else if (selectedPos &amp;&amp; !validMoves.some((m) => m.fromR === selectedPos.r &amp;&amp; m.fromC === selectedPos.c)) {
+      } else if (selectedPos && !validMoves.some((m) => m.fromR === selectedPos.r && m.fromC === selectedPos.c)) {
         selectedPos = null;
       }
       updateStatusUI();
@@ -6431,20 +6431,20 @@
         return;
       }
 
-      if (wCount === 0 &amp;&amp; !gameOver) {
+      if (wCount === 0 && !gameOver) {
         endGame('B', 'normal', false);
         return;
       }
-      if (bCount === 0 &amp;&amp; !gameOver) {
+      if (bCount === 0 && !gameOver) {
         endGame('W', 'normal', false);
         return;
       }
 
-      if (isOnlineMode &amp;&amp; !currentRoomId) {
+      if (isOnlineMode && !currentRoomId) {
         statusTextEl.textContent = 'Crea o entra in una stanza online per giocare';
         return;
       }
-      if (isOnlineMode &amp;&amp; !onlineOpponentConnected) {
+      if (isOnlineMode && !onlineOpponentConnected) {
         statusTextEl.textContent = 'In attesa che entri il secondo giocatore...';
         return;
       }
@@ -6458,7 +6458,7 @@
         blackCardEl.classList.remove('border-amber-400/70', 'bg-stone-800/90');
         blackCardEl.classList.add('border-stone-800', 'bg-stone-900/80');
 
-        if (isOnlineMode &amp;&amp; myOnlineColor !== 'W') {
+        if (isOnlineMode && myOnlineColor !== 'W') {
           statusTextEl.textContent = lockedPiece
             ? 'Avversario (Bianchi) in presa multipla...'
             : 'Turno dell\'avversario (Bianchi)...';
@@ -6475,7 +6475,7 @@
         whiteCardEl.classList.remove('border-amber-400/70', 'bg-stone-800/90');
         whiteCardEl.classList.add('border-stone-800', 'bg-stone-900/80');
 
-        if (isOnlineMode &amp;&amp; myOnlineColor !== 'B') {
+        if (isOnlineMode && myOnlineColor !== 'B') {
           statusTextEl.textContent = lockedPiece
             ? 'Avversario (Neri) in presa multipla...'
             : 'Turno dell\'avversario (Neri)...';
@@ -6500,7 +6500,7 @@
 
       if (reason === 'timeout') {
         winTitleEl.textContent = 'Tempo Scaduto!';
-        if (isOnlineMode &amp;&amp; myOnlineColor) {
+        if (isOnlineMode && myOnlineColor) {
           winSubtitleEl.textContent = winnerColor === myOnlineColor
             ? `Tempo esaurito per i ${loserLabel}. Hai vinto la sfida online!`
             : `Il tuo tempo è scaduto. Vincono i ${whiteWon ? 'Bianchi' : 'Neri'}!`;
@@ -6514,7 +6514,7 @@
           : vsCpu
           ? 'Vince la CPU (Neri)!'
           : 'Vincono i Neri!';
-        winSubtitleEl.textContent = isOnlineMode &amp;&amp; myOnlineColor
+        winSubtitleEl.textContent = isOnlineMode && myOnlineColor
           ? (winnerColor === myOnlineColor ? 'Hai vinto la sfida online!' : 'L\'avversario online ha vinto la partita.')
           : whiteWon
           ? 'Complimenti, hai dominato il tavoliere!'
@@ -6527,7 +6527,7 @@
       playClickSound(reason === 'timeout' ? 190 : 540, true);
       renderClocksUI();
 
-      if (broadcastOnline &amp;&amp; isOnlineMode &amp;&amp; currentRoomId) {
+      if (broadcastOnline && isOnlineMode && currentRoomId) {
         const expiredColor = winnerColor === 'W' ? 'B' : 'W';
         if (!myOnlineColor || myOnlineColor === expiredColor || myOnlineColor === 'W') {
           pushOnlineState(winnerColor, reason);
@@ -6550,14 +6550,14 @@
       }
 
       // Promozione a Dama sull'ultima traversa
-      if (!piece.king &amp;&amp; ((piece.color === 'W' &amp;&amp; move.toR === 0) || (piece.color === 'B' &amp;&amp; move.toR === 7))) {
+      if (!piece.king && ((piece.color === 'W' && move.toR === 0) || (piece.color === 'B' && move.toR === 7))) {
         piece.king = true;
         promoted = true;
         playClickSound(580, true);
       }
 
       // Controllo presa multipla concatenata
-      if (move.capture &amp;&amp; !promoted) {
+      if (move.capture && !promoted) {
         const furtherCaptures = getMovesForPiece(board, move.toR, move.toC).filter((m) => m.capture);
         if (furtherCaptures.length > 0) {
           lockedPiece = { r: move.toR, c: move.toC };
@@ -6576,7 +6576,7 @@
 
           if (isOnlineMode) {
             pushOnlineState(null, null);
-          } else if (turn === 'B' &amp;&amp; vsCpu &amp;&amp; !gameOver) {
+          } else if (turn === 'B' && vsCpu && !gameOver) {
             cpuTimer = setTimeout(playCpuTurn, 420);
           }
           return;
@@ -6602,7 +6602,7 @@
       if (isOnlineMode) {
         const winner = gameOver ? (turn === 'W' ? 'B' : 'W') : null;
         pushOnlineState(winner, winner ? 'normal' : null);
-      } else if (turn === 'B' &amp;&amp; vsCpu &amp;&amp; !gameOver) {
+      } else if (turn === 'B' && vsCpu && !gameOver) {
         cpuTimer = setTimeout(playCpuTurn, 450);
       }
     }
@@ -6618,8 +6618,8 @@
         let score = 0;
         const movingPiece = board[m.fromR][m.fromC];
         if (m.capture) score += 25 + m.chainLen * 15;
-        if (!movingPiece.king &amp;&amp; m.toR === 7) score += 18;
-        if (m.toC >= 2 &amp;&amp; m.toC <= 5) score += 3;
+        if (!movingPiece.king && m.toR === 7) score += 18;
+        if (m.toC >= 2 && m.toC <= 5) score += 3;
         score += m.toR * 0.6;
         score += Math.random() * 2.5;
 
@@ -6637,7 +6637,7 @@
 
     function handleCellClick(r, c) {
       if (!gameStarted || gameOver) return;
-      if (turn === 'B' &amp;&amp; vsCpu) return;
+      if (turn === 'B' && vsCpu) return;
       if (isOnlineMode) {
         if (!currentRoomId || !onlineOpponentConnected) return;
         if (turn !== myOnlineColor) return;
@@ -6646,9 +6646,9 @@
       const clickedMove = selectedPos
         ? validMoves.find(
             (m) =>
-              m.fromR === selectedPos.r &amp;&amp;
-              m.fromC === selectedPos.c &amp;&amp;
-              m.toR === r &amp;&amp;
+              m.fromR === selectedPos.r &&
+              m.fromC === selectedPos.c &&
+              m.toR === r &&
               m.toC === c
           )
         : null;
@@ -6661,8 +6661,8 @@
       if (lockedPiece) return;
 
       const piece = board[r][c];
-      if (piece &amp;&amp; piece.color === turn) {
-        const hasMoves = validMoves.some((m) => m.fromR === r &amp;&amp; m.fromC === c);
+      if (piece && piece.color === turn) {
+        const hasMoves = validMoves.some((m) => m.fromR === r && m.fromC === c);
         if (hasMoves) {
           selectedPos = { r, c };
           playClickSound(260, false);
@@ -6674,14 +6674,14 @@
     function renderBoard() {
       boardGridEl.innerHTML = '';
       const activeDestinations = selectedPos
-        ? validMoves.filter((m) => m.fromR === selectedPos.r &amp;&amp; m.fromC === selectedPos.c)
+        ? validMoves.filter((m) => m.fromR === selectedPos.r && m.fromC === selectedPos.c)
         : [];
       const mandatoryPieces = new Set(
         validMoves.filter((m) => m.capture).map((m) => `${m.fromR},${m.fromC}`)
       );
 
       // Ruota automaticamente il tavoliere di 180° per l'Ospite online che gioca con i Neri
-      const flipBoard = isOnlineMode &amp;&amp; myOnlineColor === 'B';
+      const flipBoard = isOnlineMode && myOnlineColor === 'B';
 
       for (let viewR = 0; viewR < 8; viewR++) {
         for (let viewC = 0; viewC < 8; viewC++) {
@@ -6693,15 +6693,15 @@
           cell.className = `cell ${isDark ? 'cell-dark' : 'cell-light'}`;
 
           if (
-            isDark &amp;&amp;
-            lastMove &amp;&amp;
-            ((lastMove.fromR === r &amp;&amp; lastMove.fromC === c) ||
-              (lastMove.toR === r &amp;&amp; lastMove.toC === c))
+            isDark &&
+            lastMove &&
+            ((lastMove.fromR === r && lastMove.fromC === c) ||
+              (lastMove.toR === r && lastMove.toC === c))
           ) {
             cell.classList.add('last-move-cell');
           }
 
-          const destMove = activeDestinations.find((m) => m.toR === r &amp;&amp; m.toC === c);
+          const destMove = activeDestinations.find((m) => m.toR === r && m.toC === c);
           if (destMove) {
             cell.classList.add('valid-dest');
             if (destMove.capture) cell.classList.add('capture-dest');
@@ -6715,9 +6715,9 @@
           if (piece) {
             const pEl = document.createElement('div');
             pEl.className = `piece ${piece.color === 'W' ? 'piece-white' : 'piece-black'}`;
-            if (selectedPos &amp;&amp; selectedPos.r === r &amp;&amp; selectedPos.c === c) {
+            if (selectedPos && selectedPos.r === r && selectedPos.c === c) {
               pEl.classList.add('selected');
-            } else if (gameStarted &amp;&amp; !gameOver &amp;&amp; mandatoryPieces.has(`${r},${c}`)) {
+            } else if (gameStarted && !gameOver && mandatoryPieces.has(`${r},${c}`)) {
               pEl.classList.add('must-capture');
             }
 
@@ -6752,8 +6752,8 @@
         onlinePanelEl.classList.remove('hidden');
         updateOnlineBadgesUI();
 
-        if (!fromModeChange &amp;&amp; currentRoomId) {
-          if (activeTransport === 'p2p' &amp;&amp; myOnlineColor === 'B' &amp;&amp; peerConn &amp;&amp; peerConn.open) {
+        if (!fromModeChange && currentRoomId) {
+          if (activeTransport === 'p2p' && myOnlineColor === 'B' && peerConn && peerConn.open) {
             peerConn.send({ type: 'REQUEST_RESTART' });
             return;
           }
@@ -6796,7 +6796,7 @@
 
     timerSelectEl.addEventListener('change', () => {
       resetClocksFromSetting(timerSelectEl.value);
-      if (isOnlineMode &amp;&amp; currentRoomId &amp;&amp; myOnlineColor === 'W') {
+      if (isOnlineMode && currentRoomId && myOnlineColor === 'W') {
         pushOnlineState(null, null);
       }
     });
@@ -6806,7 +6806,7 @@
       if (currentRoomId) {
         disconnectFromRoom(true);
       }
-      if (chosen === 'firebase' &amp;&amp; !firebaseReady) {
+      if (chosen === 'firebase' && !firebaseReady) {
         activeTransport = 'firebase';
         netIndicatorDotEl.className = 'inline-block h-2.5 w-2.5 rounded-full bg-amber-400';
         fbConfigDrawerEl.classList.remove('hidden');
@@ -6836,7 +6836,7 @@
       if (!code || code === '------') return;
 
       let copied = false;
-      if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         try {
           await navigator.clipboard.writeText(code);
           copied = true;
@@ -6907,7 +6907,7 @@
 
     toggleFbConfigBtn.addEventListener('click', () => {
       fbConfigDrawerEl.classList.toggle('hidden');
-      if (customFirebaseConfigMem &amp;&amp; !fbConfigTextarea.value) {
+      if (customFirebaseConfigMem && !fbConfigTextarea.value) {
         fbConfigTextarea.value = JSON.stringify(customFirebaseConfigMem, null, 2);
       }
     });
@@ -7360,14 +7360,14 @@
     }
 
     const clientSessionId = getOrCreateTabSessionId();
-    const rawAppId = typeof __app_id !== 'undefined' &amp;&amp; __app_id ? String(__app_id) : 'scacchi-classici-online';
+    const rawAppId = typeof __app_id !== 'undefined' && __app_id ? String(__app_id) : 'scacchi-classici-online';
     const cleanAppId = rawAppId.replace(/[\/\\]/g, '_');
 
     function resolveFirebaseConfig() {
       try {
-        if (typeof __firebase_config !== 'undefined' &amp;&amp; __firebase_config) {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          if (parsed &amp;&amp; parsed.apiKey &amp;&amp; parsed.projectId) return parsed;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         }
       } catch (e) {}
 
@@ -7375,7 +7375,7 @@
         const customRaw = localStorage.getItem('scacchi_custom_firebase_config');
         if (customRaw) {
           const parsed = JSON.parse(customRaw);
-          if (parsed &amp;&amp; parsed.apiKey &amp;&amp; parsed.projectId) return parsed;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         }
       } catch (e) {}
 
@@ -7594,7 +7594,7 @@
     }
 
     // =========================================================================
-    // STATO PARTITA SCACCHI &amp; OROLOGIO / TIMER MOSSE
+    // STATO PARTITA SCACCHI & OROLOGIO / TIMER MOSSE
     // =========================================================================
     let board = [];
     let turn = 'w';
@@ -7650,7 +7650,7 @@
     function shouldClockRun() {
       if (!gameStarted || timerType === 'none' || gameOver) return false;
       if (isOnlineMode) {
-        return Boolean(currentRoomId &amp;&amp; onlineOpponentConnected);
+        return Boolean(currentRoomId && onlineOpponentConnected);
       }
       return true;
     }
@@ -7658,7 +7658,7 @@
     function formatClockMs(ms) {
       if (timerType === 'none') return '∞';
       const clamped = Math.max(0, ms);
-      if (clamped < 10000 &amp;&amp; clamped > 0) {
+      if (clamped < 10000 && clamped > 0) {
         const secs = Math.floor(clamped / 1000);
         const tenths = Math.floor((clamped % 1000) / 100);
         return `00:0${secs}.${tenths}`;
@@ -7687,8 +7687,8 @@
       blackClockBadgeEl.textContent = formatClockMs(blackRemainingMs);
 
       const running = shouldClockRun();
-      const wActive = running &amp;&amp; turn === 'w';
-      const bActive = running &amp;&amp; turn === 'b';
+      const wActive = running && turn === 'w';
+      const bActive = running && turn === 'b';
 
       const wPct = timerLimitMs > 0 ? Math.max(0, Math.min(100, (whiteRemainingMs / timerLimitMs) * 100)) : 100;
       const bPct = timerLimitMs > 0 ? Math.max(0, Math.min(100, (blackRemainingMs / timerLimitMs) * 100)) : 100;
@@ -7696,7 +7696,7 @@
       whiteTimerBarEl.style.width = `${wPct}%`;
       blackTimerBarEl.style.width = `${bPct}%`;
 
-      if (wActive &amp;&amp; whiteRemainingMs <= 10000) {
+      if (wActive && whiteRemainingMs <= 10000) {
         whiteClockBadgeEl.className = 'font-clock clock-urgent rounded-lg border border-rose-500 bg-rose-950/90 px-2 py-0.5 text-xs font-extrabold text-rose-300';
         whiteTimerBarEl.className = 'h-full rounded-full bg-rose-500 transition-[width] duration-100';
       } else if (wActive) {
@@ -7707,7 +7707,7 @@
         whiteTimerBarEl.className = 'h-full rounded-full bg-slate-600 transition-[width] duration-100';
       }
 
-      if (bActive &amp;&amp; blackRemainingMs <= 10000) {
+      if (bActive && blackRemainingMs <= 10000) {
         blackClockBadgeEl.className = 'font-clock clock-urgent rounded-lg border border-rose-500 bg-rose-950/90 px-2 py-0.5 text-xs font-extrabold text-rose-300';
         blackTimerBarEl.className = 'h-full rounded-full bg-rose-500 transition-[width] duration-100';
       } else if (bActive) {
@@ -7740,7 +7740,7 @@
       playSound(180, true);
       renderClocksUI();
 
-      if (isOnlineMode &amp;&amp; currentRoomId) {
+      if (isOnlineMode && currentRoomId) {
         if (!myOnlineColor || myOnlineColor === expiredColor || myOnlineColor === 'w') {
           pushOnlineState(winTitleEl.textContent, winSubtitleEl.textContent);
         }
@@ -7765,7 +7765,7 @@
         if (turn === 'w') {
           whiteRemainingMs = Math.max(0, whiteRemainingMs - delta);
           const secLeft = Math.ceil(whiteRemainingMs / 1000);
-          if (whiteRemainingMs > 0 &amp;&amp; secLeft <= 5 &amp;&amp; secLeft !== lastTickSoundSecond) {
+          if (whiteRemainingMs > 0 && secLeft <= 5 && secLeft !== lastTickSoundSecond) {
             lastTickSoundSecond = secLeft;
             playTickSound();
           }
@@ -7776,7 +7776,7 @@
         } else {
           blackRemainingMs = Math.max(0, blackRemainingMs - delta);
           const secLeft = Math.ceil(blackRemainingMs / 1000);
-          if (blackRemainingMs > 0 &amp;&amp; secLeft <= 5 &amp;&amp; secLeft !== lastTickSoundSecond) {
+          if (blackRemainingMs > 0 && secLeft <= 5 && secLeft !== lastTickSoundSecond) {
             lastTickSoundSecond = secLeft;
             playTickSound();
           }
@@ -7799,7 +7799,7 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx &amp;&amp; audioCtx.state === 'suspended') {
+      if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
       return audioCtx;
@@ -7843,7 +7843,7 @@
     }
 
     // =========================================================================
-    // GESTIONE PULSANTI MODALITÀ &amp; SCHERMATA INIZIALE "GIOCA"
+    // GESTIONE PULSANTI MODALITÀ & SCHERMATA INIZIALE "GIOCA"
     // =========================================================================
     function updateModeButtonsUI() {
       const activeClass = 'flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-xs font-extrabold text-slate-950 shadow transition active:scale-95';
@@ -7908,7 +7908,7 @@
           db = getFirestore(app);
           auth = getAuth(app);
 
-          if (typeof __initial_auth_token !== 'undefined' &amp;&amp; __initial_auth_token) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             try {
               const cred = await signInWithCustomToken(auth, __initial_auth_token);
               currentUser = cred.user;
@@ -7971,7 +7971,7 @@
     function applyIncomingRoomState(data) {
       if (!data) return;
 
-      if (data.stateStamp &amp;&amp; data.stateStamp < lastProcessedStateStamp) {
+      if (data.stateStamp && data.stateStamp < lastProcessedStateStamp) {
         return;
       }
       if (data.stateStamp) {
@@ -8005,7 +8005,7 @@
       if (typeof data.blackRemainingMs === 'number') {
         blackRemainingMs = data.blackRemainingMs;
       }
-      if (data.updatedAt &amp;&amp; onlineOpponentConnected &amp;&amp; !gameOver &amp;&amp; timerType !== 'none') {
+      if (data.updatedAt && onlineOpponentConnected && !gameOver && timerType !== 'none') {
         const transitMs = Math.max(0, Math.min(2500, Date.now() - data.updatedAt));
         if (turn === 'w') whiteRemainingMs = Math.max(0, whiteRemainingMs - transitMs);
         else blackRemainingMs = Math.max(0, blackRemainingMs - transitMs);
@@ -8015,7 +8015,7 @@
 
       updateOnlineBadgesUI();
 
-      if (gameOver &amp;&amp; data.endTitle) {
+      if (gameOver && data.endTitle) {
         pendingPromotion = null;
         promoModalEl.classList.add('hidden');
         promoModalEl.classList.remove('flex');
@@ -8126,7 +8126,7 @@
           const hadOpponent = onlineOpponentConnected;
           onlineOpponentConnected = Boolean(data.blackSessionId);
 
-          if (!hadOpponent &amp;&amp; onlineOpponentConnected) {
+          if (!hadOpponent && onlineOpponentConnected) {
             lastClockTickAt = Date.now();
             setOnlineMessage('Avversario connesso! Partita iniziata.');
             playSound(580, true);
@@ -8297,7 +8297,7 @@
         });
 
         peer.on('connection', (conn) => {
-          if (peerConn &amp;&amp; peerConn.open) {
+          if (peerConn && peerConn.open) {
             conn.on('open', () => {
               conn.send({ type: 'ROOM_FULL' });
               setTimeout(() => conn.close(), 300);
@@ -8326,7 +8326,7 @@
 
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'SYNC_STATE' &amp;&amp; msg.payload) {
+            if (msg.type === 'SYNC_STATE' && msg.payload) {
               applyIncomingRoomState(msg.payload);
             } else if (msg.type === 'REQUEST_RESTART') {
               resetOnlineMatchAsHost();
@@ -8345,7 +8345,7 @@
 
         peer.on('error', (err) => {
           setRoomButtonsLoading(false);
-          if (err &amp;&amp; err.type === 'unavailable-id') {
+          if (err && err.type === 'unavailable-id') {
             createP2PRoom();
             return;
           }
@@ -8363,7 +8363,7 @@
         return;
       }
 
-      if (currentRoomId === code &amp;&amp; myOnlineColor === 'w') {
+      if (currentRoomId === code && myOnlineColor === 'w') {
         setOnlineMessage('Sei già l\'Host di questa stanza: apri un\'altra scheda per giocare!', true);
         return;
       }
@@ -8415,7 +8415,7 @@
               disconnectFromRoom(true);
               return;
             }
-            if (msg.type === 'SYNC_STATE' &amp;&amp; msg.payload) {
+            if (msg.type === 'SYNC_STATE' && msg.payload) {
               applyIncomingRoomState(msg.payload);
             }
           });
@@ -8433,7 +8433,7 @@
         peer.on('error', (err) => {
           clearTimeout(joinTimeout);
           setRoomButtonsLoading(false);
-          if (err &amp;&amp; err.type === 'peer-unavailable') {
+          if (err && err.type === 'peer-unavailable') {
             setOnlineMessage('Stanza P2P non trovata! Controlla il codice.', true);
           } else {
             setOnlineMessage(`Errore connessione P2P (${err?.type || 'rete'})`, true);
@@ -8482,7 +8482,7 @@
           setOnlineMessage('Errore sincronizzazione mossa su Cloud', true);
         }
       } else if (activeTransport === 'p2p') {
-        if (peerConn &amp;&amp; peerConn.open) {
+        if (peerConn && peerConn.open) {
           try {
             peerConn.send({ type: 'SYNC_STATE', payload });
           } catch (err) {
@@ -8529,7 +8529,7 @@
     }
 
     function inside(r, c) {
-      return r >= 0 &amp;&amp; r < 8 &amp;&amp; c >= 0 &amp;&amp; c < 8;
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
     }
 
     function cloneBoard(grid) {
@@ -8539,7 +8539,7 @@
     function findKing(grid, color) {
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          if (grid[r][c]?.color === color &amp;&amp; grid[r][c]?.type === 'k') {
+          if (grid[r][c]?.color === color && grid[r][c]?.type === 'k') {
             return { r, c };
           }
         }
@@ -8552,7 +8552,7 @@
       for (const dc of [-1, 1]) {
         const pr = targetR + pawnDir;
         const pc = targetC + dc;
-        if (inside(pr, pc) &amp;&amp; grid[pr][pc]?.color === byColor &amp;&amp; grid[pr][pc]?.type === 'p') {
+        if (inside(pr, pc) && grid[pr][pc]?.color === byColor && grid[pr][pc]?.type === 'p') {
           return true;
         }
       }
@@ -8564,17 +8564,17 @@
       for (const [dr, dc] of knightOffsets) {
         const nr = targetR + dr;
         const nc = targetC + dc;
-        if (inside(nr, nc) &amp;&amp; grid[nr][nc]?.color === byColor &amp;&amp; grid[nr][nc]?.type === 'n') {
+        if (inside(nr, nc) && grid[nr][nc]?.color === byColor && grid[nr][nc]?.type === 'n') {
           return true;
         }
       }
 
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 &amp;&amp; dc === 0) continue;
+          if (dr === 0 && dc === 0) continue;
           const kr = targetR + dr;
           const kc = targetC + dc;
-          if (inside(kr, kc) &amp;&amp; grid[kr][kc]?.color === byColor &amp;&amp; grid[kr][kc]?.type === 'k') {
+          if (inside(kr, kc) && grid[kr][kc]?.color === byColor && grid[kr][kc]?.type === 'k') {
             return true;
           }
         }
@@ -8587,7 +8587,7 @@
         while (inside(r, c)) {
           const p = grid[r][c];
           if (p) {
-            if (p.color === byColor &amp;&amp; (p.type === 'r' || p.type === 'q')) return true;
+            if (p.color === byColor && (p.type === 'r' || p.type === 'q')) return true;
             break;
           }
           r += dr;
@@ -8602,7 +8602,7 @@
         while (inside(r, c)) {
           const p = grid[r][c];
           if (p) {
-            if (p.color === byColor &amp;&amp; (p.type === 'b' || p.type === 'q')) return true;
+            if (p.color === byColor && (p.type === 'b' || p.type === 'q')) return true;
             break;
           }
           r += dr;
@@ -8633,10 +8633,10 @@
         const promoRow = color === 'w' ? 0 : 7;
 
         const r1 = r + dir;
-        if (inside(r1, c) &amp;&amp; !grid[r1][c]) {
+        if (inside(r1, c) && !grid[r1][c]) {
           moves.push({ fromR: r, fromC: c, toR: r1, toC: c, isPromotion: r1 === promoRow });
           const r2 = r + dir * 2;
-          if (r === startRow &amp;&amp; !grid[r2][c]) {
+          if (r === startRow && !grid[r2][c]) {
             moves.push({ fromR: r, fromC: c, toR: r2, toC: c, doublePush: true });
           }
         }
@@ -8644,9 +8644,9 @@
         for (const dc of [-1, 1]) {
           const nc = c + dc;
           if (!inside(r1, nc)) continue;
-          if (grid[r1][nc] &amp;&amp; grid[r1][nc].color === enemy) {
+          if (grid[r1][nc] && grid[r1][nc].color === enemy) {
             moves.push({ fromR: r, fromC: c, toR: r1, toC: nc, capture: true, isPromotion: r1 === promoRow });
-          } else if (epTarget &amp;&amp; epTarget.r === r1 &amp;&amp; epTarget.c === nc) {
+          } else if (epTarget && epTarget.r === r1 && epTarget.c === nc) {
             moves.push({ fromR: r, fromC: c, toR: r1, toC: nc, capture: true, isEnPassant: true });
           }
         }
@@ -8686,7 +8686,7 @@
       } else if (piece.type === 'k') {
         for (let dr = -1; dr <= 1; dr++) {
           for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 &amp;&amp; dc === 0) continue;
+            if (dr === 0 && dc === 0) continue;
             const nr = r + dr;
             const nc = c + dc;
             if (!inside(nr, nc)) continue;
@@ -8697,30 +8697,30 @@
         }
 
         const homeRow = color === 'w' ? 7 : 0;
-        if (r === homeRow &amp;&amp; c === 4 &amp;&amp; !isKingInCheck(grid, color)) {
+        if (r === homeRow && c === 4 && !isKingInCheck(grid, color)) {
           const canKingSide = color === 'w' ? rights.wK : rights.bK;
           const canQueenSide = color === 'w' ? rights.wQ : rights.bQ;
 
           if (
-            canKingSide &amp;&amp;
-            !grid[homeRow][5] &amp;&amp;
-            !grid[homeRow][6] &amp;&amp;
-            grid[homeRow][7]?.type === 'r' &amp;&amp;
-            grid[homeRow][7]?.color === color &amp;&amp;
-            !isSquareAttacked(grid, homeRow, 5, enemy) &amp;&amp;
+            canKingSide &&
+            !grid[homeRow][5] &&
+            !grid[homeRow][6] &&
+            grid[homeRow][7]?.type === 'r' &&
+            grid[homeRow][7]?.color === color &&
+            !isSquareAttacked(grid, homeRow, 5, enemy) &&
             !isSquareAttacked(grid, homeRow, 6, enemy)
           ) {
             moves.push({ fromR: homeRow, fromC: 4, toR: homeRow, toC: 6, castle: 'K' });
           }
 
           if (
-            canQueenSide &amp;&amp;
-            !grid[homeRow][3] &amp;&amp;
-            !grid[homeRow][2] &amp;&amp;
-            !grid[homeRow][1] &amp;&amp;
-            grid[homeRow][0]?.type === 'r' &amp;&amp;
-            grid[homeRow][0]?.color === color &amp;&amp;
-            !isSquareAttacked(grid, homeRow, 3, enemy) &amp;&amp;
+            canQueenSide &&
+            !grid[homeRow][3] &&
+            !grid[homeRow][2] &&
+            !grid[homeRow][1] &&
+            grid[homeRow][0]?.type === 'r' &&
+            grid[homeRow][0]?.color === color &&
+            !isSquareAttacked(grid, homeRow, 3, enemy) &&
             !isSquareAttacked(grid, homeRow, 2, enemy)
           ) {
             moves.push({ fromR: homeRow, fromC: 4, toR: homeRow, toC: 2, castle: 'Q' });
@@ -8781,7 +8781,7 @@
       legalMoves = getAllLegalMovesForColor(board, turn, castlingRights, enPassantTarget);
       updateStatusUI();
 
-      if (legalMoves.length === 0 &amp;&amp; !gameOver) {
+      if (legalMoves.length === 0 && !gameOver) {
         gameOver = true;
         const inCheck = isKingInCheck(board, turn);
         if (inCheck) {
@@ -8814,11 +8814,11 @@
         return;
       }
 
-      if (isOnlineMode &amp;&amp; !currentRoomId) {
+      if (isOnlineMode && !currentRoomId) {
         statusTextEl.textContent = 'Crea o entra in una stanza online per iniziare';
         return;
       }
-      if (isOnlineMode &amp;&amp; !onlineOpponentConnected) {
+      if (isOnlineMode && !onlineOpponentConnected) {
         statusTextEl.textContent = 'In attesa che l\'avversario entri nella stanza...';
         return;
       }
@@ -8831,7 +8831,7 @@
         blackCardEl.classList.remove('border-amber-400/70', 'bg-slate-800/90');
         blackCardEl.classList.add('border-slate-800', 'bg-slate-900/80');
 
-        if (isOnlineMode &amp;&amp; myOnlineColor !== 'w') {
+        if (isOnlineMode && myOnlineColor !== 'w') {
           statusTextEl.textContent = inCheck
             ? 'Turno avversario (Bianchi — SCACCO AL RE!)'
             : 'Turno dell\'avversario (Bianchi)...';
@@ -8844,7 +8844,7 @@
         whiteCardEl.classList.remove('border-amber-400/70', 'bg-slate-800/90');
         whiteCardEl.classList.add('border-slate-800', 'bg-slate-900/80');
 
-        if (isOnlineMode &amp;&amp; myOnlineColor !== 'b') {
+        if (isOnlineMode && myOnlineColor !== 'b') {
           statusTextEl.textContent = inCheck
             ? 'Turno avversario (Neri — SCACCO AL RE!)'
             : 'Turno dell\'avversario (Neri)...';
@@ -8874,15 +8874,15 @@
         else { castlingRights.bK = false; castlingRights.bQ = false; }
       }
       if (movingPiece.type === 'r') {
-        if (move.fromR === 7 &amp;&amp; move.fromC === 0) castlingRights.wQ = false;
-        if (move.fromR === 7 &amp;&amp; move.fromC === 7) castlingRights.wK = false;
-        if (move.fromR === 0 &amp;&amp; move.fromC === 0) castlingRights.bQ = false;
-        if (move.fromR === 0 &amp;&amp; move.fromC === 7) castlingRights.bK = false;
+        if (move.fromR === 7 && move.fromC === 0) castlingRights.wQ = false;
+        if (move.fromR === 7 && move.fromC === 7) castlingRights.wK = false;
+        if (move.fromR === 0 && move.fromC === 0) castlingRights.bQ = false;
+        if (move.fromR === 0 && move.fromC === 7) castlingRights.bK = false;
       }
-      if (move.toR === 7 &amp;&amp; move.toC === 0) castlingRights.wQ = false;
-      if (move.toR === 7 &amp;&amp; move.toC === 7) castlingRights.wK = false;
-      if (move.toR === 0 &amp;&amp; move.toC === 0) castlingRights.bQ = false;
-      if (move.toR === 0 &amp;&amp; move.toC === 7) castlingRights.bK = false;
+      if (move.toR === 7 && move.toC === 0) castlingRights.wQ = false;
+      if (move.toR === 7 && move.toC === 7) castlingRights.wK = false;
+      if (move.toR === 0 && move.toC === 0) castlingRights.bQ = false;
+      if (move.toR === 0 && move.toC === 7) castlingRights.bK = false;
 
       if (move.doublePush) {
         enPassantTarget = { r: (move.fromR + move.toR) / 2, c: move.fromC };
@@ -8907,7 +8907,7 @@
 
       if (isOnlineMode) {
         pushOnlineState(gameOver ? winTitleEl.textContent : '', gameOver ? winSubtitleEl.textContent : '');
-      } else if (turn === 'b' &amp;&amp; vsCpu &amp;&amp; !gameOver) {
+      } else if (turn === 'b' && vsCpu && !gameOver) {
         cpuTimer = setTimeout(playCpuMove, 420);
       }
     }
@@ -8926,7 +8926,7 @@
           promoModalEl.classList.remove('flex');
           const m = pendingPromotion;
           pendingPromotion = null;
-          if (m &amp;&amp; !gameOver) finalizeMove(m, type);
+          if (m && !gameOver) finalizeMove(m, type);
         });
         promoChoicesEl.appendChild(btn);
       });
@@ -8986,7 +8986,7 @@
 
     function handleCellClick(r, c) {
       if (!gameStarted || gameOver || pendingPromotion) return;
-      if (turn === 'b' &amp;&amp; vsCpu) return;
+      if (turn === 'b' && vsCpu) return;
       if (isOnlineMode) {
         if (!currentRoomId || !onlineOpponentConnected) return;
         if (turn !== myOnlineColor) return;
@@ -8995,9 +8995,9 @@
       const move = selectedPos
         ? legalMoves.find(
             (m) =>
-              m.fromR === selectedPos.r &amp;&amp;
-              m.fromC === selectedPos.c &amp;&amp;
-              m.toR === r &amp;&amp;
+              m.fromR === selectedPos.r &&
+              m.fromC === selectedPos.c &&
+              m.toR === r &&
               m.toC === c
           )
         : null;
@@ -9012,7 +9012,7 @@
       }
 
       const piece = board[r][c];
-      if (piece &amp;&amp; piece.color === turn) {
+      if (piece && piece.color === turn) {
         selectedPos = { r, c };
         playSound(250, false);
         renderBoard();
@@ -9025,11 +9025,11 @@
     function renderBoard() {
       boardGridEl.innerHTML = '';
       const activeMoves = selectedPos
-        ? legalMoves.filter((m) => m.fromR === selectedPos.r &amp;&amp; m.fromC === selectedPos.c)
+        ? legalMoves.filter((m) => m.fromR === selectedPos.r && m.fromC === selectedPos.c)
         : [];
       const kingPos = isKingInCheck(board, turn) ? findKing(board, turn) : null;
       const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-      const flipBoard = isOnlineMode &amp;&amp; myOnlineColor === 'b';
+      const flipBoard = isOnlineMode && myOnlineColor === 'b';
 
       for (let viewR = 0; viewR < 8; viewR++) {
         for (let viewC = 0; viewC < 8; viewC++) {
@@ -9041,22 +9041,22 @@
           cell.className = `cell ${isLight ? 'cell-light' : 'cell-dark'}`;
 
           if (
-            lastMove &amp;&amp;
-            ((lastMove.fromR === r &amp;&amp; lastMove.fromC === c) ||
-              (lastMove.toR === r &amp;&amp; lastMove.toC === c))
+            lastMove &&
+            ((lastMove.fromR === r && lastMove.fromC === c) ||
+              (lastMove.toR === r && lastMove.toC === c))
           ) {
             cell.classList.add(isLight ? 'last-move-light' : 'last-move-dark');
           }
 
-          if (selectedPos &amp;&amp; selectedPos.r === r &amp;&amp; selectedPos.c === c) {
+          if (selectedPos && selectedPos.r === r && selectedPos.c === c) {
             cell.classList.add('selected-cell');
           }
 
-          if (kingPos &amp;&amp; kingPos.r === r &amp;&amp; kingPos.c === c) {
+          if (kingPos && kingPos.r === r && kingPos.c === c) {
             cell.classList.add('in-check');
           }
 
-          const dest = activeMoves.find((m) => m.toR === r &amp;&amp; m.toC === c);
+          const dest = activeMoves.find((m) => m.toR === r && m.toC === c);
           if (dest) {
             cell.classList.add('valid-dest');
             if (dest.capture) cell.classList.add('capture-dest');
@@ -9105,8 +9105,8 @@
         onlinePanelEl.classList.remove('hidden');
         updateOnlineBadgesUI();
 
-        if (!fromModeChange &amp;&amp; currentRoomId) {
-          if (activeTransport === 'p2p' &amp;&amp; myOnlineColor === 'b' &amp;&amp; peerConn &amp;&amp; peerConn.open) {
+        if (!fromModeChange && currentRoomId) {
+          if (activeTransport === 'p2p' && myOnlineColor === 'b' && peerConn && peerConn.open) {
             peerConn.send({ type: 'REQUEST_RESTART' });
             return;
           }
@@ -9155,7 +9155,7 @@
 
     timerSelectEl.addEventListener('change', () => {
       resetClocksFromSetting(timerSelectEl.value);
-      if (isOnlineMode &amp;&amp; currentRoomId &amp;&amp; myOnlineColor === 'w') {
+      if (isOnlineMode && currentRoomId && myOnlineColor === 'w') {
         pushOnlineState(gameOver ? winTitleEl.textContent : '', gameOver ? winSubtitleEl.textContent : '');
       }
     });
@@ -9165,7 +9165,7 @@
       if (currentRoomId) {
         disconnectFromRoom(true);
       }
-      if (chosen === 'firebase' &amp;&amp; !firebaseReady) {
+      if (chosen === 'firebase' && !firebaseReady) {
         activeTransport = 'firebase';
         netIndicatorDotEl.className = 'inline-block h-2.5 w-2.5 rounded-full bg-amber-400';
         fbConfigDrawerEl.classList.remove('hidden');
@@ -9248,7 +9248,7 @@
       fbConfigDrawerEl.classList.toggle('hidden');
       try {
         const saved = localStorage.getItem('scacchi_custom_firebase_config');
-        if (saved &amp;&amp; !fbConfigTextarea.value) fbConfigTextarea.value = saved;
+        if (saved && !fbConfigTextarea.value) fbConfigTextarea.value = saved;
       } catch (e) {}
     });
 
