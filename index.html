@@ -21226,6 +21226,11 @@ reset();requestAnimationFrame(animate)
           customFrame.srcdoc = pendingHtml;
           setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 90);
         }
+        // Mostra subito il frame: la schermata introduttiva non deve dipendere
+        // dall'evento load dell'iframe, che alcuni browser non notificano.
+        if (customFrame && !customFrame.classList.contains('hidden') && startScreen) {
+          startScreen.classList.add('hidden');
+        }
         // Fallback: alcuni browser/WebView non notificano sempre l'evento load
         // dell'iframe sandboxato. Evita che la schermata "Caricamento" resti bloccata.
         setTimeout(() => {
