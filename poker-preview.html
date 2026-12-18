@@ -67,7 +67,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()
 function cardText(c){return c.r+c.s}
 function cardEl(c,hidden){let d=document.createElement('div');d.className='card'+(hidden?' back':(['♥','♦'].includes(c.s)?' red':''));let im=document.createElement('img');let suitCode={'♠':'S','♥':'H','♦':'D','♣':'C'};let rankCode=c&&c.r==='10'?'0':(c?c.r:'A');im.src=hidden?'https://deckofcardsapi.com/static/img/back.png':'https://deckofcardsapi.com/static/img/'+rankCode+suitCode[c.s]+'.png';im.alt=hidden?'Carta coperta':cardText(c);im.draggable=false;d.appendChild(im);return d}
 function log(t){logs.unshift(t);logs=logs.slice(0,5);$('log').innerHTML=logs.map(x=>'<div>• '+x+'</div>').join('')}
-function alive(){return players.filter(p=>!p.folded&&p.stack+p.total>0)}
+function alive(){return players.filter(p=>!p.eliminated&&!p.folded&&p.stack+p.total>0)}
 function nextSeat(from,fn){for(let k=1;k<=6;k++){let i=(from+k)%6;if(fn(players[i]))return i}return from}
 function draw(){return deck.pop()}
 function render(){
@@ -79,11 +79,10 @@ $('pot').textContent='Piatto: '+pot;$('street').textContent=street==='preflop'?'
 let localPlayer=players[onlineMode?mySeat():0];let can=!done&&turn===(onlineMode?mySeat():0)&&!!localPlayer&&!localPlayer.folded;$('fold').disabled=!can;$('checkCall').disabled=!can;$('raise').disabled=!can;$('checkCall').textContent=localPlayer&&localPlayer.bet===currentBet?'Check':'Call '+Math.max(0,currentBet-(localPlayer?.bet||0));$('amount').max=Math.max(40,(localPlayer?.bet||0)+(localPlayer?.stack||40));$('amount').min=onlineMode?Math.min($('amount').max,currentBet+20):Math.min(40,Math.max(10,localPlayer?.stack||10));$('amount').value=Math.min(Number($('amount').value),Number($('amount').max));$('amountLabel').textContent=$('amount').value;
 }
 function start(){
-if(players.length&&players[0].stack<=0){$('notice').textContent='Hai esaurito le fiches. Azzera la partita per ricominciare.';return}
-if(players.length&&players.slice(1).every(p=>p.stack<=0)){players.slice(1).forEach(p=>p.stack=1000)}
+if(players.length&&(!players[0]||players[0].eliminated||players[0].stack<=0)){$('notice').textContent='Sei stato eliminato: partita terminata. Premi Azzera partita per ricominciare.';$('newHand').style.display='none';return}
 if(!players.length)players=names.map((name,i)=>({name,stack:1000,folded:false,hole:[],bet:0,total:0,status:''}));
 $('winner').textContent='';$('winner').classList.remove('show');moveDeadline=0;handNo++;dealer=(handNo-1)%6;deck=shuffle(suits.flatMap(s=>Array.from({length:13},(_,i)=>({r:['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i],v:i+2,s}))));board=[];pot=0;street='preflop';currentBet=0;acted=new Set();done=false;
-players.forEach(p=>{p.folded=p.stack<=0;p.hole=[];p.bet=0;p.total=0;p.status='';if(!p.folded){p.hole=[draw(),draw()] }});
+players.forEach(p=>{p.folded=!!p.eliminated||p.stack<=0;p.hole=[];p.bet=0;p.total=0;p.status=p.eliminated?'Eliminato':'';if(!p.folded){p.hole=[draw(),draw()] }});
 function blind(i,n){let p=players[i],v=Math.min(n,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;p.status='BUI '+v}
 let live=players.map((p,i)=>p.stack>0?i:-1).filter(i=>i>=0);let sb=live.length===2?dealer:nextSeat(dealer,p=>p.stack>0),bb=nextSeat(sb,p=>p.stack>0);blind(sb,10);blind(bb,20);currentBet=Math.max(...players.map(p=>p.bet));turn=nextSeat(bb,p=>p.stack>0&&!p.folded);log('Mano '+handNo+' iniziata.');render();advanceBots();
 }
@@ -96,6 +95,14 @@ if(flush&&straight)return [9,straight];if(groups[0].n===4)return [8,groups[0].v,
 function evaluate(cs){let best=null;for(let a=0;a<cs.length-4;a++)for(let b=a+1;b<cs.length-3;b++)for(let c=b+1;c<cs.length-2;c++)for(let d=c+1;d<cs.length-1;d++)for(let e=d+1;e<cs.length;e++){let v=scoreFive([cs[a],cs[b],cs[c],cs[d],cs[e]]);if(!best||cmp(v,best)>0)best=v}return best}
 function cmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){let x=a[i]||0,y=b[i]||0;if(x!==y)return x-y}return 0}
 function strength(p){if(board.length>=3)return evaluate([...p.hole,...board])[0];let a=p.hole.map(c=>c.v).sort((x,y)=>y-x);return (a[0]>=13?2:0)+(a[0]===a[1]?2:0)+(a[0]-a[1]<=2?1:0)}
+function finishHand(){
+players.forEach(p=>{if(!p.eliminated&&p.stack<=0){p.eliminated=true;p.folded=true;p.status='Eliminato';log(p.name+' è eliminato: ha terminato le fiches.')}});
+done=true;moveDeadline=0;render();
+const remaining=players.filter(p=>!p.eliminated&&p.stack>0);
+if(!players[0]||players[0].eliminated||remaining.length<=1){$('newHand').style.display='none';$('notice').textContent=remaining.length===1?'🏆 '+remaining[0].name+' vince il torneo!':'Partita terminata.';return}
+$('newHand').style.display='none';$('notice').textContent='Prossima mano tra pochi secondi…';
+setTimeout(()=>{if(done&&!onlineMode)start()},2500);
+}
 function act(i,kind,amount){
 let p=players[i];if(done||p.folded)return;if(i===0)moveDeadline=0;
 let need=currentBet-p.bet;
@@ -103,18 +110,18 @@ if(kind==='fold'){p.folded=true;p.status='Fold';log(p.name+' passa.')}
 else if(kind==='call'){let v=Math.min(need,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;p.status=v?'Call '+v:'Check';log(p.name+(v?' chiama '+v+'.':' fa check.'))}
 else if(kind==='raise'){let target=Math.max(currentBet+10,amount);let v=Math.min(p.stack,target-p.bet);if(v<=need){act(i,'call');return}p.stack-=v;p.bet+=v;p.total+=v;pot+=v;currentBet=p.bet;acted.clear();p.status='Rilancio';log(p.name+' rilancia a '+currentBet+'.')}
 acted.add(i);
-if(alive().length===1){let w=alive()[0];w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.');pot=0;done=true;moveDeadline=0;render();return}
+if(alive().length===1){let w=alive()[0];w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.');pot=0;finishHand();return}
 advance();
 }
 function roundComplete(){let active=alive();return active.every(p=>acted.has(players.indexOf(p))&&(p.bet===currentBet||p.stack===0))}
 function advance(){
-if(alive().length<=1){let w=alive()[0];if(w){w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.')}pot=0;done=true;moveDeadline=0;render();return}
+if(alive().length<=1){let w=alive()[0];if(w){w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.')}pot=0;finishHand();return}
 if(roundComplete()){if(street==='river'){showdown();return}if(street==='preflop'){board.push(draw(),draw(),draw());street='flop'}else if(street==='flop'){board.push(draw());street='turn'}else if(street==='turn'){board.push(draw());street='river'}players.forEach(p=>{p.bet=0;p.status=p.folded?'Fold':''});currentBet=0;acted.clear();turn=nextSeat(dealer,p=>!p.folded&&p.stack>0);render();advanceBots();return}
 turn=nextSeat(turn,p=>!p.folded&&p.stack>0&&!acted.has(players.indexOf(p))&&(p.bet<currentBet||!acted.has(players.indexOf(p))));render();advanceBots();
 }
 function advanceBots(){if(done||turn===0)return;setTimeout(()=>{if(done||turn===0)return;let p=players[turn];if(!p||p.folded||p.stack<=0||acted.has(turn)){turn=nextSeat(turn,q=>!q.folded&&q.stack>0&&!acted.has(players.indexOf(q)));render();advanceBots();return}let need=currentBet-p.bet,st=strength(p),roll=Math.random(),kind='call';if(need===0&&st<2&&roll<.12)kind='fold';else if(st>=3&&roll<.28&&p.stack>need+20)kind='raise';else if(st===0&&need>80&&roll<.55)kind='fold';else if(st===1&&need>120&&roll<.3)kind='fold';act(turn,kind,kind==='raise'?currentBet+40:0)},320)}
 function showdown(){
-let contenders=alive();let scores=contenders.map(p=>({p,score:evaluate([...p.hole,...board])})).sort((a,b)=>cmp(b.score,a.score));let best=scores[0].score,winners=scores.filter(x=>cmp(x.score,best)===0);let share=Math.floor(pot/winners.length);winners.forEach(x=>{x.p.stack+=share;x.p.status='Vince '+share+' · '+rankName[best[0]]});$('winner').textContent='🏆 VINCITORE'+(winners.length>1?'I':'')+': '+winners.map(x=>x.p.name).join(' e ')+' 🏆';$('winner').classList.add('show');log(winners.map(x=>x.p.name).join(' e ')+' vince '+pot+' con '+rankName[best[0]]+'.');pot=0;done=true;moveDeadline=0;render();
+let contenders=alive();let scores=contenders.map(p=>({p,score:evaluate([...p.hole,...board])})).sort((a,b)=>cmp(b.score,a.score));let best=scores[0].score,winners=scores.filter(x=>cmp(x.score,best)===0);let share=Math.floor(pot/winners.length);winners.forEach(x=>{x.p.stack+=share;x.p.status='Vince '+share+' · '+rankName[best[0]]});$('winner').textContent='🏆 VINCITORE'+(winners.length>1?'I':'')+': '+winners.map(x=>x.p.name).join(' e ')+' 🏆';$('winner').classList.add('show');log(winners.map(x=>x.p.name).join(' e ')+' vince '+pot+' con '+rankName[best[0]]+'.');pot=0;finishHand();
 }
 $('fold').onclick=()=>onlineMode?sendOnlineMove('fold'):act(0,'fold');$('checkCall').onclick=()=>onlineMode?sendOnlineMove('check_call'):act(0,'call');$('raise').onclick=()=>onlineMode?sendOnlineMove('raise',Number($('amount').value)):act(0,'raise',Number($('amount').value));$('amount').oninput=()=>{$('amountLabel').textContent=$('amount').value};$('newHand').onclick=async()=>{if(!onlineMode){$('newHand').style.display='inline-block';start();return}try{const r=await roomRequest('new_hand',{code:onlineRoom.room_code,host_token:onlineRoom.host_token,seat_token:onlineRoom.seat_token});showOnlineGame(r.state)}catch(e){$('notice').textContent=e.message}};$('restart').onclick=()=>{players=[];handNo=0;logs=[];moveDeadline=0;start()};setInterval(()=>{if(onlineMode){if(Date.now()-lastOnlineSync>1700){lastOnlineSync=Date.now();refreshOnlineState()}return}if(!done&&turn===0&&!players[0]?.folded&&moveDeadline){let left=Math.ceil((moveDeadline-Date.now())/1000);$('turnInfo').textContent='È il tuo turno · Tempo: '+Math.max(0,left)+'s';if(left<=0){log('Tempo scaduto: mano passata.');act(0,'fold')}}},250);
 
