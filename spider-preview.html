@@ -326,9 +326,6 @@ h1{font-weight:650;letter-spacing:-.5px}
 .card .pip.ten-pip{font-size:clamp(8px,15cqi,15px);line-height:1}
 @media(max-width:650px){.card .pip.ten-pip{font-size:clamp(6px,14cqi,9px)}}
 
-/* Correct the upper-right suit mark on vector court cards */
-.card .court-corner-fix{position:absolute;z-index:8;top:0;right:0;display:flex;align-items:center;gap:2px;padding:1px 3px 2px 4px;background:#fff;color:var(--court-color);font:900 clamp(10px,23cqi,18px)/1 Georgia,serif;border-left:1px solid #222;border-bottom:1px solid #222;border-radius:0 2px 0 3px}
-.card .court-corner-fix i{font-style:normal;font-size:.9em}
 /* Original French court illustrations supplied as a local sprite sheet */
 .card .court-sprite{display:block;position:absolute;inset:5px;border:1px solid #c9d6e3;border-radius:4px;background-image:url('spider-courts-clean.svg');background-repeat:no-repeat;background-size:300% 400%;background-position:calc(var(--court-x) - .8%) calc(var(--court-y) - .6%);background-color:#fff;pointer-events:none}
 </style></head>
@@ -349,8 +346,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?
 function courtFace(r,suit){
  const x=({11:0,12:50,13:100})[r];
  const y=({0:0,1:100,2:33.333333,3:66.666667})[suit];
- const rank=rankName(r),symbol=suits[suit].s,color=suits[suit].c==='red'?'#d21f35':'#111820';
- return '<span class="court-sprite" style="--court-x:'+x+'%;--court-y:'+y+'%;--court-color:'+color+'" role="img" aria-label="'+rank+' di '+suits[suit].n+'"><span class="court-corner-fix">'+rank+'<i>'+symbol+'</i></span></span>';
+ return '<span class="court-sprite" style="--court-x:'+x+'%;--court-y:'+y+'%" role="img" aria-label="'+rankName(r)+' di '+suits[suit].n+'"></span>';
 }
 function pipFace(card){if(card.r===1)return '<span class="center-suit ace">'+suits[card.suit].s+'</span>';const layouts={2:[[50,22],[50,78]],3:[[50,20],[50,50],[50,80]],4:[[30,20],[70,20],[30,80],[70,80]],5:[[30,20],[70,20],[50,50],[30,80],[70,80]],6:[[30,18],[70,18],[30,50],[70,50],[30,82],[70,82]],7:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[70,83]],8:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[50,70],[70,83]],9:[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],10:[[30,14],[70,14],[30,32],[70,32],[30,50],[70,50],[30,68],[70,68],[30,86],[70,86]]};return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(card.r===10?'ten-pip ':'')+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>'}
 function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
