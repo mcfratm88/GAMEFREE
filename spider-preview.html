@@ -327,7 +327,7 @@ h1{font-weight:650;letter-spacing:-.5px}
 @media(max-width:650px){.card .pip.ten-pip{font-size:clamp(6px,14cqi,9px)}}
 
 /* Original French court illustrations supplied as a local sprite sheet */
-.card .court-sprite{display:block;position:absolute;inset:5px;border:1px solid #c9d6e3;border-radius:4px;background-image:url('spider-courts-clean.svg');background-repeat:no-repeat;background-size:300% 400%;background-position:var(--court-x) var(--court-y);background-color:#fff;pointer-events:none}
+.card .court-sprite{display:block;position:absolute;inset:5px;border:1px solid #c9d6e3;border-radius:4px;background-image:url('spider-courts-clean.svg');background-repeat:no-repeat;background-size:300% 400%;background-position:calc(var(--court-x) - .8%) calc(var(--court-y) - .6%);background-color:#fff;pointer-events:none}
 </style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
