@@ -169,6 +169,50 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffe
   .card .pip{font-size:clamp(7px,22cqi,13px)}
 }
 
+
+/* Classic Windows Spider-inspired presentation */
+:root{--bg:#173b57;--felt:#087b3b;--felt2:#05652f;--gold:#d8e6ef;--muted:#d6e5ed}
+body{background:linear-gradient(180deg,#244f70 0%,#173b57 45%,#102d43 100%);color:#f4f8fb;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+header{max-width:1640px;padding-top:18px;padding-bottom:8px}
+.brand{color:#eaf5fb;text-shadow:none;letter-spacing:1.5px}
+.brand span{color:#b9d8ec}
+.back{background:#e8f0f5;color:#19384c;border:1px solid #9db8c8;border-radius:4px;box-shadow:0 1px 2px #071c2a66}
+main{max-width:1640px;padding-top:8px}
+.top{align-items:center;margin:8px 0 12px}
+h1{font-size:clamp(23px,3vw,30px);font-weight:600;letter-spacing:.1px}
+.sub{color:#d5e5ee}
+.stats{gap:6px}
+.stat{background:linear-gradient(#f4f7f9,#dce7ed);border:1px solid #8daaba;border-radius:4px;padding:7px 11px;min-width:76px;box-shadow:0 1px 2px #071c2a55;color:#18384b}
+.stat small{color:#496879;font-size:9px;letter-spacing:.6px}
+.stat b{font-size:16px;color:#102f43}
+.game-layout{grid-template-columns:154px minmax(0,1fr);gap:12px}
+.game-layout .toolbar{background:linear-gradient(#edf3f6,#d4e1e8);border:1px solid #8faaba;border-radius:5px;padding:12px 10px;box-shadow:0 2px 6px #071c2a55;gap:8px}
+.game-layout .toolbar label{color:#24485b;font-weight:700;font-size:12px}
+.game-layout .toolbar select,.game-layout .toolbar button,.game-layout .toolbar .primary{
+ background:linear-gradient(#fff,#dce7ed)!important;color:#17384b!important;border:1px solid #91aaba!important;border-radius:4px!important;box-shadow:0 1px 2px #18384b33!important;font-weight:600
+}
+.game-layout .toolbar button:hover,.game-layout .toolbar select:hover{background:linear-gradient(#fff,#cbdde7)!important}
+.game-layout .toolbar .deal-side{background:linear-gradient(#f9fcfe,#d5e5ed)!important;border:1px solid #7e9eaf!important;min-height:112px!important;box-shadow:inset 0 1px #fff,0 1px 3px #18384b55!important}
+.deal-card-icon{font-size:46px;color:#174e83;text-shadow:none}
+.deal-side strong{color:#17384b;font-size:13px}
+.deal-side small{color:#496879}
+.board{background:linear-gradient(135deg,#078340,#05652f)!important;border:8px solid #d5e0e5!important;border-radius:7px!important;box-shadow:0 3px 12px #071c2a99,inset 0 0 0 1px #ffffff55!important;padding:12px!important}
+.piles{background:radial-gradient(ellipse at 50% 25%,#0b9148 0%,#087b3b 62%,#05652f 100%)!important;border:1px solid #ffffff20!important;border-radius:3px!important;padding:8px!important;gap:7px!important}
+.col{background:transparent!important;outline:none!important;border-radius:2px!important}
+.card:not(.down){background:linear-gradient(145deg,#fff 0%,#fff 78%,#e8edf0 100%)!important;border:1px solid #b7c1c7!important;border-radius:5px!important;box-shadow:0 2px 4px #00351c99,inset 0 0 0 1px #fff!important;color:#17212a!important}
+.card.red{color:#d21f35!important}
+.card.black{color:#111820!important}
+.card:not(.down)::before{inset:2px;border:1px solid #e3e7e9;border-radius:3px}
+.card .corner,.card .face-corner{font-family:"Segoe UI",Arial,sans-serif;font-weight:800;text-shadow:none}
+.card .center-suit,.card .pip{font-family:"Segoe UI Symbol","Segoe UI",Arial,sans-serif;font-weight:600}
+.card .center-suit.face{background:linear-gradient(135deg,#fff,#e9edf0);border:1px solid #b9c8ce;box-shadow:inset 0 0 0 2px #fff}
+.card.down{background:repeating-linear-gradient(45deg,#164f91 0 5px,#e6f0f8 5px 6px,#164f91 6px 11px)!important;border:3px solid #f6f8fa!important;box-shadow:inset 0 0 0 1px #164f91,0 2px 4px #00351c99!important}
+.card.down:after{inset:4px;border:1px solid #dceaf5;border-radius:2px}
+.card.selected{outline:3px solid #ffdf4d!important;outline-offset:1px;box-shadow:0 0 0 1px #163c55,0 5px 10px #001c10aa!important}
+.bottomline{border-top:1px solid #ffffff30!important}
+@media(max-width:850px){.game-layout{grid-template-columns:128px minmax(0,1fr);gap:8px}.board{padding:7px!important}.piles{gap:3px!important}}
+@media(max-width:650px){body{background:linear-gradient(180deg,#244f70,#102d43)}.game-layout .toolbar{background:linear-gradient(#edf3f6,#d4e1e8);border-radius:5px}.game-layout .toolbar .deal-side{min-height:82px!important}.deal-card-icon{font-size:36px}.board{border-width:5px!important;padding:5px!important}}
+
 </style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
