@@ -283,6 +283,24 @@ h1{font-weight:650;letter-spacing:-.5px}
  .card .court-watermark{font-size:clamp(27px,62cqi,43px)}
  .card .court-caption{font-size:clamp(5px,9cqi,7px);letter-spacing:.7px}
 }
+
+
+/* Layout più ampio: comandi sul margine sinistro e tavolo esteso */
+@media(min-width:651px){
+  main{max-width:2000px;padding-left:12px;padding-right:18px}
+  header{max-width:2000px}
+  .game-layout{grid-template-columns:190px minmax(0,1fr);gap:16px;width:100%;align-items:stretch}
+  .game-layout>.toolbar{width:100%;box-sizing:border-box}
+  .game-layout>.board{width:100%;min-width:0;box-sizing:border-box}
+  .game-layout .piles{width:100%;box-sizing:border-box}
+}
+@media(min-width:851px) and (max-width:1200px){
+  .game-layout{grid-template-columns:165px minmax(0,1fr);gap:12px}
+}
+@media(max-width:650px){
+  main{max-width:100%;padding-left:8px;padding-right:8px}
+  .game-layout{grid-template-columns:minmax(0,1fr)}
+}
 </style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
