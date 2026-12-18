@@ -345,8 +345,9 @@ function courtFace(r,suit){
  const suitFile=['spades','hearts','diamonds','clubs'][suit];
  const suitName=suits[suit].n;
  const file=rank+'_of_'+suitFile+'.svg';
- const src='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(file).replace(/%20/g,'_');
- return '<img class="court-art" src="'+src+'" alt="'+rank+' di '+suitName+'" loading="eager" draggable="false">';
+ const src='https://commons.wikimedia.org/wiki/Special:FilePath/'+file;
+ const fallback='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+file;
+ return '<img class="court-art" src="'+src+'" alt="'+rank+' di '+suitName+'" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.fallback){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}" draggable="false">';
 }
 function pipFace(card){if(card.r===1)return '<span class="center-suit ace">'+suits[card.suit].s+'</span>';const layouts={2:[[50,22],[50,78]],3:[[50,20],[50,50],[50,80]],4:[[30,20],[70,20],[30,80],[70,80]],5:[[30,20],[70,20],[50,50],[30,80],[70,80]],6:[[30,18],[70,18],[30,50],[70,50],[30,82],[70,82]],7:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[70,83]],8:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[50,70],[70,83]],9:[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],10:[[30,14],[70,14],[30,32],[70,32],[30,50],[70,50],[30,68],[70,68],[30,86],[70,86]]};return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(card.r===10?'ten-pip ':'')+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>'}
 function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
