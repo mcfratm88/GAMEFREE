@@ -301,6 +301,26 @@ h1{font-weight:650;letter-spacing:-.5px}
   main{max-width:100%;padding-left:8px;padding-right:8px}
   .game-layout{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Semi e valori ad alta leggibilità su ogni dimensione */
+.card .corner,.card .face-corner{font-size:clamp(10px,31cqi,25px)!important;font-weight:950!important;line-height:.95!important}
+.card .corner em,.card .face-corner em{font-size:1.05em!important;font-weight:900!important}
+.card .pip{font-size:clamp(10px,31cqi,25px)!important;font-weight:900!important;line-height:1!important;text-shadow:0 0 1px currentColor,0 1px 1px #fff!important}
+.card .center-suit.ace{font-size:clamp(24px,82cqi,76px)!important;font-weight:900!important}
+.card .court-face{inset:4px!important;display:block!important;background:#f8fafc!important;border:1px solid #c6d5e3!important;border-radius:7px!important;overflow:hidden!important}
+.card .court-portrait{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card .court-rank{display:none!important}
+.card .court-watermark{display:none!important}
+.card .court-caption{bottom:4%!important;font-size:clamp(5px,8cqi,8px)!important;letter-spacing:1px!important;background:#ffffffd9;padding:2px 4px;border-radius:4px}
+.card .court-corner{position:absolute;z-index:5;top:3px;left:4px;display:flex;flex-direction:column;align-items:center;font:900 clamp(9px,24cqi,18px)/.9 "Segoe UI",Arial,sans-serif;color:#142536;text-shadow:0 1px #fff}
+.card .court-corner em{font-style:normal;font-size:.9em}
+.card .court-corner.bottom{top:auto;left:auto;right:4px;bottom:3px;transform:rotate(180deg)}
+@media(max-width:650px){
+ .card .corner,.card .face-corner{font-size:clamp(9px,30cqi,19px)!important}
+ .card .pip{font-size:clamp(9px,29cqi,18px)!important}
+ .card .court-corner{font-size:clamp(8px,23cqi,14px)}
+}
 </style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
@@ -319,7 +339,20 @@ const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?
 function courtFace(r,suit){
  const letter=r===11?'J':r===12?'Q':'K';
  const glyph=suits[suit].s;
- return '<span class="court-face"><span class="court-corner">'+letter+'<em>'+glyph+'</em></span><span class="court-watermark">'+glyph+'</span><span class="court-rank">'+letter+'</span><span class="court-caption">'+(r===11?'JACK':r===12?'QUEEN':'KING')+'</span><span class="court-corner bottom">'+letter+'<em>'+glyph+'</em></span></span>';
+ const red=suits[suit].c==='red';
+ const coat=red?'#a92d45':'#244e78';
+ const trim=red?'#e4a5a2':'#9bbbd0';
+ const crown=r===13
+  ? '<path d="M25 42 L20 19 L38 31 L50 10 L62 31 L80 19 L75 43 Z" fill="#d9ae45" stroke="#805d1e" stroke-width="2"/><circle cx="20" cy="17" r="4" fill="#b8324b"/><circle cx="50" cy="9" r="4" fill="#397ca5"/><circle cx="80" cy="17" r="4" fill="#b8324b"/>'
+  : r===12
+   ? '<path d="M25 40 L20 20 L37 31 L50 12 L63 31 L80 20 L75 40 Z" fill="#d9ae45" stroke="#805d1e" stroke-width="2"/><path d="M26 42 Q50 50 74 42" fill="none" stroke="#b8324b" stroke-width="4"/><circle cx="50" cy="13" r="4" fill="#b8324b"/>'
+   : '<path d="M24 39 Q20 17 42 17 Q65 7 78 34 L74 43 Z" fill="#315b83" stroke="#183650" stroke-width="2"/><path d="M25 35 L76 35" stroke="#d9ae45" stroke-width="5"/><circle cx="51" cy="17" r="5" fill="#d9ae45"/>';
+ const hair=r===12
+  ? '<path d="M25 57 Q15 24 48 23 Q82 23 76 60 L80 99 L67 91 L64 55 L35 55 L31 96 L19 103 Z" fill="#55352d"/>'
+  : '<path d="M27 51 Q22 25 50 24 Q77 25 74 53 L69 64 L31 64 Z" fill="#49352d"/>';
+ const face='<ellipse cx="50" cy="59" rx="19" ry="24" fill="#f1c99f" stroke="#9c6c54" stroke-width="1.5"/><path d="M39 57 h7 M55 57 h7" stroke="#49352d" stroke-width="2.5" stroke-linecap="round"/><path d="M47 70 Q50 73 54 70" fill="none" stroke="#a45b59" stroke-width="2" stroke-linecap="round"/>';
+ const collar='<path d="M30 90 L40 82 L50 96 L60 82 L70 90 L78 145 L22 145 Z" fill="'+coat+'" stroke="#17334b" stroke-width="2"/><path d="M40 83 L50 97 L60 83 L57 112 L50 119 L43 112 Z" fill="#f8f2df" stroke="'+trim+'" stroke-width="2"/><path d="M26 123 H74 M29 132 H71" stroke="'+trim+'" stroke-width="2" opacity=".8"/>';
+ return '<span class="court-face"><span class="court-corner">'+letter+'<em>'+glyph+'</em></span><svg class="court-portrait" viewBox="0 0 100 150" role="img" aria-label="'+(r===11?'Jack':r===12?'Queen':'King')+' di '+suits[suit].n+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="royalBg" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#dce8f1"/></linearGradient></defs><rect x="2" y="2" width="96" height="146" rx="8" fill="url(#royalBg)" stroke="#c5a45f" stroke-width="2"/><path d="M8 8 H92 V142 H8 Z" fill="none" stroke="#d8c28c" stroke-width="1"/><path d="M14 18 L86 132 M86 18 L14 132" stroke="'+trim+'" stroke-width="1" opacity=".15"/>'+hair+collar+face+crown+'<path d="M20 145 Q50 133 80 145" fill="none" stroke="#d9ae45" stroke-width="3"/><text x="50" y="137" text-anchor="middle" font-size="12" font-family="Georgia" fill="#d9ae45">'+glyph+'</text></svg><span class="court-caption">'+(r===11?'JACK':r===12?'QUEEN':'KING')+'</span><span class="court-corner bottom">'+letter+'<em>'+glyph+'</em></span></span>';
 }
 function pipFace(card){if(card.r===1)return '<span class="center-suit ace">'+suits[card.suit].s+'</span>';const layouts={2:[[50,22],[50,78]],3:[[50,20],[50,50],[50,80]],4:[[30,20],[70,20],[30,80],[70,80]],5:[[30,20],[70,20],[50,50],[30,80],[70,80]],6:[[30,18],[70,18],[30,50],[70,50],[30,82],[70,82]],7:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[70,83]],8:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[50,70],[70,83]],9:[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],10:[[30,14],[70,14],[30,32],[70,32],[30,50],[70,50],[30,68],[70,68],[30,86],[70,86]]};return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>'}
 function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
