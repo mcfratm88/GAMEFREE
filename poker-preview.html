@@ -211,6 +211,36 @@ body{
  #pokerTable .seat .cards .card{width:clamp(35px,10vw,48px);height:clamp(50px,14vw,67px)}
 }
 
+
+/* Pannello azioni laterale sinistro, in verticale */
+@media(min-width:761px){
+ .game{
+  display:grid;
+  grid-template-columns:minmax(205px,245px) minmax(0,1fr);
+  column-gap:18px;
+  align-items:stretch;
+ }
+ .game>.top,.game>.mode-screen,.game>.online,.game>.chatBox{grid-column:1 / -1}
+ #pokerControls{grid-column:1;grid-row:2;align-self:center;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px}
+ #pokerTable{grid-column:2;grid-row:2;min-width:0;width:100%;margin:0}
+ #pokerControls .actions{display:flex;flex-direction:column;gap:10px}
+ #pokerControls .actions button{width:100%;min-height:44px}
+ #pokerControls .raise{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ #pokerControls .raise input{width:100%;min-width:0}
+ #pokerControls .new{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+ #pokerControls .new button{width:100%}
+ #pokerControls .log{max-height:150px}
+ .game>.chatBox{grid-row:3}
+}
+@media(max-width:760px){
+ .game{display:flex;flex-direction:column}
+ #pokerControls{width:100%;order:3}
+ #pokerTable{order:2;width:100%}
+ .game>.chatBox{order:4}
+ #pokerControls .actions{flex-direction:row}
+ #pokerControls .actions button{flex:1}
+}
+
 </style>
 </head>
 <body>
