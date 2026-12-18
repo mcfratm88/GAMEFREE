@@ -189,6 +189,28 @@ body{
  #pokerTable .seat .cards .card{width:clamp(35px,10vw,50px);height:clamp(50px,14vw,70px)}
 }
 
+
+/* Correzione spaziatura: posti laterali separati dal centro */
+#pokerTable{min-height:840px}
+#pokerTable .seat{width:clamp(170px,23%,230px)}
+#topSeats .seat:nth-child(2){top:18%;right:1.5%}
+#topSeats .seat:nth-child(3){bottom:18%;right:1.5%}
+#bottomSeats .seat:nth-child(2){bottom:18%;left:1.5%}
+#bottomSeats .seat:nth-child(3){top:18%;left:1.5%}
+#pokerTable>.center{left:27%;right:27%;max-width:560px;margin:auto}
+#pokerTable .seat .cards{gap:5px}
+#pokerTable .seat .cards .card{width:70px;height:99px}
+@media(max-width:600px){
+ #pokerTable{min-height:760px}
+ #pokerTable .seat{width:39%;min-height:125px}
+ #topSeats .seat:nth-child(2){top:19%;right:1%}
+ #topSeats .seat:nth-child(3){bottom:19%;right:1%}
+ #bottomSeats .seat:nth-child(2){bottom:19%;left:1%}
+ #bottomSeats .seat:nth-child(3){top:19%;left:1%}
+ #pokerTable>.center{left:19%;right:19%;top:50%}
+ #pokerTable .seat .cards .card{width:clamp(35px,10vw,48px);height:clamp(50px,14vw,67px)}
+}
+
 </style>
 </head>
 <body>
