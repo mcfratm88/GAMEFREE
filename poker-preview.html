@@ -308,6 +308,16 @@ body{
  #pokerTable .seat-head{gap:5px}
 }
 
+/* Piatto centrale con fiches e contributi animati */
+.pot-area{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px}
+.pot-chips{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:110px;height:36px;margin-bottom:1px}
+.pot-chip{position:relative;display:block;width:25px;height:12px;margin-left:-7px;border:2px dashed #fff0c2;border-radius:50%;box-shadow:0 3px 4px #0009,inset 0 0 0 2px #ffffff55;transform:translateY(calc((var(--n) % 4)*-3px)) rotate(calc((var(--n) - 5)*3deg))}
+.pot-chip.gold,.flying-chip.gold{background:linear-gradient(135deg,#fff0a8,#c18b22)}
+.pot-chip.red,.flying-chip.red{background:linear-gradient(135deg,#ff9b9b,#a51e2d)}
+.pot-chip.blue,.flying-chip.blue{background:linear-gradient(135deg,#9de2ff,#1d5598)}
+.flying-chip{position:fixed;z-index:10000;width:19px;height:19px;border:3px dashed #fff0c2;border-radius:50%;box-shadow:0 3px 7px #000b,inset 0 0 0 2px #ffffff66;pointer-events:none}
+@media(max-width:600px){.pot-chips{height:27px}.pot-chip{width:20px;height:10px}}
+
 </style>
 </head>
 <body>
@@ -330,7 +340,7 @@ body{
 </section>
 <section class="table" id="pokerTable" style="display:none">
 <div class="seats" id="topSeats"></div><div class="center">
-<div class="muted" id="street">Nuova partita</div><div class="board" id="board"></div><div class="pot" id="pot">Piatto: 0</div><div class="notice" id="notice">Premi “Nuova mano” per iniziare</div><div class="winner" id="winner" aria-live="assertive"></div>
+<div class="muted" id="street">Nuova partita</div><div class="board" id="board"></div><div class="pot-area"><div class="pot-chips" id="potChips" aria-hidden="true"></div><div class="pot" id="pot">Piatto: 0</div></div><div class="notice" id="notice">Premi “Nuova mano” per iniziare</div><div class="winner" id="winner" aria-live="assertive"></div>
 </div><div class="seats" id="bottomSeats"></div>
 </section>
 <section class="controls" id="pokerControls" style="display:none">
@@ -376,7 +386,8 @@ if(!onlineMode&&!done&&turn===0&&!players[0]?.folded&&!moveDeadline)moveDeadline
 $('topSeats').innerHTML='';$('bottomSeats').innerHTML='';
 players.forEach((p,i)=>{let el=document.createElement('div');el.className='seat'+(p.folded?' folded':'')+(i===turn&&!done?' active':'');let head=document.createElement('div');head.className='seat-head';let avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=(p.name||'?').trim().slice(0,1).toUpperCase();let name=document.createElement('div');name.className='name';name.textContent=p.name+(i===dealer?'  ◉':'');head.append(avatar,name);let stackLine=document.createElement('div');stackLine.className='stack-line';let chips=document.createElement('div');chips.className='chip-stack';['gold','red','blue'].forEach(color=>{let chip=document.createElement('span');chip.className='chip '+color;chips.appendChild(chip)});let stack=document.createElement('div');stack.className='stack';stack.textContent='Fiches: '+p.stack;stackLine.append(chips,stack);let status=document.createElement('div');status.className='status';status.textContent=p.status||'';let cs=document.createElement('div');cs.className='cards';if((i===0||done||(onlineMode&&i===mySeat()))&&p.hole&&!p.folded)p.hole.forEach(c=>cs.appendChild(cardEl(c,false)));else if(p.hole&&!p.folded)p.hole.forEach(()=>cs.appendChild(cardEl(null,true)));el.append(head,stackLine,status,cs);(i<3?$('topSeats'):$('bottomSeats')).appendChild(el)});
 $('board').innerHTML='';board.forEach(c=>$('board').appendChild(cardEl(c,false)));for(let i=board.length;i<5;i++){let d=document.createElement('div');d.className='card back';$('board').appendChild(d)}
-$('pot').textContent='Piatto: '+pot;$('street').textContent=street==='preflop'?'PRE-FLOP':street.toUpperCase();$('turnInfo').textContent=done?'Mano terminata. Premi Nuova mano.':(turn===(onlineMode?mySeat():0)?'È il tuo turno'+(onlineMode?'':' · Tempo: '+Math.max(0,Math.ceil((moveDeadline-Date.now())/1000))+'s'):'Turno di '+players[turn].name);$('notice').textContent=(players[onlineMode?mySeat():0]?.status)||'Buona fortuna!';
+$('pot').textContent='Piatto: '+pot;
+const potChips=$('potChips');if(potChips){potChips.innerHTML='';const pileCount=pot>0?Math.min(18,Math.max(3,Math.ceil(pot/80))):0;for(let n=0;n<pileCount;n++){let chip=document.createElement('span');chip.className='pot-chip '+(['gold','red','blue'][n%3]);chip.style.setProperty('--n',n);potChips.appendChild(chip)}}$('street').textContent=street==='preflop'?'PRE-FLOP':street.toUpperCase();$('turnInfo').textContent=done?'Mano terminata. Premi Nuova mano.':(turn===(onlineMode?mySeat():0)?'È il tuo turno'+(onlineMode?'':' · Tempo: '+Math.max(0,Math.ceil((moveDeadline-Date.now())/1000))+'s'):'Turno di '+players[turn].name);$('notice').textContent=(players[onlineMode?mySeat():0]?.status)||'Buona fortuna!';
 let localPlayer=players[onlineMode?mySeat():0];let can=!done&&turn===(onlineMode?mySeat():0)&&!!localPlayer&&!localPlayer.folded;$('fold').disabled=!can;$('checkCall').disabled=!can;$('raise').disabled=!can;$('checkCall').textContent=localPlayer&&localPlayer.bet===currentBet?'Check':'Call '+Math.max(0,currentBet-(localPlayer?.bet||0));$('amount').max=Math.max(40,(localPlayer?.bet||0)+(localPlayer?.stack||40));$('amount').min=onlineMode?Math.min($('amount').max,currentBet+20):Math.min(40,Math.max(10,localPlayer?.stack||10));$('amount').value=Math.min(Number($('amount').value),Number($('amount').max));$('amountLabel').textContent=$('amount').value;
 }
 function start(){
@@ -404,14 +415,21 @@ if(!players[0]||players[0].eliminated||remaining.length<=1){$('newHand').style.d
 $('newHand').style.display='none';$('notice').textContent='Prossima mano tra pochi secondi…';
 setTimeout(()=>{if(done&&!onlineMode)start()},7500);
 }
+function animateBetToPot(playerIndex,amount){
+if(!amount)return;const seats=playerIndex<3?document.querySelectorAll('#topSeats .seat'):document.querySelectorAll('#bottomSeats .seat');const seat=seats[playerIndex<3?playerIndex:playerIndex-3];const target=$('potChips');if(!seat||!target||!document.body.animate)return;
+const from=seat.getBoundingClientRect(),to=target.getBoundingClientRect();const colors=['gold','red','blue'];
+for(let n=0;n<3;n++){const chip=document.createElement('span');chip.className='flying-chip '+colors[n];chip.style.left=(from.left+from.width/2-9+(n-1)*7)+'px';chip.style.top=(from.top+from.height/2-9)+'px';document.body.appendChild(chip);const dx=to.left+to.width/2-(from.left+from.width/2)+(n-1)*4;const dy=to.top+to.height/2-(from.top+from.height/2);const anim=chip.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.72)',opacity:.15}],{duration:620,delay:n*65,easing:'cubic-bezier(.22,.75,.3,1)',fill:'forwards'});anim.onfinish=()=>chip.remove()}
+}
 function act(i,kind,amount){
 let p=players[i];if(done||p.folded)return;if(i===0)moveDeadline=0;
+let contributed=0;
 let need=currentBet-p.bet;
 if(kind==='fold'){p.folded=true;p.status='Fold';log(p.name+' passa.')}
-else if(kind==='call'){let v=Math.min(need,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;p.status=v?'Call '+v:'Check';log(p.name+(v?' chiama '+v+'.':' fa check.'))}
-else if(kind==='raise'){let target=Math.max(currentBet+10,amount);let v=Math.min(p.stack,target-p.bet);if(v<=need){act(i,'call');return}p.stack-=v;p.bet+=v;p.total+=v;pot+=v;currentBet=p.bet;acted.clear();p.status='Rilancio';log(p.name+' rilancia a '+currentBet+'.')}
+else if(kind==='call'){let v=Math.min(need,p.stack);p.stack-=v;p.bet+=v;p.total+=v;pot+=v;contributed=v;p.status=v?'Call '+v:'Check';log(p.name+(v?' chiama '+v+'.':' fa check.'))}
+else if(kind==='raise'){let target=Math.max(currentBet+10,amount);let v=Math.min(p.stack,target-p.bet);if(v<=need){act(i,'call');return}p.stack-=v;p.bet+=v;p.total+=v;pot+=v;contributed=v;currentBet=p.bet;acted.clear();p.status='Rilancio';log(p.name+' rilancia a '+currentBet+'.')}
 acted.add(i);
 if(alive().length===1){let w=alive()[0];w.stack+=pot;w.status='Vince il piatto';$('winner').textContent='🏆 VINCITORE: '+w.name+' 🏆';$('winner').classList.add('show');log(w.name+' vince '+pot+' senza showdown.');pot=0;finishHand();return}
+if(contributed>0)animateBetToPot(i,contributed);
 advance();
 }
 function roundComplete(){let active=alive();return active.every(p=>acted.has(players.indexOf(p))&&(p.bet===currentBet||p.stack===0))}
