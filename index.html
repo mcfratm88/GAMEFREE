@@ -17891,11 +17891,20 @@ reset();requestAnimationFrame(animate)
         description: 'Inc centra i tetramini, completa le righe e aumenta il punteggio. Giocabile da tastiera.', plays: 0
       },
       {
+        id: 'web-doodle', title: 'Doodle Jump', author: 'GameFree Web', category: 'Dal Web', badge: 'ARCADE',
+        posterTheme: 'web-doodle', posterImage: '', htmlCode: makeWebDoodle(),
+        description: 'Salta da una piattaforma all’altra e scala più in alto possibile. Controlli PC e touch.', plays: 0
+      },
+      {
         id: 'web-bubble', title: 'Bubble Shooter', author: 'GameFree Web', category: 'Dal Web', badge: 'PUZZLE',
         posterTheme: 'web-bubble', posterImage: '', htmlCode: makeWebBubble(),
         description: 'Mira, lancia e abbina gruppi di bolle colorate. Versione GameFree per mouse e touch.', plays: 0
       },
-      { id:'web-invaders', title:'Space Invaders', author:'GameFree Web', category:'Dal Web', badge:'SPARATUTTO', posterTheme:'web-invaders', posterImage:'', htmlCode:makeWebInvaders(), description:'Difendi la Terra dalle ondate aliene.' }
+      { id:'web-invaders', title:'Space Invaders', author:'GameFree Web', category:'Dal Web', badge:'SPARATUTTO', posterTheme:'web-invaders', posterImage:'', htmlCode:makeWebInvaders(), description:'Difendi la Terra dalle ondate aliene.' },
+      { id:'web-golf', title:'Neon Mini Golf', author:'GameFree Web', category:'Dal Web', badge:'SPORT', posterTheme:'web-golf', posterImage:'', htmlCode:makeWebGolf(), description:'Mira, dosa la potenza e imbuca la pallina nel percorso neon.' },
+      { id:'web-defense', title:'Neon Tower Defense', author:'GameFree Web', category:'Dal Web', badge:'STRATEGIA', posterTheme:'web-defense', posterImage:'', htmlCode:makeWebDefense(), description:'Costruisci torri e difendi il nucleo da ondate di nemici.' },
+      { id:'web-bomber', title:'Bomber Arena', author:'GameFree Web', category:'Dal Web', badge:'ARCADE', posterTheme:'web-bomber', posterImage:'', htmlCode:makeWebBomber(), description:'Esplora il labirinto e distruggi i blocchi con le bombe.' },
+      { id:'web-turbo-pinball', title:'Turbo Pinball X', author:'GameFree Originals', category:'Dal Web', badge:'ARCADE', posterTheme:'web-turbo-pinball', posterImage:'', htmlCode:makeWebTurboPinball(), description:'Un flipper arcade neon con respingenti luminosi, combo, tre palline e record personale.' }
       ,{
         id: 'game-minigolf-3d-pro-premium-2',
         title: 'Minigolf 3D Pro – Realistic Premium 2.0',
@@ -21183,7 +21192,7 @@ reset();requestAnimationFrame(animate)
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
-      if (activeGame && ['game-scopa-napoletana', 'game-mahjong-solitaire', 'game-spider-solitaire'].includes(activeGame.id) && activeGame.externalUrl) {\n        window.location.href = new URL(activeGame.externalUrl, window.location.href).href;\n        return;\n      }\n      if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
+      if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
         const pendingUrl = customFrame?.dataset.pendingUrl;
         if (customFrame && pendingUrl) {
           if (stageCanvas) stageCanvas.classList.add('hidden');
