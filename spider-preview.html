@@ -343,7 +343,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?
 function courtFace(r,suit){
  const rank=r===11?'J':r===12?'Q':'K';
  const symbol=suits[suit].s;
- const ink=suits[suit].c==='#d33'?'#b51f36':'#172b45';
+ const ink=suits[suit].c==='red'?'#b51f36':'#172b45';
  const robe=suit===1||suit===2?'#b51f36':'#183d70';
  const crown=r===11
   ? '<path d="M66 61 L76 32 L96 51 L120 24 L144 51 L164 32 L174 61 Z" fill="#e6bd52" stroke="#573d20" stroke-width="4"/><path d="M75 61 H165 V73 H75Z" fill="#b51f36" stroke="#573d20" stroke-width="3"/>'
