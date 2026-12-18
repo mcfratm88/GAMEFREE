@@ -115,6 +115,21 @@ body{
  .board .card{width:54px;height:78px}
 }
 
+
+/* Carte più grandi e leggibili */
+.seat .cards{gap:9px}
+.seat .cards .card{width:66px;height:94px;font-size:19px;border-radius:8px}
+.seat .cards .card img{object-fit:contain;background:#fff}
+.board{gap:14px;min-height:130px}
+.board .card{width:86px;height:120px;font-size:30px;border-radius:9px}
+.board .card img{object-fit:contain;background:#fff}
+@media(max-width:600px){
+ .seat .cards{gap:5px}
+ .seat .cards .card{width:49px;height:70px;font-size:15px}
+ .board{gap:7px;min-height:98px}
+ .board .card{width:64px;height:90px;font-size:23px}
+}
+
 </style>
 </head>
 <body>
