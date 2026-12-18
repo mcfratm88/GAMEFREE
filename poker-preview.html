@@ -252,6 +252,41 @@ body{
  #pokerControls .actions button{flex:1}
 }
 
+/* Ultimo affinamento: comandi al margine sinistro e tavolo più ampio */
+@media(min-width:761px){
+ .game{
+  width:calc(100vw - 24px);
+  max-width:none;
+  margin-left:12px;
+  margin-right:12px;
+  grid-template-columns:220px minmax(0,1fr);
+  column-gap:18px;
+ }
+ #pokerControls{
+  left:-12px;
+  padding-left:8px;
+ }
+ #pokerTable{
+  min-height:900px;
+  max-width:1500px;
+ }
+ #pokerTable .seat{
+  width:clamp(175px,23%,270px);
+  min-height:175px;
+  padding:12px;
+ }
+ #pokerTable .cards{gap:12px}
+ #pokerTable .card{width:76px;height:106px;font-size:19px}
+ #pokerTable .board{gap:14px;min-height:140px}
+ #pokerTable .board .card{width:92px;height:129px;font-size:32px}
+}
+@media(max-width:760px){
+ #pokerTable{min-height:680px}
+ #pokerTable .seat{width:clamp(118px,29%,180px);min-height:140px}
+ #pokerTable .card{width:54px;height:76px}
+ #pokerTable .board .card{width:68px;height:95px}
+}
+
 </style>
 </head>
 <body>
@@ -346,7 +381,7 @@ done=true;moveDeadline=0;render();
 const remaining=players.filter(p=>!p.eliminated&&p.stack>0);
 if(!players[0]||players[0].eliminated||remaining.length<=1){$('newHand').style.display='none';$('notice').textContent=remaining.length===1?'🏆 '+remaining[0].name+' vince il torneo!':'Partita terminata.';return}
 $('newHand').style.display='none';$('notice').textContent='Prossima mano tra pochi secondi…';
-setTimeout(()=>{if(done&&!onlineMode)start()},2500);
+setTimeout(()=>{if(done&&!onlineMode)start()},7500);
 }
 function act(i,kind,amount){
 let p=players[i];if(done||p.folded)return;if(i===0)moveDeadline=0;
