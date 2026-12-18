@@ -21183,7 +21183,7 @@ reset();requestAnimationFrame(animate)
       const stageCanvas = document.getElementById('playStageCanvas');
       if (startScreen) startScreen.classList.add('hidden');
       playGameFreeUiSound('success');
-      if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
+      if (activeGame && ['game-scopa-napoletana', 'game-mahjong-solitaire', 'game-spider-solitaire'].includes(activeGame.id) && activeGame.externalUrl) {\n        window.location.href = new URL(activeGame.externalUrl, window.location.href).href;\n        return;\n      }\n      if (activeGame && (activeGame.externalUrl || (activeGame.htmlCode && activeGame.htmlCode.trim().length > 0))) {
         const pendingUrl = customFrame?.dataset.pendingUrl;
         if (customFrame && pendingUrl) {
           if (stageCanvas) stageCanvas.classList.add('hidden');
