@@ -411,7 +411,18 @@ function finishHand(){
 players.forEach(p=>{if(!p.eliminated&&p.stack<=0){p.eliminated=true;p.folded=true;p.status='Eliminato';log(p.name+' è eliminato: ha terminato le fiches.')}});
 done=true;moveDeadline=0;render();
 const remaining=players.filter(p=>!p.eliminated&&p.stack>0);
-if(!players[0]||players[0].eliminated||remaining.length<=1){$('newHand').style.display='none';$('notice').textContent=remaining.length===1?'🏆 '+remaining[0].name+' vince il torneo!':'Partita terminata.';return}
+if(!players[0]||players[0].eliminated){$('newHand').style.display='none';$('notice').textContent=remaining.length===1?'🏆 '+remaining[0].name+' vince il torneo!':'Partita terminata.';return}
+if(remaining.length<=1&&remaining[0]===players[0]){
+$('newHand').style.display='none';$('notice').textContent='🏆 Hai vinto tutte le fiches! Nuovo torneo tra 7,5 secondi: conserverai il tuo stack.';
+setTimeout(()=>{
+if(!done||onlineMode||!players[0]||players[0].eliminated)return;
+players.slice(1).forEach(p=>{p.stack=1000;p.eliminated=false;p.folded=false;p.hole=[];p.bet=0;p.total=0;p.status='';});
+log('Nuovo torneo iniziato. Il tuo stack vincente è stato mantenuto.');
+start();
+},7500);
+return;
+}
+if(remaining.length<=1){$('newHand').style.display='none';$('notice').textContent=remaining.length===1?'🏆 '+remaining[0].name+' vince il torneo!':'Partita terminata.';return}
 $('newHand').style.display='none';$('notice').textContent='Prossima mano tra pochi secondi…';
 setTimeout(()=>{if(done&&!onlineMode)start()},7500);
 }
