@@ -119,7 +119,57 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffe
 .card.deal-flight{animation:dealFromStock .48s cubic-bezier(.22,.72,.24,1) both;transform-origin:center center;will-change:transform,opacity,filter;z-index:30!important}
 @keyframes dealFromStock{0%{transform:translate(var(--flight-x),var(--flight-y)) rotate(8deg) scale(.82);opacity:.2;filter:brightness(1.3);box-shadow:0 12px 25px #0008}70%{transform:translate(0,0) rotate(-1deg) scale(1.025);opacity:1;filter:brightness(1.08)}86%{transform:translate(0,0) rotate(.4deg) scale(.99)}100%{transform:translate(0,0) rotate(0) scale(1);opacity:1;filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.card.deal-flight{animation:none}}
-.board{display:flex;flex-direction:column}.piles{flex:1;min-height:680px}.col{min-height:100%}.col.drop-target{background:transparent!important;outline:none!important}@media(max-width:650px){.piles{min-height:560px}.col{min-height:500px}}</style></head>
+.board{display:flex;flex-direction:column}.piles{flex:1;min-height:680px}.col{min-height:100%}.col.drop-target{background:transparent!important;outline:none!important}@media(max-width:650px){.piles{min-height:560px}.col{min-height:500px}}
+/* High-contrast modern card design */
+.card:not(.down){
+  background:linear-gradient(145deg,#fffefa 0%,#f8f4e9 68%,#e9e2d2 100%);
+  border:1px solid #fff;
+  border-radius:9px;
+  box-shadow:0 3px 8px #00150f99, inset 0 0 0 1px #b8a77f;
+}
+.card:not(.down)::before{
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:1px solid #d5c49b;
+  border-radius:5px;
+  pointer-events:none;
+  z-index:1;
+}
+.card.red{color:#c01832}
+.card.black{color:#172b3b}
+.card .corner,.card .face-corner{
+  font-size:clamp(8px,24cqi,19px);
+  line-height:.94;
+  font-weight:900;
+  text-shadow:0 1px 0 #fff;
+}
+.card .corner{top:6px;left:6px;gap:2px}
+.card .corner em,.card .face-corner em{font-size:.9em}
+.card .corner.bottom{right:6px;bottom:6px}
+.card .center-suit{font-size:clamp(14px,58cqi,52px);font-weight:500}
+.card .center-suit.ace{font-size:clamp(19px,68cqi,62px)}
+.card .pip{font-size:clamp(8px,22cqi,18px);font-weight:800;text-shadow:0 0 1px currentColor}
+.card .center-suit.face{
+  inset:10% 9%;
+  border:2px solid #b99b58;
+  border-radius:5px;
+  background:linear-gradient(135deg,#fffdf5,#eee2c9);
+  box-shadow:inset 0 0 0 2px #fff9e9,0 1px 3px #0002;
+}
+.card .court-art{border:3px solid #f6edda!important;outline:1px solid #b99b58;border-radius:5px!important}
+.card.selected{outline:3px solid #ffe17c;outline-offset:2px;box-shadow:0 0 0 4px #172b3b88,0 8px 15px #0008}
+.card.hinted{outline:3px solid #70e7b5;outline-offset:2px}
+@media(max-width:650px){
+  .card:not(.down){border-radius:6px;box-shadow:0 2px 5px #00150f99,inset 0 0 0 1px #b8a77f}
+  .card:not(.down)::before{inset:2px;border-radius:4px}
+  .card .corner,.card .face-corner{font-size:clamp(7px,25cqi,13px)}
+  .card .corner{top:4px;left:4px}
+  .card .corner.bottom{right:4px;bottom:4px}
+  .card .pip{font-size:clamp(7px,22cqi,13px)}
+}
+
+</style></head>
 <body>
 <header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
 <main>
