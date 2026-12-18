@@ -7,6 +7,114 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#17634e,#071b1a 72%);color:#f4fff9;font:600 14px system-ui;padding:16px}.game{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{margin:0;color:#f5d77b;font-size:clamp(24px,5vw,38px)}.muted{color:#a7c8bb}.table{margin:18px auto;padding:18px;border:8px solid #6b4327;border-radius:48% / 34%;background:radial-gradient(ellipse,#167454,#07503c 70%);min-height:430px;box-shadow:inset 0 0 0 3px #c28a4c,0 15px 40px #0008;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.seat{min-height:148px;border:1px solid #ffffff30;background:#071e1acc;border-radius:14px;padding:9px;text-align:center;position:relative}.seat.active{outline:2px solid #f6d46e;box-shadow:0 0 20px #f6d46e55}.seat.folded{opacity:.42}.name{font-weight:900}.stack{font-size:12px;color:#b9d8ca}.status{font-size:11px;color:#f5d77b;min-height:15px}.cards{display:flex;justify-content:center;gap:10px;margin-top:10px}.card{width:58px;height:82px;border-radius:6px;background:#fff;color:#15232b;display:grid;place-items:center;font-size:15px;font-weight:1000;box-shadow:0 2px 5px #0006;overflow:hidden}.card img{width:100%;height:100%;object-fit:fill;display:block}.card.red{color:#d52c43}.card.back{background:#102b60 url('https://images.penguinmagic.com/images/products/original/8008b.jpg') center/cover no-repeat;border:2px solid #fff;box-shadow:inset 0 0 0 2px #fff}.center{text-align:center;padding:4px}.board{display:flex;justify-content:center;gap:12px;min-height:110px}.board .card{width:70px;height:98px;font-size:27px}.pot{color:#f9df91;font-size:18px;font-weight:900;margin:8px}.controls{background:#0b1725;border:1px solid #ffffff22;border-radius:16px;padding:14px;display:grid;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button,.new button{border:0;border-radius:10px;padding:11px 16px;font-weight:900;cursor:pointer;background:#f2d16d;color:#17221e}.actions button.secondary,.new button.secondary{background:#263e49;color:#eaf7f0}.actions button:disabled{opacity:.35;cursor:not-allowed}.raise{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.raise input{accent-color:#f2d16d;flex:1;min-width:120px}.log{font-size:12px;color:#b9d8ca;max-height:72px;overflow:auto}.new{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap} .notice{color:#f6d77c;font-weight:900;min-height:20px}.winner{display:none;margin:12px auto 4px;padding:14px 22px;max-width:90%;border:2px solid #f8d66d;border-radius:16px;background:linear-gradient(135deg,#402b08,#172c24);color:#ffe58a;font-size:clamp(22px,5vw,36px);font-weight:1000;letter-spacing:.5px;text-shadow:0 2px 14px #fbbf24aa;box-shadow:0 0 28px #fbbf2466}.winner.show{display:block;animation:winPop .45s ease-out}@keyframes winPop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
 .online{max-width:980px;margin:14px auto;padding:15px;border:1px solid #65d8bd66;border-radius:16px;background:#061b1be8}.online h2{margin:0 0 6px;color:#8ef2d4;font-size:19px}.online p,.online small{color:#a7c8bb;font-size:12px}.online small{display:block;margin-top:9px;line-height:1.45}.onlineRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.online input{flex:1;min-width:130px;padding:10px;border-radius:9px;border:1px solid #ffffff35;background:#102d2b;color:white;text-transform:uppercase}.online button{border:0;border-radius:9px;padding:10px 13px;background:#8ef2d4;color:#08221b;font-weight:900;cursor:pointer}.online button.secondary{background:#263e49;color:#eaf7f0}.online button:disabled{opacity:.35}.chatBox{margin-top:12px;padding:12px;border:1px solid #65d8bd44;border-radius:13px;background:#031411}.chatMessages{height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}.chatMessage{padding:6px 8px;border-radius:8px;background:#12332c;color:#e5fff4;font-size:12px;overflow-wrap:anywhere}.chatMessage b{color:#8ef2d4;margin-right:5px}.chatBox input{width:100%;text-transform:none}.roomInfo{margin-top:10px;color:#f5d77b;font-weight:800}.roomPlayers{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.roomPlayers span{padding:6px 9px;border-radius:8px;background:#174338;color:#d9fff0;font-size:12px}@media(max-width:600px){body{padding:9px}.table{border-width:5px;border-radius:30px;min-height:390px;padding:10px}.seats{gap:6px}.seat{padding:7px;min-height:116px}.cards{gap:6px}.card{width:44px;height:62px;font-size:15px}.board{gap:7px;min-height:82px}.board .card{width:56px;height:78px;font-size:21px}.controls{padding:10px}}.mode-screen{max-width:760px;margin:12vh auto 24px;text-align:center;padding:24px;border:1px solid #8ef2d455;border-radius:24px;background:linear-gradient(145deg,#092c29,#071b1a);box-shadow:0 20px 60px #0006}.mode-screen h1{font-size:clamp(28px,6vw,46px);color:#f5d77b;margin:0 0 8px}.mode-screen p{color:#a7c8bb;margin:0 0 22px}.mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mode-choice{border:1px solid #ffffff30;border-radius:18px;padding:20px 14px;background:#102e2a;color:#f4fff9;cursor:pointer;text-align:left;min-height:145px}.mode-choice strong{display:block;color:#8ef2d4;font-size:20px;margin-bottom:8px}.mode-choice span{display:block;color:#b9d8ca;font-size:13px;line-height:1.45}.mode-choice.primary{background:linear-gradient(145deg,#285b43,#123a30);border-color:#f5d77b88}@media(max-width:560px){.mode-screen{margin:5vh auto 16px;padding:16px}.mode-options{grid-template-columns:1fr}.mode-choice{min-height:unset}}
+
+/* Casino elegante: rifinitura grafica della preview */
+:root{color-scheme:dark}
+body{
+ background:
+  radial-gradient(ellipse at 50% 42%,#173b30 0,#091a17 52%,#050b0a 100%);
+ color:#f5f0df;
+ font-family:Georgia,"Times New Roman",serif;
+}
+.game{max-width:1120px}
+.top{padding:10px 4px 14px;border-bottom:1px solid #c7a45a55}
+.top h1,.mode-screen h1{color:#e8c879;text-shadow:0 2px 12px #d5a94b33;letter-spacing:.04em}
+.muted{color:#c3b58f}
+.table{
+ position:relative;
+ min-height:480px;
+ padding:24px;
+ border:12px solid #392316;
+ border-radius:48% / 34%;
+ background:
+  radial-gradient(ellipse at 50% 45%,#1d7653 0,#10583e 58%,#073725 100%);
+ box-shadow:
+  inset 0 0 0 2px #e0bd70,
+  inset 0 0 0 7px #684323,
+  inset 0 0 42px #001d13aa,
+  0 18px 35px #000b,
+  0 0 0 2px #17100b;
+}
+.table:before{
+ content:"";position:absolute;inset:15px;border:1px solid #e8ca8066;
+ border-radius:48% / 34%;pointer-events:none;
+ box-shadow:inset 0 0 28px #00180f66;
+}
+.seat{
+ background:linear-gradient(155deg,#172820ee,#091611f2);
+ border:1px solid #c6a45c77;border-radius:13px;
+ box-shadow:0 7px 16px #00130d88,inset 0 1px #ffffff12;
+}
+.seat.active{outline:2px solid #e8c879;box-shadow:0 0 0 4px #d4ae4b22,0 0 24px #e8c87955}
+.seat.folded{filter:grayscale(.55);opacity:.38}
+.name{color:#f2dfad;font-family:Georgia,serif;font-size:15px}
+.stack{color:#d8c99e}
+.status{color:#f1d27c;font-weight:800}
+.card{
+ border:1px solid #d8d1bd;border-radius:8px;
+ background:linear-gradient(145deg,#fffef7,#e6e0d1);
+ box-shadow:0 5px 12px #0008, inset 0 0 0 1px #fff;
+}
+.board .card{width:72px;height:102px}
+.card.back{
+ background:
+  repeating-linear-gradient(45deg,#a77b32 0 3px,#163c35 3px 6px);
+ border:3px solid #e3c477;
+ box-shadow:0 4px 12px #0009,inset 0 0 0 2px #14352d;
+}
+.controls,.online{
+ background:linear-gradient(145deg,#151b17,#080e0c);
+ border:1px solid #b9974f88;border-radius:15px;
+ box-shadow:0 12px 28px #0007,inset 0 1px #ffffff12;
+}
+.actions button,.new button,.online button{
+ background:linear-gradient(180deg,#f3d991,#bd9140);
+ color:#21190b;border:1px solid #ffe6a1;
+ box-shadow:0 3px 0 #765321,0 6px 12px #0005;
+ transition:transform .15s,filter .15s;
+}
+.actions button:hover,.new button:hover,.online button:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.actions button:active,.new button:active,.online button:active{transform:translateY(1px);box-shadow:0 1px 0 #765321}
+.actions button.secondary,.new button.secondary,.online button.secondary{
+ background:linear-gradient(180deg,#35443b,#1a2821);
+ color:#f0e5c7;border:1px solid #9c895c;
+ box-shadow:0 3px 0 #0b120e,0 6px 12px #0005;
+}
+.raise input{accent-color:#d8b45f}
+.pot{color:#ffe3a0;text-shadow:0 2px 8px #000}
+.notice{color:#f3d47e}
+.winner{
+ border-color:#f0d17b;
+ background:linear-gradient(135deg,#3b2b10,#14291f);
+ color:#ffe7a2;
+ box-shadow:0 0 32px #d9ad4b66,inset 0 0 18px #f6d77c22;
+}
+.mode-screen{
+ background:linear-gradient(145deg,#18271f,#080f0c);
+ border:1px solid #c4a35e88;
+ box-shadow:0 22px 65px #000a,inset 0 1px #ffffff14;
+}
+.mode-choice{
+ background:linear-gradient(145deg,#263a2e,#101c16);
+ border:1px solid #c5a45d66;
+ box-shadow:0 8px 18px #0005;
+ transition:transform .18s,border-color .18s,filter .18s;
+}
+.mode-choice:hover{transform:translateY(-3px);border-color:#e8c879;filter:brightness(1.1)}
+.mode-choice strong{color:#e9cb83}
+.online h2{color:#e8cb85}
+.online input{
+ border-color:#b99a5c88;background:#0b1711;color:#f8edcf;
+}
+.chatBox{background:#09140f;border:1px solid #b9974f66;border-radius:14px}
+.chatMessage{background:#172a20;color:#f0e6ca}
+.chatMessage b{color:#e8c879}
+@media(max-width:600px){
+ .table{border-width:7px;padding:12px;min-height:410px}
+ .table:before{inset:8px}
+ .board .card{width:54px;height:78px}
+}
+
 </style>
 </head>
 <body>
