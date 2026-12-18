@@ -18630,7 +18630,7 @@ reset();requestAnimationFrame(animate)
         // srcdoc ha precedenza su src e può impedire il caricamento del gioco successivo.
         customFrame.onload = null;
         customFrame.onerror = null;
-        customFrame.srcdoc = '';
+        customFrame.removeAttribute('srcdoc');
         customFrame.removeAttribute('src');
         delete customFrame.dataset.pendingUrl;
         delete customFrame.dataset.pendingHtml;
@@ -18695,7 +18695,7 @@ reset();requestAnimationFrame(animate)
         document.body.classList.remove('game-playing');
         customFrame.classList.add('hidden');
         customFrame.onload = null;
-        customFrame.srcdoc = '';
+        customFrame.removeAttribute('srcdoc');
         stageCanvas.classList.add('hidden');
         const restored = restoreSavedMatch(game, false);
         if (!restored) {
@@ -18723,7 +18723,7 @@ reset();requestAnimationFrame(animate)
       const customFrame = document.getElementById('playCustomFrame');
       if (customFrame) {
         customFrame.onload = null;
-        customFrame.srcdoc = '';
+        customFrame.removeAttribute('srcdoc');
         customFrame.removeAttribute('src'); delete customFrame.dataset.pendingUrl; delete customFrame.dataset.pendingHtml;
       }
       if (modal) {
