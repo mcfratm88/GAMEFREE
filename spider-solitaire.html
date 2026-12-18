@@ -61,7 +61,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13p
 @media(max-width:650px){header{padding:16px 12px}main{padding:8px 8px 28px}.board{padding:7px;border-radius:13px;min-height:420px}.piles{gap:3px}.card{padding:2px 2px;border-radius:5px;top:calc(var(--i)*19px)}.col{min-height:330px}.corner{font-size:clamp(8px,2.4vw,12px)}.corner em{font-size:8px}.center-suit{font-size:clamp(13px,3.8vw,22px)}.stat{min-width:62px;padding:7px}.toolbar button,.toolbar select{padding:9px 10px;font-size:12px}}
 </style></head>
 <body>
-<header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html">← Torna al sito</a></header>
+<header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
 <main>
 <div class="top"><div><h1>🕷️ Spider Solitaire</h1><div class="sub">Carte francesi · Completa le sequenze dal Re all'Asso</div></div>
 <div class="stats"><div class="stat"><small>Tempo</small><b id="time">00:00</b></div><div class="stat"><small>Mosse</small><b id="moves">0</b></div><div class="stat"><small>Punteggio</small><b id="score">500</b></div><div class="stat"><small>Completate</small><b id="done">0 / 8</b></div></div></div>
