@@ -453,25 +453,34 @@
         // =========================================================================
         const CAR_CATALOG = {
             veneno: {
-                id: 'veneno',
-                name: 'Lamborghini Veneno',
-                shortName: 'Veneno',
-                carClass: 'CLASSE S • V12',
-                perkText: '🦂 Aerodinamica estrema • 750 CV',
-                badgeBg: '#f8fafc',
-                accentHex: 0xd9f99d,
-                bodyHex: 0xcbd5e1,
-                normalMaxSpeed: 96,
-                nitroMaxSpeed: 132,
-                accelRate: 44,
-                nitroAccelRate: 86,
-                steerSensitivity: 24.5,
-                nitroDrainRate: 25,
-                stuntSpinMult: 1.05,
-                slopePenaltyMult: 0.92,
-                takedownPower: false,
-                kmhFactor: 3.38,
+                id: 'veneno', name: 'Lamborghini Veneno', shortName: 'Veneno',
+                carClass: 'CLASSE S • V12', perkText: '🦂 Aerodinamica estrema • 750 CV',
+                badgeBg: '#f8fafc', accentHex: 0xd9f99d, bodyHex: 0xcbd5e1,
+                normalMaxSpeed: 96, nitroMaxSpeed: 132, accelRate: 44, nitroAccelRate: 86,
+                steerSensitivity: 24.5, nitroDrainRate: 25, stuntSpinMult: 1.05,
+                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.38,
+                modelPath: 'assets/cars/veneno/lamborghini-veneno-2013.glb', modelRotationY: Math.PI,
                 stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
+            },
+            ferrari849: {
+                id: 'ferrari849', name: 'Ferrari 849 Testarossa', shortName: '849 Testarossa',
+                carClass: 'CLASSE S • V8 HYBRID', perkText: '🔥 Potenza ibrida • 1.050 CV',
+                badgeBg: '#ef4444', accentHex: 0xfacc15, bodyHex: 0xdc2626,
+                normalMaxSpeed: 94, nitroMaxSpeed: 130, accelRate: 43, nitroAccelRate: 83,
+                steerSensitivity: 25, nitroDrainRate: 25, stuntSpinMult: 1.02,
+                slopePenaltyMult: 0.94, takedownPower: false, kmhFactor: 3.38,
+                modelPath: 'assets/cars/ferrari-849/ferrari-849-testarossa.glb', modelRotationY: 0,
+                stats: { speedLabel: '350 km/h', speedPct: 97, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.4/10', nitroPct: 94 }
+            },
+            algerian: {
+                id: 'algerian', name: 'ALGERIAN CUSTOMS', shortName: 'Algerian Customs',
+                carClass: 'CLASSE S • CUSTOM', perkText: '⚡ Preparazione estrema • Custom Build',
+                badgeBg: '#22c55e', accentHex: 0x86efac, bodyHex: 0x16a34a,
+                normalMaxSpeed: 91, nitroMaxSpeed: 127, accelRate: 42, nitroAccelRate: 81,
+                steerSensitivity: 24, nitroDrainRate: 26, stuntSpinMult: 1.08,
+                slopePenaltyMult: 0.96, takedownPower: false, kmhFactor: 3.38,
+                modelPath: 'assets/cars/algerian-customs/algerian-customs.glb', modelRotationY: 0,
+                stats: { speedLabel: '340 km/h', speedPct: 94, accelLabel: '9.3/10', accelPct: 93, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.2/10', nitroPct: 92 }
             }
         };
 
@@ -651,13 +660,13 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno','ferrari849','algerian'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = ['veneno'];
+                const ownedCars = ['veneno','ferrari849','algerian'];
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -884,21 +893,20 @@
         // =========================================================================
         // Convenzione assi locali auto:
         // +X = Destra del pilota | +Y = Alto | -Z = Muso Anteriore | +Z = Coda Posteriore & Fiamme Nitro
-        let venenoModelPromise = null;
-
-        function loadVenenoModel() {
-            if (!venenoModelPromise) {
-                venenoModelPromise = new Promise((resolve, reject) => {
+        const externalCarModelPromises = {};
+        function loadExternalCarModel(carId) {
+            const def = CAR_CATALOG[carId];
+            if (!def || !def.modelPath) return Promise.reject(new Error('Modello esterno non configurato: ' + carId));
+            if (!externalCarModelPromises[carId]) {
+                externalCarModelPromises[carId] = new Promise((resolve, reject) => {
                     const loader = new THREE.GLTFLoader();
-                    loader.load('assets/cars/veneno/lamborghini-veneno-2013.glb', gltf => {
+                    loader.load(def.modelPath, gltf => {
                         const model = gltf.scene;
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const scale = Math.min(2.08 / Math.max(size.x, 0.001), 1.42 / Math.max(size.y, 0.001), 4.65 / Math.max(size.z, 0.001));
                         model.scale.setScalar(scale);
-                        // Il GLB ha il muso orientato al contrario rispetto agli assi usati dal gioco.
-                        // Ruota il modello di 180° per allineare il frontale alla direzione di marcia.
-                        model.rotation.y = Math.PI;
+                        model.rotation.y = def.modelRotationY || 0;
                         const scaledBounds = new THREE.Box3().setFromObject(model);
                         const center = scaledBounds.getCenter(new THREE.Vector3());
                         model.position.x -= center.x;
@@ -906,16 +914,13 @@
                         model.position.y -= scaledBounds.min.y;
                         model.position.y += 0.12;
                         model.traverse(object => {
-                            if (object.isMesh) {
-                                object.castShadow = true;
-                                object.receiveShadow = true;
-                            }
+                            if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
                         });
                         resolve(model);
                     }, undefined, reject);
                 });
             }
-            return venenoModelPromise;
+            return externalCarModelPromises[carId];
         }
 
         function createCarModel(carId, customBodyHex = null) {
@@ -3199,16 +3204,16 @@
             playerCarMesh = createCarModel(carId);
             scene.add(playerCarMesh);
 
-            if (carId === 'veneno') {
+            if (CAR_CATALOG[carId].modelPath) {
                 const targetCar = playerCarMesh;
-                loadVenenoModel().then(model => {
-                    if (selectedCarId !== 'veneno' || playerCarMesh !== targetCar) return;
+                loadExternalCarModel(carId).then(model => {
+                    if (selectedCarId !== carId || playerCarMesh !== targetCar) return;
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
                 }).catch(error => {
-                    console.error('Impossibile caricare il modello 3D originale della Veneno:', error);
-                    setGarageNotice('Modello 3D Veneno non disponibile: controllo il file GLB.');
+                    console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
+                    setGarageNotice('Modello 3D non disponibile: verifica il file GLB di ' + CAR_CATALOG[carId].shortName + '.');
                 });
             }
 
@@ -3576,8 +3581,8 @@
             initGame();
         };
     </script>
-    <div id="veneno-model-credit" style="position:fixed;left:8px;bottom:8px;z-index:40;max-width:min(92vw,560px);padding:5px 8px;border-radius:6px;background:rgba(2,6,23,.72);color:#cbd5e1;font:10px/1.4 Arial,sans-serif;">
-        Modello 3D Lamborghini Veneno: <a href="https://sketchfab.com/3d-models/2013-lamborghini-veneno-d0cb32a70c3d4aa6b6036122f4924667" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">“2013 Lamborghini Veneno”</a> di <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Ddiaz Design</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">CC BY 4.0</a>.
+    <div id="car-model-credits" style="position:fixed;left:8px;bottom:8px;z-index:40;max-width:min(92vw,760px);max-height:68px;overflow:auto;padding:5px 8px;border-radius:6px;background:rgba(2,6,23,.78);color:#cbd5e1;font:9px/1.4 Arial,sans-serif;">
+        Modelli 3D: “2013 Lamborghini Veneno” di Ddiaz Design; “ferrari 849 testarossa” di amogusstrikesback2; “ALGERIAN CUSTOMS” di Belmihoub. Tutti con licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/2013-lamborghini-veneno-d0cb32a70c3d4aa6b6036122f4924667" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Veneno</a> · <a href="https://sketchfab.com/3d-models/ferrari-849-testarossa-9b641a6de3fb497c9d1dd862f3d8a36a" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Ferrari 849</a> · <a href="https://sketchfab.com/3d-models/algerian-customs-ede031906f2e4c4cba7458b16630f8e6" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">ALGERIAN CUSTOMS</a>.
     </div>
 </body>
 </html>
