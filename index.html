@@ -1155,14 +1155,7 @@
               <div><span class="text-[10px] font-black uppercase tracking-[.2em] text-cyan-200">Appena arrivati</span><h2 class="mt-1 text-xl font-black text-white sm:text-2xl">Nuove uscite</h2></div>
               <span class="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[10px] font-black tracking-widest text-amber-200">NEW</span>
             </div>
-            <a class="gf-hero-release group flex min-h-[112px] items-center gap-3 overflow-hidden rounded-2xl border border-cyan-200/20 bg-slate-950/45 p-2.5 transition hover:-translate-y-1 hover:border-cyan-200/60 hover:bg-slate-900/80 hover:shadow-xl hover:shadow-cyan-950/30" href="8-ball-pool.html">
-              <img class="h-[88px] w-[116px] shrink-0 rounded-xl object-cover" src="assets/8-ball-pool-poster.svg" alt="8 Ball Pool 3D" loading="lazy">
-              <span class="flex min-w-0 flex-col gap-1.5"><strong class="text-sm font-black text-white sm:text-base">8 Ball Pool 3D</strong><small class="text-[10px] text-slate-300 sm:text-xs">Biliardo · GameFree Originals</small><em class="mt-1 text-[10px] font-black not-italic tracking-wide text-cyan-200">GIOCA ORA →</em></span>
-            </a>
-            <a class="gf-hero-release group flex min-h-[112px] items-center gap-3 overflow-hidden rounded-2xl border border-violet-200/20 bg-slate-950/45 p-2.5 transition hover:-translate-y-1 hover:border-violet-200/60 hover:bg-slate-900/80 hover:shadow-xl hover:shadow-violet-950/30" href="minigolf-3d-pro-realistic-premium-2.html">
-              <img class="h-[88px] w-[116px] shrink-0 rounded-xl object-cover" src="assets/minigolf-3d-pro-poster.svg" alt="Minigolf 3D Pro" loading="lazy">
-              <span class="flex min-w-0 flex-col gap-1.5"><strong class="text-sm font-black text-white sm:text-base">Minigolf 3D Pro</strong><small class="text-[10px] text-slate-300 sm:text-xs">Sport · 3D Premium</small><em class="mt-1 text-[10px] font-black not-italic tracking-wide text-violet-200">GIOCA ORA →</em></span>
-            </a>
+            <div id="homeNewReleasesList" class="flex flex-col gap-3" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -18157,6 +18150,17 @@ reset();requestAnimationFrame(animate)
       },
       { id:'web-invaders', title:'Space Invaders', author:'GameFree Web', category:'Dal Web', badge:'SPARATUTTO', posterTheme:'web-invaders', posterImage:'', htmlCode:makeWebInvaders(), description:'Difendi la Terra dalle ondate aliene.' },
       {
+        id: 'game-8-ball-pool-3d',
+        title: '8 Ball Pool 3D',
+        author: 'GameFree Originals',
+        category: 'Sport',
+        badge: 'NUOVA USCITA',
+        posterTheme: 'web-pool',
+        posterImage: 'assets/8-ball-pool-poster.svg',
+        externalUrl: '8-ball-pool.html',
+        description: 'Sfida gli amici a biliardo nella modalità 8 Ball Pool 3D.'
+      },
+      {
         id: 'game-minigolf-3d-pro-premium-2',
         title: 'Minigolf 3D Pro – Realistic Premium 2.0',
         author: 'GameFree Originals',
@@ -18345,6 +18349,46 @@ reset();requestAnimationFrame(animate)
     }
 
     const gamesCatalog = loadSavedCatalog();
+
+    // Le ultime due voci di PRELOADED_GAMES sono considerate le uscite più recenti.
+    // Per pubblicare una novità, aggiungi il nuovo gioco in fondo all'array.
+    function renderHomeNewReleases() {
+      const host = document.getElementById('homeNewReleasesList');
+      if (!host) return;
+      const latestGames = gamesCatalog.slice(-2).reverse();
+      host.replaceChildren();
+      latestGames.forEach((game, index) => {
+        const card = document.createElement(game.externalUrl ? 'a' : 'button');
+        if (game.externalUrl) {
+          card.href = game.externalUrl;
+        } else {
+          card.type = 'button';
+          card.addEventListener('click', () => selectGame(game));
+        }
+        card.className = 'gf-hero-release group flex min-h-[108px] w-full items-center gap-3 overflow-hidden rounded-2xl border border-cyan-200/20 bg-slate-950/45 p-2.5 text-left transition hover:-translate-y-1 hover:border-cyan-200/60 hover:bg-slate-900/80 hover:shadow-xl hover:shadow-cyan-950/30';
+        const image = document.createElement('img');
+        image.className = 'h-[88px] w-[116px] shrink-0 rounded-xl object-cover';
+        image.src = game.posterImage || '';
+        image.alt = game.title || 'Nuova uscita';
+        image.loading = 'lazy';
+        const info = document.createElement('span');
+        info.className = 'flex min-w-0 flex-col gap-1.5';
+        const title = document.createElement('strong');
+        title.className = 'text-sm font-black text-white sm:text-base';
+        title.textContent = game.title || 'Nuovo gioco';
+        const meta = document.createElement('small');
+        meta.className = 'text-[10px] text-slate-300 sm:text-xs';
+        meta.textContent = (game.category || 'GameFree') + ' · ' + (game.author || 'GameFree Originals');
+        const action = document.createElement('em');
+        action.className = 'mt-1 text-[10px] font-black not-italic tracking-wide text-cyan-200';
+        action.textContent = 'GIOCA ORA →';
+        info.append(title, meta, action);
+        card.append(image, info);
+        host.appendChild(card);
+      });
+      if (!latestGames.length) host.textContent = 'Nuove uscite in arrivo.';
+    }
+    renderHomeNewReleases();
     const registeredUsers = loadRegisteredUsers();
 
     let currentUser = null;
