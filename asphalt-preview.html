@@ -462,6 +462,16 @@
                 modelPath: 'assets/cars/veneno/lamborghini-veneno-2013.glb', modelRotationY: Math.PI,
                 stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
             },
+            ferrari849: {
+                id: 'ferrari849', name: 'Ferrari 849 Testarossa', shortName: 'Ferrari 849',
+                carClass: 'CLASSE S • V8', perkText: '🏁 Potenza e precisione • Ferrari',
+                badgeBg: '#ef4444', accentHex: 0xef4444, bodyHex: 0xdc2626,
+                normalMaxSpeed: 94, nitroMaxSpeed: 130, accelRate: 43, nitroAccelRate: 84,
+                steerSensitivity: 24, nitroDrainRate: 25, stuntSpinMult: 1.02,
+                slopePenaltyMult: 0.94, takedownPower: false, kmhFactor: 3.38,
+                modelPath: 'assets/cars/ferrari-849/ferrari-849-testarossa.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '350 km/h', speedPct: 96, accelLabel: '9.3/10', accelPct: 93, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.4/10', nitroPct: 94 }
+            },
         };
 
         // =========================================================================
@@ -646,7 +656,7 @@
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = ['veneno'];
+                const ownedCars = ['veneno', 'ferrari849'];
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
