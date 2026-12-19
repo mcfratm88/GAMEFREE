@@ -818,6 +818,7 @@
         let debrisParticles = [];
 
         let cachedRoadTexture = null;
+        let cachedCoastalWaterTexture = null;
         let cachedRampTextures = null;
         let cachedBarrierTextures = null;
 
@@ -1938,9 +1939,10 @@
             const groundPlane = new THREE.Mesh(
                 new THREE.PlaneGeometry(2400, 2400),
                 new THREE.MeshStandardMaterial({
-                    color: activeTrack.hasOcean ? activeTrack.oceanColor : activeTrack.groundColor,
-                    roughness: activeTrack.hasOcean ? 0.22 : 0.92,
-                    metalness: activeTrack.hasOcean ? 0.45 : 0.05
+                    color: activeTrack.hasOcean ? 0xffffff : activeTrack.groundColor,
+                    map: activeTrack.hasOcean ? getCoastalWaterTexture() : null,
+                    roughness: activeTrack.hasOcean ? 0.28 : 0.92,
+                    metalness: activeTrack.hasOcean ? 0.32 : 0.05
                 })
             );
             groundPlane.rotation.x = -Math.PI / 2;
@@ -1948,6 +1950,7 @@
             trackGroup.add(groundPlane);
 
             buildRoadsideScenery();
+            if (activeTrack.id === 'amalfi') buildAmalfiCoastDetails();
             buildTrackAtmosphere();
 
             // 3. PORTALE DI PARTENZA / ARRIVO A SCACCHI
@@ -2061,6 +2064,135 @@
                     sign.position.copy(f.position).addScaledVector(f.right, signSide * (ROAD_HALF_WIDTH + 12));
                     sign.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(f)); trackGroup.add(sign);
                 }
+            }
+        }
+
+        function getCoastalWaterTexture() {
+            if (cachedCoastalWaterTexture) return cachedCoastalWaterTexture;
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 512, 512);
+            gradient.addColorStop(0, '#075985');
+            gradient.addColorStop(0.48, '#0284c7');
+            gradient.addColorStop(1, '#0e7490');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 260; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const length = 8 + Math.random() * 48;
+                ctx.strokeStyle = i % 3 === 0 ? 'rgba(186,230,253,0.22)' : 'rgba(224,242,254,0.10)';
+                ctx.lineWidth = 1 + Math.random() * 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.quadraticCurveTo(x + length * 0.5, y - 2, x + length, y + Math.random() * 3);
+                ctx.stroke();
+            }
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(42, 42);
+            texture.anisotropy = 4;
+            cachedCoastalWaterTexture = texture;
+            return texture;
+        }
+
+        function buildAmalfiCoastDetails() {
+            const plasterMats = [
+                new THREE.MeshStandardMaterial({ color: 0xf2d5a0, roughness: 0.86 }),
+                new THREE.MeshStandardMaterial({ color: 0xffe7bd, roughness: 0.84 }),
+                new THREE.MeshStandardMaterial({ color: 0xe7b98d, roughness: 0.88 })
+            ];
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0x9f3f2f, roughness: 0.9 });
+            const darkRoofMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+            const windowMat = new THREE.MeshStandardMaterial({ color: 0x164e63, roughness: 0.28, metalness: 0.18, emissive: 0x082f49 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 });
+            const cypressMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.92 });
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78543a, roughness: 1 });
+            const terraceMat = new THREE.MeshStandardMaterial({ color: 0xb8a28a, roughness: 1 });
+
+            // Ville colorate e terrazzamenti sul versante interno della costiera.
+            for (let i = 18; i < TRACK_SAMPLES; i += 34) {
+                const frame = trackFrames[i];
+                const side = 1;
+                const villa = new THREE.Group();
+                villa.position.copy(frame.position).addScaledVector(frame.right, side * (55 + (i % 3) * 5));
+                villa.position.y -= 1.5;
+                villa.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(frame));
+
+                const terrace = new THREE.Mesh(new THREE.BoxGeometry(15, 0.65, 13), terraceMat);
+                terrace.position.y = 0.15;
+                villa.add(terrace);
+
+                const body = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.2, 7.5), plasterMats[(i / 34) % plasterMats.length | 0]);
+                body.position.y = 3.05;
+                villa.add(body);
+
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.7, 8.3), i % 2 ? roofMat : darkRoofMat);
+                roof.position.y = 5.95;
+                villa.add(roof);
+
+                [-2.35, 2.35].forEach(x => {
+                    const window = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.65, 0.12), windowMat);
+                    window.position.set(x, 3.35, 3.82);
+                    villa.add(window);
+                    const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.16, 0.2), trimMat);
+                    lintel.position.set(x, 4.25, 3.86);
+                    villa.add(lintel);
+                });
+
+                const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.25, 0.14), darkRoofMat);
+                door.position.set(0, 1.8, 3.84);
+                villa.add(door);
+
+                [-1, 1].forEach(x => {
+                    const tree = new THREE.Group();
+                    tree.position.set(x * 8.2, 0.35, (i % 2 ? 1 : -1) * 3.8);
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 3.4, 7), trunkMat);
+                    trunk.position.y = 1.7;
+                    tree.add(trunk);
+                    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 5.8, 8), cypressMat);
+                    crown.position.y = 5.0;
+                    tree.add(crown);
+                    villa.add(tree);
+                });
+
+                trackGroup.add(villa);
+            }
+
+            // Rocce chiare e macchia mediterranea lungo il bordo panoramico.
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0xc2a58a, roughness: 1 });
+            const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4d7c3b, roughness: 1 });
+            for (let i = 5; i < TRACK_SAMPLES; i += 13) {
+                const frame = trackFrames[i];
+                const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2 + (i % 4) * 0.55, 0), rockMat);
+                const rockSide = i % 2 ? -1 : 1;
+                rock.position.copy(frame.position).addScaledVector(frame.right, rockSide * (ROAD_HALF_WIDTH + 8 + (i % 3) * 2));
+                rock.position.y -= 1.1;
+                rock.scale.y = 0.62;
+                trackGroup.add(rock);
+
+                if (i % 2 === 0) {
+                    const shrub = new THREE.Mesh(new THREE.SphereGeometry(1.7, 7, 6), shrubMat);
+                    shrub.position.copy(rock.position).addScaledVector(frame.right, rockSide * 2.3);
+                    shrub.position.y += 0.6;
+                    shrub.scale.set(1.5, 0.75, 1.1);
+                    trackGroup.add(shrub);
+                }
+            }
+
+            // Piccoli isolotti all'orizzonte per dare profondità al panorama marino.
+            for (let i = 0; i < 5; i++) {
+                const island = new THREE.Mesh(
+                    new THREE.ConeGeometry(24 + i * 5, 34 + (i % 2) * 12, 9),
+                    new THREE.MeshStandardMaterial({ color: 0x647b70, roughness: 1 })
+                );
+                const angle = (i / 5) * Math.PI * 2 + 0.3;
+                island.position.set(Math.cos(angle) * 760, 7, Math.sin(angle) * 760);
+                island.scale.set(1.8, 1, 0.7);
+                trackGroup.add(island);
             }
         }
 
