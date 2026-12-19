@@ -3280,11 +3280,10 @@
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
             // nel garage o in pista mentre il file 3D sta caricando.
             if (hasExternalModel) {
-                playerCarMesh.visible = false;
-                // La sagoma/ombra procedurale non deve restare da sola mentre
-                // il GLB si carica né coprire l'ombra reale della vettura.
-                const proceduralShadow = playerCarMesh.children.find(child => child.isMesh && child.geometry && child.geometry.type === 'PlaneGeometry');
-                if (proceduralShadow) proceduralShadow.visible = false;
+                // Mantieni visibile il root per conservare l'ombra sul pavimento,
+                // ma nascondi la carrozzeria provvisoria finché il GLB non arriva.
+                playerCarMesh.visible = true;
+                playerCarMesh.userData.bodyTiltGroup.visible = false;
             }
             scene.add(playerCarMesh);
 
@@ -3295,7 +3294,9 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
-                    // Il GLB contiene già carrozzeria e ruote: mostra solo il modello originale.
+                    // Il GLB contiene già carrozzeria e ruote: mostra il modello
+                    // originale lasciando l'ombra procedurale del root attiva.
+                    bodyGroup.visible = true;
                     (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
                 }).catch(error => {
