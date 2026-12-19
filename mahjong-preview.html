@@ -148,3 +148,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 #gameArea .tile.free{filter:brightness(1.08) saturate(1.12)!important;opacity:1!important;border:3px solid #0078d4!important;box-shadow:inset 0 0 0 1px #fff,4px 5px 0 #9fb3c8,0 0 0 2px #0078d455,0 0 16px #0078d455!important}
 #gameArea .tile.free img{filter:contrast(1.16) saturate(1.12)}
 </style>
+
+<style>/* Rimuove il filetto azzurro interno, conserva l'evidenza esterna */
+#gameArea .tile.free{border:3px solid #0078d4!important;box-shadow:inset 0 0 0 1px #fff,4px 5px 0 #9fb3c8,0 0 0 2px #0078d455,0 0 16px #0078d455!important}
+#gameArea .tile.free:after{border:0!important}
+</style>
