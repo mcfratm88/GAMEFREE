@@ -413,6 +413,46 @@
                 modelPath: 'assets/cars/veneno/lamborghini-veneno-2013.glb', modelRotationY: Math.PI,
                 stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
             },
+            fenomeno2026: {
+                id: 'fenomeno2026', name: 'Lamborghini Fenomeno 2026', shortName: 'Fenomeno 2026',
+                carClass: 'CLASSE S • V12 HYBRID', perkText: '⚡ Hypercar ibrida • Lamborghini 2026',
+                badgeBg: '#a3e635', accentHex: 0x84cc16, bodyHex: 0x65a30d,
+                normalMaxSpeed: 98, nitroMaxSpeed: 136, accelRate: 46, nitroAccelRate: 88,
+                steerSensitivity: 24.8, nitroDrainRate: 25, stuntSpinMult: 1.04,
+                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.42,
+                modelPath: 'assets/cars/2026_lamborghini_fenomeno.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '355+ km/h', speedPct: 99, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.7/10', nitroPct: 97 }
+            },
+            jeskoAttack: {
+                id: 'jeskoAttack', name: 'Koenigsegg Jesko Attack', shortName: 'Jesko Attack',
+                carClass: 'CLASSE S • V8 TWIN TURBO', perkText: '🏎️ Velocità estrema • Jesko Attack',
+                badgeBg: '#facc15', accentHex: 0xeab308, bodyHex: 0xfacc15,
+                normalMaxSpeed: 99, nitroMaxSpeed: 138, accelRate: 46, nitroAccelRate: 89,
+                steerSensitivity: 24.2, nitroDrainRate: 26, stuntSpinMult: 1.02,
+                slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.45,
+                modelPath: 'assets/cars/koenigsegg_jesko_attack.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '480 km/h', speedPct: 100, accelLabel: '9.8/10', accelPct: 98, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.8/10', nitroPct: 98 }
+            },
+            terzoMillennio: {
+                id: 'terzoMillennio', name: 'Lamborghini Terzo Millennio', shortName: 'Terzo Millennio',
+                carClass: 'CLASSE S • ELETTRICA', perkText: '⚡ Concept elettrico • Futuro Lamborghini',
+                badgeBg: '#22d3ee', accentHex: 0x06b6d4, bodyHex: 0x0891b2,
+                normalMaxSpeed: 96, nitroMaxSpeed: 135, accelRate: 48, nitroAccelRate: 90,
+                steerSensitivity: 25.2, nitroDrainRate: 24, stuntSpinMult: 1.08,
+                slopePenaltyMult: 0.9, takedownPower: false, kmhFactor: 3.4,
+                modelPath: 'assets/cars/lamborghini_terzo_millenio.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '350+ km/h', speedPct: 98, accelLabel: '10/10', accelPct: 100, handleLabel: '9.5/10', handlePct: 95, nitroLabel: '9.7/10', nitroPct: 97 }
+            },
+            paganiHuayra: {
+                id: 'paganiHuayra', name: 'Pagani Huayra BC', shortName: 'Huayra BC',
+                carClass: 'CLASSE S • V12', perkText: '🎯 Precisione e leggerezza • Pagani',
+                badgeBg: '#c084fc', accentHex: 0xa855f7, bodyHex: 0x7e22ce,
+                normalMaxSpeed: 95, nitroMaxSpeed: 133, accelRate: 45, nitroAccelRate: 86,
+                steerSensitivity: 25.5, nitroDrainRate: 24, stuntSpinMult: 1.06,
+                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.4,
+                modelPath: 'assets/cars/pagani_huayra_bc.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '370 km/h', speedPct: 98, accelLabel: '9.6/10', accelPct: 96, handleLabel: '9.5/10', handlePct: 95, nitroLabel: '9.5/10', nitroPct: 95 }
+            },
             ferrari849: {
                 id: 'ferrari849', name: 'Ferrari 849 Testarossa', shortName: 'Ferrari 849',
                 carClass: 'CLASSE S • V8', perkText: '🏁 Potenza e precisione • Ferrari',
@@ -475,13 +515,13 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno', 'fenomeno2026', 'jeskoAttack', 'terzoMillennio', 'paganiHuayra'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = ['veneno', 'ferrari849'];
+                const ownedCars = ['veneno', 'ferrari849', 'fenomeno2026', 'jeskoAttack', 'terzoMillennio', 'paganiHuayra'];
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -669,7 +709,10 @@
                         const model = gltf.scene;
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
-                        const scale = Math.min(2.08 / Math.max(size.x, 0.001), 1.42 / Math.max(size.y, 0.001), 4.65 / Math.max(size.z, 0.001));
+                        const horizontalLength = Math.max(size.x, size.z, 0.001);
+                        // Uniforma tutti i GLB sulla lunghezza dell'auto, indipendentemente
+                        // dall'asse usato dal modello originale: evita vetture minuscole.
+                        const scale = Math.min(4.65 / horizontalLength, 1.42 / Math.max(size.y, 0.001));
                         model.scale.setScalar(scale);
                         model.rotation.y = def.modelRotationY || 0;
                         const scaledBounds = new THREE.Box3().setFromObject(model);
@@ -3117,11 +3160,11 @@
                         <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${car.stats.speedLabel}</span>
                     </div>
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
-                    <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${car.unlockCost.toLocaleString('it-IT')} CR`}</div>
+                    <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${(car.unlockCost || 0).toLocaleString('it-IT')} CR`}</div>
                 `;
                 btn.addEventListener('click', () => {
                     if (!owned) {
-                        if (careerState.credits < car.unlockCost) { setGarageNotice(`Servono ${car.unlockCost.toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
+                        if (careerState.credits < (car.unlockCost || 0)) { setGarageNotice(`Servono ${(car.unlockCost || 0).toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
                         careerState.credits -= car.unlockCost;
                         careerState.ownedCars.push(car.id);
                         saveCareerProgress(); updatePilotBadge(); renderCarCards();
@@ -3168,7 +3211,7 @@
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto con modello GLB, tieni nascosta la geometria provvisoria durante il caricamento.
-            if (hasExternalModel) playerCarMesh.visible = false;
+            // Auto provvisoria visibile durante il caricamento GLB o in caso di puntatore Git LFS su Pages.
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3183,9 +3226,9 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Non ripiegare sull'auto fittizia: lascia la vettura nascosta e segnala il problema.
-                    targetCar.visible = false;
-                    setGarageNotice('Modello 3D non disponibile: verifica il file GLB di ' + CAR_CATALOG[carId].shortName + '.');
+                    // Mantieni l'auto provvisoria visibile se il GLB non è servito correttamente da Pages.
+                    targetCar.visible = true;
+                    setGarageNotice('GLB non disponibile online: uso auto provvisoria per ' + CAR_CATALOG[carId].shortName + '.');
                 });
             }
 
