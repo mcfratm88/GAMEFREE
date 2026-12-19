@@ -431,3 +431,37 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   #gameArea .tile.matched{animation:none!important;opacity:0}
 }
 </style>
+
+<style>
+/* Identità visiva Mahjong tradizionale: giada, avorio e oro */
+:root{--mah-jade:#124b3b;--mah-jade-dark:#0b3028;--mah-jade-light:#246b50;--mah-ivory:#f8f0dc;--mah-gold:#c9a45b;--mah-red:#9e3432}
+body{color:#f8f0dc!important;background:radial-gradient(ellipse at 50% 12%,#2c7655 0%,transparent 48%),radial-gradient(ellipse at 8% 90%,#1b6047 0%,transparent 42%),linear-gradient(145deg,#0b3028,#124b3b 52%,#09271f)!important;font-family:Georgia,"Times New Roman",serif!important}
+header{background:linear-gradient(180deg,#0b3028f5,#124333f2)!important;color:#f8f0dc!important;border-bottom:2px solid #c9a45b!important;box-shadow:0 5px 22px #031b15a8!important}
+header>div:nth-child(2){color:#f8f0dc!important;letter-spacing:.5px}header>div:nth-child(2) span{color:#d8bd83!important}.brand,.brand span{color:#e2c47d!important}
+header button{background:#174c3b!important;color:#f8f0dc!important;border:1px solid #c9a45b!important;border-radius:5px!important}
+#startScreen{background:radial-gradient(ellipse at center,#1d6448 0%,#124331 55%,#092b22 100%)!important}
+#startScreen>div{position:relative!important;overflow:hidden!important;border:2px solid #c9a45b!important;outline:1px solid #e8d39b!important;outline-offset:-9px!important;border-radius:8px!important;background:radial-gradient(ellipse at 50% 0%,#fffdf2 0%,#f4e8c9 72%,#e8d6ad 100%)!important;box-shadow:0 24px 75px #031b15a8,inset 0 0 45px #c9a45b22!important;color:#294536!important}
+#startScreen>div:before{content:"❖  ─────────────────────────  ❖";display:block;color:#a78343;font-size:12px;letter-spacing:2px;margin:0 0 18px}
+#startScreen>div:after{content:"竹  ·  和  ·  福";display:block;color:#9e3432;font-size:13px;letter-spacing:8px;margin-top:18px}
+#startScreen .brand{color:#9e3432!important;letter-spacing:3px!important}
+#startScreen h1{color:#174b38!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:1px!important;text-shadow:0 1px #fff8}
+#startScreen p{color:#66563c!important}
+#startScreen button{border-radius:5px!important;border:1px solid #9e3432!important;background:linear-gradient(180deg,#b34a40,#8f292b)!important;color:#fff6e5!important;box-shadow:0 4px 0 #672323,0 8px 18px #67232330!important;font-family:Georgia,"Times New Roman",serif!important;letter-spacing:1px!important}
+#startScreen button:hover{filter:brightness(1.1)!important;transform:translateY(-1px)}
+#startScreen button#resumeButton{background:linear-gradient(180deg,#27694d,#124331)!important;border-color:#c9a45b!important}
+#gameArea{color:#f8f0dc!important}
+#gameArea .intro h1{color:#f8f0dc!important;font-family:Georgia,"Times New Roman",serif!important;letter-spacing:.5px!important;text-shadow:0 2px 8px #061e16}
+#gameArea .intro p{color:#d7e5d7!important}
+#gameArea .toolbar button{background:linear-gradient(180deg,#28684d,#124331)!important;color:#fff4dc!important;border:1px solid #c9a45b!important;border-radius:5px!important;box-shadow:0 2px 0 #08271e!important}
+#gameArea .toolbar button:hover{background:linear-gradient(180deg,#347b5b,#19523d)!important;border-color:#f0d48f!important}
+#gameArea .toolbar button.primary{background:linear-gradient(180deg,#b94a3f,#8e2d2c)!important;border-color:#e0b96e!important;color:#fff7e8!important}
+#gameArea .toolbar select,#themeChoice{background:#f7efd9!important;color:#294536!important;border:1px solid #c9a45b!important;border-radius:5px!important}
+#gameArea .board-wrap{background:repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 7px),radial-gradient(ellipse at center,#216849,#124331 72%,#0b3028)!important;border:3px solid #c9a45b!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #f1d99a55,inset 0 0 45px #041e16a0,0 16px 38px #031b15a0!important}
+#gameArea .game-layout .stats .stat:nth-child(3){background:linear-gradient(145deg,#fff8e8,#ead8ae)!important;border:1px solid #c9a45b!important;color:#665333!important;box-shadow:0 3px 12px #031b1540!important}
+#gameArea .game-layout .stats .stat:nth-child(3) b{color:#9e3432!important}
+#gameArea .message{color:#f1dfb8!important;text-shadow:0 1px 3px #08271e}
+.victory-card{border:2px solid #c9a45b!important;border-radius:8px!important;background:linear-gradient(145deg,#fff9e9,#ecdfc1)!important;color:#294536!important}
+.victory-card h2{color:#174b38!important;font-family:Georgia,"Times New Roman",serif!important}
+.victory-card button{background:linear-gradient(180deg,#b94a3f,#8e2d2c)!important;border:1px solid #c9a45b!important;border-radius:5px!important;color:#fff7e8!important}
+@media(max-width:760px){#startScreen>div:before{font-size:9px;letter-spacing:0}#gameArea .toolbar button{border-radius:4px!important}}
+</style>
