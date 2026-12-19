@@ -429,72 +429,23 @@
         // 2. CONFIGURAZIONE 3 CIRCUITI REALISTICI (CURVE, SALITE E DISCESE 3D)
         // =========================================================================
         const TRACK_CONFIGS = {
-            amalfi: {
-                id: 'amalfi',
-                name: 'Costiera Amalfitana',
-                skyTop: 0x38bdf8,
-                fogColor: 0x93c5fd,
-                fogDensity: 0.0015,
-                sunColor: 0xfffbeb,
-                groundColor: 0x3f6212,
-                cliffColor: 0x78716c,
-                hasOcean: true,
-                oceanColor: 0x0284c7,
-                treeType: 'pine',
-                sampleCurve(theta) {
-                    const r = 245 + 42 * Math.sin(2 * theta) + 24 * Math.cos(3 * theta) + 14 * Math.sin(5 * theta);
-                    const x = Math.cos(theta) * r;
-                    const z = Math.sin(theta) * r * 0.92;
-                    const y = 18 + 13 * Math.sin(2 * theta - 0.4) + 7.5 * Math.cos(3 * theta) + 3.5 * Math.sin(6 * theta);
-                    return new THREE.Vector3(x, y, z);
-                }
-            },
-            stelvio: {
-                id: 'stelvio',
-                name: 'Passo dello Stelvio',
-                skyTop: 0x60a5fa,
+            workshop: {
+                id: 'workshop',
+                name: 'Circuito Officina',
+                skyTop: 0x8bb8d8,
                 fogColor: 0xcbd5e1,
-                fogDensity: 0.0018,
-                sunColor: 0xf8fafc,
-                groundColor: 0x334155,
+                fogDensity: 0.0007,
+                sunColor: 0xffffff,
+                groundColor: 0x52616b,
                 cliffColor: 0x64748b,
                 hasOcean: false,
-                oceanColor: 0x0f172a,
-                treeType: 'alpine',
+                oceanColor: 0x52616b,
+                treeType: 'none',
+                // Base tecnica neutra: la geometria definitiva verrà progettata da zero.
                 sampleCurve(theta) {
-                    const r = 238 + 54 * Math.sin(3 * theta) + 26 * Math.cos(5 * theta) + 14 * Math.sin(7 * theta);
-                    const x = Math.cos(theta) * r;
-                    const z = Math.sin(theta) * r * 0.9;
-                    const y = 30 + 22 * Math.sin(2 * theta) + 13 * Math.cos(4 * theta - 0.6) + 5.5 * Math.sin(6 * theta);
-                    return new THREE.Vector3(x, y, z);
-                }
-            },
-            neon: {
-                id:'neon', name:'Circuito Neon', skyTop:0x312e81, fogColor:0x7c3aed, fogDensity:0.0017,
-                sunColor:0xc4b5fd, groundColor:0x1e1b4b, cliffColor:0x4338ca, hasOcean:false,
-                oceanColor:0x312e81, treeType:'alpine',
-                sampleCurve(theta) {
-                    const r=246+48*Math.sin(3*theta+0.4)+22*Math.cos(5*theta);
-                    return new THREE.Vector3(Math.cos(theta)*r,24+16*Math.sin(2*theta)+9*Math.cos(4*theta),Math.sin(theta)*r*0.93);
-                }
-            },
-            canyon: {
-                id: 'canyon',
-                name: 'Canyon Rosso',
-                skyTop: 0xf97316,
-                fogColor: 0xfdba74,
-                fogDensity: 0.0016,
-                sunColor: 0xfef08a,
-                groundColor: 0x9a3412,
-                cliffColor: 0xb45309,
-                hasOcean: false,
-                oceanColor: 0x7c2d12,
-                treeType: 'cactus',
-                sampleCurve(theta) {
-                    const r = 252 + 46 * Math.cos(2 * theta) + 30 * Math.sin(4 * theta) + 15 * Math.cos(6 * theta);
-                    const x = Math.cos(theta) * r;
-                    const z = Math.sin(theta) * r * 0.94;
-                    const y = 22 + 18 * Math.cos(2 * theta + 0.5) + 11 * Math.sin(3 * theta) + 6 * Math.cos(5 * theta);
+                    const x = Math.cos(theta) * 230;
+                    const z = Math.sin(theta) * 165;
+                    const y = 0;
                     return new THREE.Vector3(x, y, z);
                 }
             }
@@ -506,96 +457,19 @@
         const LEVEL_CONFIGS = [
             {
                 level: 1,
-                name: 'Debutto Costiero',
-                trackId: 'amalfi',
-                trackBadge: '🌊 Costiera',
-                difficulty: 'Esordiente',
-                laps: 2,
-                rampCount: 6,
-                obstacleCount: 6,
+                name: 'Circuito da progettare',
+                trackId: 'workshop',
+                trackBadge: '🛠️ Officina',
+                difficulty: 'Prova',
+                laps: 1,
+                rampCount: 0,
+                obstacleCount: 0,
                 aiSpeedMult: 0.86,
-                reqRank: 3,
-                reqScore: 0,
-                reqCoins: 0,
-                objectiveText: 'Arriva almeno 3° evitando le barriere'
-            },
-            {
-                level: 2,
-                name: 'Acrobazie sul Golfo',
-                trackId: 'amalfi',
-                trackBadge: '🌊 Costiera',
-                difficulty: 'Dilettante',
-                laps: 2,
-                rampCount: 8,
-                obstacleCount: 9,
-                aiSpeedMult: 0.92,
-                reqRank: 2,
-                reqScore: 750,
-                reqCoins: 0,
-                objectiveText: 'Arriva almeno 2° + 750 Punti Stunt'
-            },
-            {
-                level: 3,
-                name: 'Scalata Alpina',
-                trackId: 'stelvio',
-                trackBadge: '🏔️ Stelvio',
-                difficulty: 'Pilota',
-                laps: 2,
-                rampCount: 7,
-                obstacleCount: 11,
-                aiSpeedMult: 0.97,
-                reqRank: 2,
-                reqScore: 1000,
-                reqCoins: 0,
-                objectiveText: 'Arriva almeno 2° + 1.000 Punti Stunt'
-            },
-            {
-                level: 4,
-                name: 'Sfida tra i Tornanti',
-                trackId: 'stelvio',
-                trackBadge: '🏔️ Stelvio',
-                difficulty: 'Esperto',
-                laps: 3,
-                rampCount: 8,
-                obstacleCount: 14,
-                aiSpeedMult: 1.01,
-                reqRank: 1,
-                reqScore: 1400,
-                reqCoins: 0,
-                objectiveText: 'Vittoria (1°) + 1.400 Punti Stunt'
-            },
-            {
-                level: 5,
-                name: 'Tempesta nel Canyon',
-                trackId: 'canyon',
-                trackBadge: '🏜️ Canyon',
-                difficulty: 'Maestro',
-                laps: 3,
-                rampCount: 8,
-                obstacleCount: 16,
-                aiSpeedMult: 1.05,
                 reqRank: 1,
                 reqScore: 0,
-                reqCoins: 10,
-                objectiveText: 'Vittoria (1°) + almeno 10 Monete'
-            },
-            {
-                level: 6,
-                name: 'Leggenda Airborne',
-                trackId: 'canyon',
-                trackBadge: '🏜️ Finale',
-                difficulty: 'Leggenda',
-                laps: 3,
-                rampCount: 9,
-                obstacleCount: 19,
-                aiSpeedMult: 1.09,
-                reqRank: 1,
-                reqScore: 2000,
-                reqCoins: 12,
-                objectiveText: '1° Posto + 2.000 Punti + 12 Monete'
-            },
-            { level:7, name:'Notte al Neon', trackId:'neon', trackBadge:'🌌 Neon', difficulty:'Elite', laps:3, rampCount:9, obstacleCount:17, aiSpeedMult:1.10, reqRank:2, reqScore:1800, reqCoins:8, objectiveText:'Arriva almeno 2° + 1.800 Punti + 8 Monete' },
-            { level:8, name:'Ultima Frontiera', trackId:'neon', trackBadge:'🌌 Finale', difficulty:'Leggenda+', laps:3, rampCount:11, obstacleCount:21, aiSpeedMult:1.14, reqRank:1, reqScore:2400, reqCoins:14, objectiveText:'Vittoria + 2.400 Punti + 14 Monete' }
+                reqCoins: 0,
+                objectiveText: 'Tracciato provvisorio: in attesa del nuovo progetto'
+            }
         ];
 
         // Stato Carriera in memoria (sessione corrente)
@@ -707,7 +581,7 @@
         let selectedCarId = (() => { try { const saved = localStorage.getItem('gamefree_asphalt8_car_v2'); return CAR_CATALOG[saved] ? saved : 'veneno'; } catch (e) { return 'veneno'; } })();
         let activeCar = CAR_CATALOG.veneno;
         let activeLevel = LEVEL_CONFIGS[0];
-        let activeTrack = TRACK_CONFIGS.amalfi;
+        let activeTrack = TRACK_CONFIGS.workshop;
 
         let trackFrames = [];
         let trackLength = 1600;
@@ -1914,7 +1788,6 @@
                 groundPlane.rotation.x = -Math.PI / 2;
                 groundPlane.position.y = -6;
                 trackGroup.add(groundPlane);
-                buildRoadsideScenery();
                 buildTrackAtmosphere();
             }
 
@@ -3733,33 +3606,8 @@
             lastFrameTime = performance.now();
             animateLoop(lastFrameTime);
 
-            // Scarica la geometria GPS reale della SS163 tramite OSRM (OpenStreetMap).
-            try {
-                const routeUrl = 'https://router.project-osrm.org/route/v1/driving/14.7681,40.6824;14.7274,40.6729;14.7008,40.6483;14.6406,40.6481;14.6027,40.6340;14.5265,40.6127;14.4845,40.6281;14.3758,40.6263;14.4875,40.7501;14.5710,40.7380;14.7681,40.6824?overview=full&geometries=geojson&steps=false';
-                const routeAbort = new AbortController();
-                const routeTimeout = setTimeout(() => routeAbort.abort(), 12000);
-                let routeResponse;
-                try {
-                    routeResponse = await fetch(routeUrl, { signal: routeAbort.signal });
-                } finally {
-                    clearTimeout(routeTimeout);
-                }
-                if (!routeResponse.ok) throw new Error('OSRM HTTP ' + routeResponse.status);
-                const routeData = await routeResponse.json();
-                const routeInfo = routeData.routes && routeData.routes[0];
-                const gps = routeInfo && routeInfo.geometry && routeInfo.geometry.coordinates;
-                if (!gps || gps.length < 100) throw new Error('Geometria GPS incompleta');
-                const centerLon = gps.reduce((sum, p) => sum + p[0], 0) / gps.length;
-                const centerLat = gps.reduce((sum, p) => sum + p[1], 0) / gps.length;
-                const cosLat = Math.cos(centerLat * Math.PI / 180);
-                activeTrack.gpsPoints = gps.map(p => new THREE.Vector3((p[0] - centerLon) * 111320 * cosLat * 0.014, 4, (p[1] - centerLat) * 111320 * 0.014));
-                const routeKm = routeInfo.distance ? (routeInfo.distance / 1000).toFixed(1) : '?';
-                document.getElementById('route-load-status').textContent = 'SS163 OSM • ' + routeKm + ' KM • CIRCUITO GPS CARICATO';
-                console.info('Percorso SS163 GPS caricato da OSRM:', gps.length, 'punti,', routeKm, 'km');
-            } catch (routeError) {
-                console.warn('GPS SS163 non disponibile; uso circuito di riserva:', routeError);
-                document.getElementById('route-load-status').textContent = routeError.name === 'AbortError' ? 'OSRM TIMEOUT • CIRCUITO DI RISERVA' : 'PERCORSO ONLINE NON DISPONIBILE • CIRCUITO DI RISERVA';
-            }
+            const routeStatus = document.getElementById('route-load-status');
+            if (routeStatus) routeStatus.textContent = 'OFFICINA • BASE NEUTRA • NUOVO TRACCIATO DA PROGETTARE';
             buildTrackEnvironment();
             createShowroomEnvironment();
             if (trackGroup) trackGroup.visible = false;
