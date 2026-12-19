@@ -37,6 +37,10 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 .board-wrap{width:100%;min-height:690px;display:flex;justify-content:center;align-items:flex-start;padding:22px;overflow:auto}
 .board{width:900px;height:650px;min-width:900px;flex:0 0 900px;margin:0}
 @media(max-width:950px){.board-wrap{justify-content:flex-start;padding:14px;min-height:680px}.board{margin:0}}
+
+/* Piramide Mahjong con livelli sovrapposti e profondità 3D */
+.tile{transform-style:preserve-3d;border-radius:7px;box-shadow:inset 1px 1px 0 #fff,inset -2px -2px 0 #dce5ef,4px 5px 0 #a9bacd,7px 9px 0 #8499b0,0 12px 16px #24384b2a}
+.tile.free{box-shadow:inset 1px 1px 0 #fff,inset -2px -2px 0 #dce5ef,4px 5px 0 #a9bacd,7px 9px 0 #8499b0,0 12px 16px #24384b2a,0 0 12px #0078d42b}
 </style>
 </head>
 <body>
@@ -47,7 +51,7 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 <script>
 const symbols=['🀙','🀚','🀛','🀜','🀝','🀞','🀟','🀠','🀡','🀐','🀑','🀒','🀓','🀔','🀕','🀖','🀗','🀘','🀀','🀁','🀂','🀃','🀄','🀅','🀆','🀇','🀈','🀉','🀊','🀋','🀌','🀍','🀎','🀏','🌸','🌼'];
 let tiles=[],selected=null,moves=0,history=[],started=Date.now(),timer;
-function layout(){let a=[];for(let r=0;r<8;r++)for(let col=0;col<14;col++){if((r===0||r===7)&&(col<2||col>11))continue;a.push({x:18+col*58,y:36+r*76,z:0})}for(let r=1;r<7;r++)for(let col=2;col<12;col++)a.push({x:18+col*58,y:36+r*76,z:1});for(let r=2;r<6;r++)for(let col=4;col<10;col++)a.push({x:18+col*58,y:36+r*76,z:2});for(let r=3;r<5;r++)for(let col=5;col<9;col++)a.push({x:18+col*58,y:36+r*76,z:3});return a.slice(0,144)}
+function layout(){let a=[];const addLayer=(cols,rows,z,top)=>{let offsetX=(11-cols)*29,offsetY=(8-rows)*38;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)a.push({x:18+offsetX+col*58+z*9,y:42+offsetY+r*76-z*14,z})};addLayer(11,8,0,0);addLayer(8,5,1,0);addLayer(4,3,2,0);addLayer(2,2,3,0);return a}
 function startGame(){document.getElementById("startScreen").style.display="none";document.getElementById("gameArea").style.display="block";newGame()}
 function newGame(){let positions=layout();tiles=positions.map((p,i)=>({...p,id:i,s:'',gone:false}));let removal=[];while(tiles.some(t=>!t.gone)){let f=tiles.filter(free);if(f.length<2)break;let a=f[0],b=f.find(t=>t.id!==a.id)||f[1];a.gone=b.gone=true;removal.push([a.id,b.id])}tiles.forEach(t=>t.gone=false);let pairSymbols=[];for(let s of symbols.slice(0,36))for(let i=0;i<2;i++)pairSymbols.push(s);pairSymbols.sort(()=>Math.random()-.5);removal.forEach((pair,i)=>{tiles[pair[0]].s=pairSymbols[i];tiles[pair[1]].s=pairSymbols[i]});selected=null;moves=0;history=[];started=Date.now();document.getElementById('message').textContent='Partita iniziata: layout con sequenza di abbinamenti garantita!';render()}
 function free(t){if(t.gone)return false;let above=tiles.some(q=>!q.gone&&q.z>t.z&&Math.abs(q.x-t.x)<58&&Math.abs(q.y-t.y)<76);let left=tiles.some(q=>!q.gone&&q.z===t.z&&q.x===t.x-62&&Math.abs(q.y-t.y)<5);let right=tiles.some(q=>!q.gone&&q.z===t.z&&q.x===t.x+62&&Math.abs(q.y-t.y)<5);return !above&&(!left||!right)}
