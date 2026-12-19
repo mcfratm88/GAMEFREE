@@ -328,3 +328,22 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   #gameArea .tile,#gameArea .tile img{transition:none!important}
 }
 </style>
+
+
+<style>
+/* Animazione di coppia trovata: piccolo rimbalzo dorato e dissolvenza */
+@keyframes mahjongPairFound{
+  0%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:brightness(1);box-shadow:0 0 0 0 #ffc83d00}
+  24%{transform:translate3d(0,-7px,0) scale(1.16) rotate(-3deg);opacity:1;filter:brightness(1.45);box-shadow:0 0 0 5px #ffc83d99,0 0 24px #ffc83dcc}
+  52%{transform:translate3d(0,-4px,0) scale(1.1) rotate(3deg);opacity:1;filter:brightness(1.3);box-shadow:0 0 0 3px #ffc83d66,0 0 18px #ffc83daa}
+  100%{transform:translate3d(0,-18px,0) scale(.72);opacity:0;filter:brightness(1.65);box-shadow:0 0 0 0 #ffc83d00}
+}
+#gameArea .tile.matched{
+  z-index:120!important;
+  transform-origin:center!important;
+  animation:mahjongPairFound 300ms cubic-bezier(.2,.75,.25,1) forwards!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #gameArea .tile.matched{animation:none!important;opacity:0}
+}
+</style>
