@@ -966,6 +966,7 @@
       box-shadow:0 0 0 2px rgba(45,212,191,.1),0 8px 22px rgba(13,148,136,.12)!important;
     }
     #authModal #authForm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:15px!important;margin-top:20px!important;align-items:stretch!important}
+    #authModal #authForm.hidden{display:none!important}
     #authModal #authForm>div{min-width:0!important}
     #authModal #authForm label{display:block!important;margin-bottom:7px!important;font-size:13px!important;font-weight:800!important;color:#e2e8f0!important}
     #authModal #authForm input{
@@ -21252,12 +21253,19 @@ reset();requestAnimationFrame(animate)
           setAuthFeedback('Email o password non corretti. Se stai trasferendo un vecchio account, prova dalla scheda Iscriviti con Email usando la password precedente.');
           return;
         }
+        const { data: confirmedSession, error: sessionCheckError } = await supabaseAuthClient.auth.getSession();
+        const signedInUser = confirmedSession?.session?.user || data.user;
+        if (sessionCheckError || !signedInUser) {
+          setAuthFeedback('Credenziali verificate, ma la sessione non è stata salvata. Riprova ad accedere.');
+          return;
+        }
         document.getElementById('authForm').reset();
         closeAuthModal();
-        applyAuthenticatedUser(data.user);
-        showToast('Accesso effettuato con Supabase Auth.');
+        applyAuthenticatedUser(signedInUser);
+        showToast('Accesso effettuato! Benvenuto su GameFree.');
       } catch (err) {
-        setAuthFeedback('Errore di connessione al servizio account. Riprova tra poco.');
+        console.error('[GameFree Auth] Login/registrazione non riusciti:', err);
+        setAuthFeedback('Accesso non completato: ' + String(err?.message || 'errore di connessione') + '. Riprova.');
       } finally {
         if (submit) {
           submit.disabled = false;
@@ -21560,7 +21568,16 @@ reset();requestAnimationFrame(animate)
     renderCategories();
     renderGrid();
     if (supabaseAuthClient) {
+      // Ripristina la sessione salvata e sincronizza lo stato account nell'interfaccia.
+      supabaseAuthClient.auth.getSession().then(({ data, error }) => {
+        if (!error && data?.session?.user) applyAuthenticatedUser(data.session.user);
+      }).catch((error) => console.warn('[GameFree Auth] Ripristino sessione non riuscito:', error));
       supabaseAuthClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+          applyAuthenticatedUser(session.user);
+        } else if (event === 'SIGNED_OUT') {
+          applyAuthenticatedUser(null);
+        }
         if (event === 'PASSWORD_RECOVERY') {
           authRecoveryMode = true;
           openAuthModal('login');
