@@ -3290,7 +3290,7 @@
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Non mostrare il modello provvisorio: per queste auto deve apparire solo il GLB originale.
-            if (hasExternalModel) playerCarMesh.visible = false;
+            // Mantieni subito visibile l'auto procedurale mentre il GLB originale viene scaricato.
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
