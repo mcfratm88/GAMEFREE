@@ -38,9 +38,16 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 .board{width:1200px;height:900px;min-width:1200px;flex:0 0 1200px;margin:0;transform-origin:top left}
 @media(max-width:1150px){.board-wrap{justify-content:center;padding:12px;min-height:0}.board{margin:0}}
 
-/* Piramide Mahjong con livelli sovrapposti e profondità 3D */
-.tile{transform-style:preserve-3d;border-radius:7px;box-shadow:inset 1px 1px 0 #fff,inset -2px -2px 0 #dce5ef,4px 5px 0 #a9bacd,7px 9px 0 #8499b0,0 12px 16px #24384b2a}
-.tile.free{box-shadow:inset 1px 1px 0 #fff,inset -2px -2px 0 #dce5ef,4px 5px 0 #a9bacd,7px 9px 0 #8499b0,0 12px 16px #24384b2a,0 0 12px #0078d42b}
+/* Tessere maggiorate, proporzioni responsive e profondità 3D */
+.tile{width:clamp(58px,6.1vw,82px);height:clamp(76px,8vw,108px);font-size:clamp(32px,3.8vw,46px);border-radius:9px;transform-style:preserve-3d;box-shadow:inset 2px 2px 0 #fff,inset -3px -3px 0 #dce5ef,5px 6px 0 #a9bacd,9px 11px 0 #8499b0,0 15px 20px #24384b35}
+.tile:after{inset:4px;border-radius:6px}
+.tile.free{box-shadow:inset 2px 2px 0 #fff,inset -3px -3px 0 #dce5ef,5px 6px 0 #a9bacd,9px 11px 0 #8499b0,0 15px 20px #24384b35,0 0 14px #0078d43b}
+/* Scala tutto il layout in base alla larghezza disponibile: mobile, tablet e desktop */
+.board-wrap{min-height:0;display:block;overflow:auto;padding:clamp(8px,2vw,22px)}
+.board{width:1100px;height:780px;min-width:0;flex:none;margin:0 auto;transform:scale(var(--board-scale,1));transform-origin:top left}
+.board-wrap{--board-scale:1}
+@media(max-width:1150px){.board-wrap{justify-content:flex-start}.board{margin:0}}
+@media(max-width:700px){.board-wrap{padding:8px;overflow-x:auto}.tile{font-size:clamp(30px,5vw,42px)}}
 </style>
 </head>
 <body>
