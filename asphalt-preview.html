@@ -8,6 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <!-- Google Fonts Racing & UI -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -955,6 +956,37 @@
         // =========================================================================
         // Convenzione assi locali auto:
         // +X = Destra del pilota | +Y = Alto | -Z = Muso Anteriore | +Z = Coda Posteriore & Fiamme Nitro
+        let venenoModelPromise = null;
+
+        function loadVenenoModel() {
+            if (!venenoModelPromise) {
+                venenoModelPromise = new Promise((resolve, reject) => {
+                    const loader = new THREE.GLTFLoader();
+                    loader.load('assets/cars/veneno/lamborghini-veneno-2013.glb', gltf => {
+                        const model = gltf.scene;
+                        const bounds = new THREE.Box3().setFromObject(model);
+                        const size = bounds.getSize(new THREE.Vector3());
+                        const scale = Math.min(2.08 / Math.max(size.x, 0.001), 1.42 / Math.max(size.y, 0.001), 4.65 / Math.max(size.z, 0.001));
+                        model.scale.setScalar(scale);
+                        const scaledBounds = new THREE.Box3().setFromObject(model);
+                        const center = scaledBounds.getCenter(new THREE.Vector3());
+                        model.position.x -= center.x;
+                        model.position.z -= center.z;
+                        model.position.y -= scaledBounds.min.y;
+                        model.position.y += 0.12;
+                        model.traverse(object => {
+                            if (object.isMesh) {
+                                object.castShadow = true;
+                                object.receiveShadow = true;
+                            }
+                        });
+                        resolve(model);
+                    }, undefined, reject);
+                });
+            }
+            return venenoModelPromise;
+        }
+
         function createCarModel(carId, customBodyHex = null) {
             const def = CAR_CATALOG[carId] || CAR_CATALOG.tesla;
             const bodyColor = customBodyHex !== null ? customBodyHex : def.bodyHex;
@@ -3236,6 +3268,19 @@
             playerCarMesh = createCarModel(carId);
             scene.add(playerCarMesh);
 
+            if (carId === 'veneno') {
+                const targetCar = playerCarMesh;
+                loadVenenoModel().then(model => {
+                    if (selectedCarId !== 'veneno' || playerCarMesh !== targetCar) return;
+                    const bodyGroup = targetCar.userData.bodyTiltGroup;
+                    bodyGroup.clear();
+                    bodyGroup.add(model);
+                }).catch(error => {
+                    console.error('Impossibile caricare il modello 3D originale della Veneno:', error);
+                    setGarageNotice('Modello 3D Veneno non disponibile: controllo il file GLB.');
+                });
+            }
+
             // Aggiorna pannello statistiche
             document.getElementById('stat-car-name').textContent = activeCar.name.toUpperCase();
             document.getElementById('stat-car-class').textContent = activeCar.carClass;
@@ -3600,5 +3645,8 @@
             initGame();
         };
     </script>
+    <div id="veneno-model-credit" style="position:fixed;left:8px;bottom:8px;z-index:40;max-width:min(92vw,560px);padding:5px 8px;border-radius:6px;background:rgba(2,6,23,.72);color:#cbd5e1;font:10px/1.4 Arial,sans-serif;">
+        Modello 3D Lamborghini Veneno: <a href="https://sketchfab.com/3d-models/2013-lamborghini-veneno-d0cb32a70c3d4aa6b6036122f4924667" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">“2013 Lamborghini Veneno”</a> di <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Ddiaz Design</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">CC BY 4.0</a>.
+    </div>
 </body>
 </html>
