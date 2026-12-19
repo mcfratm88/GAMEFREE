@@ -73,6 +73,12 @@ header{padding:10px 20px;min-height:54px}
 /* Illustrazioni tradizionali delle tessere Mahjong, set pubblico FluffyStuff */
 .tile{font-size:0;padding:0;overflow:hidden}
 .tile img{width:88%;height:88%;object-fit:contain;display:block;pointer-events:none;user-select:none}
+
+/* Evidenzia chiaramente le tessere giocabili */
+.tile.free{filter:brightness(1.08);border:2px solid #1688e8;box-shadow:inset 0 0 0 2px #ffffff,5px 6px 0 #9fb6ce,9px 11px 0 #7893ad,0 0 0 2px #1688e866,0 0 18px #1688e877;z-index:20!important}
+.tile.free:after{border:2px solid #8bcaff;background:linear-gradient(135deg,#1688e80c,transparent 55%)}
+.tile.blocked{filter:brightness(.72) saturate(.72);opacity:.88}
+.tile.free:hover{transform:translateY(-3px);filter:brightness(1.13)}
 </style>
 </head>
 <body>
