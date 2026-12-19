@@ -14,6 +14,24 @@ button{border:1px solid #376078;background:#17354a;color:#eaf7ff;padding:10px 15
 @keyframes pulse{to{filter:brightness(1.25);transform:translateY(-5px)}}
 .message{text-align:center;color:#b9d5e5;padding:12px}.win{color:var(--gold);font-weight:800}
 @media(max-width:700px){main{padding:14px}.stats{flex-wrap:wrap}.board-wrap{padding:10px}.intro{align-items:flex-start}}
+
+/* Windows 11 Fluent UI refresh */
+:root{--bg:#f3f6fb;--panel:#ffffff;--teal:#0078d4;--gold:#ffb900;--tile:#fff;--ink:#24364b;--jade:#107c10}
+body{color:#1f2937;background:linear-gradient(135deg,#eaf2fb 0%,#f7f9fc 45%,#e6edf7 100%);font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif}
+header{background:#ffffffc9;border-bottom:1px solid #d7e1ed;color:#24364b;backdrop-filter:blur(24px);box-shadow:0 2px 12px #24364b0b}
+.brand{color:#0078d4}.brand span{color:#24364b}
+main{max-width:1380px}.intro h1{font-weight:650;letter-spacing:-.7px}.intro p{color:#62758a}
+button{border:1px solid #d1dce8;background:#fff;color:#24364b;border-radius:8px;box-shadow:0 1px 2px #0000000a;transition:background .15s,border-color .15s,transform .15s}
+button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{background:#0078d4;color:white;border:1px solid #0078d4;box-shadow:0 2px 5px #0078d426}button.primary:hover{background:#106ebe}
+.stats{gap:12px;flex-wrap:wrap}.stat{background:#ffffffc9;border:1px solid #dce5ef;border-radius:10px;color:#62758a;box-shadow:0 3px 12px #1f3b5708}.stat b{color:#24364b}
+.board-wrap{background:linear-gradient(145deg,#dce9f5,#eaf1f8);border:1px solid #d3dfeb;border-radius:16px;padding:22px;box-shadow:0 12px 32px #253b5610,inset 0 1px #ffffff}
+.tile{background:linear-gradient(145deg,#fff 0%,#f9fbfe 75%,#e6edf5 100%);border:1px solid #c9d6e5;border-radius:8px;box-shadow:inset 1px 1px 0 #fff,inset -1px -2px 0 #dce5ef,3px 4px 0 #b6c6d8,0 8px 12px #344c6517;color:#24364b;text-shadow:none}
+.tile:after{inset:3px;border:1px solid #e0e8f1;border-radius:5px}.tile:nth-child(4n+1){color:#c4314b}.tile:nth-child(4n+2){color:#107c41}.tile:nth-child(4n+3){color:#0078d4}.tile:nth-child(4n){color:#6b4ca5}
+.tile.free{box-shadow:3px 4px 0 #b6c6d8,0 0 0 1px #fff,0 0 12px #0078d42b}.tile.blocked{filter:brightness(.91)}.tile.selected{outline:3px solid #0078d4}.tile.hint{outline:3px solid #ffb900}
+.message{color:#62758a}.win{color:#107c10}
+#startScreen>div{border:1px solid #d6e2ef!important;border-radius:24px!important;background:linear-gradient(145deg,#ffffffed,#edf4fb)!important;box-shadow:0 24px 70px #2949671b!important;color:#24364b}
+#startScreen p{color:#62758a!important}#startScreen .brand{color:#0078d4!important}
+@media(max-width:700px){.board-wrap{padding:10px;border-radius:12px}}
 </style>
 </head>
 <body>
