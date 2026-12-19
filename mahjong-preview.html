@@ -271,3 +271,35 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   #gameArea .tile.matched{animation:none!important;opacity:0}
 }
 </style>
+
+
+<style>
+/* Rifinitura tessere: rilievo, simboli più definiti e selezione più leggibile */
+#gameArea .tile{
+  border-radius:10px!important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px #d4dfeb, 4px 5px 0 #9fb3c8, 0 9px 14px #20364b30!important;
+}
+#gameArea .tile img{
+  filter:contrast(1.2) saturate(1.16) drop-shadow(0 1px 1px #24364b20)!important;
+  transition:filter 180ms ease,transform 180ms ease;
+}
+#gameArea .tile.free{
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px #d4dfeb, 4px 5px 0 #9fb3c8, 0 0 0 2px #0078d455, 0 8px 16px #0078d433!important;
+}
+#gameArea .tile.free:hover{
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px #d4dfeb, 4px 7px 0 #91a9c2, 0 0 0 2px #0078d477, 0 12px 18px #0078d433!important;
+}
+#gameArea .tile.free:hover img{transform:scale(1.025)}
+#gameArea .tile.free.selected,
+#gameArea .tile.free.selected:hover{
+  outline:3px solid #ffb900!important;
+  outline-offset:2px;
+  border-color:#0078d4!important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px #d4dfeb, 4px 7px 0 #91a9c2, 0 0 0 5px #ffb90055, 0 0 20px #0078d477!important;
+}
+#gameArea .tile.blocked img{filter:contrast(1.05) saturate(.82)!important}
+#gameArea .tile.matched img{filter:brightness(1.12) drop-shadow(0 0 5px #0078d455)!important}
+@media(prefers-reduced-motion:reduce){
+  #gameArea .tile img{transition:none!important}
+}
+</style>
