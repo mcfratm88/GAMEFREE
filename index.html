@@ -912,6 +912,20 @@
     }
   </style>
 
+
+  <style id="gamefree-header-auth-controls">
+    header.sticky>div>#headerActionsGroup{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap}
+    header.sticky>div>#headerActionsGroup #headerOnlineFriendsBtn{padding-inline:12px}
+    @media(max-width:760px){
+      header.sticky>div>#headerActionsGroup{gap:5px;flex-wrap:wrap}
+      header.sticky>div>#headerActionsGroup button{padding:7px 8px;font-size:9px}
+      header.sticky>div>#headerActionsGroup #headerOnlineFriendsBtn{padding:7px 8px;font-size:9px}
+    }
+    @media(max-width:430px){
+      header.sticky>div>#headerActionsGroup #headerOnlineFriendsBtn span:last-child{max-width:85px;white-space:normal;text-align:center;line-height:1.1}
+    }
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -950,7 +964,11 @@
         />
       </div>
       
+      <div id="headerActionsGroup" class="flex items-center justify-end gap-2">
+      <button type="button" id="headerRegisterBtn" class="rounded-full border border-slate-600/80 bg-slate-900/70 px-3 py-2 text-[10px] font-extrabold uppercase tracking-wide text-slate-200 transition hover:border-cyan-300 hover:text-white">Registrati</button>
+      <button type="button" id="headerLoginBtn" class="rounded-full border border-cyan-300/40 bg-cyan-300/10 px-3 py-2 text-[10px] font-extrabold uppercase tracking-wide text-cyan-100 transition hover:bg-cyan-300/20">Login</button>
       <a href="online-preview.html" id="headerOnlineFriendsBtn" class="inline-flex items-center justify-center gap-2 rounded-full border border-pink-300/35 bg-gradient-to-r from-pink-500 to-violet-500 px-4 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-lg shadow-pink-950/30 transition hover:-translate-y-0.5 hover:shadow-pink-500/20"><span aria-hidden="true">♟</span><span>Gioca online con i tuoi amici</span></a>
+    </div>
     </div>
   </header>
 
@@ -21342,7 +21360,9 @@ reset();requestAnimationFrame(animate)
       });
     }
 
-    const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
+    document.getElementById('headerRegisterBtn')?.addEventListener('click',()=>openAuthModal('signup'));
+    document.getElementById('headerLoginBtn')?.addEventListener('click',()=>openAuthModal('login'));
+        const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
     if(rightRailExploreBtn)rightRailExploreBtn.addEventListener('click',()=>{selectedCategory='Tutti';searchQuery='';renderCategories();renderGrid();document.getElementById('gamesGrid')?.scrollIntoView({behavior:'smooth',block:'start'});});
     const heroExploreBtn = document.getElementById('heroExploreBtn');
     if (heroExploreBtn) heroExploreBtn.addEventListener('click', () => {
