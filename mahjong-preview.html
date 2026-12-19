@@ -126,7 +126,7 @@ window.addEventListener('resize',fitBoard);
 function startGame(){localStorage.removeItem("mahjongCurrentGame");document.getElementById("startScreen").style.display="none";document.getElementById("gameArea").style.display="flex";gameStarted=true;newGame(false);fitBoard()}
 function newGame(isDaily=false){dailyMode=!!isDaily;if(dailyMode)layoutType="fortezza";symbols.forEach(s=>{let im=new Image();im.src='mahjong-tiles/'+s});let positions=layout();tiles=positions.map((p,i)=>({...p,id:i,s:'',gone:false}));let removal=[];while(tiles.some(t=>!t.gone)){let f=tiles.filter(free);if(f.length<2)break;let a=f[0],b=f.find(t=>t.id!==a.id)||f[1];a.gone=b.gone=true;removal.push([a.id,b.id])}tiles.forEach(t=>t.gone=false);let pairSymbols=[];for(let s of symbols.slice(0,36))for(let i=0;i<2;i++)pairSymbols.push(s);if(dailyMode){let seed=Array.from(dailyDateKey()).reduce((a,ch)=>((a*31)+ch.charCodeAt(0))>>>0,2166136261);let rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=pairSymbols.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[pairSymbols[i],pairSymbols[j]]=[pairSymbols[j],pairSymbols[i]]}}else pairSymbols.sort(()=>Math.random()-.5);removal.forEach((pair,i)=>{tiles[pair[0]].s=pairSymbols[i];tiles[pair[1]].s=pairSymbols[i]});let unassigned=tiles.filter(t=>!t.s);for(let i=0;i<unassigned.length;i+=2){let s=pairSymbols[(removal.length+i/2)%pairSymbols.length];unassigned[i].s=s;if(unassigned[i+1])unassigned[i+1].s=s}selected=null;moves=0;moveHistory=[];elapsedBase=0;hintsUsed=0;shufflesUsed=0;started=Date.now();document.getElementById('message').textContent='Partita iniziata: layout con sequenza di abbinamenti garantita!';render()}
 function free(t){if(t.gone)return false;let above=tiles.some(q=>!q.gone&&q.z>t.z&&Math.abs(q.x-t.x)<88&&Math.abs(q.y-t.y)<110);let left=tiles.some(q=>!q.gone&&q.z===t.z&&q.x===t.x-88&&Math.abs(q.y-t.y)<5);let right=tiles.some(q=>!q.gone&&q.z===t.z&&q.x===t.x+88&&Math.abs(q.y-t.y)<5);return !above&&(!left||!right)}
-function updateSelection(){document.querySelectorAll('.tile').forEach(e=>{let id=Number(e.dataset.tileId);e.classList.toggle('selected',id===selected)});saveGame();}
+function updateSelection(){document.querySelectorAll('.tile').forEach(e=>{let id=Number(e.dataset.tileId);e.classList.toggle('selected',id===selected)});}
 function render(){fitBoard();let b=document.getElementById('board');b.innerHTML='';tiles.forEach(t=>{if(t.gone)return;let e=document.createElement('button');e.className='tile '+(free(t)?'free':'blocked')+(selected===t.id?' selected':'');e.dataset.tileId=t.id;e.style.left=t.x+'px';e.style.top=t.y+'px';e.style.zIndex=10+t.z;let img=document.createElement('img');img.src='mahjong-tiles/'+t.s;img.alt=t.s.replace('.svg','');img.draggable=false;img.loading='eager';img.decoding='sync';img.onerror=()=>{img.remove();e.classList.add('tile-fallback');e.textContent=img.alt||'Tessera';e.title='Immagine non caricata: '+t.s};e.appendChild(img);e.disabled=!free(t);e.onclick=()=>pick(t.id);b.appendChild(e)});document.getElementById('moves').textContent=moves;document.getElementById('left').textContent=tiles.filter(t=>!t.gone).length/2;document.getElementById('available').textContent=availablePairs().length;document.getElementById('wins').textContent=Number(localStorage.getItem('mahjongWins')||0);document.getElementById('best').textContent=localStorage.getItem('mahjongBest')||'—';saveGame()}
 function availablePairs(){let f=tiles.filter(free),pairs=[];for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++)if(f[i].s===f[j].s)pairs.push([f[i],f[j]]);return pairs}
 function pick(id){let t=tiles.find(t=>t.id===id);if(selected===null){selected=id;playSound(440);updateSelection();return}let a=tiles.find(t=>t.id===selected);if(a.id===id){selected=null;updateSelection();return}if(a.s===t.s&&free(a)&&free(t)){moveHistory.push(tiles.map(x=>({...x})));moves++;selected=null;playSound(660);document.querySelectorAll('.tile').forEach(e=>{if(e.style.left===a.x+'px'&&e.style.top===a.y+'px'||e.style.left===t.x+'px'&&e.style.top===t.y+'px')e.classList.add('matched')});setTimeout(()=>{a.gone=t.gone=true;render();if(tiles.every(x=>x.gone)){document.getElementById('message').innerHTML='<span class="win">🎉 Tavolo completato! Complimenti!</span>';playSound(880);let wins=Number(localStorage.getItem('mahjongWins')||0)+1;localStorage.setItem('mahjongWins',wins);let elapsed=zenMode?0:Math.floor((Date.now()-started)/1000);recordCompletedGame(elapsed,moves);unlockAchievements(elapsed,moves);let best=Number(localStorage.getItem('mahjongBest')||0);if(!zenMode&&(!best||elapsed<best))localStorage.setItem('mahjongBest',elapsed+'s');render();showVictory(elapsed,moves)}else document.getElementById('message').textContent='Bella coppia! Continua così.'},320)}else{selected=id;document.getElementById('message').textContent='Non è una coppia valida: scegli tessere uguali e libere.';updateSelection()}}
@@ -301,5 +301,30 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 #gameArea .tile.matched img{filter:brightness(1.12) drop-shadow(0 0 5px #0078d455)!important}
 @media(prefers-reduced-motion:reduce){
   #gameArea .tile img{transition:none!important}
+}
+</style>
+
+
+<style>
+/* Selezione immediata e leggera: anima solo il movimento, non ombre e filtri */
+#gameArea .tile{
+  transition:transform 90ms cubic-bezier(.2,.8,.25,1)!important;
+  will-change:auto!important;
+}
+#gameArea .tile.free:hover,
+#gameArea .tile.free.selected,
+#gameArea .tile.free.selected:hover{
+  transition:transform 90ms cubic-bezier(.2,.8,.25,1)!important;
+}
+#gameArea .tile img{
+  transition:transform 90ms ease!important;
+}
+#gameArea .tile.free.selected,
+#gameArea .tile.free.selected:hover{
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px #d4dfeb,4px 6px 0 #91a9c2,0 0 0 5px #ffb90055,0 0 18px #0078d455!important;
+}
+#gameArea .tile.free.selected img{transform:scale(1.015)}
+@media(prefers-reduced-motion:reduce){
+  #gameArea .tile,#gameArea .tile img{transition:none!important}
 }
 </style>
