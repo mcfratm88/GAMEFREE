@@ -3723,20 +3723,29 @@
             // Scarica la geometria GPS reale della SS163 tramite OSRM (OpenStreetMap).
             try {
                 const routeUrl = 'https://router.project-osrm.org/route/v1/driving/14.7681,40.6824;14.7274,40.6729;14.7008,40.6483;14.6406,40.6481;14.6027,40.6340;14.5265,40.6127;14.4845,40.6281;14.3758,40.6263?overview=full&geometries=geojson&steps=false';
-                const routeResponse = await fetch(routeUrl);
+                const routeAbort = new AbortController();
+                const routeTimeout = setTimeout(() => routeAbort.abort(), 12000);
+                let routeResponse;
+                try {
+                    routeResponse = await fetch(routeUrl, { signal: routeAbort.signal });
+                } finally {
+                    clearTimeout(routeTimeout);
+                }
                 if (!routeResponse.ok) throw new Error('OSRM HTTP ' + routeResponse.status);
                 const routeData = await routeResponse.json();
-                const gps = routeData.routes && routeData.routes[0] && routeData.routes[0].geometry && routeData.routes[0].geometry.coordinates;
+                const routeInfo = routeData.routes && routeData.routes[0];
+                const gps = routeInfo && routeInfo.geometry && routeInfo.geometry.coordinates;
                 if (!gps || gps.length < 100) throw new Error('Geometria GPS incompleta');
                 const centerLon = gps.reduce((sum, p) => sum + p[0], 0) / gps.length;
                 const centerLat = gps.reduce((sum, p) => sum + p[1], 0) / gps.length;
                 const cosLat = Math.cos(centerLat * Math.PI / 180);
                 activeTrack.gpsPoints = gps.map(p => new THREE.Vector3((p[0] - centerLon) * 111320 * cosLat * 0.014, 4, (p[1] - centerLat) * 111320 * 0.014));
-                document.getElementById('route-load-status').textContent = 'PERCORSO SS163 • GEOMETRIA STRADALE OSM CARICATA';
-                console.info('Percorso SS163 GPS caricato da OSRM:', gps.length, 'punti');
+                const routeKm = routeInfo.distance ? (routeInfo.distance / 1000).toFixed(1) : '?';
+                document.getElementById('route-load-status').textContent = 'SS163 OSM • ' + routeKm + ' KM • CIRCUITO GPS CARICATO';
+                console.info('Percorso SS163 GPS caricato da OSRM:', gps.length, 'punti,', routeKm, 'km');
             } catch (routeError) {
                 console.warn('GPS SS163 non disponibile; uso circuito di riserva:', routeError);
-                document.getElementById('route-load-status').textContent = 'PERCORSO ONLINE NON DISPONIBILE • CIRCUITO DI RISERVA';
+                document.getElementById('route-load-status').textContent = routeError.name === 'AbortError' ? 'OSRM TIMEOUT • CIRCUITO DI RISERVA' : 'PERCORSO ONLINE NON DISPONIBILE • CIRCUITO DI RISERVA';
             }
             buildTrackEnvironment();
             createShowroomEnvironment();
