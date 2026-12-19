@@ -1883,23 +1883,24 @@
                 trackGroup.add(new THREE.Mesh(rGeo, railMat));
             });
 
-            // 2. TERRENO / OCEANO E ELEMENTI NATURALI (MONTAGNE, ROCCE, ALBERI)
-            const groundPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(2400, 2400),
-                new THREE.MeshStandardMaterial({
-                    color: activeTrack.hasOcean ? 0xffffff : activeTrack.groundColor,
-                    map: activeTrack.hasOcean ? getCoastalWaterTexture() : null,
-                    roughness: activeTrack.hasOcean ? 0.28 : 0.92,
-                    metalness: activeTrack.hasOcean ? 0.32 : 0.05
-                })
-            );
-            groundPlane.rotation.x = -Math.PI / 2;
-            groundPlane.position.y = -6;
-            trackGroup.add(groundPlane);
-
-            buildRoadsideScenery();
-            if (activeTrack.id === 'amalfi') buildAmalfiCoastDetails();
-            buildTrackAtmosphere();
+            // Scenario: la Costiera usa il modello Blender come ambiente principale.
+            // Le altre piste mantengono terreno e decorazioni procedurali.
+            if (activeTrack.id !== 'amalfi') {
+                const groundPlane = new THREE.Mesh(
+                    new THREE.PlaneGeometry(2400, 2400),
+                    new THREE.MeshStandardMaterial({
+                        color: activeTrack.hasOcean ? 0xffffff : activeTrack.groundColor,
+                        map: activeTrack.hasOcean ? getCoastalWaterTexture() : null,
+                        roughness: activeTrack.hasOcean ? 0.28 : 0.92,
+                        metalness: activeTrack.hasOcean ? 0.32 : 0.05
+                    })
+                );
+                groundPlane.rotation.x = -Math.PI / 2;
+                groundPlane.position.y = -6;
+                trackGroup.add(groundPlane);
+                buildRoadsideScenery();
+                buildTrackAtmosphere();
+            }
 
             // 3. PORTALE DI PARTENZA / ARRIVO A SCACCHI
             buildStartFinishGantry();
@@ -1936,7 +1937,7 @@
                     });
                     trackGroup.add(coastModel);
                 }, undefined, error => {
-                    console.warn('Modello Costa Italiana non caricato; uso ambiente procedurale.', error);
+                    console.warn('Modello Costa Italiana non caricato.', error);
                 });
             }
         }
