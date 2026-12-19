@@ -166,7 +166,7 @@
                 Showroom 3D Live — Seleziona Auto e Livello
             </div>
             <div class="mt-4 sm:mt-6 text-center"><div class="asphalt-garage-kicker">World Series • Season One</div><div class="asphalt-garage-title">RACE BEYOND<br class="sm:hidden"> LIMITS</div><div class="asphalt-garage-subtitle">Scegli la tua macchina. Domina la strada. Vola oltre il limite.</div></div>
-            <div id="route-load-status" class="mt-3 text-center text-[10px] font-semibold tracking-[.2em] text-slate-400">CARICAMENTO PERCORSO COSTIERA…</div>
+            <div id="route-load-status" class="mt-3 text-center text-[10px] font-semibold tracking-[.2em] text-slate-400">AVVIO GARAGE 3D…</div>
         </div>
 
         <!-- Due soli accessi alle schermate di scelta -->
@@ -413,16 +413,7 @@
                 modelPath: 'assets/cars/veneno/lamborghini-veneno-2013.glb', modelRotationY: Math.PI,
                 stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
             },
-            fenomeno2026: {
-                id: 'fenomeno2026', name: 'Lamborghini Fenomeno 2026', shortName: 'Fenomeno 2026',
-                carClass: 'CLASSE S • V12 HYBRID', perkText: '⚡ Hypercar ibrida • Lamborghini 2026',
-                badgeBg: '#a3e635', accentHex: 0x84cc16, bodyHex: 0x65a30d,
-                normalMaxSpeed: 98, nitroMaxSpeed: 136, accelRate: 46, nitroAccelRate: 88,
-                steerSensitivity: 24.8, nitroDrainRate: 25, stuntSpinMult: 1.04,
-                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.42,
-                modelPath: 'assets/cars/2026_lamborghini_fenomeno.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '355+ km/h', speedPct: 99, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.7/10', nitroPct: 97 }
-            },
+
             jeskoAttack: {
                 id: 'jeskoAttack', name: 'Koenigsegg Jesko Attack', shortName: 'Jesko Attack',
                 carClass: 'CLASSE S • V8 TWIN TURBO', perkText: '🏎️ Velocità estrema • Jesko Attack',
@@ -452,6 +443,48 @@
                 slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.4,
                 modelPath: 'assets/cars/pagani_huayra_bc.glb', modelRotationY: Math.PI,
                 stats: { speedLabel: '370 km/h', speedPct: 98, accelLabel: '9.6/10', accelPct: 96, handleLabel: '9.5/10', handlePct: 95, nitroLabel: '9.5/10', nitroPct: 95 }
+            },
+            ajlaniDrakuma: {
+                id: 'ajlaniDrakuma', name: 'Ajlani Drakuma 2019', shortName: 'Drakuma',
+                carClass: 'CLASSE S • V8 HYPERCAR', perkText: '🐉 Hypercar esclusiva • Drakuma',
+                badgeBg: '#fb7185', accentHex: 0xf43f5e, bodyHex: 0xbe123c,
+                normalMaxSpeed: 95, nitroMaxSpeed: 134, accelRate: 45, nitroAccelRate: 87,
+                steerSensitivity: 24.7, nitroDrainRate: 25, stuntSpinMult: 1.04,
+                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.4,
+                modelPath: 'assets/cars/2019_ajlani_drakuma.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '380 km/h', speedPct: 98, accelLabel: '9.6/10', accelPct: 96, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.5/10', nitroPct: 95 }
+            },
+            bugattiChironSport: {
+                id: 'bugattiChironSport', name: 'Bugatti Chiron Sport 2020', shortName: 'Chiron Sport',
+                carClass: 'CLASSE S • W16 QUAD TURBO', perkText: '💨 Hypercar W16 • 1.500 CV',
+                badgeBg: '#60a5fa', accentHex: 0x2563eb, bodyHex: 0x1d4ed8,
+                normalMaxSpeed: 98, nitroMaxSpeed: 137, accelRate: 47, nitroAccelRate: 89,
+                steerSensitivity: 23.8, nitroDrainRate: 27, stuntSpinMult: 1.0,
+                slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.45,
+                modelPath: 'assets/cars/2020_bugatti_chiron_sport.glb',
+                modelRotationY: Math.PI, modelTargetLength: 4.68, modelGroundOffset: 0.10,
+                stats: { speedLabel: '420 km/h', speedPct: 99, accelLabel: '9.8/10', accelPct: 98, handleLabel: '8.9/10', handlePct: 89, nitroLabel: '9.8/10', nitroPct: 98 }
+            },
+
+            bugattiVeyronPolice: {
+                id: 'bugattiVeyronPolice', name: 'Bugatti Veyron Super Sport SCPD', shortName: 'Veyron SCPD',
+                carClass: 'CLASSE S • W16', perkText: '🚨 Interceptor speciale • Veyron',
+                badgeBg: '#e2e8f0', accentHex: 0x64748b, bodyHex: 0x334155,
+                normalMaxSpeed: 97, nitroMaxSpeed: 136, accelRate: 46, nitroAccelRate: 88,
+                steerSensitivity: 24, nitroDrainRate: 26, stuntSpinMult: 1.01,
+                slopePenaltyMult: 0.92, takedownPower: true, kmhFactor: 3.42,
+                modelPath: 'assets/cars/bugatti_veyron_16.4_super_sport_scpd_enforcement.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '415 km/h', speedPct: 99, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.6/10', nitroPct: 96 }
+            },
+            porsche996Gt300: {
+                id: 'porsche996Gt300', name: 'Porsche 996 GT300 Yunker Power Taisan', shortName: 'Porsche GT300',
+                carClass: 'CLASSE A • GT DA CORSA', perkText: '🏁 Assetto racing • Porsche GT300',
+                badgeBg: '#fbbf24', accentHex: 0xf59e0b, bodyHex: 0xb45309,
+                normalMaxSpeed: 90, nitroMaxSpeed: 126, accelRate: 44, nitroAccelRate: 83,
+                steerSensitivity: 25.8, nitroDrainRate: 24, stuntSpinMult: 1.06,
+                slopePenaltyMult: 0.93, takedownPower: false, kmhFactor: 3.3,
+                modelPath: 'assets/cars/porsche_996_gt300_yunker_power_taisan__vecarz.glb', modelRotationY: Math.PI,
+                stats: { speedLabel: '320 km/h', speedPct: 93, accelLabel: '9.2/10', accelPct: 92, handleLabel: '9.7/10', handlePct: 97, nitroLabel: '9.1/10', nitroPct: 91 }
             },
             ferrari849: {
                 id: 'ferrari849', name: 'Ferrari 849 Testarossa', shortName: 'Ferrari 849',
@@ -707,24 +740,42 @@
                     const loader = new THREE.GLTFLoader();
                     loader.load(def.modelPath, gltf => {
                         const model = gltf.scene;
+                        // Applica prima l'orientamento, poi calcola e normalizza il bounding box:
+                        // così i GLB con assi/origini differenti non vengono scalati o
+                        // posizionati in modo errato (auto fuori campo o solo ombra).
+                        model.rotation.y = def.modelRotationY || 0;
+                        model.updateMatrixWorld(true);
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const horizontalLength = Math.max(size.x, size.z, 0.001);
-                        // Uniforma tutti i GLB sulla lunghezza dell'auto, indipendentemente
-                        // dall'asse usato dal modello originale: evita vetture minuscole.
-                        const scale = Math.min(4.65 / horizontalLength, 1.42 / Math.max(size.y, 0.001));
+                        const targetLength = Number.isFinite(def.modelTargetLength) ? def.modelTargetLength : 4.65;
+                        const scale = targetLength / horizontalLength;
                         model.scale.setScalar(scale);
-                        model.rotation.y = def.modelRotationY || 0;
+                        model.updateMatrixWorld(true);
                         const scaledBounds = new THREE.Box3().setFromObject(model);
                         const center = scaledBounds.getCenter(new THREE.Vector3());
                         model.position.x -= center.x;
                         model.position.z -= center.z;
                         model.position.y -= scaledBounds.min.y;
-                        model.position.y += 0.12;
+                        model.position.y += Number.isFinite(def.modelGroundOffset) ? def.modelGroundOffset : 0.12;
+                        let meshCount = 0;
                         model.traverse(object => {
-                            if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+                            if (object.isMesh) {
+                                meshCount++;
+                                object.visible = true;
+                                object.castShadow = true;
+                                object.receiveShadow = true;
+                                const materials = Array.isArray(object.material) ? object.material : [object.material];
+                                materials.forEach(material => {
+                                    if (material && material.opacity <= 0) {
+                                        material.opacity = 1;
+                                        material.transparent = false;
+                                    }
+                                });
+                            }
                         });
-                        resolve(model);
+                        if (!meshCount) reject(new Error('GLB senza mesh visibili: ' + carId));
+                        else resolve(model);
                     }, undefined, reject);
                 });
             }
@@ -3210,8 +3261,14 @@
             }
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Per le auto con modello GLB, tieni nascosta la geometria provvisoria durante il caricamento.
-            // Auto provvisoria visibile durante il caricamento GLB o in caso di puntatore Git LFS su Pages.
+            // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
+            // nel garage o in pista mentre il file 3D sta caricando.
+            if (hasExternalModel) {
+                // Mantieni visibile il root per conservare l'ombra sul pavimento,
+                // ma nascondi la carrozzeria provvisoria finché il GLB non arriva.
+                playerCarMesh.visible = true;
+                playerCarMesh.userData.bodyTiltGroup.visible = false;
+            }
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3221,7 +3278,9 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
-                    // Il GLB contiene già carrozzeria e ruote: mostra solo il modello originale.
+                    // Il GLB contiene già carrozzeria e ruote: mostra il modello
+                    // originale lasciando l'ombra procedurale del root attiva.
+                    bodyGroup.visible = true;
                     (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
                 }).catch(error => {
@@ -3621,6 +3680,8 @@
         }
 
         async function initGame() {
+            const routeStatus = document.getElementById('route-load-status');
+            if (routeStatus) routeStatus.textContent = 'AVVIO GARAGE 3D…';
             const canvas = document.getElementById('game-canvas');
             const w = window.innerWidth || 800;
             const h = window.innerHeight || 600;
@@ -3655,8 +3716,7 @@
             lastFrameTime = performance.now();
             animateLoop(lastFrameTime);
 
-            const routeStatus = document.getElementById('route-load-status');
-            if (routeStatus) routeStatus.textContent = 'OFFICINA • BASE NEUTRA • NUOVO TRACCIATO DA PROGETTARE';
+            if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
             buildTrackEnvironment();
             createShowroomEnvironment();
             if (trackGroup) trackGroup.visible = false;
@@ -3670,7 +3730,11 @@
         }
 
         window.onload = function () {
-            initGame();
+            initGame().catch(function (error) {
+                console.error('Avvio gioco 3D fallito:', error);
+                const status = document.getElementById('route-load-status');
+                if (status) status.textContent = 'ERRORE AVVIO 3D • RICARICA LA PAGINA';
+            });
         };
     </script>
     <div id="car-model-credits" style="position:fixed;left:8px;bottom:8px;z-index:40;max-width:min(92vw,760px);max-height:68px;overflow:auto;padding:5px 8px;border-radius:6px;background:rgba(2,6,23,.78);color:#cbd5e1;font:9px/1.4 Arial,sans-serif;">
