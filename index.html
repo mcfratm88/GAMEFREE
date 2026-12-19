@@ -992,6 +992,23 @@
     }
   </style>
 
+
+  <style id="gamefree-right-new-releases">
+    #gamefreeNewReleases{padding:13px!important}
+    #gamefreeNewReleases .gf-rail-heading{margin-bottom:11px}
+    .gf-new-tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 7px;background:linear-gradient(100deg,#f59e0b,#f97316);color:#1c1020;font-size:8px;font-weight:1000;letter-spacing:.08em;box-shadow:0 0 16px #f59e0b30}
+    .gf-release-card{display:block;overflow:hidden;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:linear-gradient(145deg,rgba(20,30,55,.98),rgba(9,14,30,.98));transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .gf-release-card+.gf-release-card{margin-top:10px}
+    .gf-release-card:hover{transform:translateY(-2px);border-color:rgba(103,232,249,.5);box-shadow:0 9px 22px rgba(0,0,0,.24)}
+    .gf-release-card img{display:block;width:100%;height:104px;object-fit:cover;background:#101827}
+    .gf-release-info{display:flex;flex-direction:column;gap:4px;padding:9px 10px 10px}
+    .gf-release-info strong{font-size:11px;font-weight:900;line-height:1.25;color:#f8fafc}
+    .gf-release-info small{font-size:9px;color:#aab7ce;line-height:1.35}
+    .gf-release-info em{margin-top:3px;font-size:9px;font-style:normal;font-weight:950;letter-spacing:.04em;color:#67e8f9}
+    @media(max-width:1279px){#gamefreeNewReleases{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}#gamefreeNewReleases .gf-rail-heading{grid-column:1/-1;margin-bottom:0}#gamefreeNewReleases .gf-release-card+.gf-release-card{margin-top:0}}
+    @media(max-width:760px){#gamefreeNewReleases{grid-column:1/-1}#gamefreeNewReleases .gf-release-card img{height:92px}}
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -1210,6 +1227,17 @@
     </main>
 
     <aside id="gamefreeRightRail" aria-label="Attività GameFree" class="space-y-4">
+      <section id="gamefreeNewReleases" class="gf-rail-panel gf-new-releases">
+        <div class="gf-rail-heading"><div><span class="gf-rail-kicker">APPENA ARRIVATI</span><h2>Nuove uscite</h2></div><span class="gf-new-tag">NEW</span></div>
+        <a class="gf-release-card gf-release-pool" href="8-ball-pool.html">
+          <img src="assets/8-ball-pool-poster.svg" alt="8 Ball Pool 3D" loading="lazy">
+          <span class="gf-release-info"><strong>8 Ball Pool 3D</strong><small>Biliardo · GameFree Originals</small><em>GIOCA ORA →</em></span>
+        </a>
+        <a class="gf-release-card gf-release-golf" href="minigolf-3d-pro-realistic-premium-2.html">
+          <img src="assets/minigolf-3d-pro-poster.svg" alt="Minigolf 3D Pro" loading="lazy">
+          <span class="gf-release-info"><strong>Minigolf 3D Pro</strong><small>Sport · 3D Premium</small><em>GIOCA ORA →</em></span>
+        </a>
+      </section>
       <section class="gf-rail-panel">
         <div class="gf-rail-heading"><div><span class="gf-rail-kicker">LA TUA ATTIVITÀ</span><h2>Giocati di recente</h2></div><span class="gf-live-dot"></span></div>
         <div id="recentlyPlayedList" class="gf-recent-list"><p class="gf-rail-empty">I giochi che aprirai appariranno qui.</p></div>
