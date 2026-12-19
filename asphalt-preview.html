@@ -1815,7 +1815,7 @@
             computeTrackSplineFrames(activeTrack);
 
             // La Costiera usa anche la strada già modellata nel GLB; sulle altre piste genera la strada procedurale.
-            if (activeTrack.id !== 'amalfi') {
+            if (true) {
             // 1. NASTRO D'ASFALTO 3D CONTINUO + GUARDRAIL LATERALI + SOTTOFONDO STRADALE
             const roadPositions = [];
             const roadUvs = [];
@@ -1889,7 +1889,7 @@
 
             // Scenario: la Costiera usa il modello Blender come ambiente principale.
             // Le altre piste mantengono terreno e decorazioni procedurali.
-            if (activeTrack.id !== 'amalfi') {
+            if (true) {
                 const groundPlane = new THREE.Mesh(
                     new THREE.PlaneGeometry(2400, 2400),
                     new THREE.MeshStandardMaterial({
@@ -1921,7 +1921,7 @@
 
             // Modello Blender della Costiera: caricato come ambiente 3D aggiuntivo
             // mantenendo la strada di gara, rampe e avversari gestiti dal gioco.
-            if (activeTrack.id === 'amalfi') {
+            if (false && activeTrack.id === 'amalfi') {
                 const coastLoader = new THREE.GLTFLoader();
                 coastLoader.load('assets/tracks/costa-italiana.glb', gltf => {
                     const coastModel = gltf.scene;
