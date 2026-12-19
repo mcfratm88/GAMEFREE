@@ -1256,12 +1256,12 @@
             if (trackCfg.gpsPoints && trackCfg.gpsPoints.length > 10) {
                 // Tracciato GPS stradale chiuso in circuito: andata Salerno-Sorrento + ritorno sullo stesso percorso.
                 const route = trackCfg.gpsPoints;
+                // Circuito ad anello: andata lungo la costa e ritorno. Catmull-Rom
+                // elimina gli spigoli della polilinea OSM senza sostituire la forma GPS.
                 const loop = route.concat(route.slice(1, -1).reverse());
+                const gpsCurve = new THREE.CatmullRomCurve3(loop, true, 'centripetal', 0.5);
                 for (let i = 0; i < TRACK_SAMPLES; i++) {
-                    const q = (i / TRACK_SAMPLES) * loop.length;
-                    const a = Math.floor(q) % loop.length;
-                    const b = (a + 1) % loop.length;
-                    rawPts.push(new THREE.Vector3().lerpVectors(loop[a], loop[b], q - Math.floor(q)));
+                    rawPts.push(gpsCurve.getPoint(i / TRACK_SAMPLES));
                 }
             } else {
                 for (let i = 0; i < TRACK_SAMPLES; i++) {
