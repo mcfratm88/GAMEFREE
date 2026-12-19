@@ -1966,6 +1966,32 @@
             buildOpponentCars();
 
             scene.add(trackGroup);
+
+            // Modello Blender della Costiera: caricato come ambiente 3D aggiuntivo
+            // mantenendo la strada di gara, rampe e avversari gestiti dal gioco.
+            if (activeTrack.id === 'amalfi') {
+                const coastLoader = new THREE.GLTFLoader();
+                coastLoader.load('assets/tracks/costa-italiana.glb', gltf => {
+                    const coastModel = gltf.scene;
+                    const bounds = new THREE.Box3().setFromObject(coastModel);
+                    const size = bounds.getSize(new THREE.Vector3());
+                    const center = bounds.getCenter(new THREE.Vector3());
+                    const span = Math.max(size.x, size.z, 1);
+                    coastModel.scale.setScalar(520 / span);
+                    coastModel.position.x = -center.x * coastModel.scale.x;
+                    coastModel.position.z = -center.z * coastModel.scale.z;
+                    coastModel.position.y = -bounds.min.y * coastModel.scale.y - 6;
+                    coastModel.traverse(obj => {
+                        if (obj.isMesh) {
+                            obj.castShadow = true;
+                            obj.receiveShadow = true;
+                        }
+                    });
+                    trackGroup.add(coastModel);
+                }, undefined, error => {
+                    console.warn('Modello Costa Italiana non caricato; uso ambiente procedurale.', error);
+                });
+            }
         }
 
         function buildRoadsideScenery() {
