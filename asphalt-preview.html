@@ -760,9 +760,11 @@
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const horizontalLength = Math.max(size.x, size.z, 0.001);
-                        // Uniforma tutti i GLB sulla lunghezza dell'auto, indipendentemente
-                        // dall'asse usato dal modello originale: evita vetture minuscole.
-                        const scale = Math.min(4.65 / horizontalLength, 1.42 / Math.max(size.y, 0.001));
+                        // La lunghezza è il riferimento comune per tutte le vetture.
+                        // Non limitare la scala in base all'altezza del bounding box:
+                        // alcuni GLB hanno margini/accessori alti che rimpicciolivano
+                        // tutta l'auto (in particolare Bentley e Fenomeno).
+                        const scale = 4.65 / horizontalLength;
                         model.scale.setScalar(scale);
                         model.rotation.y = def.modelRotationY || 0;
                         const scaledBounds = new THREE.Box3().setFromObject(model);
@@ -3260,8 +3262,9 @@
             }
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Per le auto con modello GLB, tieni nascosta la geometria provvisoria durante il caricamento.
-            // Auto provvisoria visibile durante il caricamento GLB o in caso di puntatore Git LFS su Pages.
+            // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
+            // nel garage o in pista mentre il file 3D sta caricando.
+            if (hasExternalModel) playerCarMesh.visible = false;
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
