@@ -44,7 +44,7 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 .tile.free{box-shadow:inset 2px 2px 0 #fff,inset -3px -3px 0 #dce5ef,5px 6px 0 #a9bacd,9px 11px 0 #8499b0,0 15px 20px #24384b35,0 0 14px #0078d43b}
 /* Scala tutto il layout in base alla larghezza disponibile: mobile, tablet e desktop */
 .board-wrap{min-height:0;display:block;overflow:auto;padding:clamp(8px,2vw,22px)}
-.board{width:1000px;height:920px;min-width:0;flex:none;margin:0 auto;transform:scale(var(--board-scale,1));transform-origin:top left}
+.board{width:1000px;height:920px;min-width:1000px;flex:none;margin:0 auto;transform:none;transform-origin:top left}
 .board-wrap{--board-scale:1}
 @media(max-width:1150px){.board-wrap{justify-content:flex-start}.board{margin:0}}
 @media(max-width:700px){.board-wrap{padding:8px;overflow-x:auto}.tile{font-size:clamp(30px,5vw,42px)}}
@@ -67,7 +67,7 @@ header{padding:10px 20px;min-height:54px}
 #gameArea .game-layout .stats{gap:7px}
 #gameArea .game-layout .stat{padding:8px 10px;font-size:13px}
 #gameArea .game-layout .stat b{font-size:19px}
-#gameArea .board-wrap{padding:8px;overflow:hidden;align-self:start}
+#gameArea .board-wrap{padding:8px;overflow:auto;align-self:start}
 #gameArea .message{padding:5px 8px;font-size:13px;flex-shrink:0}
 @media(max-width:760px){#gameArea{padding:8px}#gameArea .intro{flex-direction:column;align-items:flex-start}#gameArea .intro p{display:none}#gameArea .game-layout{grid-template-columns:110px minmax(0,1fr);gap:8px}#gameArea .game-layout .stats{grid-template-columns:1fr;display:flex;gap:5px}#gameArea .game-layout .stat{padding:6px 8px}#gameArea .game-layout .stat b{font-size:16px}header{padding:8px 10px;font-size:12px}header button{padding:6px 8px;font-size:11px}}
 /* Illustrazioni tradizionali delle tessere Mahjong, set pubblico FluffyStuff */
@@ -93,7 +93,7 @@ const symbols=["Man1.svg","Man2.svg","Man3.svg","Man4.svg","Man5.svg","Man6.svg"
 let tiles=[],selected=null,moves=0,history=[],started=Date.now(),timer;
 function layout(){let a=[];const addLayer=(cols,rows,z,top)=>{let offsetX=(11-cols)*41,offsetY=(8-rows)*54;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)a.push({x:18+offsetX+col*82+z*13,y:42+offsetY+r*108-z*22,z})};addLayer(11,8,0,0);addLayer(8,5,1,0);addLayer(4,3,2,0);addLayer(2,2,3,0);return a}
 
-function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board'),main=document.getElementById('gameArea'),intro=document.querySelector('.intro'),message=document.querySelector('.message'),layout=document.querySelector('.game-layout');if(!wrap||!board||!main||!layout)return;const availableH=Math.max(300,layout.clientHeight-20);const availableW=Math.max(300,wrap.clientWidth-16);const scale=Math.max(.25,Math.min(availableW/1000,availableH/920,1.8));board.style.transform='scale('+scale+')';board.style.transformOrigin='top left';wrap.style.height=Math.min(layout.clientHeight,920*scale+16)+'px';}
+function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board');if(!wrap||!board)return;board.style.transform='none';board.style.transformOrigin='top left';wrap.style.height='auto';wrap.style.minHeight='920px';}
 window.addEventListener('resize',fitBoard);
 function startGame(){document.getElementById("startScreen").style.display="none";document.getElementById("gameArea").style.display="block";newGame();fitBoard()}
 function newGame(){symbols.forEach(s=>{let im=new Image();im.src='mahjong-tiles/'+s});let positions=layout();tiles=positions.map((p,i)=>({...p,id:i,s:'',gone:false}));let removal=[];while(tiles.some(t=>!t.gone)){let f=tiles.filter(free);if(f.length<2)break;let a=f[0],b=f.find(t=>t.id!==a.id)||f[1];a.gone=b.gone=true;removal.push([a.id,b.id])}tiles.forEach(t=>t.gone=false);let pairSymbols=[];for(let s of symbols.slice(0,36))for(let i=0;i<2;i++)pairSymbols.push(s);pairSymbols.sort(()=>Math.random()-.5);removal.forEach((pair,i)=>{tiles[pair[0]].s=pairSymbols[i];tiles[pair[1]].s=pairSymbols[i]});let unassigned=tiles.filter(t=>!t.s);for(let i=0;i<unassigned.length;i+=2){let s=pairSymbols[(removal.length+i/2)%pairSymbols.length];unassigned[i].s=s;if(unassigned[i+1])unassigned[i+1].s=s}selected=null;moves=0;history=[];started=Date.now();document.getElementById('message').textContent='Partita iniziata: layout con sequenza di abbinamenti garantita!';render()}
