@@ -166,7 +166,7 @@
                 Showroom 3D Live — Seleziona Auto e Livello
             </div>
             <div class="mt-4 sm:mt-6 text-center"><div class="asphalt-garage-kicker">World Series • Season One</div><div class="asphalt-garage-title">RACE BEYOND<br class="sm:hidden"> LIMITS</div><div class="asphalt-garage-subtitle">Scegli la tua macchina. Domina la strada. Vola oltre il limite.</div></div>
-            <div class="mt-3 text-center text-[10px] font-semibold tracking-[.2em] text-slate-400">SELEZIONA AUTO E PISTA PER INIZIARE</div>
+            <div id="route-load-status" class="mt-3 text-center text-[10px] font-semibold tracking-[.2em] text-slate-400">CARICAMENTO PERCORSO COSTIERA…</div>
         </div>
 
         <!-- Due soli accessi alle schermate di scelta -->
@@ -3731,10 +3731,12 @@
                 const centerLon = gps.reduce((sum, p) => sum + p[0], 0) / gps.length;
                 const centerLat = gps.reduce((sum, p) => sum + p[1], 0) / gps.length;
                 const cosLat = Math.cos(centerLat * Math.PI / 180);
-                activeTrack.gpsPoints = gps.map((p, i) => new THREE.Vector3((p[0] - centerLon) * 111320 * cosLat * 0.014, 4 + 8 * Math.sin(i / gps.length * Math.PI * 4), (p[1] - centerLat) * 111320 * 0.014));
+                activeTrack.gpsPoints = gps.map(p => new THREE.Vector3((p[0] - centerLon) * 111320 * cosLat * 0.014, 4, (p[1] - centerLat) * 111320 * 0.014));
+                document.getElementById('route-load-status').textContent = 'PERCORSO SS163 • GEOMETRIA STRADALE OSM CARICATA';
                 console.info('Percorso SS163 GPS caricato da OSRM:', gps.length, 'punti');
             } catch (routeError) {
                 console.warn('GPS SS163 non disponibile; uso circuito di riserva:', routeError);
+                document.getElementById('route-load-status').textContent = 'PERCORSO ONLINE NON DISPONIBILE • CIRCUITO DI RISERVA';
             }
             buildTrackEnvironment();
             createShowroomEnvironment();
