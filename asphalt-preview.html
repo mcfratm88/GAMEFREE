@@ -709,7 +709,10 @@
                         const model = gltf.scene;
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
-                        const scale = Math.min(2.08 / Math.max(size.x, 0.001), 1.42 / Math.max(size.y, 0.001), 4.65 / Math.max(size.z, 0.001));
+                        const horizontalLength = Math.max(size.x, size.z, 0.001);
+                        // Uniforma tutti i GLB sulla lunghezza dell'auto, indipendentemente
+                        // dall'asse usato dal modello originale: evita vetture minuscole.
+                        const scale = Math.min(4.65 / horizontalLength, 1.42 / Math.max(size.y, 0.001));
                         model.scale.setScalar(scale);
                         model.rotation.y = def.modelRotationY || 0;
                         const scaledBounds = new THREE.Box3().setFromObject(model);
