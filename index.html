@@ -1009,6 +1009,21 @@
     @media(max-width:760px){#gamefreeNewReleases{grid-column:1/-1}#gamefreeNewReleases .gf-release-card img{height:92px}}
   </style>
 
+
+  <style id="gamefree-hero-releases-layout">
+    #homeHero .gf-hero-release{min-width:0;text-decoration:none}
+    #homeHero .gf-hero-release img{background:#101827;object-position:center}
+    @media(max-width:1023px){
+      #homeHero>div.relative.grid{grid-template-columns:minmax(0,1fr)!important}
+      #homeHero .gf-hero-release{min-height:96px}
+      #homeHero .gf-hero-release img{width:104px;height:76px}
+    }
+    @media(max-width:480px){
+      #homeHero .gf-hero-release{gap:9px;padding:8px}
+      #homeHero .gf-hero-release img{width:88px;height:70px}
+    }
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -1114,22 +1129,19 @@
               <button type="button" data-home-category="Sparatutto" class="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[11px] font-bold text-slate-200 transition hover:border-cyan-300/50">🚀 Sparatutto</button>
             </div>
           </div>
-          <div class="relative grid grid-cols-2 gap-3">
-            <button type="button" data-home-game="game-space-attack" class="group relative min-h-[178px] overflow-hidden rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-cyan-400/20 via-slate-900 to-indigo-950 p-4 text-left shadow-xl transition hover:-translate-y-1 hover:border-cyan-200/60"><span class="absolute -right-3 -top-5 text-7xl opacity-20">🚀</span><span class="relative text-[9px] font-black uppercase tracking-widest text-cyan-200">In evidenza</span><span class="relative mt-12 block text-lg font-black leading-tight text-white">Space Attack</span><span class="relative mt-1 block text-[10px] text-slate-300">Sparatutto · Spazio</span><span class="relative mt-3 inline-block text-[10px] font-extrabold text-cyan-200">GIOCA ORA →</span></button>
-            <button type="button" data-home-game="game-scopa-napoletana" class="group relative min-h-[150px] overflow-hidden rounded-2xl border border-amber-300/25 bg-gradient-to-br from-amber-500/20 via-slate-950 to-emerald-950 p-4 text-left transition hover:-translate-y-1 hover:border-amber-200/70 hover:shadow-[0_0_28px_rgba(251,191,36,.18)]">
-            <span class="absolute -right-2 -top-4 text-7xl opacity-20 transition group-hover:scale-110">🃏</span>
-            <span class="relative rounded-full bg-amber-300/15 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-amber-200">Carte · CPU · Online</span>
-            <strong class="relative mt-8 block text-lg font-black text-white">Scopa Napoletana</strong>
-            <span class="relative mt-1 block text-[10px] font-bold text-amber-200">GIOCA ORA →</span>
-          </button>
-          <button type="button" data-home-game="web-texas-holdem" class="group relative min-h-[150px] overflow-hidden rounded-2xl border border-rose-300/25 bg-gradient-to-br from-rose-500/20 via-slate-950 to-red-950 p-4 text-left transition hover:-translate-y-1 hover:border-rose-200/70 hover:shadow-[0_0_28px_rgba(251,113,133,.15)]">
-            <span class="absolute -right-2 -top-4 text-7xl opacity-20 transition group-hover:scale-110">♠️</span>
-            <span class="relative rounded-full bg-rose-300/15 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-rose-200">Carte</span>
-            <strong class="relative mt-8 block text-lg font-black text-white">Texas Hold’em Poker</strong>
-            <span class="relative mt-1 block text-[10px] font-bold text-rose-200">GIOCA ORA →</span>
-          </button>
-          
-          <button type="button" data-home-game="game-super-mario-bros" class="group relative mt-7 min-h-[178px] overflow-hidden rounded-2xl border border-amber-300/25 bg-gradient-to-br from-amber-400/20 via-slate-900 to-rose-950 p-4 text-left shadow-xl transition hover:-translate-y-1 hover:border-amber-200/60"><span class="absolute -right-3 -top-5 text-7xl opacity-20">🍄</span><span class="relative text-[9px] font-black uppercase tracking-widest text-amber-200">Classico arcade</span><span class="relative mt-12 block text-lg font-black leading-tight text-white">Super Mario</span><span class="relative mt-1 block text-[10px] text-slate-300">Platform · 8 mondi</span><span class="relative mt-3 inline-block text-[10px] font-extrabold text-amber-200">GIOCA ORA →</span></button>
+          <div class="relative flex flex-col justify-center gap-4 lg:pl-3">
+            <div class="flex items-center justify-between gap-3">
+              <div><span class="text-[10px] font-black uppercase tracking-[.2em] text-cyan-200">Appena arrivati</span><h2 class="mt-1 text-xl font-black text-white sm:text-2xl">Nuove uscite</h2></div>
+              <span class="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[10px] font-black tracking-widest text-amber-200">NEW</span>
+            </div>
+            <a class="gf-hero-release group flex min-h-[112px] items-center gap-3 overflow-hidden rounded-2xl border border-cyan-200/20 bg-slate-950/45 p-2.5 transition hover:-translate-y-1 hover:border-cyan-200/60 hover:bg-slate-900/80 hover:shadow-xl hover:shadow-cyan-950/30" href="8-ball-pool.html">
+              <img class="h-[88px] w-[116px] shrink-0 rounded-xl object-cover" src="assets/8-ball-pool-poster.svg" alt="8 Ball Pool 3D" loading="lazy">
+              <span class="flex min-w-0 flex-col gap-1.5"><strong class="text-sm font-black text-white sm:text-base">8 Ball Pool 3D</strong><small class="text-[10px] text-slate-300 sm:text-xs">Biliardo · GameFree Originals</small><em class="mt-1 text-[10px] font-black not-italic tracking-wide text-cyan-200">GIOCA ORA →</em></span>
+            </a>
+            <a class="gf-hero-release group flex min-h-[112px] items-center gap-3 overflow-hidden rounded-2xl border border-violet-200/20 bg-slate-950/45 p-2.5 transition hover:-translate-y-1 hover:border-violet-200/60 hover:bg-slate-900/80 hover:shadow-xl hover:shadow-violet-950/30" href="minigolf-3d-pro-realistic-premium-2.html">
+              <img class="h-[88px] w-[116px] shrink-0 rounded-xl object-cover" src="assets/minigolf-3d-pro-poster.svg" alt="Minigolf 3D Pro" loading="lazy">
+              <span class="flex min-w-0 flex-col gap-1.5"><strong class="text-sm font-black text-white sm:text-base">Minigolf 3D Pro</strong><small class="text-[10px] text-slate-300 sm:text-xs">Sport · 3D Premium</small><em class="mt-1 text-[10px] font-black not-italic tracking-wide text-violet-200">GIOCA ORA →</em></span>
+            </a>
           </div>
         </div>
       </section>
@@ -1227,17 +1239,6 @@
     </main>
 
     <aside id="gamefreeRightRail" aria-label="Attività GameFree" class="space-y-4">
-      <section id="gamefreeNewReleases" class="gf-rail-panel gf-new-releases">
-        <div class="gf-rail-heading"><div><span class="gf-rail-kicker">APPENA ARRIVATI</span><h2>Nuove uscite</h2></div><span class="gf-new-tag">NEW</span></div>
-        <a class="gf-release-card gf-release-pool" href="8-ball-pool.html">
-          <img src="assets/8-ball-pool-poster.svg" alt="8 Ball Pool 3D" loading="lazy">
-          <span class="gf-release-info"><strong>8 Ball Pool 3D</strong><small>Biliardo · GameFree Originals</small><em>GIOCA ORA →</em></span>
-        </a>
-        <a class="gf-release-card gf-release-golf" href="minigolf-3d-pro-realistic-premium-2.html">
-          <img src="assets/minigolf-3d-pro-poster.svg" alt="Minigolf 3D Pro" loading="lazy">
-          <span class="gf-release-info"><strong>Minigolf 3D Pro</strong><small>Sport · 3D Premium</small><em>GIOCA ORA →</em></span>
-        </a>
-      </section>
       <section class="gf-rail-panel">
         <div class="gf-rail-heading"><div><span class="gf-rail-kicker">LA TUA ATTIVITÀ</span><h2>Giocati di recente</h2></div><span class="gf-live-dot"></span></div>
         <div id="recentlyPlayedList" class="gf-recent-list"><p class="gf-rail-empty">I giochi che aprirai appariranno qui.</p></div>
