@@ -3173,6 +3173,8 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
+                    // I modelli GLB includono già le proprie ruote: nascondi quelle provvisorie.
+                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
                     setGarageNotice('Modello 3D non disponibile: verifica il file GLB di ' + CAR_CATALOG[carId].shortName + '.');
