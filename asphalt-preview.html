@@ -452,100 +452,28 @@
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
         const CAR_CATALOG = {
-            tesla: {
-                id: 'tesla',
-                name: 'Tesla Roadster 2026',
-                shortName: 'Tesla Roadster',
-                carClass: 'CLASSE S • EV',
-                perkText: '⚡ Scatto Fulmineo & Nitro Lungo',
-                badgeBg: '#e2e8f0',
-                accentHex: 0x38bdf8,
-                bodyHex: 0xeef2f6,
-                normalMaxSpeed: 88,
-                nitroMaxSpeed: 122,
-                accelRate: 46,
-                nitroAccelRate: 86,
-                steerSensitivity: 25,
-                nitroDrainRate: 22,
-                stuntSpinMult: 1.08,
-                slopePenaltyMult: 0.78,
-                takedownPower: false,
-                kmhFactor: 3.3,
-                stats: { speedLabel: '402 km/h', speedPct: 95, accelLabel: '9.9/10', accelPct: 99, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.7/10', nitroPct: 97 }
-            },
-            aventador: {
-                id: 'aventador',
-                name: 'Lamborghini Aventador',
-                shortName: 'Aventador V12',
+            veneno: {
+                id: 'veneno',
+                name: 'Lamborghini Veneno',
+                shortName: 'Veneno',
                 carClass: 'CLASSE S • V12',
-                perkText: '🏎️ Velocità Massima 415 km/h',
-                badgeBg: '#ffffff',
-                accentHex: 0xfacc15,
-                bodyHex: 0xf8fafc,
-                normalMaxSpeed: 92,
-                nitroMaxSpeed: 126,
-                accelRate: 41,
-                nitroAccelRate: 80,
-                steerSensitivity: 23.5,
-                nitroDrainRate: 27,
+                perkText: '🦂 Aerodinamica estrema • 750 CV',
+                badgeBg: '#f8fafc',
+                accentHex: 0xd9f99d,
+                bodyHex: 0xcbd5e1,
+                normalMaxSpeed: 96,
+                nitroMaxSpeed: 132,
+                accelRate: 44,
+                nitroAccelRate: 86,
+                steerSensitivity: 24.5,
+                nitroDrainRate: 25,
                 stuntSpinMult: 1.05,
                 slopePenaltyMult: 0.92,
                 takedownPower: false,
-                kmhFactor: 3.3,
-                stats: { speedLabel: '415 km/h', speedPct: 100, accelLabel: '9.3/10', accelPct: 93, handleLabel: '8.9/10', handlePct: 89, nitroLabel: '9.2/10', nitroPct: 92 }
-            },
-            ktm: {
-                id: 'ktm',
-                name: 'KTM X-Bow GTX',
-                shortName: 'KTM X-Bow GTX',
-                carClass: 'CLASSE A • GT2',
-                perkText: '🌀 +30% Rotazione Acrobazie & Grip',
-                badgeBg: '#27272a',
-                accentHex: 0xf97316,
-                bodyHex: 0x1c1e24,
-                normalMaxSpeed: 86,
-                nitroMaxSpeed: 119,
-                accelRate: 43,
-                nitroAccelRate: 82,
-                steerSensitivity: 28.5,
-                nitroDrainRate: 25,
-                stuntSpinMult: 1.32,
-                slopePenaltyMult: 0.85,
-                takedownPower: false,
-                kmhFactor: 3.28,
-                stats: { speedLabel: '390 km/h', speedPct: 90, accelLabel: '9.4/10', accelPct: 94, handleLabel: '9.9/10', handlePct: 99, nitroLabel: '9.0/10', nitroPct: 90 }
-            },
-            defender: {
-                id: 'defender',
-                name: 'Land Rover Defender 110',
-                shortName: 'Defender 110 4x4',
-                carClass: 'CLASSE B • 4X4',
-                perkText: '🛡️ Sfonda Barriere Senza Rallentare',
-                badgeBg: '#94a3b8',
-                accentHex: 0x22c55e,
-                bodyHex: 0x9aa3ad,
-                normalMaxSpeed: 82,
-                nitroMaxSpeed: 115,
-                accelRate: 39,
-                nitroAccelRate: 78,
-                steerSensitivity: 22.5,
-                nitroDrainRate: 23,
-                stuntSpinMult: 0.96,
-                slopePenaltyMult: 0.42,
-                takedownPower: true,
-                kmhFactor: 3.2,
-                stats: { speedLabel: '368 km/h', speedPct: 83, accelLabel: '8.8/10', accelPct: 88, handleLabel: '8.6/10', handlePct: 86, nitroLabel: '9.4/10', nitroPct: 94 }
+                kmhFactor: 3.38,
+                stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
             }
         };
-
-        Object.assign(CAR_CATALOG, {
-            nebula: { ...CAR_CATALOG.tesla, id:'nebula', name:'Nebula X-R', shortName:'Nebula X-R', carClass:'CLASSE S • HYPER', perkText:'🚀 Hypercar bilanciata', badgeBg:'#a78bfa', accentHex:0xa78bfa, bodyHex:0x6d28d9, normalMaxSpeed:94, nitroMaxSpeed:130, accelRate:44, nitroAccelRate:88, steerSensitivity:25.5, nitroDrainRate:24, kmhFactor:3.35, stats:{speedLabel:'430 km/h',speedPct:100,accelLabel:'9.6/10',accelPct:96,handleLabel:'9.3/10',handlePct:93,nitroLabel:'9.8/10',nitroPct:98}, unlockCost:1200 },
-            inferno: { ...CAR_CATALOG.ktm, id:'inferno', name:'Inferno GT-R', shortName:'Inferno GT-R', carClass:'CLASSE A • TRACK', perkText:'🔥 Grip e acrobazie potenziate', badgeBg:'#fb7185', accentHex:0xfb7185, bodyHex:0x9f1239, normalMaxSpeed:89, nitroMaxSpeed:124, accelRate:45, nitroAccelRate:84, steerSensitivity:29, nitroDrainRate:24, kmhFactor:3.3, stats:{speedLabel:'405 km/h',speedPct:94,accelLabel:'9.7/10',accelPct:97,handleLabel:'9.8/10',handlePct:98,nitroLabel:'9.2/10',nitroPct:92}, unlockCost:800 }
-        });
-
-        Object.assign(CAR_CATALOG, {
-            veneno: { ...CAR_CATALOG.aventador, id:'veneno', name:'Lamborghini Veneno', shortName:'Veneno', carClass:'CLASSE S • V12', perkText:'🦂 Aerodinamica estrema • 750 CV', badgeBg:'#f8fafc', accentHex:0xd9f99d, bodyHex:0xcbd5e1, normalMaxSpeed:96, nitroMaxSpeed:132, accelRate:44, nitroAccelRate:86, steerSensitivity:24.5, nitroDrainRate:25, kmhFactor:3.38, stats:{speedLabel:'355 km/h',speedPct:98,accelLabel:'9.5/10',accelPct:95,handleLabel:'9.1/10',handlePct:91,nitroLabel:'9.6/10',nitroPct:96} }
-        });
 
         // =========================================================================
         // 2. CONFIGURAZIONE 3 CIRCUITI REALISTICI (CURVE, SALITE E DISCESE 3D)
@@ -723,13 +651,13 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['tesla','aventador','veneno','ktm','defender'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = Array.isArray(saved.ownedCars) ? [...new Set([...fresh.ownedCars, ...saved.ownedCars.filter(id => ['nebula','inferno','veneno'].includes(id))])] : fresh.ownedCars;
+                const ownedCars = ['veneno'];
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -877,8 +805,8 @@
         let trackGroup = null;
         let playerCarMesh = null;
 
-        let selectedCarId = (() => { try { const saved = localStorage.getItem('gamefree_asphalt8_car_v2'); return CAR_CATALOG[saved] ? saved : 'tesla'; } catch (e) { return 'tesla'; } })();
-        let activeCar = CAR_CATALOG.tesla;
+        let selectedCarId = (() => { try { const saved = localStorage.getItem('gamefree_asphalt8_car_v2'); return CAR_CATALOG[saved] ? saved : 'veneno'; } catch (e) { return 'veneno'; } })();
+        let activeCar = CAR_CATALOG.veneno;
         let activeLevel = LEVEL_CONFIGS[0];
         let activeTrack = TRACK_CONFIGS.amalfi;
 
@@ -991,7 +919,7 @@
         }
 
         function createCarModel(carId, customBodyHex = null) {
-            const def = CAR_CATALOG[carId] || CAR_CATALOG.tesla;
+            const def = CAR_CATALOG[carId] || CAR_CATALOG.veneno;
             const bodyColor = customBodyHex !== null ? customBodyHex : def.bodyHex;
 
             const root = new THREE.Group();
