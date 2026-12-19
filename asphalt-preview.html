@@ -3162,8 +3162,8 @@
             }
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Non mostrare il modello provvisorio: per queste auto deve apparire solo il GLB originale.
-            // Mantieni subito visibile l'auto procedurale mentre il GLB originale viene scaricato.
+            // Per le auto con modello GLB, tieni nascosta la geometria provvisoria durante il caricamento.
+            if (hasExternalModel) playerCarMesh.visible = false;
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3173,12 +3173,13 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
-                    // I modelli GLB includono già le proprie ruote: nascondi quelle provvisorie.
+                    // Il GLB contiene già carrozzeria e ruote: mostra solo il modello originale.
                     (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    targetCar.visible = true;
+                    // Non ripiegare sull'auto fittizia: lascia la vettura nascosta e segnala il problema.
+                    targetCar.visible = false;
                     setGarageNotice('Modello 3D non disponibile: verifica il file GLB di ' + CAR_CATALOG[carId].shortName + '.');
                 });
             }
