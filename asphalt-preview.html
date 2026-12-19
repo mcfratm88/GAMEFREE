@@ -768,7 +768,8 @@
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const horizontalLength = Math.max(size.x, size.z, 0.001);
-                        const targetLength = Number.isFinite(def.modelTargetLength) ? def.modelTargetLength : 4.65;\n                        const scale = targetLength / horizontalLength;
+                        const targetLength = Number.isFinite(def.modelTargetLength) ? def.modelTargetLength : 4.65;
+                        const scale = targetLength / horizontalLength;
                         model.scale.setScalar(scale);
                         model.updateMatrixWorld(true);
                         const scaledBounds = new THREE.Box3().setFromObject(model);
