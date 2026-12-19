@@ -757,26 +757,41 @@
                     const loader = new THREE.GLTFLoader();
                     loader.load(def.modelPath, gltf => {
                         const model = gltf.scene;
+                        // Applica prima l'orientamento, poi calcola e normalizza il bounding box:
+                        // così i GLB con assi/origini differenti non vengono scalati o
+                        // posizionati in modo errato (auto fuori campo o solo ombra).
+                        model.rotation.y = def.modelRotationY || 0;
+                        model.updateMatrixWorld(true);
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const horizontalLength = Math.max(size.x, size.z, 0.001);
-                        // La lunghezza è il riferimento comune per tutte le vetture.
-                        // Non limitare la scala in base all'altezza del bounding box:
-                        // alcuni GLB hanno margini/accessori alti che rimpicciolivano
-                        // tutta l'auto (in particolare Bentley e Fenomeno).
                         const scale = 4.65 / horizontalLength;
                         model.scale.setScalar(scale);
-                        model.rotation.y = def.modelRotationY || 0;
+                        model.updateMatrixWorld(true);
                         const scaledBounds = new THREE.Box3().setFromObject(model);
                         const center = scaledBounds.getCenter(new THREE.Vector3());
                         model.position.x -= center.x;
                         model.position.z -= center.z;
                         model.position.y -= scaledBounds.min.y;
                         model.position.y += 0.12;
+                        let meshCount = 0;
                         model.traverse(object => {
-                            if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+                            if (object.isMesh) {
+                                meshCount++;
+                                object.visible = true;
+                                object.castShadow = true;
+                                object.receiveShadow = true;
+                                const materials = Array.isArray(object.material) ? object.material : [object.material];
+                                materials.forEach(material => {
+                                    if (material && material.opacity <= 0) {
+                                        material.opacity = 1;
+                                        material.transparent = false;
+                                    }
+                                });
+                            }
                         });
-                        resolve(model);
+                        if (!meshCount) reject(new Error('GLB senza mesh visibili: ' + carId));
+                        else resolve(model);
                     }, undefined, reject);
                 });
             }
@@ -3264,7 +3279,13 @@
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
             // nel garage o in pista mentre il file 3D sta caricando.
-            if (hasExternalModel) playerCarMesh.visible = false;
+            if (hasExternalModel) {
+                playerCarMesh.visible = false;
+                // La sagoma/ombra procedurale non deve restare da sola mentre
+                // il GLB si carica né coprire l'ombra reale della vettura.
+                const proceduralShadow = playerCarMesh.children.find(child => child.isMesh && child.geometry && child.geometry.type === 'PlaneGeometry');
+                if (proceduralShadow) proceduralShadow.visible = false;
+            }
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
