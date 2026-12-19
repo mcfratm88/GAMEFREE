@@ -2629,8 +2629,11 @@
             } else {
                 const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
                 ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
-                ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, -steerInput * 0.11, delta * 10);
-                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, steerInput * (0.06 + driftAmount * 0.15), delta * 10);
+                // In derapata la carrozzeria ruota leggermente verso l'esterno della curva.
+                const driftYaw = -steerInput * (0.11 + driftAmount * 0.34);
+                const driftRoll = steerInput * (0.06 + driftAmount * 0.24);
+                ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, driftYaw, delta * (driftAmount > 0.12 ? 5.5 : 10));
+                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, driftRoll, delta * 8);
             }
 
             // Rotazione ruote e sterzo mozzi anteriori
@@ -2792,10 +2795,12 @@
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const driftTarget = (!isAirborne && speed > 52 && steerInput !== 0)
+                ? THREE.MathUtils.clamp((speed - 42) / 78, 0.22, 1) : 0;
             const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
-            lateralX += steerInput * steerRate * delta;
-            const driftTarget = (!isAirborne && !brakeKey && speed > 68 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 58) / 75, 0.18, 1) : 0;
+            // Durante la derapata il retrotreno scivola verso l'esterno e la sterzata si allarga.
+            const driftSteerFactor = 1 + driftAmount * 0.58;
+            lateralX += steerInput * steerRate * driftSteerFactor * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
             driftSmokeTimer -= delta;
             if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
