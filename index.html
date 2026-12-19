@@ -19065,6 +19065,38 @@ reset();requestAnimationFrame(animate)
     }
 
     function renderAuthUI() {
+      const headerActions = document.getElementById('headerActionsGroup');
+      if (headerActions) {
+        const registerButton = document.getElementById('headerRegisterBtn');
+        const loginButton = document.getElementById('headerLoginBtn');
+        let accountButton = document.getElementById('headerAccountBtn');
+        if (currentUser) {
+          if (registerButton) registerButton.classList.add('hidden');
+          if (loginButton) loginButton.classList.add('hidden');
+          if (!accountButton) {
+            accountButton = document.createElement('button');
+            accountButton.type = 'button';
+            accountButton.id = 'headerAccountBtn';
+            accountButton.className = 'inline-flex items-center gap-2 rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-2 text-[10px] font-extrabold text-emerald-100 transition hover:bg-emerald-400/20';
+            accountButton.addEventListener('click', async () => {
+              if (!supabaseAuthClient) return;
+              const { error } = await supabaseAuthClient.auth.signOut();
+              if (error) { showToast('Non è stato possibile completare la disconnessione.', true); return; }
+              applyAuthenticatedUser(null);
+              showToast('Sei uscito dal tuo account.');
+            });
+            headerActions.insertBefore(accountButton, document.getElementById('headerOnlineFriendsBtn'));
+          }
+          const displayName = String(currentUser.name || currentUser.username || currentUser.email || 'Account');
+          accountButton.textContent = '● ' + displayName + ' · Esci';
+          accountButton.title = currentUser.email || 'Account collegato';
+          accountButton.classList.remove('hidden');
+        } else {
+          if (registerButton) registerButton.classList.remove('hidden');
+          if (loginButton) loginButton.classList.remove('hidden');
+          if (accountButton) accountButton.remove();
+        }
+      }
       const sidebarCard = document.getElementById('sidebarAuthCard');
       if (!sidebarCard) return;
 
