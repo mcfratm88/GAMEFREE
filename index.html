@@ -852,6 +852,44 @@
     }
   </style>
 
+
+  <style id="gamefree-three-column-layout">
+    #gamefreeMainLayout{width:100%!important;max-width:1760px!important;margin-inline:auto!important;padding:18px clamp(14px,2vw,30px) 36px!important;display:grid!important;grid-template-columns:205px minmax(0,1fr) 238px!important;align-items:start;gap:clamp(14px,1.8vw,26px)!important}
+    #gamefreeMainLayout>aside:first-child{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:thin}
+    #gamefreeMainLayout>main{min-width:0;gap:20px!important}
+    #gamefreeRightRail{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px;min-width:0;max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:thin}
+    .gf-rail-panel{border:1px solid rgba(148,163,255,.16);border-radius:17px;padding:15px;background:linear-gradient(155deg,rgba(24,27,48,.96),rgba(12,14,29,.98));box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)}
+    .gf-rail-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .gf-rail-heading h2,.gf-rail-note h2{font-size:14px;font-weight:850;letter-spacing:-.02em;color:#f8fafc;margin-top:3px}
+    .gf-rail-kicker{font-size:9px;font-weight:900;letter-spacing:.15em;color:#c084fc}
+    .gf-live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+    .gf-recent-list{display:flex;flex-direction:column;gap:9px}
+    .gf-recent-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;border-radius:10px;padding:4px;transition:background .18s ease}
+    .gf-recent-item:hover{background:rgba(139,92,246,.13)}
+    .gf-recent-thumb{width:48px;height:56px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#312e81,#0f172a);border:1px solid rgba(255,255,255,.1);font-size:22px}
+    .gf-recent-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800;color:#f1f5f9}
+    .gf-recent-meta{display:block;margin-top:4px;font-size:9px;color:#94a3b8}
+    .gf-rail-empty{font-size:11px;line-height:1.6;color:#94a3b8;padding:8px 2px}
+    .gf-rail-note{background:radial-gradient(circle at 100% 0,rgba(236,72,153,.18),transparent 55%),linear-gradient(150deg,#24162f,#111426)}
+    .gf-rail-note p{font-size:10px;line-height:1.6;color:#aeb8cc;margin-top:7px}
+    .gf-rail-note button{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:13px;border-radius:9px;padding:9px 11px;background:linear-gradient(100deg,#ec4899,#8b5cf6);font-size:10px;font-weight:900;color:white}
+    #gamefreeRightTopPlayed>section{padding:14px!important;border-radius:17px!important}
+    #gamefreeRightTopPlayed #topPlayedGrid{display:flex;flex-direction:column;gap:9px}
+    #gamefreeRightTopPlayed h2{font-size:12px!important}
+    #homeHero{min-height:290px;border-radius:18px!important;padding:clamp(20px,2.4vw,32px)!important}
+    #homeHero .relative.grid{grid-template-columns:minmax(0,1fr)!important}
+    #homeHero .relative.grid>div:last-child{display:none}
+    #homeHero h1{font-size:clamp(27px,3vw,43px)!important}
+    #featuredGamesSection{border-radius:18px!important;padding:15px!important}
+    #featuredGamesSection button[data-home-game]{min-height:185px;border-radius:13px!important}
+    #gamesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+    .game-card{border-radius:13px!important}
+    #sidebarAuthCard{display:none!important}
+    @media(max-width:1279px){#gamefreeMainLayout{grid-template-columns:190px minmax(0,1fr)!important}#gamefreeRightRail{position:static;grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}#gamefreeRightRail>.gf-rail-note{display:none}#gamefreeMainLayout>main{grid-column:2;grid-row:1}#gamefreeMainLayout>aside:first-child{grid-column:1;grid-row:1/3}}
+    @media(max-width:760px){#gamefreeMainLayout{display:flex!important;flex-direction:column!important;padding:12px!important;gap:14px!important}#gamefreeMainLayout>aside:first-child{position:static;max-height:none;overflow:visible;width:100%}#gamefreeMainLayout>aside:first-child>#sidebarVisitorCounter{display:none!important}#gamefreeMainLayout>main{width:100%}#gamefreeRightRail{width:100%;display:grid;grid-template-columns:1fr 1fr;position:static;max-height:none;overflow:visible}#gamefreeRightRail>.gf-rail-note{display:none}#homeHero{min-height:0}#featuredGamesSection button[data-home-game]{min-height:145px}#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+    @media(max-width:430px){#gamefreeRightRail{grid-template-columns:1fr}#homeHero{padding:18px!important}}
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -1116,6 +1154,15 @@
         <div id="gamesGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"></div>
       </section>
     </main>
+
+    <aside id="gamefreeRightRail" aria-label="Attività GameFree" class="space-y-4">
+      <section class="gf-rail-panel">
+        <div class="gf-rail-heading"><div><span class="gf-rail-kicker">LA TUA ATTIVITÀ</span><h2>Giocati di recente</h2></div><span class="gf-live-dot"></span></div>
+        <div id="recentlyPlayedList" class="gf-recent-list"><p class="gf-rail-empty">I giochi che aprirai appariranno qui.</p></div>
+      </section>
+      <div id="gamefreeRightTopPlayed"></div>
+      <section class="gf-rail-panel gf-rail-note"><span class="gf-rail-kicker">GAMEFREE</span><h2>La tua prossima partita ti aspetta.</h2><p>Scopri nuove sfide, salva i tuoi preferiti e torna a giocare quando vuoi.</p><button type="button" id="rightRailExploreBtn">Esplora i giochi <span>→</span></button></section>
+    </aside>
   </div>
 
   <!-- Modale Iscrizione / Login / Conferma Email -->
@@ -18682,6 +18729,8 @@ reset();requestAnimationFrame(animate)
       }
 
       game.plays = (game.plays || 0) + 1;
+      try{const ids=JSON.parse(localStorage.getItem('gamefree_recent_games_v1')||'[]');localStorage.setItem('gamefree_recent_games_v1',JSON.stringify([game.id,...(Array.isArray(ids)?ids.filter(id=>id!==game.id):[])].slice(0,8)))}catch(_){}
+      renderRecentGames();
       awardPlayerXP(game.id);
       if (currentUser) renderAuthUI();
       saveCatalogToStorage();
@@ -20602,6 +20651,23 @@ reset();requestAnimationFrame(animate)
     updateGamefreeLeaderboardProfile();
     loadGamefreeWorldLeaderboard();
 
+
+    function renderRecentGames(){
+      const host=document.getElementById('recentlyPlayedList');if(!host)return;
+      let ids=[];try{ids=JSON.parse(localStorage.getItem('gamefree_recent_games_v1')||'[]')}catch(_){ids=[]}
+      if(!Array.isArray(ids))ids=[];
+      const recent=ids.map(id=>gamesCatalog.find(g=>g.id===id)).filter(Boolean).slice(0,5);
+      if(!recent.length){host.innerHTML='<p class="gf-rail-empty">I giochi che aprirai appariranno qui.</p>';return}
+      host.innerHTML='';
+      recent.forEach(game=>{
+        const item=document.createElement('button');item.type='button';item.className='gf-recent-item';
+        const thumb=document.createElement('span');thumb.className='gf-recent-thumb';thumb.textContent=game.icon||'🎮';
+        const info=document.createElement('span');const title=document.createElement('span');title.className='gf-recent-title';title.textContent=game.title;
+        const meta=document.createElement('span');meta.className='gf-recent-meta';meta.textContent=game.category||'GameFree';
+        info.append(title,meta);item.append(thumb,info);item.addEventListener('click',()=>selectGame(game));host.appendChild(item);
+      });
+    }
+
     function renderGrid() {
       const grid = document.getElementById('gamesGrid');
       const topPlayedGrid = document.getElementById('topPlayedGrid');
@@ -20610,6 +20676,10 @@ reset();requestAnimationFrame(animate)
 
       grid.innerHTML = '';
       topPlayedGrid.innerHTML = '';
+      renderRecentGames();
+      const rail=document.getElementById('gamefreeRightTopPlayed');
+      const topSection=topPlayedGrid.closest('section');
+      if(rail&&topSection&&topSection.parentElement!==rail)rail.appendChild(topSection);
       posterCanvases.length = 0;
 
       // Riutilizza le stesse locandine animate del catalogo anche nella vetrina in evidenza.
@@ -21274,6 +21344,8 @@ reset();requestAnimationFrame(animate)
       });
     }
 
+    const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
+    if(rightRailExploreBtn)rightRailExploreBtn.addEventListener('click',()=>{selectedCategory='Tutti';searchQuery='';renderCategories();renderGrid();document.getElementById('gamesGrid')?.scrollIntoView({behavior:'smooth',block:'start'});});
     const heroExploreBtn = document.getElementById('heroExploreBtn');
     if (heroExploreBtn) heroExploreBtn.addEventListener('click', () => {
       selectedCategory = 'Tutti'; renderCategories(); renderGrid();
