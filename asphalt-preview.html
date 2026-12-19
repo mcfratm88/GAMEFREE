@@ -1815,7 +1815,8 @@
             computeTrackSplineFrames(activeTrack);
 
             // La Costiera usa anche la strada già modellata nel GLB; sulle altre piste genera la strada procedurale.
-            if (activeTrack.id !== 'amalfi') {\n            // 1. NASTRO D'ASFALTO 3D CONTINUO + GUARDRAIL LATERALI + SOTTOFONDO STRADALE
+            if (activeTrack.id !== 'amalfi') {
+            // 1. NASTRO D'ASFALTO 3D CONTINUO + GUARDRAIL LATERALI + SOTTOFONDO STRADALE
             const roadPositions = [];
             const roadUvs = [];
             const roadIndices = [];
