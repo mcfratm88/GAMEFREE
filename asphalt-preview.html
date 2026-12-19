@@ -968,6 +968,9 @@
                         const size = bounds.getSize(new THREE.Vector3());
                         const scale = Math.min(2.08 / Math.max(size.x, 0.001), 1.42 / Math.max(size.y, 0.001), 4.65 / Math.max(size.z, 0.001));
                         model.scale.setScalar(scale);
+                        // Il GLB ha il muso orientato al contrario rispetto agli assi usati dal gioco.
+                        // Ruota il modello di 180° per allineare il frontale alla direzione di marcia.
+                        model.rotation.y = Math.PI;
                         const scaledBounds = new THREE.Box3().setFromObject(model);
                         const center = scaledBounds.getCenter(new THREE.Vector3());
                         model.position.x -= center.x;
