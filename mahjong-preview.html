@@ -135,3 +135,10 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 #gameArea .message{flex-shrink:0;padding:3px;font-size:12px;min-height:0}
 @media(max-width:760px){header{min-height:42px;padding:5px 8px}#gameArea{height:calc(100dvh - 42px);max-height:calc(100dvh - 42px);padding:4px}#gameArea .intro h1{font-size:17px}#gameArea .toolbar button{font-size:10px;padding:5px 6px}#gameArea .game-layout{grid-template-columns:78px minmax(0,1fr);gap:4px}#gameArea .game-layout .stats{display:flex;flex-direction:column;justify-content:space-evenly}#gameArea .game-layout .stat{font-size:10px;padding:4px 5px}#gameArea .game-layout .stat b{font-size:12px}#gameArea .message{font-size:10px}}
 </style>
+
+<style>/* Migliora leggibilita' artwork tessere senza alterare layout */
+#gameArea .tile{background:#fff!important;border:2px solid #a9bfd5!important;box-shadow:inset 0 0 0 1px #fff,4px 5px 0 #9fb3c8,0 8px 12px #20364b30!important;opacity:1!important;filter:none!important}
+#gameArea .tile img{width:98%!important;height:98%!important;object-fit:contain;image-rendering:auto;filter:contrast(1.16) saturate(1.12);}
+#gameArea .tile.blocked{background:#f8fbff!important;opacity:1!important;filter:none!important}
+#gameArea .tile.free{border:3px solid #0078d4!important;box-shadow:inset 0 0 0 1px #fff,4px 5px 0 #9fb3c8,0 0 0 2px #0078d433,0 8px 14px #20364b30!important}
+</style>
