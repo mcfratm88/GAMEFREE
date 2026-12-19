@@ -3157,11 +3157,11 @@
                         <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${car.stats.speedLabel}</span>
                     </div>
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
-                    <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${car.unlockCost.toLocaleString('it-IT')} CR`}</div>
+                    <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${(car.unlockCost || 0).toLocaleString('it-IT')} CR`}</div>
                 `;
                 btn.addEventListener('click', () => {
                     if (!owned) {
-                        if (careerState.credits < car.unlockCost) { setGarageNotice(`Servono ${car.unlockCost.toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
+                        if (careerState.credits < (car.unlockCost || 0)) { setGarageNotice(`Servono ${(car.unlockCost || 0).toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
                         careerState.credits -= car.unlockCost;
                         careerState.ownedCars.push(car.id);
                         saveCareerProgress(); updatePilotBadge(); renderCarCards();
@@ -3208,7 +3208,7 @@
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto con modello GLB, tieni nascosta la geometria provvisoria durante il caricamento.
-            if (hasExternalModel) playerCarMesh.visible = false;
+            // Auto provvisoria visibile durante il caricamento GLB o in caso di puntatore Git LFS su Pages.
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3223,9 +3223,9 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Non ripiegare sull'auto fittizia: lascia la vettura nascosta e segnala il problema.
-                    targetCar.visible = false;
-                    setGarageNotice('Modello 3D non disponibile: verifica il file GLB di ' + CAR_CATALOG[carId].shortName + '.');
+                    // Mantieni l'auto provvisoria visibile se il GLB non è servito correttamente da Pages.
+                    targetCar.visible = true;
+                    setGarageNotice('GLB non disponibile online: uso auto provvisoria per ' + CAR_CATALOG[carId].shortName + '.');
                 });
             }
 
