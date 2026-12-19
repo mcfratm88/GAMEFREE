@@ -1253,9 +1253,21 @@
 
         function computeTrackSplineFrames(trackCfg) {
             const rawPts = [];
-            for (let i = 0; i < TRACK_SAMPLES; i++) {
-                const theta = (i / TRACK_SAMPLES) * Math.PI * 2;
-                rawPts.push(trackCfg.sampleCurve(theta));
+            if (trackCfg.gpsPoints && trackCfg.gpsPoints.length > 10) {
+                // Tracciato GPS stradale chiuso in circuito: andata Salerno-Sorrento + ritorno sullo stesso percorso.
+                const route = trackCfg.gpsPoints;
+                const loop = route.concat(route.slice(1, -1).reverse());
+                for (let i = 0; i < TRACK_SAMPLES; i++) {
+                    const q = (i / TRACK_SAMPLES) * loop.length;
+                    const a = Math.floor(q) % loop.length;
+                    const b = (a + 1) % loop.length;
+                    rawPts.push(new THREE.Vector3().lerpVectors(loop[a], loop[b], q - Math.floor(q)));
+                }
+            } else {
+                for (let i = 0; i < TRACK_SAMPLES; i++) {
+                    const theta = (i / TRACK_SAMPLES) * Math.PI * 2;
+                    rawPts.push(trackCfg.sampleCurve(theta));
+                }
             }
 
             // Calcolo lunghezza cumulativa reale lungo il circuito chiuso
@@ -3686,7 +3698,7 @@
             scene.add(showroomGroup);
         }
 
-        function initGame() {
+        async function initGame() {
             const canvas = document.getElementById('game-canvas');
             const w = window.innerWidth || 800;
             const h = window.innerHeight || 600;
@@ -3708,6 +3720,22 @@
             sunLight.position.set(140, 220, 110);
             scene.add(sunLight);
 
+            // Scarica la geometria GPS reale della SS163 tramite OSRM (OpenStreetMap).
+            try {
+                const routeUrl = 'https://router.project-osrm.org/route/v1/driving/14.7681,40.6824;14.7274,40.6729;14.7008,40.6483;14.6406,40.6481;14.6027,40.6340;14.5265,40.6127;14.4845,40.6281;14.3758,40.6263?overview=full&geometries=geojson&steps=false';
+                const routeResponse = await fetch(routeUrl);
+                if (!routeResponse.ok) throw new Error('OSRM HTTP ' + routeResponse.status);
+                const routeData = await routeResponse.json();
+                const gps = routeData.routes && routeData.routes[0] && routeData.routes[0].geometry && routeData.routes[0].geometry.coordinates;
+                if (!gps || gps.length < 100) throw new Error('Geometria GPS incompleta');
+                const centerLon = gps.reduce((sum, p) => sum + p[0], 0) / gps.length;
+                const centerLat = gps.reduce((sum, p) => sum + p[1], 0) / gps.length;
+                const cosLat = Math.cos(centerLat * Math.PI / 180);
+                activeTrack.gpsPoints = gps.map((p, i) => new THREE.Vector3((p[0] - centerLon) * 111320 * cosLat * 0.014, 4 + 8 * Math.sin(i / gps.length * Math.PI * 4), (p[1] - centerLat) * 111320 * 0.014));
+                console.info('Percorso SS163 GPS caricato da OSRM:', gps.length, 'punti');
+            } catch (routeError) {
+                console.warn('GPS SS163 non disponibile; uso circuito di riserva:', routeError);
+            }
             buildTrackEnvironment();
             createShowroomEnvironment();
             if (trackGroup) trackGroup.visible = false;
