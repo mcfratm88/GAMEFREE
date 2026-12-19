@@ -542,6 +542,10 @@
             inferno: { ...CAR_CATALOG.ktm, id:'inferno', name:'Inferno GT-R', shortName:'Inferno GT-R', carClass:'CLASSE A • TRACK', perkText:'🔥 Grip e acrobazie potenziate', badgeBg:'#fb7185', accentHex:0xfb7185, bodyHex:0x9f1239, normalMaxSpeed:89, nitroMaxSpeed:124, accelRate:45, nitroAccelRate:84, steerSensitivity:29, nitroDrainRate:24, kmhFactor:3.3, stats:{speedLabel:'405 km/h',speedPct:94,accelLabel:'9.7/10',accelPct:97,handleLabel:'9.8/10',handlePct:98,nitroLabel:'9.2/10',nitroPct:92}, unlockCost:800 }
         });
 
+        Object.assign(CAR_CATALOG, {
+            veneno: { ...CAR_CATALOG.aventador, id:'veneno', name:'Lamborghini Veneno', shortName:'Veneno', carClass:'CLASSE S • V12', perkText:'🦂 Aerodinamica estrema • 750 CV', badgeBg:'#f8fafc', accentHex:0xd9f99d, bodyHex:0xcbd5e1, normalMaxSpeed:96, nitroMaxSpeed:132, accelRate:44, nitroAccelRate:86, steerSensitivity:24.5, nitroDrainRate:25, kmhFactor:3.38, stats:{speedLabel:'355 km/h',speedPct:98,accelLabel:'9.5/10',accelPct:95,handleLabel:'9.1/10',handlePct:91,nitroLabel:'9.6/10',nitroPct:96} }
+        });
+
         // =========================================================================
         // 2. CONFIGURAZIONE 3 CIRCUITI REALISTICI (CURVE, SALITE E DISCESE 3D)
         // =========================================================================
@@ -718,13 +722,13 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['tesla','aventador','ktm','defender'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['tesla','aventador','veneno','ktm','defender'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = Array.isArray(saved.ownedCars) ? [...new Set([...fresh.ownedCars, ...saved.ownedCars.filter(id => ['nebula','inferno'].includes(id))])] : fresh.ownedCars;
+                const ownedCars = Array.isArray(saved.ownedCars) ? [...new Set([...fresh.ownedCars, ...saved.ownedCars.filter(id => ['nebula','inferno','veneno'].includes(id))])] : fresh.ownedCars;
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -1007,6 +1011,73 @@
                     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.08), headlightMat);
                     hl.position.set(hx, 0.61, -2.29);
                     bodyTiltGroup.add(hl);
+                });
+            } else if (carId === 'veneno') {
+                // LAMBORGHINI VENENO: muso a freccia, passaruota scolpiti, cockpit a goccia e grande ala posteriore.
+                const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.55, roughness: 0.48 });
+                const nose = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.45, 4), paintMat);
+                nose.rotation.x = -Math.PI / 2;
+                nose.scale.set(1, 0.42, 1);
+                nose.position.set(0, 0.47, -1.38);
+                bodyTiltGroup.add(nose);
+
+                const centralBody = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.34, 3.15), paintMat);
+                centralBody.position.set(0, 0.48, 0.18);
+                bodyTiltGroup.add(centralBody);
+
+                const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.30, 1.30), paintMat);
+                rearDeck.position.set(0, 0.58, 1.68);
+                rearDeck.rotation.x = -0.10;
+                bodyTiltGroup.add(rearDeck);
+
+                // Abitacolo basso, inclinato e avvolgente.
+                const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), glassMat);
+                canopy.scale.set(0.79, 0.38, 1.12);
+                canopy.position.set(0, 0.83, -0.10);
+                bodyTiltGroup.add(canopy);
+                const roofSpine = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.045, 1.55), carbonMat);
+                roofSpine.position.set(0, 1.18, 0.05);
+                bodyTiltGroup.add(roofSpine);
+
+                // Fari a Y, lame aerodinamiche anteriori e prese laterali triangolari.
+                [-1, 1].forEach(side => {
+                    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.055, 0.09), headlightMat);
+                    lamp.position.set(side * 0.68, 0.59, -2.22);
+                    lamp.rotation.y = side * -0.20;
+                    bodyTiltGroup.add(lamp);
+                    const canard = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.055, 0.48), carbonMat);
+                    canard.position.set(side * 0.88, 0.31, -1.92);
+                    canard.rotation.y = side * 0.22;
+                    bodyTiltGroup.add(canard);
+                    const sideIntake = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.92), carbonMat);
+                    sideIntake.position.set(side * 1.00, 0.52, 0.62);
+                    sideIntake.rotation.y = side * 0.12;
+                    bodyTiltGroup.add(sideIntake);
+                    const fenderBlade = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 1.05), paintMat);
+                    fenderBlade.position.set(side * 1.02, 0.58, -0.98);
+                    fenderBlade.rotation.x = -0.12;
+                    bodyTiltGroup.add(fenderBlade);
+                    const wingSupport = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.10), carbonMat);
+                    wingSupport.position.set(side * 0.68, 0.98, 1.92);
+                    bodyTiltGroup.add(wingSupport);
+                });
+                const rearWing = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.095, 0.42), carbonMat);
+                rearWing.position.set(0, 1.24, 2.04);
+                rearWing.rotation.x = -0.08;
+                bodyTiltGroup.add(rearWing);
+                [-1.17, 1.17].forEach(side => {
+                    const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.34, 0.48), paintMat);
+                    endplate.position.set(side, 1.20, 2.02);
+                    bodyTiltGroup.add(endplate);
+                });
+                // Diffusore posteriore con pinne verticali.
+                const rearDiffuser = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.55), carbonMat);
+                rearDiffuser.position.set(0, 0.28, 2.20);
+                bodyTiltGroup.add(rearDiffuser);
+                [-0.62, -0.22, 0.22, 0.62].forEach(x => {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 0.48), carbonMat);
+                    fin.position.set(x, 0.30, 2.20);
+                    bodyTiltGroup.add(fin);
                 });
             } else if (carId === 'aventador') {
                 // LAMBORGHINI AVENTADOR: Bianco perla V12, prese esagonali nere anteriori e laterali scolpite
