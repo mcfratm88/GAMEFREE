@@ -48,13 +48,19 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 .board-wrap{--board-scale:1}
 @media(max-width:1150px){.board-wrap{justify-content:flex-start}.board{margin:0}}
 @media(max-width:700px){.board-wrap{padding:8px;overflow-x:auto}.tile{font-size:clamp(30px,5vw,42px)}}
+/* Statistiche in colonna laterale sinistra */
+.game-layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+.game-layout .stats{display:flex;flex-direction:column;gap:10px;margin:0;position:sticky;top:16px}
+.game-layout .stat{display:flex;flex-direction:column;gap:6px;padding:13px 14px}
+.game-layout .stat b{margin:0;font-size:23px}
+.game-layout .board-wrap{min-width:0;margin:0}
+@media(max-width:760px){.game-layout{grid-template-columns:1fr;gap:12px}.game-layout .stats{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.game-layout .stat{padding:9px 11px}.game-layout .stat b{font-size:19px}}
 </style>
 </head>
 <body>
 <header><div class="brand">GAME<span>FREE</span></div><div>🀄 Mahjong Solitaire <span style="color:#8baec1">/ Preview</span></div><button onclick="location.href='index.html'">← Torna al catalogo</button></header>
 <section id="startScreen" style="min-height:calc(100vh - 75px);display:flex;align-items:center;justify-content:center;padding:30px"><div style="max-width:760px;text-align:center;padding:clamp(28px,6vw,64px);border:1px solid #367187;border-radius:28px;background:radial-gradient(ellipse at 70% 0,#1d5368,#102334 60%,#091827);box-shadow:0 25px 80px #0008"><div style="font-size:clamp(48px,10vw,90px);letter-spacing:8px;margin-bottom:18px">🀙 🀚 🀛</div><div class="brand" style="font-size:14px;margin-bottom:12px">GAMEFREE ARCADE</div><h1 style="font-size:clamp(30px,5vw,52px);margin:0">Mahjong Solitaire</h1><p style="color:#b4cfdf;font-size:17px;line-height:1.6;margin:16px 0 28px">Rilassati, trova le coppie uguali e libera tutte le tessere. Sei pronto a giocare?</p><button class="primary" style="font-size:18px;padding:15px 34px;border-radius:14px" onclick="startGame()">▶ GIOCA</button></div></section><main id="gameArea" style="display:none"><section class="intro"><div><h1>Mahjong Solitaire</h1><p>Abbina le tessere uguali e libera il tavolo. Una tessera è libera se non è coperta e ha almeno un lato libero.</p></div><div class="toolbar"><button class="primary" onclick="newGame()">Nuova partita</button><button onclick="hint()">Suggerimento</button><button onclick="shuffle()">Mescola</button><button onclick="undo()">Annulla</button></div></section>
-<div class="stats"><div class="stat">Mosse <b id="moves">0</b></div><div class="stat">Coppie rimaste <b id="left">36</b></div><div class="stat">Tempo <b id="time">00:00</b></div><div class="stat">Coppie disponibili <b id="available">0</b></div><div class="stat">Vittorie <b id="wins">0</b></div><div class="stat">Record <b id="best">—</b></div></div>
-<div class="board-wrap"><div class="board" id="board"></div></div><div class="message" id="message">Seleziona due tessere uguali e libere per rimuoverle.</div></main>
+<div class="game-layout"><aside class="stats"><div class="stat">Mosse <b id="moves">0</b></div><div class="stat">Coppie rimaste <b id="left">36</b></div><div class="stat">Tempo <b id="time">00:00</b></div><div class="stat">Coppie disponibili <b id="available">0</b></div><div class="stat">Vittorie <b id="wins">0</b></div><div class="stat">Record <b id="best">—</b></div></aside><div class="board-wrap"><div class="board" id="board"></div></div></div><div class="message" id="message">Seleziona due tessere uguali e libere per rimuoverle.</div></main>
 <script>
 const symbols=['🀙','🀚','🀛','🀜','🀝','🀞','🀟','🀠','🀡','🀐','🀑','🀒','🀓','🀔','🀕','🀖','🀗','🀘','🀀','🀁','🀂','🀃','🀄','🀅','🀆','🀇','🀈','🀉','🀊','🀋','🀌','🀍','🀎','🀏','🌸','🌼'];
 let tiles=[],selected=null,moves=0,history=[],started=Date.now(),timer;
