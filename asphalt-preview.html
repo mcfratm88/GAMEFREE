@@ -3245,6 +3245,8 @@
 
         function openChoicePanel(panel) {
             const isCar = panel === 'car';
+            // Popola sempre le scelte prima di mostrare il pannello.
+            if (isCar) renderCarCards(); else renderLevelsGrid();
             document.getElementById('car-choice-panel').classList.toggle('hidden', !isCar);
             document.getElementById('track-choice-panel').classList.toggle('hidden', isCar);
             document.getElementById('choice-panel-kicker').textContent = isCar ? 'GARAGE' : 'CARRIERA';
@@ -3689,6 +3691,9 @@
             const w = window.innerWidth || 800;
             const h = window.innerHeight || 600;
 
+            // Collega prima i controlli HTML: restano utilizzabili anche se WebGL fallisce.
+            setupInputListeners();
+
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(55, w / h, 0.2, 1800);
 
@@ -3703,7 +3708,6 @@
             sunLight.position.set(140, 220, 110);
             scene.add(sunLight);
 
-            setupInputListeners();
             buildTrackEnvironment();
             createShowroomEnvironment();
             if (trackGroup) trackGroup.visible = false;
