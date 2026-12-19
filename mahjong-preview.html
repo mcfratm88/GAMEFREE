@@ -347,3 +347,61 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   #gameArea .tile.matched{animation:none!important;opacity:0}
 }
 </style>
+
+
+<style>
+/* Coppia trovata: feedback ben visibile e più lungo */
+@keyframes mahjongPairFound{
+  0%{
+    transform:translate3d(0,0,0) scale(1);
+    opacity:1;
+    filter:brightness(1);
+    outline:0 solid #ffd54a;
+    box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px #d4dfeb,4px 5px 0 #9fb3c8,0 0 0 0 #ffd54a00;
+  }
+  18%{
+    transform:translate3d(0,-10px,0) scale(1.28) rotate(-3deg);
+    opacity:1;
+    filter:brightness(1.75) saturate(1.5);
+    outline:5px solid #ffd54a;
+    outline-offset:3px;
+    box-shadow:0 0 0 8px #ffd54a88,0 0 34px 14px #ffbd24dd;
+  }
+  42%{
+    transform:translate3d(0,-8px,0) scale(1.22) rotate(3deg);
+    opacity:1;
+    filter:brightness(1.55) saturate(1.4);
+    outline:4px solid #fff0a6;
+    outline-offset:2px;
+    box-shadow:0 0 0 6px #ffd54aaa,0 0 30px 12px #ffbd24cc;
+  }
+  68%{
+    transform:translate3d(0,-5px,0) scale(1.12);
+    opacity:1;
+    filter:brightness(1.3);
+    outline:3px solid #ffd54a;
+    outline-offset:1px;
+    box-shadow:0 0 0 4px #ffd54a77,0 0 22px 8px #ffbd24aa;
+  }
+  100%{
+    transform:translate3d(0,-22px,0) scale(.72);
+    opacity:0;
+    filter:brightness(1.7);
+    outline:0 solid #ffd54a00;
+    box-shadow:0 0 0 0 #ffd54a00;
+  }
+}
+#gameArea .tile.matched{
+  z-index:999!important;
+  position:absolute!important;
+  transform-origin:center!important;
+  animation:mahjongPairFound 720ms ease-out forwards!important;
+  pointer-events:none!important;
+}
+#gameArea .tile.matched img{
+  filter:brightness(1.7) saturate(1.5) drop-shadow(0 0 8px #ffbf24)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #gameArea .tile.matched{animation:none!important;opacity:0}
+}
+</style>
