@@ -414,15 +414,16 @@
                 stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
             },
             fenomeno2026: {
-                id: 'fenomeno2026', name: 'Lamborghini Fenomeno 2026', shortName: 'Fenomeno 2026',
-                carClass: 'CLASSE S • V12 HYBRID', perkText: '⚡ Hypercar ibrida • Lamborghini 2026',
+                id: 'fenomeno2026', name: 'Lamborghini Fenomeno 2026', shortName: 'Fenomeno',
+                carClass: 'CLASSE S • V12 HYBRID', perkText: '⚡ Hypercar ibrida • 1.080 CV circa',
                 badgeBg: '#a3e635', accentHex: 0x84cc16, bodyHex: 0x65a30d,
                 normalMaxSpeed: 98, nitroMaxSpeed: 136, accelRate: 46, nitroAccelRate: 88,
                 steerSensitivity: 24.8, nitroDrainRate: 25, stuntSpinMult: 1.04,
                 slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.42,
-                modelPath: 'assets/cars/2026_lamborghini_fenomeno.glb', modelRotationY: Math.PI,
+                modelPath: 'assets/cars/2026_lamborghini_fenomeno.glb',
+                modelRotationY: Math.PI, modelTargetLength: 4.72, modelGroundOffset: 0.10,
                 stats: { speedLabel: '355+ km/h', speedPct: 99, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.7/10', nitroPct: 97 }
-            },
+            }
             jeskoAttack: {
                 id: 'jeskoAttack', name: 'Koenigsegg Jesko Attack', shortName: 'Jesko Attack',
                 carClass: 'CLASSE S • V8 TWIN TURBO', perkText: '🏎️ Velocità estrema • Jesko Attack',
@@ -465,24 +466,26 @@
             },
             bugattiChironSport: {
                 id: 'bugattiChironSport', name: 'Bugatti Chiron Sport 2020', shortName: 'Chiron Sport',
-                carClass: 'CLASSE S • W16 QUAD TURBO', perkText: '💨 Lusso e velocità • Bugatti',
+                carClass: 'CLASSE S • W16 QUAD TURBO', perkText: '💨 Hypercar W16 • 1.500 CV',
                 badgeBg: '#60a5fa', accentHex: 0x2563eb, bodyHex: 0x1d4ed8,
                 normalMaxSpeed: 98, nitroMaxSpeed: 137, accelRate: 47, nitroAccelRate: 89,
                 steerSensitivity: 23.8, nitroDrainRate: 27, stuntSpinMult: 1.0,
                 slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.45,
-                modelPath: 'assets/cars/2020_bugatti_chiron_sport.glb', modelRotationY: Math.PI,
+                modelPath: 'assets/cars/2020_bugatti_chiron_sport.glb',
+                modelRotationY: Math.PI, modelTargetLength: 4.68, modelGroundOffset: 0.10,
                 stats: { speedLabel: '420 km/h', speedPct: 99, accelLabel: '9.8/10', accelPct: 98, handleLabel: '8.9/10', handlePct: 89, nitroLabel: '9.8/10', nitroPct: 98 }
-            },
+            }
             bentleyContinental: {
-                id: 'bentleyContinental', name: 'Bentley Continental GT Speed 2025', shortName: 'Continental GT',
-                carClass: 'CLASSE A • GRAND TOURER', perkText: '👑 Eleganza e potenza • Bentley',
+                id: 'bentleyContinental', name: 'Bentley Continental GT Speed 2025', shortName: 'Continental GT Speed',
+                carClass: 'CLASSE A • GRAND TOURER', perkText: '👑 Gran Turismo • 650 CV',
                 badgeBg: '#34d399', accentHex: 0x059669, bodyHex: 0x047857,
                 normalMaxSpeed: 88, nitroMaxSpeed: 122, accelRate: 40, nitroAccelRate: 79,
                 steerSensitivity: 22.8, nitroDrainRate: 24, stuntSpinMult: 0.98,
                 slopePenaltyMult: 0.96, takedownPower: false, kmhFactor: 3.25,
-                modelPath: 'assets/cars/2025_bentley_continental_gt_speed.glb', modelRotationY: Math.PI,
+                modelPath: 'assets/cars/2025_bentley_continental_gt_speed.glb',
+                modelRotationY: Math.PI, modelTargetLength: 4.58, modelGroundOffset: 0.10,
                 stats: { speedLabel: '335 km/h', speedPct: 91, accelLabel: '8.8/10', accelPct: 88, handleLabel: '8.7/10', handlePct: 87, nitroLabel: '9.0/10', nitroPct: 90 }
-            },
+            }
             bugattiVeyronPolice: {
                 id: 'bugattiVeyronPolice', name: 'Bugatti Veyron Super Sport SCPD', shortName: 'Veyron SCPD',
                 carClass: 'CLASSE S • W16', perkText: '🚨 Interceptor speciale • Veyron',
@@ -765,7 +768,7 @@
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
                         const horizontalLength = Math.max(size.x, size.z, 0.001);
-                        const scale = 4.65 / horizontalLength;
+                        const targetLength = Number.isFinite(def.modelTargetLength) ? def.modelTargetLength : 4.65;\n                        const scale = targetLength / horizontalLength;
                         model.scale.setScalar(scale);
                         model.updateMatrixWorld(true);
                         const scaledBounds = new THREE.Box3().setFromObject(model);
@@ -773,7 +776,7 @@
                         model.position.x -= center.x;
                         model.position.z -= center.z;
                         model.position.y -= scaledBounds.min.y;
-                        model.position.y += 0.12;
+                        model.position.y += Number.isFinite(def.modelGroundOffset) ? def.modelGroundOffset : 0.12;
                         let meshCount = 0;
                         model.traverse(object => {
                             if (object.isMesh) {
