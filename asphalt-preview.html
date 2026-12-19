@@ -3720,6 +3720,17 @@
             sunLight.position.set(140, 220, 110);
             scene.add(sunLight);
 
+            // Avvio immediato del garage e della pista di riserva: il menu non aspetta la rete.
+            buildTrackEnvironment();
+            createShowroomEnvironment();
+            if (trackGroup) trackGroup.visible = false;
+            scene.background = new THREE.Color(0x080d18);
+            scene.fog = null;
+            selectCar(selectedCarId);
+            renderLevelsGrid();
+            totalProgressS = 12;
+            lateralX = 0;
+
             // Scarica la geometria GPS reale della SS163 tramite OSRM (OpenStreetMap).
             try {
                 const routeUrl = 'https://router.project-osrm.org/route/v1/driving/14.7681,40.6824;14.7274,40.6729;14.7008,40.6483;14.6406,40.6481;14.6027,40.6340;14.5265,40.6127;14.4845,40.6281;14.3758,40.6263?overview=full&geometries=geojson&steps=false';
