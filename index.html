@@ -1024,6 +1024,27 @@
     }
   </style>
 
+
+  <style id="gamefree-hero-releases-visibility-fix">
+    /* Mantiene visibile la colonna Nuove uscite dentro il banner */
+    @media(min-width:1024px){
+      #homeHero>div.relative.grid.items-center{
+        display:grid!important;
+        grid-template-columns:minmax(0,1.12fr) minmax(285px,.88fr)!important;
+        align-items:center!important;
+        gap:clamp(18px,2.4vw,36px)!important;
+      }
+      #homeHero>div.relative.grid.items-center>div:first-child{min-width:0}
+      #homeHero>div.relative.grid.items-center>.gf-hero-releases,
+      #homeHero>div.relative.grid.items-center>div:last-child{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0}
+      #homeHero .gf-hero-release{display:flex!important;visibility:visible!important;min-height:108px!important}
+    }
+    @media(max-width:1023px){
+      #homeHero>div.relative.grid.items-center{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+      #homeHero>div.relative.grid.items-center>div:last-child{display:flex!important;visibility:visible!important;opacity:1!important}
+    }
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
