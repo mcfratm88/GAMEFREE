@@ -32,6 +32,11 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 #startScreen>div{border:1px solid #d6e2ef!important;border-radius:24px!important;background:linear-gradient(145deg,#ffffffed,#edf4fb)!important;box-shadow:0 24px 70px #2949671b!important;color:#24364b}
 #startScreen p{color:#62758a!important}#startScreen .brand{color:#0078d4!important}
 @media(max-width:700px){.board-wrap{padding:10px;border-radius:12px}}
+
+/* Tabellone ampliato: spazio completo per tutte le 144 tessere */
+.board-wrap{width:100%;min-height:690px;display:flex;justify-content:center;align-items:flex-start;padding:22px;overflow:auto}
+.board{width:900px;height:650px;min-width:900px;flex:0 0 900px;margin:0}
+@media(max-width:950px){.board-wrap{justify-content:flex-start;padding:14px;min-height:680px}.board{margin:0}}
 </style>
 </head>
 <body>
