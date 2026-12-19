@@ -44,7 +44,7 @@ button:hover{border-color:#80b9e8;background:#f2f8fd;filter:none}button.primary{
 .tile.free{box-shadow:inset 2px 2px 0 #fff,inset -3px -3px 0 #dce5ef,5px 6px 0 #a9bacd,9px 11px 0 #8499b0,0 15px 20px #24384b35,0 0 14px #0078d43b}
 /* Scala tutto il layout in base alla larghezza disponibile: mobile, tablet e desktop */
 .board-wrap{min-height:0;display:block;overflow:auto;padding:clamp(8px,2vw,22px)}
-.board{width:1100px;height:780px;min-width:0;flex:none;margin:0 auto;transform:scale(var(--board-scale,1));transform-origin:top left}
+.board{width:1000px;height:920px;min-width:0;flex:none;margin:0 auto;transform:scale(var(--board-scale,1));transform-origin:top left}
 .board-wrap{--board-scale:1}
 @media(max-width:1150px){.board-wrap{justify-content:flex-start}.board{margin:0}}
 @media(max-width:700px){.board-wrap{padding:8px;overflow-x:auto}.tile{font-size:clamp(30px,5vw,42px)}}
@@ -60,9 +60,7 @@ const symbols=['🀙','🀚','🀛','🀜','🀝','🀞','🀟','🀠','🀡','�
 let tiles=[],selected=null,moves=0,history=[],started=Date.now(),timer;
 function layout(){let a=[];const addLayer=(cols,rows,z,top)=>{let offsetX=(11-cols)*41,offsetY=(8-rows)*54;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)a.push({x:18+offsetX+col*82+z*13,y:42+offsetY+r*108-z*22,z})};addLayer(11,8,0,0);addLayer(8,5,1,0);addLayer(4,3,2,0);addLayer(2,2,3,0);return a}
 
-function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board');if(!wrap||!board)return;const scale=Math.min(1,(wrap.clientWidth-24)/1200);board.style.transform='scale('+scale+')';wrap.style.height=(900*scale+24)+'px'}
-window.addEventListener('resize',fitBoard);
-function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.querySelector('.board');if(!wrap||!board)return;const scale=Math.min(1,(wrap.clientWidth-16)/1100);board.style.transform='scale('+scale+')';wrap.style.height=(780*scale+24)+'px'}
+function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board');if(!wrap||!board)return;const scale=Math.min(1,(wrap.clientWidth-16)/1000);board.style.transform='scale('+scale+')';wrap.style.height=(920*scale+24)+'px'}
 window.addEventListener('resize',fitBoard);
 function startGame(){document.getElementById("startScreen").style.display="none";document.getElementById("gameArea").style.display="block";newGame();fitBoard()}
 function newGame(){let positions=layout();tiles=positions.map((p,i)=>({...p,id:i,s:'',gone:false}));let removal=[];while(tiles.some(t=>!t.gone)){let f=tiles.filter(free);if(f.length<2)break;let a=f[0],b=f.find(t=>t.id!==a.id)||f[1];a.gone=b.gone=true;removal.push([a.id,b.id])}tiles.forEach(t=>t.gone=false);let pairSymbols=[];for(let s of symbols.slice(0,36))for(let i=0;i<2;i++)pairSymbols.push(s);pairSymbols.sort(()=>Math.random()-.5);removal.forEach((pair,i)=>{tiles[pair[0]].s=pairSymbols[i];tiles[pair[1]].s=pairSymbols[i]});selected=null;moves=0;history=[];started=Date.now();document.getElementById('message').textContent='Partita iniziata: layout con sequenza di abbinamenti garantita!';render()}
