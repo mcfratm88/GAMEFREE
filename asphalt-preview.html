@@ -166,91 +166,42 @@
                 Showroom 3D Live — Seleziona Auto e Livello
             </div>
             <div class="mt-4 sm:mt-6 text-center"><div class="asphalt-garage-kicker">World Series • Season One</div><div class="asphalt-garage-title">RACE BEYOND<br class="sm:hidden"> LIMITS</div><div class="asphalt-garage-subtitle">Scegli la tua macchina. Domina la strada. Vola oltre il limite.</div></div>
+            <div class="mt-3 text-center text-[10px] font-semibold tracking-[.2em] text-slate-400">SELEZIONA AUTO E PISTA PER INIZIARE</div>
         </div>
 
-        <!-- Pannello Inferiore: Selezione 4 Auto + Statistiche + 6 Livelli Carriera -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-            <!-- Colonna Sinistra: Garage auto + Statistiche (5 col) -->
-            <div class="lg:col-span-5 bg-slate-950/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-3.5 shadow-2xl flex flex-col justify-between gap-2.5">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-racing text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-300">
-                            1. Scegli la tua Auto
-                        </span>
-                        <span id="stat-car-class" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40">
-                            CLASSE S
-                        </span>
-                    </div>
-
-                    <!-- Griglia auto selezionabili -->
-                    <div id="car-cards-grid" class="grid grid-cols-2 gap-2"></div>
+        <!-- Due soli accessi alle schermate di scelta -->
+        <div class="w-full max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
+            <button id="open-car-choice" type="button" class="arcade-btn rounded-2xl border border-sky-300/60 bg-slate-950/90 backdrop-blur-xl px-5 py-4 text-left shadow-2xl hover:border-sky-200">
+                <span class="block text-[10px] font-bold tracking-[.28em] text-sky-300">GARAGE</span>
+                <span class="mt-1 block font-racing text-lg font-black italic text-white">SCEGLI AUTO</span>
+                <span id="menu-selected-car" class="mt-1 block text-xs text-slate-300">Auto selezionata</span>
+            </button>
+            <button id="open-track-choice" type="button" class="arcade-btn rounded-2xl border border-amber-300/60 bg-slate-950/90 backdrop-blur-xl px-5 py-4 text-left shadow-2xl hover:border-amber-200">
+                <span class="block text-[10px] font-bold tracking-[.28em] text-amber-300">CARRIERA</span>
+                <span class="mt-1 block font-racing text-lg font-black italic text-white">SCEGLI PISTA</span>
+                <span id="menu-selected-track" class="mt-1 block text-xs text-slate-300">Seleziona un livello</span>
+            </button>
+        </div>
+        <div id="garage-choice-overlay" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6">
+            <div class="w-full max-w-5xl max-h-[88vh] overflow-y-auto thin-scroll rounded-2xl border border-sky-400/40 bg-slate-950/95 p-3 sm:p-5 shadow-2xl">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div><div id="choice-panel-kicker" class="text-[10px] font-bold tracking-[.28em] text-sky-300">GARAGE</div><h2 id="choice-panel-title" class="font-racing text-xl sm:text-2xl font-black italic text-white">SCEGLI AUTO</h2></div>
+                    <button id="close-choice-panel" type="button" class="arcade-btn rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-bold text-white">CHIUDI ✕</button>
                 </div>
-
-                <!-- Box Statistiche Auto Selezionata -->
-                <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5">
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 id="stat-car-name" class="font-racing text-sm font-black italic text-white">
-                            TESLA ROADSTER 2026
-                        </h3>
-                        <span id="stat-car-perk" class="text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full">
-                            ⚡ Nitro Ultra-Efficiente
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] mt-1.5">
-                        <div>
-                            <div class="flex justify-between text-slate-300 mb-0.5">
-                                <span>Velocità Max</span>
-                                <span id="stat-val-speed" class="font-bold text-white">402 km/h</span>
-                            </div>
-                            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="stat-bar-speed" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-300" style="width: 95%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-slate-300 mb-0.5">
-                                <span>Accelerazione</span>
-                                <span id="stat-val-accel" class="font-bold text-white">9.8/10</span>
-                            </div>
-                            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="stat-bar-accel" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300" style="width: 98%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-slate-300 mb-0.5">
-                                <span>Maneggevolezza</span>
-                                <span id="stat-val-handle" class="font-bold text-white">9.1/10</span>
-                            </div>
-                            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="stat-bar-handle" class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-300 rounded-full transition-all duration-300" style="width: 91%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-slate-300 mb-0.5">
-                                <span>Potenza Nitro</span>
-                                <span id="stat-val-nitro" class="font-bold text-white">9.6/10</span>
-                            </div>
-                            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="stat-bar-nitro" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 96%"></div>
-                            </div>
+                <div id="car-choice-panel" class="hidden">
+                    <div class="mb-3 flex items-center justify-between gap-2"><span class="font-racing text-xs font-bold uppercase tracking-wider text-sky-300">Auto disponibili</span><span id="stat-car-class" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40">CLASSE S</span></div>
+                    <div id="car-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+                    <div class="mt-4 rounded-xl border border-slate-800 bg-slate-900/85 p-3">
+                        <div class="flex items-center justify-between mb-2 gap-2"><h3 id="stat-car-name" class="font-racing text-sm font-black italic text-white">LAMBORGHINI VENENO</h3><span id="stat-car-perk" class="text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full">Prestazioni estreme</span></div>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+                            <div><div class="flex justify-between text-slate-300"><span>Velocità Max</span><span id="stat-val-speed" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-speed" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full" style="width:95%"></div></div></div>
+                            <div><div class="flex justify-between text-slate-300"><span>Accelerazione</span><span id="stat-val-accel" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-accel" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" style="width:90%"></div></div></div>
+                            <div><div class="flex justify-between text-slate-300"><span>Maneggevolezza</span><span id="stat-val-handle" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-handle" class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-300 rounded-full" style="width:90%"></div></div></div>
+                            <div><div class="flex justify-between text-slate-300"><span>Potenza Nitro</span><span id="stat-val-nitro" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-nitro" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" style="width:90%"></div></div></div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Colonna Destra: Modalità Carriera 6 Livelli (7 col) -->
-            <div class="lg:col-span-7 bg-slate-950/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-3.5 shadow-2xl flex flex-col justify-between gap-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="font-racing text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">
-                        2. Modalità Carriera — 8 Livelli Progressivi
-                    </span>
-                    <span class="text-[11px] text-slate-400">
-                        Clicca un livello sbloccato per scendere in pista
-                    </span>
-                </div>
-
-                <!-- Griglia 6 Livelli -->
-                <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+                <div id="track-choice-panel" class="hidden"><div class="mb-3 font-racing text-xs font-bold uppercase tracking-wider text-amber-300">Seleziona il livello e il relativo tracciato</div><div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
             </div>
         </div>
     </div>
@@ -3182,6 +3133,15 @@
             });
         }
 
+        function openChoicePanel(panel) {
+            const isCar = panel === 'car';
+            document.getElementById('car-choice-panel').classList.toggle('hidden', !isCar);
+            document.getElementById('track-choice-panel').classList.toggle('hidden', isCar);
+            document.getElementById('choice-panel-kicker').textContent = isCar ? 'GARAGE' : 'CARRIERA';
+            document.getElementById('choice-panel-title').textContent = isCar ? 'SCEGLI AUTO' : 'SCEGLI PISTA';
+            document.getElementById('garage-choice-overlay').classList.remove('hidden');
+        }
+        function closeChoicePanel() { document.getElementById('garage-choice-overlay').classList.add('hidden'); }
         function setGarageNotice(message) {
             let notice = document.getElementById('garage-reward-notice');
             if (!notice) {
@@ -3237,6 +3197,8 @@
             document.getElementById('stat-bar-nitro').style.width = `${activeCar.stats.nitroPct}%`;
 
             renderCarCards();
+            const menuCar = document.getElementById('menu-selected-car');
+            if (menuCar) menuCar.textContent = activeCar.shortName + ' • ' + activeCar.carClass;
         }
 
         function saveCareerProgress() {
@@ -3294,6 +3256,11 @@
                 }
                 grid.appendChild(card);
             });
+            const trackLabel = document.getElementById('menu-selected-track');
+            if (trackLabel) {
+                const chosen = LEVEL_CONFIGS.find(lvl => lvl.level === (careerState.selectedLevel || 1)) || LEVEL_CONFIGS[0];
+                trackLabel.textContent = chosen.name + ' • ' + chosen.trackBadge;
+            }
         }
 
         function startLevelRace(levelNum) {
@@ -3302,6 +3269,9 @@
 
             activeLevel = LEVEL_CONFIGS.find(l => l.level === levelNum) || LEVEL_CONFIGS[0];
             activeTrack = TRACK_CONFIGS[activeLevel.trackId];
+            careerState.selectedLevel = activeLevel.level;
+            try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); } catch (e) {}
+            closeChoicePanel();
 
             buildTrackEnvironment();
 
@@ -3526,6 +3496,10 @@
             bindHoldButton('btn-brake', v => { brakeKey = v; });
             bindHoldButton('btn-nitro', v => { nitroKey = v; });
 
+            document.getElementById('open-car-choice').addEventListener('click', () => openChoicePanel('car'));
+            document.getElementById('open-track-choice').addEventListener('click', () => openChoicePanel('track'));
+            document.getElementById('close-choice-panel').addEventListener('click', closeChoicePanel);
+            document.getElementById('garage-choice-overlay').addEventListener('click', (event) => { if (event.target.id === 'garage-choice-overlay') closeChoicePanel(); });
             document.getElementById('btn-pause-menu').addEventListener('click', returnToGarage);
             document.getElementById('btn-back-garage').addEventListener('click', returnToGarage);
             document.getElementById('btn-retry-level').addEventListener('click', () => startLevelRace(activeLevel.level));
