@@ -402,7 +402,7 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = {};
+        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' } };
         const TRACK_CONFIGS = {
             workshop: {
                 id: 'workshop',
@@ -450,7 +450,7 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:[] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
