@@ -2869,21 +2869,26 @@
                 const viewScale = Math.max(carViewScale, roadViewScale * 0.78);
                 const camDist = (9.0 + viewScale * 1.65) + (isNitroActive ? 1.35 : 0);
                 const camHeight = 3.0 + viewScale * 0.35 + verticalOffset * 0.12;
+                // Camera ancorata al mondo: usa sempre l'alto globale, non la
+                // normale locale della spline. Evita rollio/flip sulle curve strette
+                // e nei cambi di pendenza del tracciato.
+                const worldUp = new THREE.Vector3(0, 1, 0);
+                const forward = frame.tangent.clone();
+                forward.y = 0;
+                if (forward.lengthSq() < 0.0001) forward.set(0, 0, -1);
+                forward.normalize();
                 const desiredCamPos = carWorldPos.clone()
-                    .addScaledVector(frame.tangent, -camDist)
-                    .addScaledVector(frame.normal, camHeight);
-
-                // La camera segue la posizione effettiva dell'auto, compresi gli spostamenti laterali.
-                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 13 : 11));
+                    .addScaledVector(forward, -camDist)
+                    .addScaledVector(worldUp, camHeight);
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 9 : 7.5));
                 camera.position.lerp(desiredCamPos, cameraFollow);
-
-                const targetCameraRoll = -steerInput * (0.012 + driftAmount * 0.025);
-                camera.lookAt(
-                    carWorldPos.clone()
-                        .addScaledVector(frame.tangent, 4.2 + viewScale * 0.65)
-                        .addScaledVector(frame.normal, 0.8 + viewScale * 0.12)
-                );
-                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 6);
+                const lookTarget = carWorldPos.clone()
+                    .addScaledVector(forward, 5.2 + viewScale * 0.55)
+                    .addScaledVector(worldUp, 1.0 + viewScale * 0.12);
+                camera.up.copy(worldUp);
+                camera.lookAt(lookTarget);
+                // Rollio disattivato: la visuale resta dritta anche in drift.
+                camera.rotation.z = 0;
 
                 // Micro-vibrazioni controllate per Nitro e impatti.
                 if (isNitroActive && gameState === 'RACING') {
