@@ -397,7 +397,7 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = {}; // Catalogo auto svuotato: da ricreare da zero.
+        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Hypercar • Classe S', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Modello 3D dal repository' } };
         const TRACK_CONFIGS = {}; // Piste svuotate: da ricreare da zero.
 
         // Livelli rimossi insieme alle piste; verranno reinseriti successivamente.
@@ -406,7 +406,7 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{}, xp:0, credits:0, ownedCars:[] };
+            const fresh = { unlockedLevel:1, starsByLevel:{}, xp:0, credits:0, ownedCars:['veneno'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
@@ -511,8 +511,8 @@
         let showroomGroup = null;
         let playerCarMesh = null;
 
-        let selectedCarId = null;
-        let activeCar = null;
+        let selectedCarId = 'veneno';
+        let activeCar = CAR_CATALOG.veneno;
         let activeLevel = LEVEL_CONFIGS[0];
         let activeTrack = TRACK_CONFIGS.workshop;
 
