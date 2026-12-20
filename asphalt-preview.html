@@ -648,7 +648,14 @@
                         // Applica prima l'orientamento, poi calcola e normalizza il bounding box:
                         // così i GLB con assi/origini differenti non vengono scalati o
                         // posizionati in modo errato (auto fuori campo o solo ombra).
-                        model.rotation.y = def.modelRotationY || 0;
+                        // Rileva l'asse longitudinale del GLB: alcuni modelli arrivano
+                        // con il muso lungo Z, altri lungo X. La vettura deve seguire -Z.
+                        model.rotation.y = 0;
+                        model.updateMatrixWorld(true);
+                        const rawBounds = new THREE.Box3().setFromObject(model);
+                        const rawSize = rawBounds.getSize(new THREE.Vector3());
+                        const axisCorrection = rawSize.x > rawSize.z ? Math.PI / 2 : 0;
+                        model.rotation.y = (def.modelRotationY || 0) + axisCorrection;
                         model.updateMatrixWorld(true);
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
