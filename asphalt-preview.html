@@ -1903,8 +1903,31 @@
                 color: activeTrack.treeType === 'alpine' ? 0x14532d : (activeTrack.treeType === 'cactus' ? 0x3f6212 : 0x15803d),
                 roughness: 0.8
             });
+            // Guard rail continui su entrambi i lati, seguono la curvatura della pista.
+            const guardRailMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.72, roughness: 0.32 });
+            const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.48 });
 
             for (let i = 0; i < TRACK_SAMPLES; i += 8) {
+                const railFrame = trackFrames[i];
+                const nextRailFrame = trackFrames[(i + 8) % TRACK_SAMPLES];
+                const railLength = railFrame.position.distanceTo(nextRailFrame.position) + 0.35;
+                [-1, 1].forEach(edge => {
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, railLength), guardRailMat);
+                    rail.position.copy(railFrame.position)
+                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 0.82))
+                        .addScaledVector(railFrame.normal, 0.72);
+                    rail.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(railFrame));
+                    rail.castShadow = true;
+                    rail.receiveShadow = true;
+                    trackGroup.add(rail);
+
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), guardRailPostMat);
+                    post.position.copy(railFrame.position)
+                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 0.82))
+                        .addScaledVector(railFrame.normal, 0.48);
+                    post.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(railFrame));
+                    trackGroup.add(post);
+                });
                 const f = trackFrames[i];
 
                 // Scogliere / rilievi montuosi esterni
