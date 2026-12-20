@@ -397,63 +397,24 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' } };
-        const TRACK_CONFIGS = {
-            workshop: {
-                id: 'workshop',
-                name: 'Circuito Officina',
-                skyTop: 0x8bb8d8,
-                fogColor: 0xcbd5e1,
-                fogDensity: 0.0007,
-                sunColor: 0xffffff,
-                groundColor: 0x52616b,
-                cliffColor: 0x64748b,
-                hasOcean: false,
-                oceanColor: 0x52616b,
-                treeType: 'none',
-                // Base tecnica neutra: la geometria definitiva verrà progettata da zero.
-                sampleCurve(theta) {
-                    const x = Math.cos(theta) * 230;
-                    const z = Math.sin(theta) * 165;
-                    const y = 0;
-                    return new THREE.Vector3(x, y, z);
-                }
-            }
-        };
+        const CAR_CATALOG = {}; // Catalogo auto svuotato: da ricreare da zero.
+        const TRACK_CONFIGS = {}; // Piste svuotate: da ricreare da zero.
 
-        // =========================================================================
-        // 3. MODALITÀ CARRIERA: 6 LIVELLI PROGRESSIVI
-        // =========================================================================
-        const LEVEL_CONFIGS = [
-            {
-                level: 1,
-                name: 'Circuito da progettare',
-                trackId: 'workshop',
-                trackBadge: '🛠️ Officina',
-                difficulty: 'Prova',
-                laps: 1,
-                rampCount: 0,
-                obstacleCount: 0,
-                aiSpeedMult: 0.86,
-                reqRank: 1,
-                reqScore: 0,
-                reqCoins: 0,
-                objectiveText: 'Tracciato provvisorio: in attesa del nuovo progetto'
-            }
-        ];
+        // Livelli rimossi insieme alle piste; verranno reinseriti successivamente.
+        const LEVEL_CONFIGS = [];
 
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{}, xp:0, credits:0, ownedCars:[] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                // Ripristina le auto salvate e garantisce sempre la Veneno iniziale.
+                // Conserva i progressi, ma non seleziona auto finché il catalogo è vuoto.
                 const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
-                if (!ownedCars.includes('veneno')) ownedCars.unshift('veneno');\n                if (!ownedCars.includes('laferrari')) ownedCars.push('laferrari');\n                if (!ownedCars.includes('bugatti')) ownedCars.push('bugatti');
+                \n                if (!ownedCars.includes('laferrari')) ownedCars.push('laferrari');\n                if (!ownedCars.includes('bugatti')) ownedCars.push('bugatti');
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -3097,6 +3058,7 @@
             const container = document.getElementById('car-cards-grid');
             container.innerHTML = '';
 
+            if (!Object.keys(CAR_CATALOG).length) { container.innerHTML = '<div class="col-span-full rounded-xl border border-slate-700 p-5 text-center text-slate-400">Garage vuoto — le auto verranno aggiunte da zero.</div>'; document.getElementById('menu-selected-car').textContent = 'Nessuna auto inserita'; return; }
             Object.values(CAR_CATALOG).forEach(car => {
                 const owned = careerState.ownedCars.includes(car.id);
                 const isSelected = car.id === selectedCarId;
@@ -3150,7 +3112,7 @@
         }
 
         function selectCar(carId) {
-            if (!careerState.ownedCars.includes(carId)) return;
+            if (!CAR_CATALOG[carId] || !careerState.ownedCars.includes(carId)) return;
             selectedCarId = carId;
             activeCar = CAR_CATALOG[carId];
             try { localStorage.setItem('gamefree_asphalt8_car_v2', carId); } catch (e) {}
@@ -3234,6 +3196,7 @@
             const grid = document.getElementById('levels-grid');
             grid.innerHTML = '';
 
+            if (!LEVEL_CONFIGS.length) { grid.innerHTML = '<div class="col-span-full rounded-xl border border-slate-700 p-5 text-center text-slate-400">Piste e livelli rimossi — verranno progettati e inseriti da zero.</div>'; document.getElementById('menu-selected-track').textContent = 'Nessuna pista inserita'; return; }
             LEVEL_CONFIGS.forEach(lvl => {
                 const unlocked = lvl.level <= careerState.unlockedLevel;
                 const stars = careerState.starsByLevel[lvl.level] || 0;
@@ -3612,7 +3575,8 @@
             if (trackGroup) trackGroup.visible = false;
             scene.background = new THREE.Color(0x080d18);
             scene.fog = null;
-            selectCar(selectedCarId);
+            if (Object.keys(CAR_CATALOG).length) selectCar(selectedCarId);
+            else { selectedCarId = null; activeCar = null; renderCarCards(); }
             renderLevelsGrid();
             totalProgressS = 12;
             lateralX = 0;
