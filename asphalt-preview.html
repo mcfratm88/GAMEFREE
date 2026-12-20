@@ -1788,6 +1788,15 @@
             sunLight.color.setHex(activeTrack.sunColor);
 
             computeTrackSplineFrames(activeTrack);
+            // Usa la lunghezza reale della spline (in unità mondo), non il
+            // valore fisso 1600: progressione, giri e frame devono restare coerenti
+            // anche sulle mappe GPS/GLB di dimensioni differenti.
+            trackLength = 0;
+            for (let i = 0; i < trackFrames.length; i++) {
+                const next = trackFrames[(i + 1) % trackFrames.length];
+                trackLength += trackFrames[i].position.distanceTo(next.position);
+            }
+            trackLength = Math.max(1, trackLength);
 
             // Il GLB non viene sovrapposto automaticamente: il suo sistema di
             // coordinate non coincide con la spline fisica. La pista giocabile
