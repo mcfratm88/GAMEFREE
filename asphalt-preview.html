@@ -517,7 +517,7 @@
             }
         };
         const LEVEL_CONFIGS = [
-            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', glbPath:'assets/assets/tracks/burnout_revenge_white_mountain.glb', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
+            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
             { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
         ];
 
@@ -1789,34 +1789,10 @@
 
             computeTrackSplineFrames(activeTrack);
 
-            // Nevada GLB caricato nello scenario: la spline procedurale resta la base per
-            // guida, collisioni e IA, mentre il modello aggiunge la pista/scenario 3D.
-            if (activeLevel.glbPath && typeof THREE.GLTFLoader !== 'undefined') {
-                const nevadaModelUrl = new URL(activeLevel.glbPath, window.location.href).href;
-                new THREE.GLTFLoader().load(nevadaModelUrl, gltf => {
-                    if (!trackGroup || gameState === 'MENU') return;
-                    const model = gltf.scene;
-                    model.updateMatrixWorld(true);
-                    const bounds = new THREE.Box3().setFromObject(model);
-                    const size = bounds.getSize(new THREE.Vector3());
-                    const center = bounds.getCenter(new THREE.Vector3());
-                    const horizontalExtent = Math.max(size.x, size.z);
-                    if (horizontalExtent > 0) model.scale.setScalar(1100 / horizontalExtent);
-                    model.position.x -= center.x * model.scale.x;
-                    model.position.z -= center.z * model.scale.z;
-                    model.position.y -= bounds.min.y * model.scale.y;
-                    model.traverse(obj => {
-                        if (obj.isMesh) {
-                            obj.castShadow = true;
-                            obj.receiveShadow = true;
-                            if (obj.material) obj.material.side = THREE.DoubleSide;
-                        }
-                    });
-                    trackGroup.add(model);
-                }, undefined, error => console.warn('Caricamento pista Nevada GLB non riuscito:', error));
-            }
+            // White Mountain usa la pista procedurale allineata a guida, collisioni e IA.
+            // Il GLB viene tenuto nel repository, ma non sovrapposto finché non è
+            // possibile ricavare dal modello il tracciato fisico corrispondente.
 
-            // La spline procedurale rimane il riferimento per la fisica di gara.
             if (true) {
             // 1. NASTRO D'ASFALTO 3D CONTINUO
             const roadPositions = [];
