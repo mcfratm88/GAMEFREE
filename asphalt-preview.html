@@ -2340,17 +2340,21 @@
             }
         }
 
-        function buildOpponentCars() {
-            // Gli avversari provengono sempre dal catalogo del garage.
-            // La macchina scelta dal giocatore resta esclusa dalla griglia CPU.
+        let raceOpponentCarIds = [];
+        function chooseRaceOpponentCars() {
             const availableIds = Object.keys(CAR_CATALOG).filter(id =>
                 id !== selectedCarId && !!CAR_CATALOG[id].modelPath
             );
-            // Mescola il catalogo per variare gli avversari tra una gara e l'altra.
             for (let i = availableIds.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [availableIds[i], availableIds[j]] = [availableIds[j], availableIds[i]];
             }
+            return availableIds.slice(0, 3);
+        }
+
+        function buildOpponentCars() {
+            // Usa gli stessi modelli scelti e precaricati prima della gara.
+            const availableIds = raceOpponentCarIds.length ? raceOpponentCarIds : chooseRaceOpponentCars();
             const lanes = [-3.6, 3.6, -1.8];
             const starts = [14, 24, 34];
             const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
@@ -3385,6 +3389,14 @@
             careerState.selectedLevel = activeLevel.level;
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); } catch (e) {}
             closeChoicePanel();
+
+            // Sceglie subito i rivali e avvia in parallelo il caricamento dei loro
+            // modelli e di quello del giocatore, prima di costruire la pista.
+            raceOpponentCarIds = chooseRaceOpponentCars();
+            const raceModelIds = [...new Set([selectedCarId, ...raceOpponentCarIds])].filter(Boolean);
+            raceModelIds.forEach(id => loadExternalCarModel(id).catch(error => {
+                console.warn('Modello 3D non ancora pronto per la gara (' + id + '):', error);
+            }));
 
             buildTrackEnvironment();
 
