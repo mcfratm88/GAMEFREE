@@ -1789,35 +1789,12 @@
 
             computeTrackSplineFrames(activeTrack);
 
-            // Carica il modello della mappa e lo allinea al tracciato ricavato
-            // dai punti della strada: stessa origine e dimensioni del circuito.
-            if (activeLevel.glbPath && THREE.GLTFLoader) {
-                const mapTrackGroup = trackGroup;
-                const routeBounds = new THREE.Box3();
-                trackFrames.forEach(frame => routeBounds.expandByPoint(frame.position));
-                const routeSize = routeBounds.getSize(new THREE.Vector3());
-                const routeCenter = routeBounds.getCenter(new THREE.Vector3());
-                new THREE.GLTFLoader().load(new URL(activeLevel.glbPath, window.location.href).href, gltf => {
-                    if (trackGroup !== mapTrackGroup || gameState === 'MENU') return;
-                    const mapModel = gltf.scene;
-                    mapModel.updateMatrixWorld(true);
-                    const modelBounds = new THREE.Box3().setFromObject(mapModel);
-                    const modelSize = modelBounds.getSize(new THREE.Vector3());
-                    const modelCenter = modelBounds.getCenter(new THREE.Vector3());
-                    // Adatta separatamente gli assi X/Z al perimetro del percorso,
-                    // evitando che una sola dimensione lasci la mappa fuori centro o troppo piccola.
-                    const scaleX = modelSize.x > 0 ? routeSize.x / modelSize.x : 1;
-                    const scaleZ = modelSize.z > 0 ? routeSize.z / modelSize.z : 1;
-                    const scaleY = Math.sqrt(Math.max(0.0001, scaleX * scaleZ));
-                    mapModel.scale.set(scaleX, scaleY, scaleZ);
-                    mapModel.position.x = routeCenter.x - modelCenter.x * scaleX;
-                    mapModel.position.z = routeCenter.z - modelCenter.z * scaleZ;
-                    mapModel.position.y = routeBounds.min.y - modelBounds.min.y * scaleY;
-                    mapModel.traverse(obj => {
-                        if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; if (obj.material) obj.material.side = THREE.DoubleSide; }
-                    });
-                    mapTrackGroup.add(mapModel);
-                }, undefined, error => console.warn('Errore caricamento mappa GLB:', error));
+            // Il GLB non viene sovrapposto automaticamente: il suo sistema di
+            // coordinate non coincide con la spline fisica. La pista giocabile
+            // viene generata dai gpsPoints/sampleCurve, evitando strada fantasma
+            // e disallineamento tra modello visivo e collisioni.
+            if (activeLevel.glbPath) {
+                console.info('Mappa GLB disponibile come asset, pista fisica da track config:', activeTrack.id);
             }
 
             if (true) {
