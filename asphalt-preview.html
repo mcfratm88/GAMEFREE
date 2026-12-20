@@ -3155,9 +3155,8 @@
             activeCar = CAR_CATALOG[carId];
             try { localStorage.setItem('gamefree_asphalt8_car_v2', carId); } catch (e) {}
 
-            if (playerCarMesh) {
-                scene.remove(playerCarMesh);
-            }
+            // Selezione auto robusta anche quando il motore 3D non è ancora inizializzato.
+            if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
@@ -3168,7 +3167,7 @@
             // la rotazione dello showroom.
             playerCarMesh.visible = true;
             playerCarMesh.userData.bodyTiltGroup.visible = true;
-            scene.add(playerCarMesh);
+            if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
                 const targetCar = playerCarMesh;
