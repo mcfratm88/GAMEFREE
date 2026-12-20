@@ -329,6 +329,7 @@
                         <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-400 rounded-full transition-all duration-75" style="width: 70%"></div>
                     </div>
                 </div>
+                <div class="mt-1 text-[9px] sm:text-[10px] font-bold tracking-wide text-slate-300 whitespace-nowrap">W / ↑ ACCELERA · A/D STERZA · S / ↓ FRENA</div>
             </div>
 
             <!-- Pulsanti Freno & Nitro Touch / Mouse -->
@@ -339,7 +340,7 @@
                 </button>
                 <button id="btn-accelerate" type="button" class="arcade-btn w-14 h-14 sm:w-16 sm:h-16 px-2 rounded-2xl bg-emerald-950/90 active:bg-emerald-500/60 border-2 border-emerald-400/80 flex flex-col items-center justify-center text-xs font-racing font-black text-emerald-100 shadow-xl">
                     <span class="text-base">🚀</span>
-                    <span class="text-[9px] mt-0.5">GAS</span>
+                    <span class="text-[9px] mt-0.5">W · GAS</span>
                 </button>
                 <button id="btn-nitro" type="button" class="arcade-btn nitro-ready w-16 h-14 sm:w-20 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 border-2 border-cyan-200/80 flex flex-col items-center justify-center font-racing font-black italic text-slate-950 shadow-xl">
                     <span class="text-lg leading-none">🔥</span>
@@ -2686,7 +2687,7 @@
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
-            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const steerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
             const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 1.15;
             const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 95, 0.12, 0.34);
             const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.58, 0.58);
@@ -2907,7 +2908,7 @@
 
             // 3. GUIDA ARCADE AD ALTA ADERENZA: la vettura resta composta nelle
             // curve normali; il drift entra solo frenando e sterzando insieme.
-            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const steerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
             const isPlayerDrifting = !isAirborne && brakeKey && steerInput !== 0 && speed > 18;
             const driftTarget = isPlayerDrifting
                 ? THREE.MathUtils.clamp((speed - 18) / 78, 0.16, 0.62) : 0;
