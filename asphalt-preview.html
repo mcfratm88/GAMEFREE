@@ -587,6 +587,7 @@
         // Stato fisica giocatore
         let totalProgressS = 0;
         let lateralX = 0;
+        let lateralVelocity = 0;
         let speed = 0;
         let nitro = 72;
         let isNitroActive = false;
@@ -2861,7 +2862,9 @@
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) + slopeBoost * 0.45) * barrierFactor;
 
             if (brakeKey) {
-                speed = Math.max(22, speed - 84 * delta);
+                // Frenata più progressiva e potente, proporzionata alla velocità.
+                const brakeDecel = 58 + speed * 0.16;
+                speed = Math.max(0, speed - brakeDecel * delta);
             } else {
                 const rawAcc = isNitroActive
                     ? activeCar.nitroAccelRate
@@ -2874,14 +2877,17 @@
                 }
             }
 
-            // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
+            // 3. STERZATA PROGRESSIVA: la vettura accumula inerzia laterale e
+            // torna gradualmente stabile quando si rilasza il comando.
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
             const driftTarget = (!isAirborne && speed > 52 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 42) / 78, 0.22, 1) : 0;
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
-            // Durante la derapata il retrotreno scivola verso l'esterno e la sterzata si allarga.
-            const driftSteerFactor = 1 + driftAmount * 0.58;
-            lateralX += steerInput * steerRate * driftSteerFactor * delta;
+                ? THREE.MathUtils.clamp((speed - 42) / 100, 0.16, 0.82) : 0;
+            const speedFactor = THREE.MathUtils.clamp(speed / 180, 0.35, 1.15);
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.48 : activeCar.steerSensitivity * 0.72;
+            const driftSteerFactor = 1 + driftAmount * 0.32;
+            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
+            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, delta * (steerInput ? 3.2 : 2.0));
+            lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
             driftSmokeTimer -= delta;
             if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
@@ -2892,6 +2898,7 @@
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
                 lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
+                lateralVelocity *= -0.18;
                 if (!isAirborne) {
                     speed = Math.max(35, speed - 34 * delta);
                     if (wallScrapeCooldown <= 0) {
@@ -3403,6 +3410,7 @@
             // Reset stato gara
             totalProgressS = 6;
             lateralX = 0;
+            lateralVelocity = 0;
             speed = 0;
             nitro = 75;
             isNitroActive = false;
