@@ -726,7 +726,7 @@
             if (garagePreloadStarted) return;
             garagePreloadStarted = true;
             const ids = Object.keys(CAR_CATALOG).filter(id =>
-                id !== 'aventadorSVJ' &&
+                !['aventadorSVJ', 'bugattiChiron'].includes(id) &&
                 careerState.ownedCars.includes(id) && CAR_CATALOG[id].modelPath
             );
             for (let i = 0; i < ids.length; i += 3) {
@@ -2350,7 +2350,9 @@
         let raceOpponentCarIds = [];
         function chooseRaceOpponentCars() {
             const availableIds = Object.keys(CAR_CATALOG).filter(id =>
-                id !== selectedCarId && !!CAR_CATALOG[id].modelPath
+                id !== selectedCarId &&
+                !['aventadorSVJ', 'bugattiChiron'].includes(id) &&
+                !!CAR_CATALOG[id].modelPath
             );
             for (let i = availableIds.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
