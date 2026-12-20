@@ -3181,6 +3181,11 @@
             // Per le auto senza modello esterno resta attiva la vettura procedurale.
             playerCarMesh.visible = true;
             playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
+            // Nasconde subito anche le ruote procedurali: non devono apparire
+            // da sole mentre il modello GLB reale viene scaricato.
+            if (hasExternalModel) {
+                (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+            }
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
