@@ -1906,28 +1906,35 @@
                 color: activeTrack.treeType === 'alpine' ? 0x14532d : (activeTrack.treeType === 'cactus' ? 0x3f6212 : 0x15803d),
                 roughness: 0.8
             });
-            // Guard rail continui su entrambi i lati, seguono la curvatura della pista.
-            const guardRailMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.72, roughness: 0.32 });
-            const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.48 });
+            // Guard rail ben visibili, continui e rialzati su entrambi i lati.
+            const guardRailMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.58, roughness: 0.28, emissive: 0x202830 });
+            const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.45, roughness: 0.42 });
+            const guardRailStripeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
 
-            for (let i = 0; i < TRACK_SAMPLES; i += 8) {
+            for (let i = 0; i < TRACK_SAMPLES; i += 4) {
                 const railFrame = trackFrames[i];
-                const nextRailFrame = trackFrames[(i + 8) % TRACK_SAMPLES];
-                const railLength = railFrame.position.distanceTo(nextRailFrame.position) + 0.35;
+                const nextRailFrame = trackFrames[(i + 4) % TRACK_SAMPLES];
+                const railLength = railFrame.position.distanceTo(nextRailFrame.position) + 0.8;
+                const middle = railFrame.position.clone().lerp(nextRailFrame.position, 0.5);
                 [-1, 1].forEach(edge => {
-                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, railLength), guardRailMat);
-                    rail.position.copy(railFrame.position)
-                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 0.82))
-                        .addScaledVector(railFrame.normal, 0.72);
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, railLength), guardRailMat);
+                    rail.position.copy(middle)
+                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 1.05))
+                        .addScaledVector(railFrame.normal, 1.12);
                     rail.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(railFrame));
                     rail.castShadow = true;
                     rail.receiveShadow = true;
                     trackGroup.add(rail);
 
-                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), guardRailPostMat);
+                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.16, railLength * 0.72), guardRailStripeMat);
+                    stripe.position.copy(rail.position).addScaledVector(railFrame.normal, 0.28);
+                    stripe.quaternion.copy(rail.quaternion);
+                    trackGroup.add(stripe);
+
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.25, 0.22), guardRailPostMat);
                     post.position.copy(railFrame.position)
-                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 0.82))
-                        .addScaledVector(railFrame.normal, 0.48);
+                        .addScaledVector(railFrame.right, edge * (ROAD_HALF_WIDTH + 1.05))
+                        .addScaledVector(railFrame.normal, 0.62);
                     post.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(railFrame));
                     trackGroup.add(post);
                 });
