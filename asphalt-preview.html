@@ -451,7 +451,9 @@
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = [];
+                // Ripristina le auto salvate e garantisce sempre la Veneno iniziale.
+                const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
+                if (!ownedCars.includes('veneno')) ownedCars.unshift('veneno');
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -3617,16 +3619,6 @@
             animateLoop(lastFrameTime);
 
             if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
-            buildTrackEnvironment();
-            createShowroomEnvironment();
-            if (trackGroup) trackGroup.visible = false;
-            scene.background = new THREE.Color(0x080d18);
-            scene.fog = null;
-            selectCar(selectedCarId);
-            renderLevelsGrid();
-
-            totalProgressS = 12;
-            lateralX = 0;
         }
 
         window.onload = function () {
