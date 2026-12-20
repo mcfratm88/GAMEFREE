@@ -402,27 +402,28 @@
         // =========================================================================
         const CAR_CATALOG = {};
         const CAR_SPECS = [
-            ['ajlaniDrakuma','Ajlani Drakuma','DRAKUMA','Hypercar',0x18a5a8,246,94,91,92,'2019_ajlani_drakuma.glb'],
-            ['bugattiChiron','Bugatti Chiron Sport','CHIRON SPORT','Hypercar',0x2563eb,252,96,88,94,'2020_bugatti_chiron_sport.glb'],
-            ['bmwM4GT3','BMW M4 GT3 Evo','M4 GT3 EVO','GT Racing',0x2563eb,232,92,97,88,'2025_bmw_m4_gt3_evo_g82.glb'],
-            ['porsche918Asphalt','Porsche 918 Spyder Asphalt Edition','918 SPYDER','Hypercar',0x0f766e,245,96,96,93,'2026_porsche_918_spyder_asphalt_edition.glb'],
-            ['bugattiVeyronPolice','Bugatti Veyron Super Sport SCPD','VEYRON SCPD','Interceptor',0xffffff,248,94,89,92,'bugatti_veyron_16.4_super_sport_scpd_enforcement.glb'],
-            ['ferrari849','Ferrari 849 Testarossa','849 TESTAROSSA','Hypercar',0xdc2626,249,97,93,94,'ferrari_849_testarossa.glb'],
-            ['jeskoAttack','Koenigsegg Jesko Attack','JESKO ATTACK','Hypercar',0x84cc16,258,100,95,98,'koenigsegg_jesko_attack.glb'],
-            ['aventadorSVJ','Lamborghini Aventador SVJ Mansory','AVENTADOR SVJ','Hypercar',0x7c3aed,247,95,91,93,'lamborghini_aventador_svj_mansory_twin_turbo_pbr.glb'],
-            ['terzoMillennio','Lamborghini Terzo Millennio','TERZO MILLENNIO','Concept',0x06b6d4,253,99,96,97,'lamborghini_terzo_millenio.glb'],
-            ['paganiHuayra','Pagani Huayra BC','HUAYRA BC','Hypercar',0xd4a373,244,96,94,95,'pagani_huayra_bc.glb'],
-            ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,226,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb']
+            // Velocità massime stradali/di gara in km/h; per i concept e le auto da corsa senza dato omologato sono stime di gioco.
+            ['ajlaniDrakuma','Ajlani Drakuma','DRAKUMA','Hypercar',0x18a5a8,350,94,91,92,'2019_ajlani_drakuma.glb'],
+            ['bugattiChiron','Bugatti Chiron Sport','CHIRON SPORT','Hypercar',0x2563eb,420,96,88,94,'2020_bugatti_chiron_sport.glb'],
+            ['bmwM4GT3','BMW M4 GT3 Evo','M4 GT3 EVO','GT Racing',0x2563eb,285,92,97,88,'2025_bmw_m4_gt3_evo_g82.glb'],
+            ['porsche918Asphalt','Porsche 918 Spyder Asphalt Edition','918 SPYDER','Hypercar',0x0f766e,345,96,96,93,'2026_porsche_918_spyder_asphalt_edition.glb'],
+            ['bugattiVeyronPolice','Bugatti Veyron Super Sport SCPD','VEYRON SCPD','Interceptor',0xffffff,415,94,89,92,'bugatti_veyron_16.4_super_sport_scpd_enforcement.glb'],
+            ['ferrari849','Ferrari 849 Testarossa','849 TESTAROSSA','Hypercar',0xdc2626,330,97,93,94,'ferrari_849_testarossa.glb'],
+            ['jeskoAttack','Koenigsegg Jesko Attack','JESKO ATTACK','Hypercar',0x84cc16,400,100,95,98,'koenigsegg_jesko_attack.glb'],
+            ['aventadorSVJ','Lamborghini Aventador SVJ Mansory','AVENTADOR SVJ','Hypercar',0x7c3aed,350,95,91,93,'lamborghini_aventador_svj_mansory_twin_turbo_pbr.glb'],
+            ['terzoMillennio','Lamborghini Terzo Millennio','TERZO MILLENNIO','Concept',0x06b6d4,350,99,96,97,'lamborghini_terzo_millenio.glb'],
+            ['paganiHuayra','Pagani Huayra BC','HUAYRA BC','Hypercar',0xd4a373,370,96,94,95,'pagani_huayra_bc.glb'],
+            ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,300,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb']
         ];
         CAR_SPECS.forEach(spec => {
             const [id,name,shortName,carClass,color,topSpeed,accel,handling,nitro,filename] = spec;
-            const pct = n => Math.max(1, Math.min(100, Math.round(n / 260 * 100)));
+            const pct = n => Math.max(1, Math.min(100, Math.round(n / 500 * 100)));
             CAR_CATALOG[id] = {
                 id, name, shortName, carClass, bodyHex: color, accentHex: 0x0f172a,
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/' + filename,
                 modelRotationY: Math.PI, modelTargetLength: 4.65, modelGroundOffset: 0.12,
-                kmhFactor: 3.25, normalMaxSpeed: topSpeed, nitroMaxSpeed: topSpeed + 28,
+                kmhFactor: 3.25, normalMaxSpeed: topSpeed / 3.25, nitroMaxSpeed: (topSpeed + 50) / 3.25,
                 accelRate: 42 + accel * 0.12, nitroAccelRate: 76 + accel * 0.10,
                 nitroDrainRate: 15 - nitro * 0.025, steerSensitivity: 1.65 + handling * 0.004,
                 slopePenaltyMult: 1.15 - handling * 0.002, stuntSpinMult: 0.9 + handling * 0.002,
@@ -2328,9 +2329,8 @@
             for (let idx = 0; idx < rivalCount; idx++) {
                 const carId = availableIds[idx];
                 const def = CAR_CATALOG[carId];
-                const baseSpeed = THREE.MathUtils.clamp(
-                    75 + ((def.normalMaxSpeed || 240) - 220) * 0.22, 75, 84
-                );
+                // La CPU usa la stessa velocità massima reale del modello, con un margine per la difficoltà.
+                const baseSpeed = (def.normalMaxSpeed || (240 / 3.25)) * 0.90;
                 const lane = lanes[idx];
                 const mesh = createCarModel(carId);
                 // Non mostrare carrozzeria e ruote procedurali: la CPU usa il GLB del garage.
