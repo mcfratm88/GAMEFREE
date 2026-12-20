@@ -436,6 +436,11 @@
         CAR_CATALOG.bugattiChiron.modelRotationY = Math.PI / 2;
         CAR_CATALOG.bugattiChiron.modelAxisCorrection = 0;
 
+        // Ferrari 849 e Pagani Huayra hanno il muso rivolto nel verso opposto
+        // rispetto alla convenzione del gioco: ruotale di 180° per allinearle alla pista.
+        CAR_CATALOG.ferrari849.modelRotationY = 0;
+        CAR_CATALOG.paganiHuayra.modelRotationY = 0;
+
         const TRACK_CONFIGS = {
             whiteMountain: {
                 id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
