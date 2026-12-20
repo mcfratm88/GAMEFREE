@@ -337,6 +337,10 @@
                     <span class="text-base">🛑</span>
                     <span class="text-[9px] mt-0.5">FRENO</span>
                 </button>
+                <button id="btn-accelerate" type="button" class="arcade-btn w-14 h-14 sm:w-16 sm:h-16 px-2 rounded-2xl bg-emerald-950/90 active:bg-emerald-500/60 border-2 border-emerald-400/80 flex flex-col items-center justify-center text-xs font-racing font-black text-emerald-100 shadow-xl">
+                    <span class="text-base">🚀</span>
+                    <span class="text-[9px] mt-0.5">GAS</span>
+                </button>
                 <button id="btn-nitro" type="button" class="arcade-btn nitro-ready w-16 h-14 sm:w-20 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 border-2 border-cyan-200/80 flex flex-col items-center justify-center font-racing font-black italic text-slate-950 shadow-xl">
                     <span class="text-lg leading-none">🔥</span>
                     <span class="text-[10px] mt-0.5">NITRO</span>
@@ -2680,9 +2684,15 @@
 
             // Orientamento base lungo la pendenza e curva della pista
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
-            // Smorza i cambi di direzione della spline: la carrozzeria segue la curva
-            // con continuità invece di scattare quando cambia la tangente della pista.
-            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 4.2));
+            // Il muso segue la direzione impartita dal pilota, non resta parallelo
+            // alla spline mentre l'auto si sposta lateralmente.
+            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 1.15;
+            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 95, 0.12, 0.34);
+            const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.58, 0.58);
+            baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
+            // Smorza la rotazione per mantenere una risposta fluida ma visibile.
+            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 7.5));
 
             const ud = playerCarMesh.userData;
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
@@ -2853,7 +2863,8 @@
             const slope = frame.slope;
 
             // 1. NITRO BOOST & SPEED LINES
-            if (nitroKey && nitro > 1) {
+            // Nitro utilizzabile solo insieme all'acceleratore: nessuna spinta autonoma.
+            if (nitroKey && accelerateKey && nitro > 1) {
                 isNitroActive = true;
                 nitro = Math.max(0, nitro - activeCar.nitroDrainRate * delta);
             } else {
@@ -2882,7 +2893,7 @@
                 // Frenata più decisa alle alte velocità, ma senza bloccaggio istantaneo.
                 const brakeDecel = 13.5 + speed * 0.065;
                 speed = Math.max(0, speed - brakeDecel * delta);
-            } else if (accelerateKey || isNitroActive) {
+            } else if (accelerateKey) {
                 const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
                 const effAcc = rawAcc * (barrierSlowTimer > 0 ? 0.45 : 1.0);
                 if (speed < safeMaxAllowed) {
@@ -3676,6 +3687,7 @@
             bindHoldButton('btn-left', v => { moveLeft = v; });
             bindHoldButton('btn-right', v => { moveRight = v; });
             bindHoldButton('btn-brake', v => { brakeKey = v; });
+            bindHoldButton('btn-accelerate', v => { accelerateKey = v; });
             bindHoldButton('btn-nitro', v => { nitroKey = v; });
 
             document.getElementById('open-car-choice').addEventListener('click', () => openChoicePanel('car'));
