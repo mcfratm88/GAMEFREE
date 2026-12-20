@@ -431,6 +431,15 @@
             };
         });
 
+        // Correzioni individuali per i GLB che hanno assi/origini differenti.
+        // Le altezze a zero appoggiano il bounding box del modello direttamente sul piano ruota.
+        CAR_CATALOG.mclarenW1.modelGroundOffset = 0;
+        CAR_CATALOG.lamborghiniFenomeno.modelGroundOffset = 0;
+        CAR_CATALOG.bentleyContinental.modelGroundOffset = 0;
+        // La Chiron usa un asse longitudinale diverso: orientamento forzato lungo la pista.
+        CAR_CATALOG.bugattiChiron.modelRotationY = Math.PI / 2;
+        CAR_CATALOG.bugattiChiron.modelAxisCorrection = 0;
+
         const TRACK_CONFIGS = {
             whiteMountain: {
                 id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
@@ -654,7 +663,9 @@
                         model.updateMatrixWorld(true);
                         const rawBounds = new THREE.Box3().setFromObject(model);
                         const rawSize = rawBounds.getSize(new THREE.Vector3());
-                        const axisCorrection = rawSize.x > rawSize.z ? Math.PI / 2 : 0;
+                        const axisCorrection = Number.isFinite(def.modelAxisCorrection)
+                            ? def.modelAxisCorrection
+                            : (rawSize.x > rawSize.z ? Math.PI / 2 : 0);
                         model.rotation.y = (def.modelRotationY || 0) + axisCorrection;
                         model.updateMatrixWorld(true);
                         const bounds = new THREE.Box3().setFromObject(model);
