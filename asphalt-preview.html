@@ -4028,63 +4028,31 @@
         };
     </script>
     <script>
-// UI indipendente dal motore 3D: ricostruisce sempre le liste auto e livelli.
+/* Garage e selezione piste indipendenti dalle variabili lexicali del motore. */
 (function(){
-  function fillLists(){
-    try {
-      const cars=document.getElementById('car-cards-grid');
-      if(cars && typeof CAR_SPECS!=='undefined' && CAR_SPECS.length){
-        cars.innerHTML='';
-        CAR_SPECS.forEach(spec=>{
-          const id=spec[0], name=spec[1], shortName=spec[2], cls=spec[3], color=spec[4], speed=spec[5];
-          const b=document.createElement('button'); b.type='button'; b.className='arcade-btn garage-car-card text-left border transition-all';
-          b.innerHTML='<div class="flex items-center justify-between gap-1 mb-1"><span class="w-3.5 h-3.5 rounded-full border border-white/40 inline-block" style="background:#'+Number(color).toString(16).padStart(6,'0')+'"></span><span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">'+speed+' KM/H</span></div><div class="car-card-name text-white truncate">'+shortName+'</div><div class="car-card-meta truncate mt-1">'+cls+'</div>';
-          b.addEventListener('click',()=>{try{if(typeof selectCar==='function')selectCar(id);}catch(e){console.error(e);} }); cars.appendChild(b);
-        });
-      }
-      const levels=document.getElementById('levels-grid');
-      if(levels && typeof LEVEL_CONFIGS!=='undefined' && LEVEL_CONFIGS.length){
-        levels.innerHTML='';
-        LEVEL_CONFIGS.forEach(lvl=>{
-          const card=document.createElement('div'); card.className='rounded-xl p-2.5 border flex flex-col justify-between bg-slate-900/85 border-sky-500/50';
-          card.innerHTML='<div><div class="font-racing text-[11px] font-black text-sky-300">LV.'+lvl.level+' • '+lvl.trackBadge+'</div><div class="font-racing text-xs font-bold text-white mt-1">'+lvl.name+'</div><div class="text-[10px] text-slate-400 mt-1">'+lvl.laps+' Giri • '+lvl.difficulty+'</div><div class="text-[10px] text-amber-300 mt-1">🎯 '+lvl.objectiveText+'</div></div><button type="button" class="arcade-btn mt-2 w-full py-1.5 rounded-lg font-racing text-[11px] font-black italic bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950">GAREGGIA ▶</button>';
-          card.querySelector('button').addEventListener('click',()=>{try{if(typeof startLevelRace==='function')startLevelRace(lvl.level);}catch(e){console.error(e);} }); levels.appendChild(card);
-        });
-      }
-    } catch(e){ console.error('Popolamento garage/carriera fallback:',e); }
-  }
-  window.addEventListener('DOMContentLoaded',fillLists);
-  window.addEventListener('load',fillLists);
-  document.getElementById('open-car-choice')?.addEventListener('click',()=>setTimeout(fillLists,0));
-  document.getElementById('open-track-choice')?.addEventListener('click',()=>setTimeout(fillLists,0));
-})();
-// Fallback autonomo: apre e popola garage/piste anche se il renderer 3D fallisce.
-(function(){
- function bind(){
-  const carBtn=document.getElementById('open-car-choice'), trackBtn=document.getElementById('open-track-choice'), overlay=document.getElementById('garage-choice-overlay');
-  const carPanel=document.getElementById('car-choice-panel'), trackPanel=document.getElementById('track-choice-panel'), cars=document.getElementById('car-cards-grid'), levels=document.getElementById('levels-grid');
-  if(!carBtn||!trackBtn||!overlay||!carPanel||!trackPanel||!cars||!levels)return;
-  function populate(){
-   try{if(typeof renderCarCards==='function')renderCarCards();}catch(e){console.warn('Garage fallback:',e);}
-   try{if(typeof renderLevelsGrid==='function')renderLevelsGrid();}catch(e){console.warn('Piste fallback:',e);}
-   if(!cars.children.length && typeof CAR_SPECS!=='undefined') CAR_SPECS.forEach(spec=>{
-    const b=document.createElement('button');b.type='button';b.className='arcade-btn garage-car-card text-left border';
-    b.innerHTML='<div class="text-sky-300 text-xs">'+spec[5]+' KM/H</div><div class="car-card-name text-white">'+spec[2]+'</div><div class="car-card-meta">'+spec[3]+'</div>';
-    b.onclick=()=>{try{if(typeof selectCar==='function')selectCar(spec[0]);}catch(e){console.warn(e);}};cars.appendChild(b);
-   });
-   if(!levels.children.length && typeof LEVEL_CONFIGS!=='undefined') LEVEL_CONFIGS.forEach(lvl=>{
-    const c=document.createElement('div');c.className='rounded-xl p-3 border bg-slate-900 text-white';
-    c.innerHTML='<div class="text-sky-300 font-bold">LV.'+lvl.level+' • '+lvl.trackBadge+'</div><div class="font-bold mt-1">'+lvl.name+'</div><div class="text-xs text-slate-400">'+lvl.laps+' Giri • '+lvl.difficulty+'</div><button class="arcade-btn mt-2 w-full py-2 bg-sky-400 text-slate-950 font-bold">GAREGGIA ▶</button>';
-    c.querySelector('button').onclick=()=>{try{if(typeof startLevelRace==='function')startLevelRace(lvl.level);}catch(e){console.error(e);}};levels.appendChild(c);
-   });
-  }
-  function show(kind){populate();const car=kind==='car';carPanel.classList.toggle('hidden',!car);trackPanel.classList.toggle('hidden',car);document.getElementById('choice-panel-kicker').textContent=car?'GARAGE':'CARRIERA';document.getElementById('choice-panel-title').textContent=car?'SCEGLI AUTO':'SCEGLI PISTA';overlay.classList.remove('hidden');overlay.style.display='flex';overlay.style.pointerEvents='auto';}
-  carBtn.addEventListener('click',()=>show('car'));trackBtn.addEventListener('click',()=>show('track'));
-  document.getElementById('close-choice-panel')?.addEventListener('click',()=>{overlay.classList.add('hidden');overlay.style.display='';});
-  overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.add('hidden');overlay.style.display='';}});
-  populate();
+ const cars=[
+ ['ajlaniDrakuma','DRAKUMA','Hypercar',350,'#18a5a8'],
+ ['bmwM4GT3','M4 GT3 EVO','GT Racing',285,'#2563eb'],
+ ['porsche918Asphalt','918 SPYDER','Hypercar',345,'#0f766e'],
+ ['bugattiVeyronPolice','VEYRON SCPD','Interceptor',415,'#ffffff'],
+ ['ferrari849','849 TESTAROSSA','Hypercar',330,'#dc2626'],
+ ['jeskoAttack','JESKO ATTACK','Hypercar',400,'#84cc16'],
+ ['terzoMillennio','TERZO MILLENNIO','Concept',350,'#06b6d4'],
+ ['paganiHuayra','HUAYRA BC','Hypercar',370,'#d4a373'],
+ ['porsche996GT300','996 GT300','GT Racing',300,'#f59e0b'],
+ ['tushekAeonE','TUSHEK AEON E','Hypercar',370,'#22c55e'],
+ ['mustangShelbyGT500','SHELBY GT500','Muscle',325,'#ef4444'],
+ ['lamborghiniRevueltoSV','REVUELTO SV','Hypercar',350,'#facc15']];
+ const tracks=[{n:1,name:'White Mountain Run',badge:'WHITE MOUNTAIN',laps:2,diff:'FACILE',obj:'Arriva almeno 3°'},{n:2,name:'Paris Night Rush',badge:'PARIS',laps:2,diff:'MEDIA',obj:'Arriva almeno 2°'}];
+ function populate(){
+ const cg=document.getElementById('car-cards-grid'),lg=document.getElementById('levels-grid'); if(!cg||!lg)return;
+ if(!cg.children.length) cars.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='arcade-btn garage-car-card text-left border transition-all';b.innerHTML='<div class="flex items-center justify-between gap-1 mb-1"><span class="w-3.5 h-3.5 rounded-full border border-white/40 inline-block" style="background:'+c[4]+'"></span><span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">'+c[3]+' KM/H</span></div><div class="car-card-name text-white truncate">'+c[1]+'</div><div class="car-card-meta truncate mt-1">'+c[2]+'</div>';b.addEventListener('click',()=>{if(typeof window.selectCar==='function')window.selectCar(c[0]);});cg.appendChild(b);});
+ if(!lg.children.length)tracks.forEach(t=>{const d=document.createElement('div');d.className='rounded-xl p-2.5 border flex flex-col justify-between bg-slate-900/85 border-sky-500/50';d.innerHTML='<div><div class="font-racing text-[11px] font-black text-sky-300">LV.'+t.n+' • '+t.badge+'</div><div class="font-racing text-xs font-bold text-white mt-1">'+t.name+'</div><div class="text-[10px] text-slate-400 mt-1">'+t.laps+' Giri • '+t.diff+'</div><div class="text-[10px] text-amber-300 mt-1">🎯 '+t.obj+'</div></div><button type="button" class="arcade-btn mt-2 w-full py-1.5 rounded-lg font-racing text-[11px] font-black italic bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950">GAREGGIA ▶</button>';d.querySelector('button').addEventListener('click',()=>{if(typeof window.startLevelRace==='function')window.startLevelRace(t.n);});lg.appendChild(d);});
  }
+ function open(kind){populate();const ov=document.getElementById('garage-choice-overlay'),cp=document.getElementById('car-choice-panel'),tp=document.getElementById('track-choice-panel');if(!ov||!cp||!tp)return;const car=kind==='car';cp.classList.toggle('hidden',!car);tp.classList.toggle('hidden',car);cp.style.display=car?'block':'none';tp.style.display=car?'none':'block';const k=document.getElementById('choice-panel-kicker'),h=document.getElementById('choice-panel-title');if(k)k.textContent=car?'GARAGE':'CARRIERA';if(h)h.textContent=car?'SCEGLI AUTO':'SCEGLI PISTA';ov.classList.remove('hidden');ov.style.cssText+=';display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:99999!important';}
+ function bind(){populate();document.getElementById('open-car-choice')?.addEventListener('click',()=>open('car'));document.getElementById('open-track-choice')?.addEventListener('click',()=>open('track'));document.getElementById('close-choice-panel')?.addEventListener('click',()=>{const o=document.getElementById('garage-choice-overlay');if(o){o.classList.add('hidden');o.style.display='none';}});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
-})();</script>
+})();
+</script>
 </body>
 </html>
