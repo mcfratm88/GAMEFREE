@@ -1832,6 +1832,37 @@
             );
             trackGroup.add(roadMesh);
 
+            // Segnaletica stradale aderente alla spline: bordi continui e tratteggio centrale.
+            const markingPositions = [];
+            const markingIndices = [];
+            function addTrackMarking(offset, halfWidth, startSample, endSample) {
+                const base = markingPositions.length / 3;
+                for (let j = startSample; j <= endSample; j++) {
+                    const f = trackFrames[j % TRACK_SAMPLES];
+                    const center = f.position.clone().addScaledVector(f.right, offset);
+                    const left = center.clone().addScaledVector(f.right, -halfWidth);
+                    const right = center.clone().addScaledVector(f.right, halfWidth);
+                    markingPositions.push(left.x, left.y + 0.045, left.z, right.x, right.y + 0.045, right.z);
+                    if (j < endSample) {
+                        const b = base + (j - startSample) * 2;
+                        markingIndices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+                    }
+                }
+            }
+            addTrackMarking(-ROAD_HALF_WIDTH + 0.42, 0.13, 0, TRACK_SAMPLES);
+            addTrackMarking( ROAD_HALF_WIDTH - 0.42, 0.13, 0, TRACK_SAMPLES);
+            for (let dash = 0; dash < TRACK_SAMPLES; dash += 24) {
+                addTrackMarking(0, 0.11, dash, Math.min(dash + 10, TRACK_SAMPLES));
+            }
+            const markingsGeo = new THREE.BufferGeometry();
+            markingsGeo.setAttribute('position', new THREE.Float32BufferAttribute(markingPositions, 3));
+            markingsGeo.setIndex(markingIndices);
+            markingsGeo.computeVertexNormals();
+            const markingsMesh = new THREE.Mesh(markingsGeo, new THREE.MeshBasicMaterial({
+                color: 0xfff3b0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2
+            }));
+            markingsMesh.frustumCulled = false;
+            trackGroup.add(markingsMesh);
 
             }
 
