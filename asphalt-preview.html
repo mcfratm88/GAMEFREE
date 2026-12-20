@@ -402,115 +402,7 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = {
-            veneno: {
-                id: 'veneno', name: 'Lamborghini Veneno', shortName: 'Veneno',
-                carClass: 'CLASSE S • V12', perkText: '🦂 Aerodinamica estrema • 750 CV',
-                badgeBg: '#f8fafc', accentHex: 0xd9f99d, bodyHex: 0xcbd5e1,
-                normalMaxSpeed: 96, nitroMaxSpeed: 132, accelRate: 44, nitroAccelRate: 86,
-                steerSensitivity: 24.5, nitroDrainRate: 25, stuntSpinMult: 1.05,
-                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.38,
-                modelPath: 'assets/cars/veneno/lamborghini-veneno-2013.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '355 km/h', speedPct: 98, accelLabel: '9.5/10', accelPct: 95, handleLabel: '9.1/10', handlePct: 91, nitroLabel: '9.6/10', nitroPct: 96 }
-            },
-
-            jeskoAttack: {
-                id: 'jeskoAttack', name: 'Koenigsegg Jesko Attack', shortName: 'Jesko Attack',
-                carClass: 'CLASSE S • V8 TWIN TURBO', perkText: '🏎️ Velocità estrema • Jesko Attack',
-                badgeBg: '#facc15', accentHex: 0xeab308, bodyHex: 0xfacc15,
-                normalMaxSpeed: 99, nitroMaxSpeed: 138, accelRate: 46, nitroAccelRate: 89,
-                steerSensitivity: 24.2, nitroDrainRate: 26, stuntSpinMult: 1.02,
-                slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.45,
-                modelPath: 'assets/cars/koenigsegg_jesko_attack.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '480 km/h', speedPct: 100, accelLabel: '9.8/10', accelPct: 98, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.8/10', nitroPct: 98 }
-            },
-            terzoMillennio: {
-                id: 'terzoMillennio', name: 'Lamborghini Terzo Millennio', shortName: 'Terzo Millennio',
-                carClass: 'CLASSE S • ELETTRICA', perkText: '⚡ Concept elettrico • Futuro Lamborghini',
-                badgeBg: '#22d3ee', accentHex: 0x06b6d4, bodyHex: 0x0891b2,
-                normalMaxSpeed: 96, nitroMaxSpeed: 135, accelRate: 48, nitroAccelRate: 90,
-                steerSensitivity: 25.2, nitroDrainRate: 24, stuntSpinMult: 1.08,
-                slopePenaltyMult: 0.9, takedownPower: false, kmhFactor: 3.4,
-                modelPath: 'assets/cars/lamborghini_terzo_millenio.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '350+ km/h', speedPct: 98, accelLabel: '10/10', accelPct: 100, handleLabel: '9.5/10', handlePct: 95, nitroLabel: '9.7/10', nitroPct: 97 }
-            },
-            paganiHuayra: {
-                id: 'paganiHuayra', name: 'Pagani Huayra BC', shortName: 'Huayra BC',
-                carClass: 'CLASSE S • V12', perkText: '🎯 Precisione e leggerezza • Pagani',
-                badgeBg: '#c084fc', accentHex: 0xa855f7, bodyHex: 0x7e22ce,
-                normalMaxSpeed: 95, nitroMaxSpeed: 133, accelRate: 45, nitroAccelRate: 86,
-                steerSensitivity: 25.5, nitroDrainRate: 24, stuntSpinMult: 1.06,
-                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.4,
-                modelPath: 'assets/cars/pagani_huayra_bc.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '370 km/h', speedPct: 98, accelLabel: '9.6/10', accelPct: 96, handleLabel: '9.5/10', handlePct: 95, nitroLabel: '9.5/10', nitroPct: 95 }
-            },
-            ajlaniDrakuma: {
-                id: 'ajlaniDrakuma', name: 'Ajlani Drakuma 2019', shortName: 'Drakuma',
-                carClass: 'CLASSE S • V8 HYPERCAR', perkText: '🐉 Hypercar esclusiva • Drakuma',
-                badgeBg: '#fb7185', accentHex: 0xf43f5e, bodyHex: 0xbe123c,
-                normalMaxSpeed: 95, nitroMaxSpeed: 134, accelRate: 45, nitroAccelRate: 87,
-                steerSensitivity: 24.7, nitroDrainRate: 25, stuntSpinMult: 1.04,
-                slopePenaltyMult: 0.92, takedownPower: false, kmhFactor: 3.4,
-                modelPath: 'assets/cars/2019_ajlani_drakuma.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '380 km/h', speedPct: 98, accelLabel: '9.6/10', accelPct: 96, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.5/10', nitroPct: 95 }
-            },
-            mclarenW1: {
-                id: 'mclarenW1', name: 'McLaren W1 2025', shortName: 'McLaren W1',
-                carClass: 'CLASSE S • V8 HYBRID', perkText: '🏁 Supercar ibrida • McLaren W1',
-                badgeBg: '#fb923c', accentHex: 0xf97316, bodyHex: 0xea580c,
-                normalMaxSpeed: 98, nitroMaxSpeed: 136, accelRate: 48, nitroAccelRate: 90,
-                steerSensitivity: 24.3, nitroDrainRate: 25, stuntSpinMult: 1.04,
-                slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.42,
-                modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/2025_mclaren_w1.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '350 km/h', speedPct: 99, accelLabel: '9.9/10', accelPct: 99, handleLabel: '9.2/10', handlePct: 92, nitroLabel: '9.6/10', nitroPct: 96 }
-            },
-            bugattiChironSport: {
-                id: 'bugattiChironSport', name: 'Bugatti Chiron Sport 2020', shortName: 'Chiron Sport',
-                carClass: 'CLASSE S • W16 QUAD TURBO', perkText: '💨 Hypercar W16 • 1.500 CV',
-                badgeBg: '#60a5fa', accentHex: 0x2563eb, bodyHex: 0x1d4ed8,
-                normalMaxSpeed: 98, nitroMaxSpeed: 137, accelRate: 47, nitroAccelRate: 89,
-                steerSensitivity: 23.8, nitroDrainRate: 27, stuntSpinMult: 1.0,
-                slopePenaltyMult: 0.91, takedownPower: false, kmhFactor: 3.45,
-                modelPath: 'assets/cars/2020_bugatti_chiron_sport.glb',
-                modelRotationY: Math.PI, modelTargetLength: 4.68, modelGroundOffset: 0.10,
-                stats: { speedLabel: '420 km/h', speedPct: 99, accelLabel: '9.8/10', accelPct: 98, handleLabel: '8.9/10', handlePct: 89, nitroLabel: '9.8/10', nitroPct: 98 }
-            },
-
-            bugattiVeyronPolice: {
-                id: 'bugattiVeyronPolice', name: 'Bugatti Veyron Super Sport SCPD', shortName: 'Veyron SCPD',
-                carClass: 'CLASSE S • W16', perkText: '🚨 Interceptor speciale • Veyron',
-                badgeBg: '#e2e8f0', accentHex: 0x64748b, bodyHex: 0x334155,
-                normalMaxSpeed: 97, nitroMaxSpeed: 136, accelRate: 46, nitroAccelRate: 88,
-                steerSensitivity: 24, nitroDrainRate: 26, stuntSpinMult: 1.01,
-                slopePenaltyMult: 0.92, takedownPower: true, kmhFactor: 3.42,
-                modelPath: 'assets/cars/bugatti_veyron_16.4_super_sport_scpd_enforcement.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '415 km/h', speedPct: 99, accelLabel: '9.7/10', accelPct: 97, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.6/10', nitroPct: 96 }
-            },
-            porsche996Gt300: {
-                id: 'porsche996Gt300', name: 'Porsche 996 GT300 Yunker Power Taisan', shortName: 'Porsche GT300',
-                carClass: 'CLASSE A • GT DA CORSA', perkText: '🏁 Assetto racing • Porsche GT300',
-                badgeBg: '#fbbf24', accentHex: 0xf59e0b, bodyHex: 0xb45309,
-                normalMaxSpeed: 90, nitroMaxSpeed: 126, accelRate: 44, nitroAccelRate: 83,
-                steerSensitivity: 25.8, nitroDrainRate: 24, stuntSpinMult: 1.06,
-                slopePenaltyMult: 0.93, takedownPower: false, kmhFactor: 3.3,
-                modelPath: 'assets/cars/porsche_996_gt300_yunker_power_taisan__vecarz.glb', modelRotationY: Math.PI,
-                stats: { speedLabel: '320 km/h', speedPct: 93, accelLabel: '9.2/10', accelPct: 92, handleLabel: '9.7/10', handlePct: 97, nitroLabel: '9.1/10', nitroPct: 91 }
-            },
-            ferrari849: {
-                id: 'ferrari849', name: 'Ferrari 849 Testarossa', shortName: 'Ferrari 849',
-                carClass: 'CLASSE S • V8', perkText: '🏁 Potenza e precisione • Ferrari',
-                badgeBg: '#ef4444', accentHex: 0xef4444, bodyHex: 0xdc2626,
-                normalMaxSpeed: 94, nitroMaxSpeed: 130, accelRate: 43, nitroAccelRate: 84,
-                steerSensitivity: 24, nitroDrainRate: 25, stuntSpinMult: 1.02,
-                slopePenaltyMult: 0.94, takedownPower: false, kmhFactor: 3.38,
-                modelPath: 'assets/cars/ferrari-849/ferrari-849-testarossa.glb', modelRotationY: 0,
-                stats: { speedLabel: '350 km/h', speedPct: 96, accelLabel: '9.3/10', accelPct: 93, handleLabel: '9.0/10', handlePct: 90, nitroLabel: '9.4/10', nitroPct: 94 }
-            },
-        };
-
-        // =========================================================================
-        // 2. CONFIGURAZIONE 3 CIRCUITI REALISTICI (CURVE, SALITE E DISCESE 3D)
-        // =========================================================================
+        const CAR_CATALOG = {};
         const TRACK_CONFIGS = {
             workshop: {
                 id: 'workshop',
@@ -558,13 +450,13 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno', 'fenomeno2026', 'jeskoAttack', 'terzoMillennio', 'paganiHuayra'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:[] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                const ownedCars = ['veneno', 'ferrari849', 'fenomeno2026', 'jeskoAttack', 'terzoMillennio', 'paganiHuayra'];
+                const ownedCars = [];
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
