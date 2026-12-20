@@ -627,6 +627,8 @@
 
         let scene, camera, renderer, sunLight, ambientLight;
         let trackGroup = null;
+        let glbCollisionMeshes = [];
+        const glbGroundRaycaster = new THREE.Raycaster();
         let showroomGroup = null;
         let playerCarMesh = null;
 
@@ -1777,6 +1779,7 @@
             debrisParticles = [];
 
             trackGroup = new THREE.Group();
+            glbCollisionMeshes = [];
             ramps = [];
             obstacles = [];
             coins = [];
@@ -1960,6 +1963,9 @@
                             }
                         });
                         raceTrackGroup.add(mapModel);
+                        // Il GLB diventa anche superficie fisica di contatto, non solo decorazione.
+                        mapModel.updateMatrixWorld(true);
+                        mapModel.traverse(obj => { if (obj.isMesh && obj.geometry) glbCollisionMeshes.push(obj); });
                         console.info('Modello 3D pista caricato:', trackModelPath, 'scala:', modelScale);
                     },
                     progress => {
@@ -2842,6 +2848,20 @@
             const carWorldPos = frame.position.clone()
                 .addScaledVector(frame.right, lateralX)
                 .addScaledVector(frame.normal, verticalOffset + suspensionOffset);
+
+            // Raycast verso il basso sulla geometria GLB: la vettura viene appoggiata
+            // alla superficie reale del modello quando questa è sotto il percorso.
+            if (glbCollisionMeshes.length && gameState === 'RACING') {
+                glbGroundRaycaster.set(new THREE.Vector3(carWorldPos.x, carWorldPos.y + 120, carWorldPos.z), new THREE.Vector3(0, -1, 0));
+                glbGroundRaycaster.far = 260;
+                const groundHits = glbGroundRaycaster.intersectObjects(glbCollisionMeshes, false);
+                if (groundHits.length) {
+                    const glbGroundY = groundHits[0].point.y;
+                    if (Math.abs(glbGroundY - carWorldPos.y) < 95) {
+                        carWorldPos.y = glbGroundY + 0.72 + suspensionOffset;
+                    }
+                }
+            }
 
             playerCarMesh.position.copy(carWorldPos);
 
