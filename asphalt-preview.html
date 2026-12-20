@@ -3185,14 +3185,10 @@
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
-            // nel garage o in pista mentre il file 3D sta caricando.
-            // Mostra subito un'auto funzionante nel garage: il modello procedurale
-            // resta visibile mentre il GLB viene scaricato e fa da fallback se la rete fallisce.
-            // Quando il GLB arriva, sostituisce la carrozzeria procedurale senza interrompere
-            // la rotazione dello showroom.
+            // Le auto GLB non mostrano la carrozzeria fittizia durante il caricamento.
+            // Per le auto senza modello esterno resta attiva la vettura procedurale.
             playerCarMesh.visible = true;
-            playerCarMesh.userData.bodyTiltGroup.visible = true;
+            playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3202,18 +3198,15 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
-                    // Il GLB contiene già carrozzeria e ruote: mostra il modello
-                    // originale lasciando l'ombra procedurale del root attiva.
+                    // Mostra la vettura reale solo quando il GLB è pronto.
                     bodyGroup.visible = true;
                     (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Il modello procedurale resta sempre visibile se il GLB non carica.
-                    // Evita garage vuoto e mantiene l'auto selezionabile/giocabile.
-                    targetCar.visible = true;
-                    targetCar.userData.bodyTiltGroup.visible = true;
-                    setGarageNotice('Modello auto caricato.');
+                    // Non ripristinare l'auto fittizia: lascia visibile solo l'ombra.
+                    targetCar.userData.bodyTiltGroup.visible = false;
+                    setGarageNotice('Non è stato possibile caricare il modello 3D. Riprova.');
                 });
             }
 
