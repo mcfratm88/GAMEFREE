@@ -2849,17 +2849,32 @@
                 .addScaledVector(frame.right, lateralX)
                 .addScaledVector(frame.normal, verticalOffset + suspensionOffset);
 
-            // Raycast verso il basso sulla geometria GLB: la vettura viene appoggiata
-            // alla superficie reale del modello quando questa è sotto il percorso.
+            // Contatto a quattro punti sul GLB: campiona sotto gli angoli del
+            // telaio, scarta superfici troppo lontane e media le quote valide.
+            // Così il modello reale sostiene la vettura anche su pendenze/ondulazioni.
             if (glbCollisionMeshes.length && gameState === 'RACING') {
-                glbGroundRaycaster.set(new THREE.Vector3(carWorldPos.x, carWorldPos.y + 120, carWorldPos.z), new THREE.Vector3(0, -1, 0));
+                const contactOffsets = [
+                    [-1.15, -2.05], [1.15, -2.05],
+                    [-1.15, 2.05], [1.15, 2.05]
+                ];
+                const contactHeights = [];
                 glbGroundRaycaster.far = 260;
-                const groundHits = glbGroundRaycaster.intersectObjects(glbCollisionMeshes, false);
-                if (groundHits.length) {
-                    const glbGroundY = groundHits[0].point.y;
-                    if (Math.abs(glbGroundY - carWorldPos.y) < 95) {
-                        carWorldPos.y = glbGroundY + 0.72 + suspensionOffset;
+                for (const [ox, oz] of contactOffsets) {
+                    const contactX = carWorldPos.x + ox * Math.cos(playerCarMesh.rotation.y) + oz * Math.sin(playerCarMesh.rotation.y);
+                    const contactZ = carWorldPos.z - ox * Math.sin(playerCarMesh.rotation.y) + oz * Math.cos(playerCarMesh.rotation.y);
+                    glbGroundRaycaster.set(new THREE.Vector3(contactX, carWorldPos.y + 120, contactZ), new THREE.Vector3(0, -1, 0));
+                    const groundHits = glbGroundRaycaster.intersectObjects(glbCollisionMeshes, false);
+                    if (groundHits.length && Math.abs(groundHits[0].point.y - carWorldPos.y) < 95) {
+                        contactHeights.push(groundHits[0].point.y);
                     }
+                }
+                if (contactHeights.length >= 2) {
+                    contactHeights.sort((a, b) => a - b);
+                    const mid = Math.floor(contactHeights.length / 2);
+                    const glbGroundY = contactHeights.length % 2
+                        ? contactHeights[mid]
+                        : (contactHeights[mid - 1] + contactHeights[mid]) * 0.5;
+                    carWorldPos.y = glbGroundY + 0.72 + suspensionOffset;
                 }
             }
 
