@@ -2779,8 +2779,8 @@
             } else {
                 // Inseguimento ravvicinato in stile racing: auto più grande nell'inquadratura,
                 // camera bassa e meno grandangolo per una prospettiva più naturale.
-                const camDist = isNitroActive ? 4.9 : (5.25 + driftAmount * 0.18);
-                const camHeight = 2.05 + verticalOffset * 0.20;
+                const camDist = isNitroActive ? 4.25 : (4.55 + driftAmount * 0.18);
+                const camHeight = 2.35 + verticalOffset * 0.20;
                 const desiredCamPos = frame.position.clone()
                     .addScaledVector(frame.right, lateralX * 0.48)
                     .addScaledVector(frame.tangent, -camDist)
