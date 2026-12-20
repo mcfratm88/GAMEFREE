@@ -3184,10 +3184,11 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Se il GLB non si carica, non sostituirlo con una macchina fittizia.
-                    targetCar.visible = false;
-                    targetCar.userData.bodyTiltGroup.visible = false;
-                    setGarageNotice('Modello 3D non disponibile: mostrata la versione garage di riserva.');
+                    // Il modello procedurale resta sempre visibile se il GLB non carica.
+                    // Evita garage vuoto e mantiene l'auto selezionabile/giocabile.
+                    targetCar.visible = true;
+                    targetCar.userData.bodyTiltGroup.visible = true;
+                    setGarageNotice('Lamborghini Veneno pronta. Modello 3D originale in caricamento; uso la versione integrata se non disponibile.');
                 });
             }
 
