@@ -1911,6 +1911,70 @@
 
             scene.add(trackGroup);
 
+            // Carica il modello 3D della pista selezionata come ambiente visivo.
+            // La spline procedurale resta la superficie fisica di guida, mentre
+            // il GLB viene centrato e scalato per essere visibile nel mondo gara.
+            if (activeLevel.glbPath && typeof THREE.GLTFLoader === 'function') {
+                const raceTrackGroup = trackGroup;
+                const trackModelPath = activeLevel.glbPath;
+                const trackModelLoader = new THREE.GLTFLoader();
+                trackModelLoader.load(
+                    new URL(trackModelPath, document.baseURI).href,
+                    gltf => {
+                        // Ignora il risultato se nel frattempo è stata costruita
+                        // un'altra pista o il giocatore è tornato al menu.
+                        if (raceTrackGroup !== trackGroup || !scene.children.includes(raceTrackGroup)) {
+                            gltf.scene.traverse(obj => {
+                                if (obj.geometry) obj.geometry.dispose();
+                                if (obj.material) {
+                                    (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => mat.dispose());
+                                }
+                            });
+                            return;
+                        }
+                        const mapModel = gltf.scene;
+                        mapModel.updateMatrixWorld(true);
+                        const modelBounds = new THREE.Box3().setFromObject(mapModel);
+                        const modelSize = modelBounds.getSize(new THREE.Vector3());
+                        const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+                        const horizontalSpan = Math.max(modelSize.x, modelSize.z);
+                        if (!Number.isFinite(horizontalSpan) || horizontalSpan < 0.01) {
+                            console.warn('Modello pista GLB vuoto o con dimensioni non valide:', trackModelPath);
+                            return;
+                        }
+                        const targetSpan = 1050;
+                        const modelScale = targetSpan / horizontalSpan;
+                        mapModel.scale.setScalar(modelScale);
+                        mapModel.position.x = -modelCenter.x * modelScale;
+                        mapModel.position.z = -modelCenter.z * modelScale;
+                        mapModel.position.y = -modelBounds.min.y * modelScale - 6;
+                        mapModel.traverse(obj => {
+                            if (obj.isMesh) {
+                                obj.castShadow = true;
+                                obj.receiveShadow = true;
+                                if (obj.material) {
+                                    (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => {
+                                        if (mat) mat.side = THREE.DoubleSide;
+                                    });
+                                }
+                            }
+                        });
+                        raceTrackGroup.add(mapModel);
+                        console.info('Modello 3D pista caricato:', trackModelPath, 'scala:', modelScale);
+                    },
+                    progress => {
+                        if (progress.lengthComputable) {
+                            console.info('Caricamento GLB pista:', Math.round(progress.loaded / progress.total * 100) + '%');
+                        }
+                    },
+                    error => {
+                        console.error('Errore caricamento modello GLB pista:', trackModelPath, error);
+                    }
+                );
+            } else if (activeLevel.glbPath) {
+                console.error('GLTFLoader non disponibile: impossibile mostrare il modello pista.');
+            }
+
             // Modello Blender della Costiera: caricato come ambiente 3D aggiuntivo
             // mantenendo la strada di gara, rampe e avversari gestiti dal gioco.
             if (false && activeTrack.id === 'amalfi') {
