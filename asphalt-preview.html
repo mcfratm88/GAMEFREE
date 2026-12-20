@@ -397,7 +397,7 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' }, laferrari: { id:'laferrari', name:'Ferrari LaFerrari', shortName:'FERRARI LAFERRARI', carClass:'Classe S • Hypercar', modelPath:'https://media.githubusercontent.com/media/TencentYoutuResearch/Palm-Applications/main/palm-racer/web/public/models/ferrari_laferrari.glb', modelRotationY:Math.PI, modelTargetLength:4.72, bodyHex:0xe10600, accentHex:0xffd700, badgeBg:'#e10600', unlockCost:0, stats:{speedLabel:'352 KM/H',speed:352,accel:97,handling:94,nitro:90}, perk:'Ibrida ad alte prestazioni' } };
+        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' } };
         const TRACK_CONFIGS = {
             workshop: {
                 id: 'workshop',
@@ -445,7 +445,7 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno','laferrari'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
@@ -453,7 +453,7 @@
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
                 // Ripristina le auto salvate e garantisce sempre la Veneno iniziale.
                 const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
-                if (!ownedCars.includes('veneno')) ownedCars.unshift('veneno');\n                if (!ownedCars.includes('laferrari')) ownedCars.push('laferrari');
+                if (!ownedCars.includes('veneno')) ownedCars.unshift('veneno');\n                if (!ownedCars.includes('laferrari')) ownedCars.push('laferrari');\n                if (!ownedCars.includes('bugatti')) ownedCars.push('bugatti');
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -3162,11 +3162,12 @@
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
             // nel garage o in pista mentre il file 3D sta caricando.
-            if (hasExternalModel) {
-                // Non mostrare la carrozzeria procedurale: attendi il modello Lamborghini GLB.
-                playerCarMesh.visible = false;
-                playerCarMesh.userData.bodyTiltGroup.visible = false;
-            }
+            // Mostra subito un'auto funzionante nel garage: il modello procedurale
+            // resta visibile mentre il GLB viene scaricato e fa da fallback se la rete fallisce.
+            // Quando il GLB arriva, sostituisce la carrozzeria procedurale senza interrompere
+            // la rotazione dello showroom.
+            playerCarMesh.visible = true;
+            playerCarMesh.userData.bodyTiltGroup.visible = true;
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3186,7 +3187,7 @@
                     // Se il GLB non si carica, non sostituirlo con una macchina fittizia.
                     targetCar.visible = false;
                     targetCar.userData.bodyTiltGroup.visible = false;
-                    setGarageNotice('Modello Lamborghini 3D non caricato. Riprova tra poco.');
+                    setGarageNotice('Modello 3D non disponibile: mostrata la versione garage di riserva.');
                 });
             }
 
