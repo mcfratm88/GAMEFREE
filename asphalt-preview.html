@@ -3804,6 +3804,11 @@
             });
 
             window.addEventListener('keydown', (e) => {
+                // Durante la gara i tasti di guida non devono attivare lo scroll
+                // o altre azioni predefinite del browser, soprattutto su laptop.
+                if (gameState === 'RACING' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+                    e.preventDefault();
+                }
                 if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft = true;
                 if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight = true;
                 if (e.code === 'ArrowUp' || e.code === 'KeyW') accelerateKey = true;
