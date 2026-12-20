@@ -2594,9 +2594,14 @@
                     const diffFromPlayer = totalProgressS - ai.progressS;
                     const rubber = diffFromPlayer > 110 ? 1.055 : (diffFromPlayer < -150 ? 0.965 : 1.0);
                     const frame = getTrackFrame(ai.progressS);
+                    const lookAheadFrame = getTrackFrame(ai.progressS + 16);
+                    const turnAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(lookAheadFrame.tangent), -1, 1));
+                    const curvature = turnAngle / 16;
+                    const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(8.5 / curvature) : ai.baseSpeed;
                     const slopeEffect = -frame.slope * 22;
-                    const desiredSpeed = ai.baseSpeed * rubber + slopeEffect + (ai.isPassing ? 3.5 : 0);
-                    ai.speed = THREE.MathUtils.lerp(ai.speed, desiredSpeed, delta * 2.2);
+                    const targetSpeed = Math.min(ai.baseSpeed * rubber, cornerSpeedLimit) + slopeEffect + (ai.isPassing ? 3.5 : 0);
+                    const speedResponse = 1 - Math.exp(-delta * (targetSpeed < ai.speed ? 4.0 : 2.2));
+                    ai.speed = THREE.MathUtils.lerp(ai.speed, targetSpeed, speedResponse);
                     ai.progressS += ai.speed * delta;
 
                     if (ai.passCooldown > 0) ai.passCooldown -= delta;
@@ -2647,7 +2652,8 @@
                         }
                     });
                     ai.targetLane = THREE.MathUtils.clamp(desiredLane, -5.0, 5.0);
-                    ai.lane = THREE.MathUtils.lerp(ai.lane, ai.targetLane, delta * (ai.isPassing ? 2.8 : 3.8));
+                    const laneResponse = 1 - Math.exp(-delta * (ai.isPassing ? 2.8 : 3.8));
+                    ai.lane = THREE.MathUtils.lerp(ai.lane, ai.targetLane, laneResponse);
                 }
 
                 const frame = getTrackFrame(ai.progressS);
@@ -2657,7 +2663,8 @@
                 if (ai.mesh.userData.bodyTiltGroup) {
                     const laneTurn = THREE.MathUtils.clamp(ai.targetLane - ai.lane, -2.0, 2.0);
                     ai.mesh.userData.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(
-                        ai.mesh.userData.bodyTiltGroup.rotation.z, laneTurn * 0.035, Math.max(0, delta) * 5
+                        ai.mesh.userData.bodyTiltGroup.rotation.z, laneTurn * 0.035,
+                        1 - Math.exp(-Math.max(0, delta) * 5)
                     );
                 }
                 ai.mesh.userData.wheels.forEach(w => {
