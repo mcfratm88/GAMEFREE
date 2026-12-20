@@ -3095,22 +3095,32 @@
                 }
             }
 
-            // 7. AGGIORNAMENTO E COLLISIONE SPALLA-A-SPALLA CON AVVERSARI IA
+            // 7. COLLISIONI REALI CON GLI AVVERSARI: contatto, spinta e perdita di velocità.
             updateAICars(delta);
             if (verticalOffset < 1.2) {
                 aiCars.forEach(ai => {
                     const ds = Math.abs(totalProgressS - ai.progressS);
-                    if (ai.hitCooldown <= 0 && ds < 3.8 && Math.abs(lateralX - ai.lane) < 1.95) {
-                        ai.hitCooldown = 1.15;
-                        const push = lateralX >= ai.lane ? 1 : -1;
-                        if (isNitroActive || activeCar.takedownPower) {
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.4, -5.5, 5.5);
-                            ai.speed *= 0.78;
+                    const sideGap = lateralX - ai.lane;
+                    if (ai.hitCooldown <= 0 && ds < 4.4 && Math.abs(sideGap) < 2.15) {
+                        ai.hitCooldown = 1.0;
+                        const push = sideGap >= 0 ? 1 : -1;
+                        // Entrambe le auto perdono velocità: non possono attraversarsi.
+                        speed = Math.max(8, speed * (isNitroActive ? 0.90 : 0.70));
+                        ai.speed = Math.max(8, ai.speed * (isNitroActive ? 0.58 : 0.72));
+                        lateralX = THREE.MathUtils.clamp(lateralX + push * 0.72, -wallLimit, wallLimit);
+                        lateralVelocity += push * (isNitroActive ? 2.8 : 4.2);
+
+                        if (isNitroActive || activeCar.takedownPower > 1.25) {
+                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.0, -5.5, 5.5);
+                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.9, -5.5, 5.5);
                             score += 200;
                             soundFX.playCrash(false);
                             showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         } else {
-                            lateralX = THREE.MathUtils.clamp(lateralX + push * 0.9, -wallLimit, wallLimit);
+                            // Urto laterale: anche il rivale viene spostato e rientra gradualmente.
+                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.85, -5.5, 5.5);
+                            ai.targetLane = ai.lane;
+                            soundFX.playCrash(true);
                         }
                     }
                 });
