@@ -3163,10 +3163,9 @@
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
             // nel garage o in pista mentre il file 3D sta caricando.
             if (hasExternalModel) {
-                // Mostra subito il modello di riserva: il GLB sostituirà la carrozzeria
-                // appena caricato, evitando che il garage resti senza auto se la rete fallisce.
-                playerCarMesh.visible = true;
-                playerCarMesh.userData.bodyTiltGroup.visible = true;
+                // Non mostrare la carrozzeria procedurale: attendi il modello Lamborghini GLB.
+                playerCarMesh.visible = false;
+                playerCarMesh.userData.bodyTiltGroup.visible = false;
             }
             scene.add(playerCarMesh);
 
@@ -3184,10 +3183,10 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Mantieni l'auto provvisoria visibile se il GLB non è servito correttamente da Pages.
-                    targetCar.visible = true;
-                    targetCar.userData.bodyTiltGroup.visible = true;
-                    setGarageNotice('Modello 3D non caricato: auto provvisoria visibile per ' + CAR_CATALOG[carId].shortName + '.');
+                    // Se il GLB non si carica, non sostituirlo con una macchina fittizia.
+                    targetCar.visible = false;
+                    targetCar.userData.bodyTiltGroup.visible = false;
+                    setGarageNotice('Modello Lamborghini 3D non caricato. Riprova tra poco.');
                 });
             }
 
