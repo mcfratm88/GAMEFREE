@@ -76,6 +76,7 @@
             background: radial-gradient(circle at center, transparent 38%, rgba(239, 68, 68, 0.45) 78%, rgba(153, 27, 27, 0.82) 100%);
         }
         /* Pulsanti arcade con gradiente ed effetto pressione */
+        .race-control { touch-action: none; user-select: none; -webkit-user-select: none; }
         .arcade-btn {
             transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
         }
@@ -303,10 +304,10 @@
         <div class="flex items-end justify-between gap-2">
             <!-- Frecce Sterzo Touch / Mouse -->
             <div class="flex items-center gap-2 pointer-events-auto">
-                <button id="btn-left" type="button" class="arcade-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/85 active:bg-sky-500/40 border-2 border-slate-600/80 flex items-center justify-center text-2xl font-black text-white shadow-xl">
+                <button id="btn-left" type="button" class="race-control arcade-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/85 active:bg-sky-500/40 border-2 border-slate-600/80 flex items-center justify-center text-2xl font-black text-white shadow-xl">
                     ◀
                 </button>
-                <button id="btn-right" type="button" class="arcade-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/85 active:bg-sky-500/40 border-2 border-slate-600/80 flex items-center justify-center text-2xl font-black text-white shadow-xl">
+                <button id="btn-right" type="button" class="race-control arcade-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/85 active:bg-sky-500/40 border-2 border-slate-600/80 flex items-center justify-center text-2xl font-black text-white shadow-xl">
                     ▶
                 </button>
             </div>
@@ -334,15 +335,15 @@
 
             <!-- Pulsanti Freno & Nitro Touch / Mouse -->
             <div class="flex items-center gap-2 pointer-events-auto">
-                <button id="btn-brake" type="button" class="arcade-btn w-13 h-14 sm:w-15 sm:h-16 px-3 rounded-2xl bg-rose-950/85 active:bg-rose-600/60 border-2 border-rose-500/70 flex flex-col items-center justify-center text-xs font-racing font-bold text-rose-200 shadow-xl">
+                <button id="btn-brake" type="button" class="race-control arcade-btn w-13 h-14 sm:w-15 sm:h-16 px-3 rounded-2xl bg-rose-950/85 active:bg-rose-600/60 border-2 border-rose-500/70 flex flex-col items-center justify-center text-xs font-racing font-bold text-rose-200 shadow-xl">
                     <span class="text-base">🛑</span>
                     <span class="text-[9px] mt-0.5">FRENO</span>
                 </button>
-                <button id="btn-accelerate" type="button" class="arcade-btn w-14 h-14 sm:w-16 sm:h-16 px-2 rounded-2xl bg-emerald-950/90 active:bg-emerald-500/60 border-2 border-emerald-400/80 flex flex-col items-center justify-center text-xs font-racing font-black text-emerald-100 shadow-xl">
+                <button id="btn-accelerate" type="button" class="race-control arcade-btn w-14 h-14 sm:w-16 sm:h-16 px-2 rounded-2xl bg-emerald-950/90 active:bg-emerald-500/60 border-2 border-emerald-400/80 flex flex-col items-center justify-center text-xs font-racing font-black text-emerald-100 shadow-xl">
                     <span class="text-base">🚀</span>
                     <span class="text-[9px] mt-0.5">W · GAS</span>
                 </button>
-                <button id="btn-nitro" type="button" class="arcade-btn nitro-ready w-16 h-14 sm:w-20 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 border-2 border-cyan-200/80 flex flex-col items-center justify-center font-racing font-black italic text-slate-950 shadow-xl">
+                <button id="btn-nitro" type="button" class="race-control arcade-btn nitro-ready w-16 h-14 sm:w-20 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 border-2 border-cyan-200/80 flex flex-col items-center justify-center font-racing font-black italic text-slate-950 shadow-xl">
                     <span class="text-lg leading-none">🔥</span>
                     <span class="text-[10px] mt-0.5">NITRO</span>
                 </button>
@@ -3776,14 +3777,20 @@
         function bindHoldButton(btnId, setter) {
             const el = document.getElementById(btnId);
             if (!el) return;
-            const start = (e) => { e.preventDefault(); soundFX.init(); setter(true); };
+            const start = (e) => {
+                e.preventDefault();
+                if (e.pointerId !== undefined && el.setPointerCapture) {
+                    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+                soundFX.init();
+                setter(true);
+            };
             const end = (e) => { e.preventDefault(); setter(false); };
-            el.addEventListener('mousedown', start);
-            el.addEventListener('mouseup', end);
-            el.addEventListener('mouseleave', end);
-            el.addEventListener('touchstart', start, { passive: false });
-            el.addEventListener('touchend', end, { passive: false });
-            el.addEventListener('touchcancel', end, { passive: false });
+            // Pointer Events gestiscono touch, penna e mouse con un solo flusso;
+            // la cattura mantiene il pulsante premuto anche se il dito scivola fuori.
+            el.addEventListener('pointerdown', start);
+            el.addEventListener('pointerup', end);
+            el.addEventListener('pointercancel', end);
+            el.addEventListener('lostpointercapture', end);
         }
 
         function setupInputListeners() {
