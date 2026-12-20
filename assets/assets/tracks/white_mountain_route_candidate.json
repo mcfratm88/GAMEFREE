@@ -1,10 +1,10 @@
 {
   "track": "Burnout Revenge White Mountain",
   "source": "burnout_revenge_white_mountain.glb",
-  "status": "candidate_not_gameplay_validated",
+  "status": "road_surface_sample_candidate_not_gameplay_validated",
   "coordinateSystem": "GLB world coordinates; X/Z top-down, Y elevation",
-  "method": "For each numbered unit_000..unit_043, average the world-space vertices of its geometry group. Points follow the numbered section order.",
-  "warning": "These are section-centroid seed points, not a verified road centerline. Validate against road surface boundaries before using for player physics, AI, checkpoints, or lap detection.",
+  "method": "Second pass: within each numbered unit, select upward-facing triangles (world normal Y > 0.8) from the large horizontal surface meshes tagged material_002 or material_024; compute their area-weighted world-space centroid. This is a road-surface candidate sample, not a proven centerline.",
+  "warning": "The selected meshes are likely road-surface candidates based on their broad, upward-facing geometry, but road identity and lateral boundaries have not been visually/semantically confirmed for every section. Do not yet use for physics, AI, checkpoints, or lap detection.",
   "sectionCount": 44,
   "closedLoop": true,
   "route": [
@@ -271,6 +271,281 @@
       "x": -6.6169,
       "y": 1.4236,
       "z": 16.949
+    }
+  ],
+  "surfaceSampleFilter": {
+    "nodeGroups": "unit_000..unit_043",
+    "meshMaterialSuffixes": [
+      "002",
+      "024"
+    ],
+    "worldNormalYGreaterThan": 0.8,
+    "weight": "triangle surface area"
+  },
+  "surfaceSamples": [
+    {
+      "section": 0,
+      "x": -9.02,
+      "y": 2.19,
+      "z": 17.21
+    },
+    {
+      "section": 1,
+      "x": -10.46,
+      "y": 1.47,
+      "z": 14.32
+    },
+    {
+      "section": 2,
+      "x": -12.98,
+      "y": 1.61,
+      "z": 14.57
+    },
+    {
+      "section": 3,
+      "x": -14.89,
+      "y": 1.16,
+      "z": 13.49
+    },
+    {
+      "section": 4,
+      "x": -16.28,
+      "y": 0.64,
+      "z": 11.99
+    },
+    {
+      "section": 5,
+      "x": -15.28,
+      "y": 0.21,
+      "z": 8.54
+    },
+    {
+      "section": 6,
+      "x": -14.98,
+      "y": 0.36,
+      "z": 6.9
+    },
+    {
+      "section": 7,
+      "x": -17.09,
+      "y": 0.38,
+      "z": 5.35
+    },
+    {
+      "section": 8,
+      "x": -17.45,
+      "y": 0.33,
+      "z": 4.55
+    },
+    {
+      "section": 9,
+      "x": -16.34,
+      "y": 0.32,
+      "z": 4.12
+    },
+    {
+      "section": 10,
+      "x": -15.33,
+      "y": 0.11,
+      "z": 3.53
+    },
+    {
+      "section": 11,
+      "x": -14.47,
+      "y": -0.21,
+      "z": 2.89
+    },
+    {
+      "section": 12,
+      "x": -13.59,
+      "y": -0.08,
+      "z": 2.39
+    },
+    {
+      "section": 13,
+      "x": -13.34,
+      "y": -0.07,
+      "z": 1.95
+    },
+    {
+      "section": 14,
+      "x": -12.52,
+      "y": -0.25,
+      "z": 1.53
+    },
+    {
+      "section": 15,
+      "x": -11.7,
+      "y": -0.13,
+      "z": 0.85
+    },
+    {
+      "section": 16,
+      "x": -10.73,
+      "y": 0.15,
+      "z": 0.47
+    },
+    {
+      "section": 17,
+      "x": -10.65,
+      "y": 0.23,
+      "z": -0.27
+    },
+    {
+      "section": 18,
+      "x": -13.52,
+      "y": 0.22,
+      "z": -4.18
+    },
+    {
+      "section": 19,
+      "x": -13.21,
+      "y": 0.2,
+      "z": -5.97
+    },
+    {
+      "section": 20,
+      "x": -11.24,
+      "y": 0.19,
+      "z": -6.06
+    },
+    {
+      "section": 21,
+      "x": -10.27,
+      "y": 0.23,
+      "z": -6.15
+    },
+    {
+      "section": 22,
+      "x": -8.49,
+      "y": 0.26,
+      "z": -6.63
+    },
+    {
+      "section": 23,
+      "x": -5.44,
+      "y": 0.41,
+      "z": -5.4
+    },
+    {
+      "section": 24,
+      "x": -4.9,
+      "y": 1.09,
+      "z": -2.86
+    },
+    {
+      "section": 25,
+      "x": -3.95,
+      "y": 1.35,
+      "z": -2.82
+    },
+    {
+      "section": 26,
+      "x": -1.19,
+      "y": 1.9,
+      "z": -2.9
+    },
+    {
+      "section": 27,
+      "x": 0.52,
+      "y": 2.12,
+      "z": -1.18
+    },
+    {
+      "section": 28,
+      "x": -0.11,
+      "y": 2.31,
+      "z": 1.3
+    },
+    {
+      "section": 29,
+      "x": 0.17,
+      "y": 2.71,
+      "z": 3.53
+    },
+    {
+      "section": 30,
+      "x": -0.52,
+      "y": 1.07,
+      "z": 5.8
+    },
+    {
+      "section": 31,
+      "x": 2.19,
+      "y": 1.95,
+      "z": 6.88
+    },
+    {
+      "section": 32,
+      "x": 3.2,
+      "y": 2.51,
+      "z": 8.6
+    },
+    {
+      "section": 33,
+      "x": 6.28,
+      "y": 4,
+      "z": 9.68
+    },
+    {
+      "section": 34,
+      "x": 5.33,
+      "y": 3.63,
+      "z": 12.04
+    },
+    {
+      "section": 35,
+      "x": 2.83,
+      "y": 1.48,
+      "z": 15.37
+    },
+    {
+      "section": 36,
+      "x": 5.1,
+      "y": 1.64,
+      "z": 16.44
+    },
+    {
+      "section": 37,
+      "x": 13.43,
+      "y": 3.37,
+      "z": 22.28
+    },
+    {
+      "section": 38,
+      "x": 12.77,
+      "y": 2.7,
+      "z": 25.58
+    },
+    {
+      "section": 39,
+      "x": 4.7,
+      "y": 0.92,
+      "z": 23.38
+    },
+    {
+      "section": 40,
+      "x": -0.38,
+      "y": 2.71,
+      "z": 18.24
+    },
+    {
+      "section": 41,
+      "x": -2.25,
+      "y": 2.1,
+      "z": 16.36
+    },
+    {
+      "section": 42,
+      "x": -3.88,
+      "y": 1.95,
+      "z": 15.45
+    },
+    {
+      "section": 43,
+      "x": -6.05,
+      "y": 1.64,
+      "z": 14.99
     }
   ]
 }
