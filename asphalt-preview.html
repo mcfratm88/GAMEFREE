@@ -2696,9 +2696,9 @@
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
             const steerInput = steeringInputSmooth;
-            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.95;
-            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 115, 0.08, 0.24);
-            const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.58, 0.58);
+            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.72;
+            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 180, 0.04, 0.18);
+            const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.42, 0.42);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
             // Smorza la rotazione per mantenere una risposta fluida ma visibile.
             playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 7.5));
@@ -2921,18 +2921,19 @@
             const isPlayerDrifting = !isAirborne && brakeKey && steerInput !== 0 && speed > 18;
             const driftTarget = isPlayerDrifting
                 ? THREE.MathUtils.clamp((speed - 18) / 78, 0.16, 0.62) : 0;
-            const speedFactor = THREE.MathUtils.clamp(speed / 55, 0.28, 1.12);
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.22 : activeCar.steerSensitivity * 0.66;
-            const driftSteerFactor = isPlayerDrifting ? 1.18 : 1.0;
-            const targetLateralVelocity = steeringControl * steerRate * speedFactor * driftSteerFactor;
-            // La velocità laterale cresce e rientra progressivamente, senza strattoni.
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.5 : 3.8));
+            const speedFactor = THREE.MathUtils.clamp(speed / 100, 0.22, 1.0);
+            const steerRate = isAirborne ? 0.22 : 0.58;
+            const driftSteerFactor = isPlayerDrifting ? 1.35 : 1.0;
+            // La sterzata aumenta con la velocità, ma l'aderenza limita lo
+            // scorrimento laterale: niente spostamenti istantanei a "binario".
+            const targetLateralVelocity = steeringControl * steerRate * speed * speedFactor * driftSteerFactor;
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.2 : 3.2));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00032, 0.90, 0.99);
+            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00042, 0.86, 0.97);
             if (!steerInput) {
-                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 3.0 : 7.0));
+                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.5 : 5.2));
             } else if (!isPlayerDrifting) {
-                lateralVelocity *= 1 - (1 - grip) * delta * 3.0;
+                lateralVelocity *= 1 - (1 - grip) * delta * 2.2;
             }
             lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
