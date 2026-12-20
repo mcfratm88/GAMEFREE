@@ -2310,30 +2310,64 @@
         }
 
         function buildOpponentCars() {
-            const rivalSpecs = [
-                { carId: 'aventadorSVJ', color: 0xef4444, lane: -3.6, startS: 14, baseSpeed: 77 },
-                { carId: 'bmwM4GT3',     color: 0x22c55e, lane:  3.6, startS: 24, baseSpeed: 80 },
-                { carId: 'paganiHuayra', color: 0x38bdf8, lane: -1.8, startS: 34, baseSpeed: 83 }
-            ];
+            // Gli avversari provengono sempre dal catalogo del garage.
+            // La macchina scelta dal giocatore resta esclusa dalla griglia CPU.
+            const availableIds = Object.keys(CAR_CATALOG).filter(id =>
+                id !== selectedCarId && !!CAR_CATALOG[id].modelPath
+            );
+            // Mescola il catalogo per variare gli avversari tra una gara e l'altra.
+            for (let i = availableIds.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableIds[i], availableIds[j]] = [availableIds[j], availableIds[i]];
+            }
+            const lanes = [-3.6, 3.6, -1.8];
+            const starts = [14, 24, 34];
             const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
+            const rivalCount = Math.min(3, availableIds.length);
 
-            rivalSpecs.forEach((spec, idx) => {
-                const mesh = createCarModel(spec.carId, spec.color);
+            for (let idx = 0; idx < rivalCount; idx++) {
+                const carId = availableIds[idx];
+                const def = CAR_CATALOG[carId];
+                const baseSpeed = THREE.MathUtils.clamp(
+                    75 + ((def.normalMaxSpeed || 240) - 220) * 0.22, 75, 84
+                );
+                const lane = lanes[idx];
+                const mesh = createCarModel(carId);
+                // Non mostrare carrozzeria e ruote procedurali: la CPU usa il GLB del garage.
+                mesh.userData.bodyTiltGroup.visible = false;
+                (mesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                 trackGroup.add(mesh);
-                aiCars.push({
+
+                const rival = {
+                    carId,
                     mesh,
-                    progressS: spec.startS,
-                    lane: spec.lane,
-                    targetLane: spec.lane,
-                    speed: spec.baseSpeed * mult,
-                    baseSpeed: spec.baseSpeed * mult,
+                    progressS: starts[idx],
+                    lane,
+                    targetLane: lane,
+                    speed: baseSpeed * mult,
+                    baseSpeed: baseSpeed * mult,
                     phase: idx * 2.1,
-                    cruiseLane: spec.lane,
+                    cruiseLane: lane,
                     passCooldown: 0.8 + idx * 0.45,
                     hitCooldown: 0,
                     isPassing: false
+                };
+                aiCars.push(rival);
+
+                // Il caricamento è condiviso con il garage; clone(true) permette
+                // alla stessa auto di essere usata senza spostare il modello originale.
+                loadExternalCarModel(carId).then(model => {
+                    if (!aiCars.includes(rival) || !trackGroup) return;
+                    const bodyGroup = mesh.userData.bodyTiltGroup;
+                    bodyGroup.clear();
+                    bodyGroup.add(model.clone(true));
+                    bodyGroup.visible = true;
+                }).catch(error => {
+                    console.error('Modello avversario non caricato (' + carId + '):', error);
+                    // In caso di errore non mostrare auto fittizie.
+                    mesh.visible = false;
                 });
-            });
+            }
             updateAICars(0);
         }
 
