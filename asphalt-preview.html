@@ -3787,6 +3787,22 @@
         }
 
         function setupInputListeners() {
+            // Evita acceleratore, sterzo o nitro bloccati quando la finestra perde
+            // focus (Alt-Tab, cambio app su mobile o interruzione touch).
+            function releaseAllControls() {
+                moveLeft = false;
+                moveRight = false;
+                accelerateKey = false;
+                brakeKey = false;
+                nitroKey = false;
+                steeringInputSmooth = 0;
+                lateralVelocity *= 0.35;
+            }
+            window.addEventListener('blur', releaseAllControls);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) releaseAllControls();
+            });
+
             window.addEventListener('keydown', (e) => {
                 if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft = true;
                 if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight = true;
