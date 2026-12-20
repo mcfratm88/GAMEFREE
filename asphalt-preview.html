@@ -3865,6 +3865,36 @@
         };
     </script>
     <script>
+// UI indipendente dal motore 3D: ricostruisce sempre le liste auto e livelli.
+(function(){
+  function fillLists(){
+    try {
+      const cars=document.getElementById('car-cards-grid');
+      if(cars && typeof CAR_SPECS!=='undefined' && CAR_SPECS.length){
+        cars.innerHTML='';
+        CAR_SPECS.forEach(spec=>{
+          const id=spec[0], name=spec[1], shortName=spec[2], cls=spec[3], color=spec[4], speed=spec[5];
+          const b=document.createElement('button'); b.type='button'; b.className='arcade-btn garage-car-card text-left border transition-all';
+          b.innerHTML='<div class="flex items-center justify-between gap-1 mb-1"><span class="w-3.5 h-3.5 rounded-full border border-white/40 inline-block" style="background:#'+Number(color).toString(16).padStart(6,'0')+'"></span><span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">'+speed+' KM/H</span></div><div class="car-card-name text-white truncate">'+shortName+'</div><div class="car-card-meta truncate mt-1">'+cls+'</div>';
+          b.addEventListener('click',()=>{try{if(typeof selectCar==='function')selectCar(id);}catch(e){console.error(e);} }); cars.appendChild(b);
+        });
+      }
+      const levels=document.getElementById('levels-grid');
+      if(levels && typeof LEVEL_CONFIGS!=='undefined' && LEVEL_CONFIGS.length){
+        levels.innerHTML='';
+        LEVEL_CONFIGS.forEach(lvl=>{
+          const card=document.createElement('div'); card.className='rounded-xl p-2.5 border flex flex-col justify-between bg-slate-900/85 border-sky-500/50';
+          card.innerHTML='<div><div class="font-racing text-[11px] font-black text-sky-300">LV.'+lvl.level+' • '+lvl.trackBadge+'</div><div class="font-racing text-xs font-bold text-white mt-1">'+lvl.name+'</div><div class="text-[10px] text-slate-400 mt-1">'+lvl.laps+' Giri • '+lvl.difficulty+'</div><div class="text-[10px] text-amber-300 mt-1">🎯 '+lvl.objectiveText+'</div></div><button type="button" class="arcade-btn mt-2 w-full py-1.5 rounded-lg font-racing text-[11px] font-black italic bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950">GAREGGIA ▶</button>';
+          card.querySelector('button').addEventListener('click',()=>{try{if(typeof startLevelRace==='function')startLevelRace(lvl.level);}catch(e){console.error(e);} }); levels.appendChild(card);
+        });
+      }
+    } catch(e){ console.error('Popolamento garage/carriera fallback:',e); }
+  }
+  window.addEventListener('DOMContentLoaded',fillLists);
+  window.addEventListener('load',fillLists);
+  document.getElementById('open-car-choice')?.addEventListener('click',()=>setTimeout(fillLists,0));
+  document.getElementById('open-track-choice')?.addEventListener('click',()=>setTimeout(fillLists,0));
+})();
 // Fallback UI: il garage resta cliccabile anche se l'avvio Three.js o un asset 3D fallisce.
 (function(){
   function bindGarageFallback(){
