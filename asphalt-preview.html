@@ -3724,6 +3724,9 @@
             }, 750);
         }
 
+        // Espone il launcher al pannello piste aggiunto nello script UI separato.
+        window.startLevelRace = startLevelRace;
+
         function completeRace() {
             gameState = 'FINISHED';
             isNitroActive = false;
