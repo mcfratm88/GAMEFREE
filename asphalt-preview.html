@@ -2982,20 +2982,23 @@
                 driftSmokeTimer = 0.075;
             }
 
-            // Guard rail: la vettura non sale sopra la barriera e non resta incastrata
-            // sul bordo. Fermiamo solo la componente di movimento verso l'esterno;
-            // il giocatore può sempre sterzare liberamente verso il centro pista.
-            const wallLimit = ROAD_HALF_WIDTH - 2.0;
-            if (!isAirborne && Math.abs(lateralX) > wallLimit) {
+            // Bordo pista: impedisce di salire sui guard rail, ma permette sempre
+            // di rientrare. Se il giocatore sterza verso l'interno mentre è al bordo,
+            // applichiamo una spinta laterale minima per liberarlo subito.
+            const wallLimit = ROAD_HALF_WIDTH - 3.0;
+            if (!isAirborne && Math.abs(lateralX) >= wallLimit) {
                 const edge = Math.sign(lateralX);
                 lateralX = edge * wallLimit;
                 if (lateralVelocity * edge > 0) lateralVelocity = 0;
-                speed = Math.max(22, speed - 5 * delta);
-                barrierSlowTimer = Math.max(barrierSlowTimer, 0.06);
-                impactShakeTimer = Math.max(impactShakeTimer, 0.04);
+                if (steerInput * edge < 0) {
+                    lateralVelocity = -edge * Math.max(Math.abs(lateralVelocity), 3.6);
+                }
+                speed = Math.max(24, speed - 3 * delta);
+                barrierSlowTimer = Math.max(barrierSlowTimer, 0.04);
+                impactShakeTimer = Math.max(impactShakeTimer, 0.03);
                 if (wallScrapeCooldown <= 0) {
-                    soundFX.beep(125, 0.07, 'sawtooth', 0.035);
-                    wallScrapeCooldown = 0.34;
+                    soundFX.beep(125, 0.06, 'sawtooth', 0.025);
+                    wallScrapeCooldown = 0.38;
                 }
             }
 
