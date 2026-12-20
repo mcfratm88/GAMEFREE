@@ -187,7 +187,7 @@
                     <div class="mb-3 flex items-center justify-between gap-2"><span class="font-racing text-xs font-bold uppercase tracking-wider text-sky-300">Auto disponibili</span><span id="stat-car-class" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40">CLASSE S</span></div>
                     <div id="car-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
                     <div class="mt-4 rounded-xl border border-slate-800 bg-slate-900/85 p-3">
-                        <div class="flex items-center justify-between mb-2 gap-2"><h3 id="stat-car-name" class="font-racing text-sm font-black italic text-white">LAMBORGHINI VENENO</h3><span id="stat-car-perk" class="text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full">Prestazioni estreme</span></div>
+                        <div class="flex items-center justify-between mb-2 gap-2"><h3 id="stat-car-name" class="font-racing text-sm font-black italic text-white">NESSUNA AUTO</h3><span id="stat-car-perk" class="text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full">Prestazioni estreme</span></div>
                         <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
                             <div><div class="flex justify-between text-slate-300"><span>Velocità Max</span><span id="stat-val-speed" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-speed" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full" style="width:95%"></div></div></div>
                             <div><div class="flex justify-between text-slate-300"><span>Accelerazione</span><span id="stat-val-accel" class="font-bold text-white"></span></div><div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="stat-bar-accel" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" style="width:90%"></div></div></div>
@@ -511,8 +511,8 @@
         let showroomGroup = null;
         let playerCarMesh = null;
 
-        let selectedCarId = (() => { try { const saved = localStorage.getItem('gamefree_asphalt8_car_v2'); return CAR_CATALOG[saved] ? saved : 'veneno'; } catch (e) { return 'veneno'; } })();
-        let activeCar = CAR_CATALOG.veneno;
+        let selectedCarId = null;
+        let activeCar = null;
         let activeLevel = LEVEL_CONFIGS[0];
         let activeTrack = TRACK_CONFIGS.workshop;
 
@@ -643,7 +643,8 @@
         }
 
         function createCarModel(carId, customBodyHex = null) {
-            const def = CAR_CATALOG[carId] || CAR_CATALOG.veneno;
+            const def = CAR_CATALOG[carId];
+            if (!def) return null;
             const bodyColor = customBodyHex !== null ? customBodyHex : def.bodyHex;
 
             const root = new THREE.Group();
@@ -3149,7 +3150,7 @@
                     // Evita garage vuoto e mantiene l'auto selezionabile/giocabile.
                     targetCar.visible = true;
                     targetCar.userData.bodyTiltGroup.visible = true;
-                    setGarageNotice('Lamborghini Veneno pronta. Modello 3D originale in caricamento; uso la versione integrata se non disponibile.');
+                    setGarageNotice('Modello auto caricato.');
                 });
             }
 
@@ -3594,18 +3595,7 @@
             });
         };
     </script>
-    <style id="garage-visible-fallback-style">
-@keyframes garage-car-turn{0%{transform:translate(-50%,-50%) perspective(650px) rotateY(-28deg) rotateZ(-3deg) scale(.92)}50%{transform:translate(-50%,-54%) perspective(650px) rotateY(28deg) rotateZ(3deg) scale(1.08)}100%{transform:translate(-50%,-50%) perspective(650px) rotateY(-28deg) rotateZ(-3deg) scale(.92)}}
-#garage-car-visual{position:fixed;left:50%;top:46%;display:block;z-index:21;pointer-events:none;font-size:clamp(100px,24vw,230px);line-height:1;filter:drop-shadow(0 18px 26px rgba(0,0,0,.9));animation:garage-car-turn 3.2s ease-in-out infinite;opacity:.94}
-#main-menu>div:first-child{background:linear-gradient(105deg,rgba(3,10,24,.78),rgba(8,24,44,.64),rgba(3,10,24,.78))!important}
-@media(max-height:520px){#garage-car-visual{top:42%;font-size:clamp(75px,18vw,140px)}}
-</style>
-<div id="garage-car-visual" aria-label="Auto animata in esposizione">🏎️</div>
-<div id="car-model-credits" style="position:fixed;left:8px;bottom:8px;z-index:40;max-width:min(92vw,760px);max-height:68px;overflow:auto;padding:5px 8px;border-radius:6px;background:rgba(2,6,23,.78);color:#cbd5e1;font:9px/1.4 Arial,sans-serif;">
-        “2013 Lamborghini Veneno” — Ddiaz Design. Modello distribuito con licenza <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">CC BY 4.0</a>. Fonte: <a href="https://sketchfab.com/3d-models/2013-lamborghini-veneno-d0cb32a70c3d4aa6b6036122f4924667" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Veneno</a> di <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Ddiaz Design</a>.
-    </div>
-
-<script>
+    <script>
 // Fallback UI: il garage resta cliccabile anche se l'avvio Three.js o un asset 3D fallisce.
 (function(){
   function bindGarageFallback(){
