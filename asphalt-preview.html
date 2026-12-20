@@ -517,7 +517,7 @@
             }
         };
         const LEVEL_CONFIGS = [
-            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
+            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', glbPath:'assets/assets/tracks/burnout_revenge_white_mountain.glb', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
             { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
         ];
 
@@ -1789,9 +1789,33 @@
 
             computeTrackSplineFrames(activeTrack);
 
-            // White Mountain usa la pista procedurale allineata a guida, collisioni e IA.
-            // Il GLB viene tenuto nel repository, ma non sovrapposto finché non è
-            // possibile ricavare dal modello il tracciato fisico corrispondente.
+            // Carica il modello della mappa e lo allinea al tracciato ricavato
+            // dai punti della strada: stessa origine e dimensioni del circuito.
+            if (activeLevel.glbPath && THREE.GLTFLoader) {
+                const mapTrackGroup = trackGroup;
+                const routeBounds = new THREE.Box3();
+                trackFrames.forEach(frame => routeBounds.expandByPoint(frame.position));
+                const routeSize = routeBounds.getSize(new THREE.Vector3());
+                const routeCenter = routeBounds.getCenter(new THREE.Vector3());
+                new THREE.GLTFLoader().load(new URL(activeLevel.glbPath, window.location.href).href, gltf => {
+                    if (trackGroup !== mapTrackGroup || gameState === 'MENU') return;
+                    const mapModel = gltf.scene;
+                    mapModel.updateMatrixWorld(true);
+                    const modelBounds = new THREE.Box3().setFromObject(mapModel);
+                    const modelSize = modelBounds.getSize(new THREE.Vector3());
+                    const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+                    const modelExtent = Math.max(modelSize.x, modelSize.z);
+                    const routeExtent = Math.max(routeSize.x, routeSize.z);
+                    if (modelExtent > 0 && routeExtent > 0) mapModel.scale.setScalar(routeExtent / modelExtent);
+                    mapModel.position.x = routeCenter.x - modelCenter.x * mapModel.scale.x;
+                    mapModel.position.z = routeCenter.z - modelCenter.z * mapModel.scale.z;
+                    mapModel.position.y = routeBounds.min.y - modelBounds.min.y * mapModel.scale.y;
+                    mapModel.traverse(obj => {
+                        if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; if (obj.material) obj.material.side = THREE.DoubleSide; }
+                    });
+                    mapTrackGroup.add(mapModel);
+                }, undefined, error => console.warn('Errore caricamento mappa GLB:', error));
+            }
 
             if (true) {
             // 1. NASTRO D'ASFALTO 3D CONTINUO
