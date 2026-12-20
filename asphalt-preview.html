@@ -2771,31 +2771,35 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                const camDist = isNitroActive ? 8.25 : (9.4 + driftAmount * 0.35);
-                const camHeight = 3.85 + verticalOffset * 0.35;
+                // Inquadratura chase più vicina e bassa, con orizzonte stabile
+                // e movimento ammortizzato invece di scatti della telecamera.
+                const camDist = isNitroActive ? 7.4 : (8.2 + driftAmount * 0.45);
+                const camHeight = 2.75 + verticalOffset * 0.28;
                 const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.72)
+                    .addScaledVector(frame.right, lateralX * 0.56)
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                camera.position.lerp(desiredCamPos, Math.min(1, delta * 11));
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 5.2 : 4.2));
+                camera.position.lerp(desiredCamPos, cameraFollow);
 
+                // Vibrazioni leggere allineate alla strada, non agli assi del mondo.
                 if (isNitroActive && gameState === 'RACING') {
-                    camera.position.x += (Math.random() - 0.5) * 0.13;
-                    camera.position.y += (Math.random() - 0.5) * 0.10;
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.035);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.025);
                 }
                 if (impactShakeTimer > 0 && gameState === 'RACING') {
-                    const amp = impactShakeTimer * 0.85;
-                    camera.position.x += (Math.random() - 0.5) * amp;
-                    camera.position.y += (Math.random() - 0.5) * amp;
+                    const amp = impactShakeTimer * 0.32;
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * amp);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.65);
                 }
 
                 const lookAhead = carWorldPos.clone()
-                    .addScaledVector(frame.tangent, 12)
-                    .addScaledVector(frame.normal, 1.1);
+                    .addScaledVector(frame.tangent, isNitroActive ? 17 : 14)
+                    .addScaledVector(frame.normal, 0.78);
                 camera.lookAt(lookAhead);
 
-                const targetFov = isNitroActive ? 77 : (62 + driftAmount * 2.5);
+                const targetFov = isNitroActive ? 71 : (59 + driftAmount * 1.8);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
                     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 6);
                     camera.updateProjectionMatrix();
