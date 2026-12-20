@@ -435,12 +435,12 @@
             whiteMountain: {
                 id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
                 sunColor:0xfff1d6, groundColor:0x52665c, cliffColor:0x64748b, treeType:'alpine', hasOcean:false,
-                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (190 + 28 * Math.sin(3 * theta)), 5 + 13 * Math.sin(2 * theta) + 5 * Math.sin(5 * theta), Math.sin(theta) * (145 + 22 * Math.cos(4 * theta)))
+                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (190 + 28 * Math.sin(3 * theta)), 1.5 + 2.2 * Math.sin(2 * theta) + 0.8 * Math.sin(5 * theta), Math.sin(theta) * (145 + 22 * Math.cos(4 * theta)))
             },
             paris: {
                 id:'paris', name:'Paris', skyTop:0x8db7d2, fogColor:0x8db7d2, fogDensity:0.0012,
                 sunColor:0xffe6c2, groundColor:0x64748b, cliffColor:0x475569, treeType:'deciduous', hasOcean:false,
-                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (175 + 18 * Math.sin(2 * theta)), 2 + 5 * Math.sin(3 * theta), Math.sin(theta) * (155 + 16 * Math.cos(3 * theta)))
+                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (175 + 18 * Math.sin(2 * theta)), 1.2 + 1.5 * Math.sin(3 * theta), Math.sin(theta) * (155 + 16 * Math.cos(3 * theta)))
             }
         };
         const LEVEL_CONFIGS = [
