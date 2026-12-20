@@ -2779,37 +2779,43 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                // Inseguimento ravvicinato in stile racing: auto più grande nell'inquadratura,
-                // camera bassa e meno grandangolo per una prospettiva più naturale.
-                const camDist = isNitroActive ? 4.25 : (4.55 + driftAmount * 0.18);
-                const camHeight = 2.35 + verticalOffset * 0.20;
+                // Camera dinamica ispirata al feeling di Asphalt Legends:
+                // bassa, in coda all'auto e con movimento laterale morbido in curva.
+                const camDist = isNitroActive ? 5.55 : (5.15 + driftAmount * 0.30);
+                const camHeight = 1.92 + verticalOffset * 0.18;
+                const cameraSideShift = steerInput * (0.34 + driftAmount * 0.42);
                 const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.48)
+                    .addScaledVector(frame.right, lateralX * 0.42 + cameraSideShift)
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 6.4 : 5.6));
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 5.2 : 4.6));
                 camera.position.lerp(desiredCamPos, cameraFollow);
 
-                // Piccole vibrazioni solo su nitro e impatti, mantenute molto contenute.
+                // Leggero rollio della visuale in curva e durante la derapata.
+                const targetCameraRoll = -steerInput * (0.018 + driftAmount * 0.045);
+                camera.lookAt(
+                    carWorldPos.clone()
+                        .addScaledVector(frame.tangent, isNitroActive ? 10.5 : 8.4)
+                        .addScaledVector(frame.right, steerInput * 0.30)
+                        .addScaledVector(frame.normal, 0.58)
+                );
+                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 3.8);
+
+                // Vibrazioni leggere solo con Nitro o dopo un impatto.
                 if (isNitroActive && gameState === 'RACING') {
-                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.022);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.016);
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.018);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.014);
                 }
                 if (impactShakeTimer > 0 && gameState === 'RACING') {
-                    const amp = impactShakeTimer * 0.24;
+                    const amp = impactShakeTimer * 0.20;
                     camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * amp);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.55);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.5);
                 }
 
-                const lookAhead = carWorldPos.clone()
-                    .addScaledVector(frame.tangent, isNitroActive ? 9.0 : 7.2)
-                    .addScaledVector(frame.normal, 0.62);
-                camera.lookAt(lookAhead);
-
-                const targetFov = isNitroActive ? 62 : (53 + driftAmount * 1.1);
+                const targetFov = isNitroActive ? 61 : (52 + driftAmount * 1.8);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
-                    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 6);
+                    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 5);
                     camera.updateProjectionMatrix();
                 }
             }
