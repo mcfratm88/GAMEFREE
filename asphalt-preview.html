@@ -285,16 +285,6 @@
             </div>
         </div>
 
-        <!-- Banner Centrale Acrobazie / Impatto Barriere -->
-        <div id="stunt-banner" class="mx-auto text-center transition-all duration-200 opacity-0 scale-90 pointer-events-none">
-            <div id="stunt-title" class="font-racing text-xl sm:text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
-                BARREL ROLL! +500
-            </div>
-            <div id="stunt-subtitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-200 bg-slate-950/80 border border-sky-400/40 rounded-full px-3.5 py-0.5 inline-block mt-1">
-                RICARICA NITRO +35%
-            </div>
-        </div>
-
         <!-- Barra Inferiore: Controlli Touch + Tachimetro + Barra Nitro -->
         <div class="flex items-end justify-between gap-2">
             <!-- Frecce Sterzo Touch / Mouse -->
@@ -413,7 +403,10 @@
             ['jeskoAttack','Koenigsegg Jesko Attack','JESKO ATTACK','Hypercar',0x84cc16,400,100,95,98,'koenigsegg_jesko_attack.glb'],
             ['terzoMillennio','Lamborghini Terzo Millennio','TERZO MILLENNIO','Concept',0x06b6d4,350,99,96,97,'lamborghini_terzo_millenio.glb'],
             ['paganiHuayra','Pagani Huayra BC','HUAYRA BC','Hypercar',0xd4a373,370,96,94,95,'pagani_huayra_bc.glb'],
-            ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,300,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb']
+            ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,300,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb'],
+            ['tushekAeonE','2027 Tushek Aeon E','TUSHEK AEON E','Hypercar',0x22c55e,370,98,94,96,'2027_tushek_aeon_e.glb'],
+            ['mustangShelbyGT500','2020 Ford Mustang Shelby GT500','SHELBY GT500','Muscle',0xef4444,325,96,90,91,'2020_ford_mustang_shelby_gt500.glb'],
+            ['lamborghiniRevueltoSV','2027 Lamborghini Revuelto SV','REVUELTO SV','Hypercar',0xfacc15,350,99,96,97,'2027_lamborghini_revuelto_sv.glb']
         ];
         CAR_SPECS.forEach(spec => {
             const [id,name,shortName,carClass,color,topSpeed,accel,handling,nitro,filename] = spec;
@@ -2529,19 +2522,8 @@
         // =========================================================================
         // 13. FISICA DI GUIDA, RAMPE CON SALTI BREVI, NITRO, BARRIERE E IA
         // =========================================================================
-        function showStuntBanner(title, subtitle) {
-            const banner = document.getElementById('stunt-banner');
-            document.getElementById('stunt-title').textContent = title;
-            document.getElementById('stunt-subtitle').textContent = subtitle;
-            banner.classList.remove('opacity-0', 'scale-90');
-            banner.classList.add('opacity-100', 'scale-100');
-
-            if (stuntBannerTimeout) clearTimeout(stuntBannerTimeout);
-            stuntBannerTimeout = setTimeout(() => {
-                banner.classList.remove('opacity-100', 'scale-100');
-                banner.classList.add('opacity-0', 'scale-90');
-            }, 1850);
-        }
+        // Messaggi temporanei di gara disattivati per mantenere la pista pulita.
+        function showStuntBanner(title, subtitle) {}
 
         function updateAICars(delta) {
             aiCars.forEach((ai, index) => {
@@ -2728,41 +2710,41 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                // Camera dinamica ispirata al feeling di Asphalt Legends:
-                // bassa, in coda all'auto e con movimento laterale morbido in curva.
-                const camDist = isNitroActive ? 5.55 : (5.15 + driftAmount * 0.30);
-                const camHeight = 1.92 + verticalOffset * 0.18;
-                const cameraSideShift = steerInput * (0.34 + driftAmount * 0.42);
+                // Camera gara: inseguimento ravvicinato, basso e cinematografico,
+                // con risposta progressiva allo sterzo e maggiore slancio in Nitro.
+                const camDist = isNitroActive ? 4.85 : (4.45 + driftAmount * 0.22);
+                const camHeight = 1.68 + verticalOffset * 0.16;
+                const cameraSideShift = steerInput * (0.22 + driftAmount * 0.34);
                 const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.42 + cameraSideShift)
+                    .addScaledVector(frame.right, lateralX * 0.34 + cameraSideShift)
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 5.2 : 4.6));
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 6.4 : 5.7));
                 camera.position.lerp(desiredCamPos, cameraFollow);
 
-                // Leggero rollio della visuale in curva e durante la derapata.
-                const targetCameraRoll = -steerInput * (0.018 + driftAmount * 0.045);
+                // La visuale anticipa la traiettoria e accompagna il rollio in curva.
+                const targetCameraRoll = -steerInput * (0.026 + driftAmount * 0.060);
                 camera.lookAt(
                     carWorldPos.clone()
-                        .addScaledVector(frame.tangent, isNitroActive ? 10.5 : 8.4)
-                        .addScaledVector(frame.right, steerInput * 0.30)
-                        .addScaledVector(frame.normal, 0.58)
+                        .addScaledVector(frame.tangent, isNitroActive ? 12.5 : 10.0)
+                        .addScaledVector(frame.right, steerInput * (0.22 + driftAmount * 0.18))
+                        .addScaledVector(frame.normal, 0.52)
                 );
-                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 3.8);
+                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 4.6);
 
-                // Vibrazioni leggere solo con Nitro o dopo un impatto.
+                // Micro-vibrazioni controllate per Nitro e impatti.
                 if (isNitroActive && gameState === 'RACING') {
-                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.018);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.014);
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.012);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.010);
                 }
                 if (impactShakeTimer > 0 && gameState === 'RACING') {
-                    const amp = impactShakeTimer * 0.20;
+                    const amp = impactShakeTimer * 0.16;
                     camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * amp);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.5);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.45);
                 }
 
-                const targetFov = isNitroActive ? 61 : (52 + driftAmount * 1.8);
+                const targetFov = isNitroActive ? 68 : (56 + driftAmount * 2.2);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
                     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 5);
                     camera.updateProjectionMatrix();
