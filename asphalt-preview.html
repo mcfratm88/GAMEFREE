@@ -1906,6 +1906,43 @@
                 color: activeTrack.treeType === 'alpine' ? 0x14532d : (activeTrack.treeType === 'cactus' ? 0x3f6212 : 0x15803d),
                 roughness: 0.8
             });
+            // Guard rail a tubi continui: collocati vicino al bordo asfaltato e ben contrastati,
+            // così restano visibili anche con camera bassa e illuminazione forte.
+            const guardRailMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+            const guardRailStripeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+            const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.4 });
+            const railTubeGeometry = new THREE.CylinderGeometry(0.19, 0.19, 1, 10);
+            const stripeTubeGeometry = new THREE.CylinderGeometry(0.075, 0.075, 1, 8);
+            for (let i = 0; i < TRACK_SAMPLES; i += 1) {
+                const a = trackFrames[i];
+                const b = trackFrames[(i + 1) % TRACK_SAMPLES];
+                [-1, 1].forEach(edge => {
+                    const offset = edge * (ROAD_HALF_WIDTH + 0.48);
+                    const start = a.position.clone().addScaledVector(a.right, offset).addScaledVector(a.normal, 0.72);
+                    const end = b.position.clone().addScaledVector(b.right, offset).addScaledVector(b.normal, 0.72);
+                    const direction = end.clone().sub(start);
+                    const length = direction.length();
+                    const center = start.clone().add(end).multiplyScalar(0.5);
+                    const rail = new THREE.Mesh(railTubeGeometry, guardRailMat);
+                    rail.position.copy(center);
+                    rail.scale.y = length;
+                    rail.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+                    rail.castShadow = true;
+                    trackGroup.add(rail);
+                    const orangeStripe = new THREE.Mesh(stripeTubeGeometry, guardRailStripeMat);
+                    orangeStripe.position.copy(center).addScaledVector(a.normal, 0.22);
+                    orangeStripe.scale.y = length * 0.86;
+                    orangeStripe.quaternion.copy(rail.quaternion);
+                    trackGroup.add(orangeStripe);
+                    if (i % 12 === 0) {
+                        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.15, 8), guardRailPostMat);
+                        post.position.copy(start).addScaledVector(a.normal, -0.16);
+                        post.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.normal);
+                        trackGroup.add(post);
+                    }
+                });
+            }
+
             // Guard rail ben visibili, continui e rialzati su entrambi i lati.
             const guardRailMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.58, roughness: 0.28, emissive: 0x202830 });
             const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.45, roughness: 0.42 });
