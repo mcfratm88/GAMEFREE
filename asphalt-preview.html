@@ -3230,6 +3230,8 @@
             renderCarCards();
             const menuCar = document.getElementById('menu-selected-car');
             if (menuCar) menuCar.textContent = activeCar.shortName + ' • ' + activeCar.carClass;
+            // Chiudi automaticamente la finestra garage dopo la selezione dell'auto.
+            closeChoicePanel();
         }
 
         function saveCareerProgress() {
