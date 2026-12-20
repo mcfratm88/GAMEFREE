@@ -397,7 +397,7 @@
         // =========================================================================
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
-        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' }, laferrari: { id:'laferrari', name:'Ferrari LaFerrari', shortName:'FERRARI LAFERRARI', carClass:'Classe S • Hypercar', modelPath:'https://media.githubusercontent.com/media/TencentYoutuResearch/Palm-Applications/main/palm-racer/web/public/models/ferrari_laferrari.glb', modelRotationY:Math.PI, modelTargetLength:4.72, bodyHex:0xe10600, accentHex:0xffd700, badgeBg:'#e10600', unlockCost:0, stats:{speedLabel:'352 KM/H',speed:352,accel:97,handling:94,nitro:90}, perk:'Ibrida ad alte prestazioni' }, bugatti: { id:'bugatti', name:'Bugatti Bolide', shortName:'BUGATTI BOLIDE', carClass:'Classe S • Hypercar', modelPath:'https://raw.githubusercontent.com/Vivekkk-1/3D-Models/main/Cars/bugatti_bolide_2024.glb', modelRotationY:Math.PI, modelTargetLength:4.65, bodyHex:0x1769ff, accentHex:0xffd700, badgeBg:'#1769ff', unlockCost:0, stats:{speedLabel:'500 KM/H',speed:500,accel:99,handling:96,nitro:95}, perk:'Hypercar da pista estrema' } };
+        const CAR_CATALOG = { veneno: { id:'veneno', name:'Lamborghini Veneno', shortName:'LAMBORGHINI VENENO', carClass:'Classe S • Hypercar', modelPath:'assets/cars/veneno/lamborghini-veneno-2013.glb', modelTargetLength:4.65, bodyHex:0xd71920, accentHex:0xffd700, badgeBg:'#d71920', unlockCost:0, stats:{speedLabel:'390 KM/H',speed:390,accel:95,handling:90,nitro:92}, perk:'Prestazioni estreme' } };
         const TRACK_CONFIGS = {
             workshop: {
                 id: 'workshop',
@@ -445,7 +445,7 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno','laferrari','bugatti'] };
+            const fresh = { unlockedLevel:1, starsByLevel:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}, xp:0, credits:0, ownedCars:['veneno'] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
