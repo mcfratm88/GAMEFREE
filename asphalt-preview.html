@@ -421,7 +421,7 @@
                 id, name, shortName, carClass, bodyHex: color, accentHex: 0x0f172a,
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/' + filename,
-                modelRotationY: 0, modelTargetLength: 4.65, modelGroundOffset: 0.12,
+                modelRotationY: Math.PI, modelTargetLength: 4.65, modelGroundOffset: 0.12,
                 kmhFactor: 3.25, normalMaxSpeed: topSpeed, nitroMaxSpeed: topSpeed + 28,
                 accelRate: 42 + accel * 0.12, nitroAccelRate: 76 + accel * 0.10,
                 nitroDrainRate: 15 - nitro * 0.025, steerSensitivity: 1.65 + handling * 0.004,
@@ -3301,7 +3301,7 @@
 
             // Reset stato gara
             totalProgressS = 6;
-            lateralX = 2.2;
+            lateralX = 0;
             speed = 0;
             nitro = 75;
             isNitroActive = false;
