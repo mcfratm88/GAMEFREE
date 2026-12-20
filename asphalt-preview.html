@@ -2873,7 +2873,10 @@
                 // normale locale della spline. Evita rollio/flip sulle curve strette
                 // e nei cambi di pendenza del tracciato.
                 const worldUp = new THREE.Vector3(0, 1, 0);
-                const forward = frame.tangent.clone();
+                // Ricava la direzione dalla rotazione effettiva dell'auto:
+                // la tangente della spline può invertire l'orientamento in alcuni punti.
+                const forward = new THREE.Vector3(0, 0, -1)
+                    .applyQuaternion(playerCarMesh.quaternion);
                 forward.y = 0;
                 if (forward.lengthSq() < 0.0001) forward.set(0, 0, -1);
                 forward.normalize();
@@ -2887,8 +2890,8 @@
                     .addScaledVector(worldUp, 1.0 + viewScale * 0.12);
                 camera.up.copy(worldUp);
                 camera.lookAt(lookTarget);
-                // Rollio disattivato: la visuale resta dritta anche in drift.
-                camera.rotation.z = 0;
+                // Mantieni il rollio nullo tramite up globale e direzione auto,
+                // senza alterare a mano gli angoli Euler dopo lookAt.
 
                 // Micro-vibrazioni controllate per Nitro e impatti.
                 if (isNitroActive && gameState === 'RACING') {
