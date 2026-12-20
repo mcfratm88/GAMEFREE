@@ -709,6 +709,11 @@
                         if (!meshCount) reject(new Error('GLB senza mesh visibili: ' + carId));
                         else resolve(model);
                     }, undefined, reject);
+                }).catch(error => {
+                    // Se un GLB fallisce, non conservare la Promise rifiutata:
+                    // una selezione successiva deve poter riprovare il download.
+                    delete externalCarModelPromises[carId];
+                    throw error;
                 });
             }
             return externalCarModelPromises[carId];
@@ -721,6 +726,7 @@
             if (garagePreloadStarted) return;
             garagePreloadStarted = true;
             const ids = Object.keys(CAR_CATALOG).filter(id =>
+                id !== 'aventadorSVJ' &&
                 careerState.ownedCars.includes(id) && CAR_CATALOG[id].modelPath
             );
             for (let i = 0; i < ids.length; i += 3) {
@@ -3214,7 +3220,7 @@
                 `;
                 // Avvia il download solo quando l'utente si interessa a questa auto.
                 // La Promise condivisa evita di scaricare due volte lo stesso GLB al click.
-                if (owned && car.modelPath) {
+                if (owned && car.modelPath && car.id !== 'aventadorSVJ') {
                     btn.addEventListener('pointerenter', () => {
                         loadExternalCarModel(car.id).catch(() => {});
                     }, { once: true });
