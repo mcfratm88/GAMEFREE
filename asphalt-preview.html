@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Race Beyond Limits - 3D Arcade Racing</title>
+    <!-- Preconnessione al server dei modelli 3D per ridurre l'attesa al primo download -->
+    <link rel="preconnect" href="https://media.githubusercontent.com" crossorigin>
+    <link rel="dns-prefetch" href="//media.githubusercontent.com">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
@@ -3130,6 +3133,16 @@
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
                     <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${(car.unlockCost || 0).toLocaleString('it-IT')} CR`}</div>
                 `;
+                // Avvia il download solo quando l'utente si interessa a questa auto.
+                // La Promise condivisa evita di scaricare due volte lo stesso GLB al click.
+                if (owned && car.modelPath) {
+                    btn.addEventListener('pointerenter', () => {
+                        loadExternalCarModel(car.id).catch(() => {});
+                    }, { once: true });
+                    btn.addEventListener('focus', () => {
+                        loadExternalCarModel(car.id).catch(() => {});
+                    }, { once: true });
+                }
                 btn.addEventListener('click', () => {
                     if (!owned) {
                         if (careerState.credits < (car.unlockCost || 0)) { setGarageNotice(`Servono ${(car.unlockCost || 0).toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
