@@ -401,10 +401,7 @@
         const CAR_SPECS = [
             ['ajlaniDrakuma','Ajlani Drakuma','DRAKUMA','Hypercar',0x18a5a8,246,94,91,92,'2019_ajlani_drakuma.glb'],
             ['bugattiChiron','Bugatti Chiron Sport','CHIRON SPORT','Hypercar',0x2563eb,252,96,88,94,'2020_bugatti_chiron_sport.glb'],
-            ['bentleyContinental','Bentley Continental GT Speed','CONTINENTAL GT','Grand Tourer',0x64748b,224,91,87,90,'2025_bentley_continental_gt_speed.glb'],
             ['bmwM4GT3','BMW M4 GT3 Evo','M4 GT3 EVO','GT Racing',0x2563eb,232,92,97,88,'2025_bmw_m4_gt3_evo_g82.glb'],
-            ['mclarenW1','McLaren W1','W1','Hypercar',0xf97316,250,98,94,96,'2025_mclaren_w1.glb'],
-            ['lamborghiniFenomeno','Lamborghini Fenomeno','FENOMENO','Hypercar',0xfacc15,255,99,92,95,'2026_lamborghini_fenomeno.glb'],
             ['porsche918Asphalt','Porsche 918 Spyder Asphalt Edition','918 SPYDER','Hypercar',0x0f766e,245,96,96,93,'2026_porsche_918_spyder_asphalt_edition.glb'],
             ['bugattiVeyronPolice','Bugatti Veyron Super Sport SCPD','VEYRON SCPD','Interceptor',0xffffff,248,94,89,92,'bugatti_veyron_16.4_super_sport_scpd_enforcement.glb'],
             ['ferrari849','Ferrari 849 Testarossa','849 TESTAROSSA','Hypercar',0xdc2626,249,97,93,94,'ferrari_849_testarossa.glb'],
@@ -431,11 +428,6 @@
             };
         });
 
-        // Correzioni individuali per i GLB che hanno assi/origini differenti.
-        // Le altezze a zero appoggiano il bounding box del modello direttamente sul piano ruota.
-        CAR_CATALOG.mclarenW1.modelGroundOffset = 0;
-        CAR_CATALOG.lamborghiniFenomeno.modelGroundOffset = 0;
-        CAR_CATALOG.bentleyContinental.modelGroundOffset = 0;
         // La Chiron usa un asse longitudinale diverso: orientamento forzato lungo la pista.
         CAR_CATALOG.bugattiChiron.modelRotationY = Math.PI / 2;
         CAR_CATALOG.bugattiChiron.modelAxisCorrection = 0;
@@ -2318,7 +2310,7 @@
             const rivalSpecs = [
                 { carId: 'aventadorSVJ', color: 0xef4444, lane: -3.6, startS: 14, baseSpeed: 77 },
                 { carId: 'bmwM4GT3',     color: 0x22c55e, lane:  3.6, startS: 24, baseSpeed: 80 },
-                { carId: 'mclarenW1',    color: 0x38bdf8, lane: -1.8, startS: 34, baseSpeed: 83 }
+                { carId: 'paganiHuayra', color: 0x38bdf8, lane: -1.8, startS: 34, baseSpeed: 83 }
             ];
             const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
 
