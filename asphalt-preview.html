@@ -2895,24 +2895,28 @@
                 speed = Math.max(0, speed - (0.65 + speed * 0.022) * delta);
             }
 
-            // 3. STERZATA PROGRESSIVA: la vettura accumula inerzia laterale e
-            // torna gradualmente stabile quando si rilasza il comando.
+            // 3. GUIDA ARCADE AD ALTA ADERENZA: la vettura resta composta nelle
+            // curve normali; il drift entra solo frenando e sterzando insieme.
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-            const driftTarget = (!isAirborne && speed > 27 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 25) / 95, 0.08, 0.42) : 0;
-            const speedFactor = THREE.MathUtils.clamp(speed / 42, 0.22, 1.25);
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.30 : activeCar.steerSensitivity * 0.48;
-            const driftSteerFactor = 1 + driftAmount * 0.16;
-            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor * 0.82;
-            // La forza laterale cresce e cala gradualmente, evitando cambi di corsia a scatto.
-            const steeringResponse = 1 - Math.exp(-delta * (steerInput ? 1.75 : 2.7));
+            const isPlayerDrifting = !isAirborne && brakeKey && steerInput !== 0 && speed > 18;
+            const driftTarget = isPlayerDrifting
+                ? THREE.MathUtils.clamp((speed - 18) / 78, 0.16, 0.62) : 0;
+            const speedFactor = THREE.MathUtils.clamp(speed / 55, 0.28, 1.12);
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.26 : activeCar.steerSensitivity * 0.78;
+            const driftSteerFactor = isPlayerDrifting ? 1.28 : 1.0;
+            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
+            // Risposta più pronta con aderenza elevata: niente scivolamento costante
+            // quando si tiene una curva normale.
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.8 : 5.2));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            // La presa laterale cala gradualmente con velocità e derapata:
-            // riduce i cambi di corsia innaturali e lascia scorrere l'auto in drift.
-            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.0014 - driftAmount * 0.22, 0.58, 0.96);
-            if (!steerInput) lateralVelocity *= Math.exp(-delta * (2.2 + grip * 2.0));
+            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00055, 0.84, 0.98);
+            if (!steerInput) {
+                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 3.0 : 7.0));
+            } else if (!isPlayerDrifting) {
+                lateralVelocity *= 1 - (1 - grip) * delta * 3.0;
+            }
             lateralX += lateralVelocity * delta;
-            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
+            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
             driftSmokeTimer -= delta;
             if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
                 spawnDriftSmoke(frame);
