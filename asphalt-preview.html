@@ -3162,11 +3162,12 @@
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
             // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
             // nel garage o in pista mentre il file 3D sta caricando.
-            if (hasExternalModel) {
-                // Non mostrare la carrozzeria procedurale: attendi il modello Lamborghini GLB.
-                playerCarMesh.visible = false;
-                playerCarMesh.userData.bodyTiltGroup.visible = false;
-            }
+            // Mostra subito un'auto funzionante nel garage: il modello procedurale
+            // resta visibile mentre il GLB viene scaricato e fa da fallback se la rete fallisce.
+            // Quando il GLB arriva, sostituisce la carrozzeria procedurale senza interrompere
+            // la rotazione dello showroom.
+            playerCarMesh.visible = true;
+            playerCarMesh.userData.bodyTiltGroup.visible = true;
             scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3186,7 +3187,7 @@
                     // Se il GLB non si carica, non sostituirlo con una macchina fittizia.
                     targetCar.visible = false;
                     targetCar.userData.bodyTiltGroup.visible = false;
-                    setGarageNotice('Modello Lamborghini 3D non caricato. Riprova tra poco.');
+                    setGarageNotice('Modello 3D non disponibile: mostrata la versione garage di riserva.');
                 });
             }
 
