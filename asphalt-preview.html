@@ -2840,9 +2840,10 @@
                 document.getElementById('impact-flash').style.opacity = '0';
             }
 
-            // Molla ammortizzatori sospensioni
+            // Sospensioni leggermente più morbide e smorzate: assorbono
+            // meglio gli avvallamenti senza far oscillare continuamente la carrozzeria.
             suspensionOffset += suspensionVel * delta;
-            suspensionVel += (-suspensionOffset * 65 - suspensionVel * 11) * delta;
+            suspensionVel += (-suspensionOffset * 48 - suspensionVel * 10) * delta;
 
             const prevModS = totalProgressS % trackLength;
             const frame = getTrackFrame(totalProgressS);
@@ -2862,22 +2863,33 @@
             const slopePenalty = slope > 0 ? slope * 52 * activeCar.slopePenaltyMult : slope * 52;
             const slopeBoost = -slopePenalty;
             const barrierFactor = barrierSlowTimer > 0 ? 0.55 : 1.0;
-            const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) + slopeBoost * 0.45) * barrierFactor;
+            // Legge la curvatura poco più avanti: in curva la velocità viene
+            // limitata in modo progressivo, come farebbe un controllo di trazione.
+            const lookAheadFrame = getTrackFrame(totalProgressS + 16);
+            const turnAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(lookAheadFrame.tangent), -1, 1));
+            const curvature = turnAngle / 16;
+            const cornerSpeedLimit = curvature > 0.001
+                ? Math.sqrt(8.5 / curvature)
+                : activeCar.normalMaxSpeed;
+            const straightMax = isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed;
+            const maxAllowed = Math.min(straightMax, cornerSpeedLimit) + slopeBoost * 0.30;
+            const safeMaxAllowed = Math.max(12, maxAllowed) * barrierFactor;
 
             if (brakeKey) {
-                // Frenata più progressiva e potente, proporzionata alla velocità.
-                const brakeDecel = 9.5 + speed * 0.045;
+                // Frenata più decisa alle alte velocità, ma senza bloccaggio istantaneo.
+                const brakeDecel = 13.5 + speed * 0.065;
                 speed = Math.max(0, speed - brakeDecel * delta);
-            } else {
-                const rawAcc = isNitroActive
-                    ? activeCar.nitroAccelRate
-                    : (accelerateKey ? activeCar.accelRate : activeCar.accelRate * 0.90);
+            } else if (accelerateKey || isNitroActive) {
+                const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
                 const effAcc = rawAcc * (barrierSlowTimer > 0 ? 0.45 : 1.0);
-                if (speed < maxAllowed) {
-                    speed = Math.min(maxAllowed, speed + (effAcc + slopeBoost * 0.35) * delta);
+                if (speed < safeMaxAllowed) {
+                    speed = Math.min(safeMaxAllowed, speed + (effAcc + slopeBoost * 0.25) * delta);
                 } else {
-                    speed = THREE.MathUtils.lerp(speed, maxAllowed, delta * (barrierSlowTimer > 0 ? 6.0 : 2.5));
+                    speed = THREE.MathUtils.lerp(speed, safeMaxAllowed, delta * 2.8);
                 }
+            } else {
+                // Rilascio acceleratore: resistenza aerodinamica e rotolamento.
+                speed = Math.max(0, speed - (0.65 + speed * 0.022) * delta);
             }
 
             // 3. STERZATA PROGRESSIVA: la vettura accumula inerzia laterale e
@@ -2890,7 +2902,11 @@
             const driftSteerFactor = 1 + driftAmount * 0.16;
             const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
             // Risposta progressiva e ritorno dell'aderenza quando si rilascia lo sterzo.
-            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, delta * (steerInput ? 2.6 : 3.8));
+            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, delta * (steerInput ? 2.4 : 4.6));
+            // La presa laterale cala gradualmente con velocità e derapata:
+            // riduce i cambi di corsia innaturali e lascia scorrere l'auto in drift.
+            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.0014 - driftAmount * 0.22, 0.58, 0.96);
+            if (!steerInput) lateralVelocity *= Math.exp(-delta * (2.2 + grip * 2.0));
             lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
             driftSmokeTimer -= delta;
