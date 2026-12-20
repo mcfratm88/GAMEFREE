@@ -2680,10 +2680,13 @@
 
             // Orientamento base lungo la pendenza e curva della pista
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
-            playerCarMesh.quaternion.copy(baseQuat);
+            // Smorza i cambi di direzione della spline: la carrozzeria segue la curva
+            // con continuità invece di scattare quando cambia la tangente della pista.
+            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 4.2));
 
             const ud = playerCarMesh.userData;
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const visualSteer = THREE.MathUtils.clamp(lateralVelocity / Math.max(activeCar.steerSensitivity * 0.48, 0.01), -1, 1);
 
             // Rollio/beccheggio locale carrozzeria + acrobazie aeree
             if (isAirborne) {
@@ -2708,8 +2711,8 @@
                 const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
                 ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
                 // In derapata la carrozzeria ruota leggermente verso l'esterno della curva.
-                const driftYaw = -steerInput * (0.11 + driftAmount * 0.34);
-                const driftRoll = steerInput * (0.06 + driftAmount * 0.24);
+                const driftYaw = -visualSteer * (0.11 + driftAmount * 0.34);
+                const driftRoll = visualSteer * (0.06 + driftAmount * 0.24);
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, driftYaw, delta * (driftAmount > 0.12 ? 5.5 : 10));
                 ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, driftRoll, delta * 8);
             }
@@ -2717,7 +2720,7 @@
             // Rotazione ruote e sterzo mozzi anteriori
             const spinSpeed = isShowroomMode ? 1.8 : speed * 0.45;
             ud.wheels.forEach(w => { w.rotation.x -= spinSpeed * delta; });
-            ud.frontHubs.forEach(h => { h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, -steerInput * 0.35, delta * 12); });
+            ud.frontHubs.forEach(h => { h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, -visualSteer * 0.35, 1 - Math.exp(-delta * 8)); });
 
             // Sospensioni indipendenti: le ruote seguono il terreno mentre il telaio oscilla.
             const roadVibration = Math.min(0.032, speed * 0.00020);
@@ -2900,9 +2903,10 @@
             const speedFactor = THREE.MathUtils.clamp(speed / 42, 0.22, 1.25);
             const steerRate = isAirborne ? activeCar.steerSensitivity * 0.30 : activeCar.steerSensitivity * 0.48;
             const driftSteerFactor = 1 + driftAmount * 0.16;
-            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
-            // Risposta progressiva e ritorno dell'aderenza quando si rilascia lo sterzo.
-            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, delta * (steerInput ? 2.4 : 4.6));
+            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor * 0.82;
+            // La forza laterale cresce e cala gradualmente, evitando cambi di corsia a scatto.
+            const steeringResponse = 1 - Math.exp(-delta * (steerInput ? 1.75 : 2.7));
+            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
             // La presa laterale cala gradualmente con velocità e derapata:
             // riduce i cambi di corsia innaturali e lascia scorrere l'auto in drift.
             const grip = THREE.MathUtils.clamp(1.0 - speed * 0.0014 - driftAmount * 0.22, 0.58, 0.96);
