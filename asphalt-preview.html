@@ -430,8 +430,8 @@
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/' + filename,
                 modelRotationY: Math.PI, modelTargetLength: 4.65, modelGroundOffset: 0.12,
-                kmhFactor: 3.25, normalMaxSpeed: topSpeed / 3.25, nitroMaxSpeed: (topSpeed + 50) / 3.25,
-                accelRate: 42 + accel * 0.12, nitroAccelRate: 76 + accel * 0.10,
+                kmhFactor: 3.6, normalMaxSpeed: Math.min(topSpeed, 220) / 3.6, nitroMaxSpeed: Math.min(topSpeed + 25, 245) / 3.6,
+                accelRate: 8.5 + accel * 0.025, nitroAccelRate: 12.5 + accel * 0.025,
                 nitroDrainRate: 15 - nitro * 0.025, steerSensitivity: 1.65 + handling * 0.004,
                 slopePenaltyMult: 1.15 - handling * 0.002, stuntSpinMult: 0.9 + handling * 0.002,
                 takedownPower: 1 + accel / 100, perkText: 'Prestazioni bilanciate • Nitro potenziato',
@@ -2757,26 +2757,23 @@
             } else {
                 // Camera gara: inseguimento ravvicinato, basso e cinematografico,
                 // con risposta progressiva allo sterzo e maggiore slancio in Nitro.
-                const camDist = isNitroActive ? 4.85 : (4.45 + driftAmount * 0.22);
-                const camHeight = 1.68 + verticalOffset * 0.16;
-                const cameraSideShift = steerInput * (0.22 + driftAmount * 0.34);
-                const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.34 + cameraSideShift)
+                const camDist = isNitroActive ? 7.8 : 7.2;
+                const camHeight = 2.45 + verticalOffset * 0.12;
+                const desiredCamPos = carWorldPos.clone()
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 6.4 : 5.7));
+                // La camera segue la posizione effettiva dell'auto, compresi gli spostamenti laterali.
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 13 : 11));
                 camera.position.lerp(desiredCamPos, cameraFollow);
 
-                // La visuale anticipa la traiettoria e accompagna il rollio in curva.
-                const targetCameraRoll = -steerInput * (0.026 + driftAmount * 0.060);
+                const targetCameraRoll = -steerInput * (0.012 + driftAmount * 0.025);
                 camera.lookAt(
                     carWorldPos.clone()
-                        .addScaledVector(frame.tangent, isNitroActive ? 12.5 : 10.0)
-                        .addScaledVector(frame.right, steerInput * (0.22 + driftAmount * 0.18))
-                        .addScaledVector(frame.normal, 0.52)
+                        .addScaledVector(frame.tangent, 3.2)
+                        .addScaledVector(frame.normal, 0.65)
                 );
-                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 4.6);
+                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 6);
 
                 // Micro-vibrazioni controllate per Nitro e impatti.
                 if (isNitroActive && gameState === 'RACING') {
@@ -2857,7 +2854,7 @@
 
             if (brakeKey) {
                 // Frenata più progressiva e potente, proporzionata alla velocità.
-                const brakeDecel = 58 + speed * 0.16;
+                const brakeDecel = 9.5 + speed * 0.045;
                 speed = Math.max(0, speed - brakeDecel * delta);
             } else {
                 const rawAcc = isNitroActive
