@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <link rel="preconnect" href="https://media.githubusercontent.com" crossorigin>
+    <link rel="dns-prefetch" href="//media.githubusercontent.com">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Race Beyond Limits - 3D Arcade Racing</title>
+    <!-- Preconnessione al server dei modelli 3D per ridurre l'attesa al primo download -->
+    <link rel="preconnect" href="https://media.githubusercontent.com" crossorigin>
+    <link rel="dns-prefetch" href="//media.githubusercontent.com">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
@@ -398,10 +403,58 @@
         // 1. CATALOGO 4 AUTO SELEZIONABILI (ISPIRATE AI MODELLI RICHIESTI)
         // =========================================================================
         const CAR_CATALOG = {};
-        const TRACK_CONFIGS = {}; // Piste svuotate: da ricreare da zero.
+        const CAR_SPECS = [
+            // Velocità massime stradali/di gara in km/h; per i concept e le auto da corsa senza dato omologato sono stime di gioco.
+            ['ajlaniDrakuma','Ajlani Drakuma','DRAKUMA','Hypercar',0x18a5a8,350,94,91,92,'2019_ajlani_drakuma.glb'],
+            ['bmwM4GT3','BMW M4 GT3 Evo','M4 GT3 EVO','GT Racing',0x2563eb,285,92,97,88,'2025_bmw_m4_gt3_evo_g82.glb'],
+            ['porsche918Asphalt','Porsche 918 Spyder Asphalt Edition','918 SPYDER','Hypercar',0x0f766e,345,96,96,93,'2026_porsche_918_spyder_asphalt_edition.glb'],
+            ['bugattiVeyronPolice','Bugatti Veyron Super Sport SCPD','VEYRON SCPD','Interceptor',0xffffff,415,94,89,92,'bugatti_veyron_16.4_super_sport_scpd_enforcement.glb'],
+            ['ferrari849','Ferrari 849 Testarossa','849 TESTAROSSA','Hypercar',0xdc2626,330,97,93,94,'ferrari_849_testarossa.glb'],
+            ['jeskoAttack','Koenigsegg Jesko Attack','JESKO ATTACK','Hypercar',0x84cc16,400,100,95,98,'koenigsegg_jesko_attack.glb'],
+            ['terzoMillennio','Lamborghini Terzo Millennio','TERZO MILLENNIO','Concept',0x06b6d4,350,99,96,97,'lamborghini_terzo_millenio.glb'],
+            ['paganiHuayra','Pagani Huayra BC','HUAYRA BC','Hypercar',0xd4a373,370,96,94,95,'pagani_huayra_bc.glb'],
+            ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,300,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb']
+        ];
+        CAR_SPECS.forEach(spec => {
+            const [id,name,shortName,carClass,color,topSpeed,accel,handling,nitro,filename] = spec;
+            const pct = n => Math.max(1, Math.min(100, Math.round(n / 500 * 100)));
+            CAR_CATALOG[id] = {
+                id, name, shortName, carClass, bodyHex: color, accentHex: 0x0f172a,
+                badgeBg: '#' + color.toString(16).padStart(6,'0'),
+                modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/' + filename,
+                modelRotationY: Math.PI, modelTargetLength: 4.65, modelGroundOffset: 0.12,
+                kmhFactor: 3.25, normalMaxSpeed: topSpeed / 3.25, nitroMaxSpeed: (topSpeed + 50) / 3.25,
+                accelRate: 42 + accel * 0.12, nitroAccelRate: 76 + accel * 0.10,
+                nitroDrainRate: 15 - nitro * 0.025, steerSensitivity: 1.65 + handling * 0.004,
+                slopePenaltyMult: 1.15 - handling * 0.002, stuntSpinMult: 0.9 + handling * 0.002,
+                takedownPower: 1 + accel / 100, perkText: 'Prestazioni bilanciate • Nitro potenziato',
+                stats: { speedLabel: topSpeed + ' KM/H', speedPct: pct(topSpeed), accelLabel: accel + '/100', accelPct: accel, handleLabel: handling + '/100', handlePct: handling, nitroLabel: nitro + '/100', nitroPct: nitro }
+            };
+        });
 
-        // Livelli rimossi insieme alle piste; verranno reinseriti successivamente.
-        const LEVEL_CONFIGS = [];
+
+        // Ferrari 849 e Pagani Huayra hanno il muso rivolto nel verso opposto
+        // rispetto alla convenzione del gioco: ruotale di 180° per allinearle alla pista.
+        CAR_CATALOG.ferrari849.modelRotationY = 0;
+        CAR_CATALOG.paganiHuayra.modelRotationY = 0;
+        CAR_CATALOG.jeskoAttack.modelRotationY = 0;
+
+        const TRACK_CONFIGS = {
+            whiteMountain: {
+                id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
+                sunColor:0xfff1d6, groundColor:0x52665c, cliffColor:0x64748b, treeType:'alpine', hasOcean:false,
+                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (190 + 28 * Math.sin(3 * theta)), 1.5 + 2.2 * Math.sin(2 * theta) + 0.8 * Math.sin(5 * theta), Math.sin(theta) * (145 + 22 * Math.cos(4 * theta)))
+            },
+            paris: {
+                id:'paris', name:'Paris', skyTop:0x8db7d2, fogColor:0x8db7d2, fogDensity:0.0012,
+                sunColor:0xffe6c2, groundColor:0x64748b, cliffColor:0x475569, treeType:'deciduous', hasOcean:false,
+                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (175 + 18 * Math.sin(2 * theta)), 1.2 + 1.5 * Math.sin(3 * theta), Math.sin(theta) * (155 + 16 * Math.cos(3 * theta)))
+            }
+        };
+        const LEVEL_CONFIGS = [
+            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
+            { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
+        ];
 
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
@@ -414,7 +467,7 @@
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
                 // Conserva i progressi, ma non seleziona auto finché il catalogo è vuoto.
                 const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
-                \n                Object.keys(CAR_CATALOG).forEach(id => { if (!ownedCars.includes(id)) ownedCars.push(id); });
+                Object.keys(CAR_CATALOG).forEach(id => { if (!ownedCars.includes(id)) ownedCars.push(id); });
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
@@ -511,10 +564,10 @@
         let showroomGroup = null;
         let playerCarMesh = null;
 
-        let selectedCarId = 'veneno';
-        let activeCar = CAR_CATALOG.veneno;
+        let selectedCarId = 'ferrari849';
+        let activeCar = CAR_CATALOG[selectedCarId];
         let activeLevel = LEVEL_CONFIGS[0];
-        let activeTrack = TRACK_CONFIGS.workshop;
+        let activeTrack = TRACK_CONFIGS[activeLevel.trackId];
 
         let trackFrames = [];
         let trackLength = 1600;
@@ -528,6 +581,7 @@
         // Stato fisica giocatore
         let totalProgressS = 0;
         let lateralX = 0;
+        let lateralVelocity = 0;
         let speed = 0;
         let nitro = 72;
         let isNitroActive = false;
@@ -591,19 +645,31 @@
         // =========================================================================
         // Convenzione assi locali auto:
         // +X = Destra del pilota | +Y = Alto | -Z = Muso Anteriore | +Z = Coda Posteriore & Fiamme Nitro
+        // Riutilizza la cache delle risorse GLB e un unico loader per ridurre
+        // richieste duplicate e tempo di preparazione dei modelli.
+        THREE.Cache.enabled = true;
         const externalCarModelPromises = {};
+        const externalCarLoader = new THREE.GLTFLoader();
         function loadExternalCarModel(carId) {
             const def = CAR_CATALOG[carId];
             if (!def || !def.modelPath) return Promise.reject(new Error('Modello esterno non configurato: ' + carId));
             if (!externalCarModelPromises[carId]) {
                 externalCarModelPromises[carId] = new Promise((resolve, reject) => {
-                    const loader = new THREE.GLTFLoader();
-                    loader.load(new URL(def.modelPath, document.baseURI).href, gltf => {
+                    externalCarLoader.load(new URL(def.modelPath, document.baseURI).href, gltf => {
                         const model = gltf.scene;
                         // Applica prima l'orientamento, poi calcola e normalizza il bounding box:
                         // così i GLB con assi/origini differenti non vengono scalati o
                         // posizionati in modo errato (auto fuori campo o solo ombra).
-                        model.rotation.y = def.modelRotationY || 0;
+                        // Rileva l'asse longitudinale del GLB: alcuni modelli arrivano
+                        // con il muso lungo Z, altri lungo X. La vettura deve seguire -Z.
+                        model.rotation.y = 0;
+                        model.updateMatrixWorld(true);
+                        const rawBounds = new THREE.Box3().setFromObject(model);
+                        const rawSize = rawBounds.getSize(new THREE.Vector3());
+                        const axisCorrection = Number.isFinite(def.modelAxisCorrection)
+                            ? def.modelAxisCorrection
+                            : (rawSize.x > rawSize.z ? Math.PI / 2 : 0);
+                        model.rotation.y = (def.modelRotationY || 0) + axisCorrection;
                         model.updateMatrixWorld(true);
                         const bounds = new THREE.Box3().setFromObject(model);
                         const size = bounds.getSize(new THREE.Vector3());
@@ -637,9 +703,32 @@
                         if (!meshCount) reject(new Error('GLB senza mesh visibili: ' + carId));
                         else resolve(model);
                     }, undefined, reject);
+                }).catch(error => {
+                    // Se un GLB fallisce, non conservare la Promise rifiutata:
+                    // una selezione successiva deve poter riprovare il download.
+                    delete externalCarModelPromises[carId];
+                    throw error;
                 });
             }
             return externalCarModelPromises[carId];
+        }
+
+        // Precarica le auto possedute in piccoli gruppi quando si apre il garage:
+        // quando il giocatore ne sceglie una, il relativo GLB è già in cache.
+        let garagePreloadStarted = false;
+        async function preloadOwnedCarModels() {
+            if (garagePreloadStarted) return;
+            garagePreloadStarted = true;
+            const ids = Object.keys(CAR_CATALOG).filter(id =>
+                careerState.ownedCars.includes(id) && CAR_CATALOG[id].modelPath
+            );
+            for (let i = 0; i < ids.length; i += 3) {
+                await Promise.all(ids.slice(i, i + 3).map(id =>
+                    loadExternalCarModel(id).catch(error => {
+                        console.warn('Precaricamento rimandato per ' + id + ':', error);
+                    })
+                ));
+            }
         }
 
         function createCarModel(carId, customBodyHex = null) {
@@ -766,49 +855,6 @@
                     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 0.48), carbonMat);
                     fin.position.set(x, 0.30, 2.20);
                     bodyTiltGroup.add(fin);
-                });
-            } else if (carId === 'aventador') {
-                // LAMBORGHINI AVENTADOR: Bianco perla V12, prese esagonali nere anteriori e laterali scolpite
-                const mainWedge = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.40, 4.66), paintMat);
-                mainWedge.position.set(0, 0.44, 0);
-                bodyTiltGroup.add(mainWedge);
-
-                const noseWedge = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.22, 1.55), paintMat);
-                noseWedge.position.set(0, 0.56, -1.52);
-                noseWedge.rotation.x = 0.17;
-                bodyTiltGroup.add(noseWedge);
-
-                // Doppie prese d'aria nere frontali Lamborghini
-                [-0.62, 0.62].forEach(ix => {
-                    const intake = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.22, 0.14), darkTrimMat);
-                    intake.position.set(ix, 0.34, -2.30);
-                    bodyTiltGroup.add(intake);
-
-                    const yLight = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.12), headlightMat);
-                    yLight.position.set(ix * 1.12, 0.60, -2.22);
-                    bodyTiltGroup.add(yLight);
-                });
-
-                // Stemma toro dorato sul muso
-                const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-                crest.position.set(0, 0.55, -2.22);
-                bodyTiltGroup.add(crest);
-
-                // Abitacolo basso supercar + cofano motore a lamelle nere
-                const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.40, 1.85), glassMat);
-                cockpit.position.set(0, 0.82, -0.22);
-                bodyTiltGroup.add(cockpit);
-
-                const engineLouvers = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.18, 1.48), darkTrimMat);
-                engineLouvers.position.set(0, 0.78, 1.32);
-                engineLouvers.rotation.x = -0.12;
-                bodyTiltGroup.add(engineLouvers);
-
-                // Prese d'aria scolpite sulle fiancate
-                [-1.09, 1.09].forEach(sx => {
-                    const sideScoop = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.95), darkTrimMat);
-                    sideScoop.position.set(sx, 0.52, 0.55);
-                    bodyTiltGroup.add(sideScoop);
                 });
             } else if (carId === 'ktm') {
                 // KTM X-BOW GTX: Nero carbonio opaco, cupolino tipo jet, splitter anteriore e grande ala GT
@@ -2251,31 +2297,69 @@
             }
         }
 
-        function buildOpponentCars() {
-            const rivalSpecs = [
-                { carId: 'aventador', color: 0xef4444, lane: -3.6, startS: 14, baseSpeed: 77 },
-                { carId: 'ktm',       color: 0x22c55e, lane:  3.6, startS: 24, baseSpeed: 80 },
-                { carId: 'tesla',     color: 0x38bdf8, lane: -1.8, startS: 34, baseSpeed: 83 }
-            ];
-            const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
+        let raceOpponentCarIds = [];
+        function chooseRaceOpponentCars() {
+            const availableIds = Object.keys(CAR_CATALOG).filter(id =>
+                id !== selectedCarId &&
+                !!CAR_CATALOG[id].modelPath
+            );
+            for (let i = availableIds.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableIds[i], availableIds[j]] = [availableIds[j], availableIds[i]];
+            }
+            return availableIds.slice(0, 3);
+        }
 
-            rivalSpecs.forEach((spec, idx) => {
-                const mesh = createCarModel(spec.carId, spec.color);
+        function buildOpponentCars() {
+            // Usa gli stessi modelli scelti e precaricati prima della gara.
+            const availableIds = raceOpponentCarIds.length ? raceOpponentCarIds : chooseRaceOpponentCars();
+            const lanes = [-3.6, 3.6, -1.8];
+            const starts = [14, 24, 34];
+            const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
+            const rivalCount = Math.min(3, availableIds.length);
+
+            for (let idx = 0; idx < rivalCount; idx++) {
+                const carId = availableIds[idx];
+                const def = CAR_CATALOG[carId];
+                // La CPU usa la stessa velocità massima reale del modello, con un margine per la difficoltà.
+                const baseSpeed = (def.normalMaxSpeed || (240 / 3.25)) * 0.90;
+                const lane = lanes[idx];
+                const mesh = createCarModel(carId);
+                // Non mostrare carrozzeria e ruote procedurali: la CPU usa il GLB del garage.
+                mesh.userData.bodyTiltGroup.visible = false;
+                (mesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                 trackGroup.add(mesh);
-                aiCars.push({
+
+                const rival = {
+                    carId,
                     mesh,
-                    progressS: spec.startS,
-                    lane: spec.lane,
-                    targetLane: spec.lane,
-                    speed: spec.baseSpeed * mult,
-                    baseSpeed: spec.baseSpeed * mult,
+                    progressS: starts[idx],
+                    lane,
+                    targetLane: lane,
+                    speed: baseSpeed * mult,
+                    baseSpeed: baseSpeed * mult,
                     phase: idx * 2.1,
-                    cruiseLane: spec.lane,
+                    cruiseLane: lane,
                     passCooldown: 0.8 + idx * 0.45,
                     hitCooldown: 0,
                     isPassing: false
+                };
+                aiCars.push(rival);
+
+                // Il caricamento è condiviso con il garage; clone(true) permette
+                // alla stessa auto di essere usata senza spostare il modello originale.
+                loadExternalCarModel(carId).then(model => {
+                    if (!aiCars.includes(rival) || !trackGroup) return;
+                    const bodyGroup = mesh.userData.bodyTiltGroup;
+                    bodyGroup.clear();
+                    bodyGroup.add(model.clone(true));
+                    bodyGroup.visible = true;
+                }).catch(error => {
+                    console.error('Modello avversario non caricato (' + carId + '):', error);
+                    // In caso di errore non mostrare auto fittizie.
+                    mesh.visible = false;
                 });
-            });
+            }
             updateAICars(0);
         }
 
@@ -2644,33 +2728,43 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                const camDist = isNitroActive ? 8.25 : (9.4 + driftAmount * 0.35);
-                const camHeight = 3.85 + verticalOffset * 0.35;
+                // Camera dinamica ispirata al feeling di Asphalt Legends:
+                // bassa, in coda all'auto e con movimento laterale morbido in curva.
+                const camDist = isNitroActive ? 5.55 : (5.15 + driftAmount * 0.30);
+                const camHeight = 1.92 + verticalOffset * 0.18;
+                const cameraSideShift = steerInput * (0.34 + driftAmount * 0.42);
                 const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.72)
+                    .addScaledVector(frame.right, lateralX * 0.42 + cameraSideShift)
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                camera.position.lerp(desiredCamPos, Math.min(1, delta * 11));
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 5.2 : 4.6));
+                camera.position.lerp(desiredCamPos, cameraFollow);
 
+                // Leggero rollio della visuale in curva e durante la derapata.
+                const targetCameraRoll = -steerInput * (0.018 + driftAmount * 0.045);
+                camera.lookAt(
+                    carWorldPos.clone()
+                        .addScaledVector(frame.tangent, isNitroActive ? 10.5 : 8.4)
+                        .addScaledVector(frame.right, steerInput * 0.30)
+                        .addScaledVector(frame.normal, 0.58)
+                );
+                camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetCameraRoll, delta * 3.8);
+
+                // Vibrazioni leggere solo con Nitro o dopo un impatto.
                 if (isNitroActive && gameState === 'RACING') {
-                    camera.position.x += (Math.random() - 0.5) * 0.13;
-                    camera.position.y += (Math.random() - 0.5) * 0.10;
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.018);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.014);
                 }
                 if (impactShakeTimer > 0 && gameState === 'RACING') {
-                    const amp = impactShakeTimer * 0.85;
-                    camera.position.x += (Math.random() - 0.5) * amp;
-                    camera.position.y += (Math.random() - 0.5) * amp;
+                    const amp = impactShakeTimer * 0.20;
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * amp);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.5);
                 }
 
-                const lookAhead = carWorldPos.clone()
-                    .addScaledVector(frame.tangent, 12)
-                    .addScaledVector(frame.normal, 1.1);
-                camera.lookAt(lookAhead);
-
-                const targetFov = isNitroActive ? 77 : (62 + driftAmount * 2.5);
+                const targetFov = isNitroActive ? 61 : (52 + driftAmount * 1.8);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
-                    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 6);
+                    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 5);
                     camera.updateProjectionMatrix();
                 }
             }
@@ -2735,7 +2829,9 @@
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) + slopeBoost * 0.45) * barrierFactor;
 
             if (brakeKey) {
-                speed = Math.max(22, speed - 84 * delta);
+                // Frenata più progressiva e potente, proporzionata alla velocità.
+                const brakeDecel = 58 + speed * 0.16;
+                speed = Math.max(0, speed - brakeDecel * delta);
             } else {
                 const rawAcc = isNitroActive
                     ? activeCar.nitroAccelRate
@@ -2748,14 +2844,17 @@
                 }
             }
 
-            // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
+            // 3. STERZATA PROGRESSIVA: la vettura accumula inerzia laterale e
+            // torna gradualmente stabile quando si rilasza il comando.
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
             const driftTarget = (!isAirborne && speed > 52 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 42) / 78, 0.22, 1) : 0;
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
-            // Durante la derapata il retrotreno scivola verso l'esterno e la sterzata si allarga.
-            const driftSteerFactor = 1 + driftAmount * 0.58;
-            lateralX += steerInput * steerRate * driftSteerFactor * delta;
+                ? THREE.MathUtils.clamp((speed - 42) / 100, 0.16, 0.82) : 0;
+            const speedFactor = THREE.MathUtils.clamp(speed / 180, 0.35, 1.15);
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.48 : activeCar.steerSensitivity * 0.72;
+            const driftSteerFactor = 1 + driftAmount * 0.32;
+            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
+            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, delta * (steerInput ? 3.2 : 2.0));
+            lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
             driftSmokeTimer -= delta;
             if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
@@ -2766,6 +2865,7 @@
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
                 lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
+                lateralVelocity *= -0.18;
                 if (!isAirborne) {
                     speed = Math.max(35, speed - 34 * delta);
                     if (wallScrapeCooldown <= 0) {
@@ -3075,6 +3175,16 @@
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
                     <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${(car.unlockCost || 0).toLocaleString('it-IT')} CR`}</div>
                 `;
+                // Avvia il download solo quando l'utente si interessa a questa auto.
+                // La Promise condivisa evita di scaricare due volte lo stesso GLB al click.
+                if (owned && car.modelPath) {
+                    btn.addEventListener('pointerenter', () => {
+                        loadExternalCarModel(car.id).catch(() => {});
+                    }, { once: true });
+                    btn.addEventListener('focus', () => {
+                        loadExternalCarModel(car.id).catch(() => {});
+                    }, { once: true });
+                }
                 btn.addEventListener('click', () => {
                     if (!owned) {
                         if (careerState.credits < (car.unlockCost || 0)) { setGarageNotice(`Servono ${(car.unlockCost || 0).toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
@@ -3098,6 +3208,10 @@
             document.getElementById('choice-panel-kicker').textContent = isCar ? 'GARAGE' : 'CARRIERA';
             document.getElementById('choice-panel-title').textContent = isCar ? 'SCEGLI AUTO' : 'SCEGLI PISTA';
             document.getElementById('garage-choice-overlay').classList.remove('hidden');
+            if (isCar) {
+                // Lascia prima apparire il garage, poi avvia il caricamento in background.
+                setTimeout(() => preloadOwnedCarModels(), 120);
+            }
         }
         function closeChoicePanel() { document.getElementById('garage-choice-overlay').classList.add('hidden'); }
         function setGarageNotice(message) {
@@ -3122,14 +3236,15 @@
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Per le auto GLB nascondi il modello procedurale: niente auto fittizia
-            // nel garage o in pista mentre il file 3D sta caricando.
-            // Mostra subito un'auto funzionante nel garage: il modello procedurale
-            // resta visibile mentre il GLB viene scaricato e fa da fallback se la rete fallisce.
-            // Quando il GLB arriva, sostituisce la carrozzeria procedurale senza interrompere
-            // la rotazione dello showroom.
+            // Le auto GLB non mostrano la carrozzeria fittizia durante il caricamento.
+            // Per le auto senza modello esterno resta attiva la vettura procedurale.
             playerCarMesh.visible = true;
-            playerCarMesh.userData.bodyTiltGroup.visible = true;
+            playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
+            // Nasconde subito anche le ruote procedurali: non devono apparire
+            // da sole mentre il modello GLB reale viene scaricato.
+            if (hasExternalModel) {
+                (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+            }
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -3139,18 +3254,15 @@
                     const bodyGroup = targetCar.userData.bodyTiltGroup;
                     bodyGroup.clear();
                     bodyGroup.add(model);
-                    // Il GLB contiene già carrozzeria e ruote: mostra il modello
-                    // originale lasciando l'ombra procedurale del root attiva.
+                    // Mostra la vettura reale solo quando il GLB è pronto.
                     bodyGroup.visible = true;
                     (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Il modello procedurale resta sempre visibile se il GLB non carica.
-                    // Evita garage vuoto e mantiene l'auto selezionabile/giocabile.
-                    targetCar.visible = true;
-                    targetCar.userData.bodyTiltGroup.visible = true;
-                    setGarageNotice('Modello auto caricato.');
+                    // Non ripristinare l'auto fittizia: lascia visibile solo l'ombra.
+                    targetCar.userData.bodyTiltGroup.visible = false;
+                    setGarageNotice('Non è stato possibile caricare il modello 3D. Riprova.');
                 });
             }
 
@@ -3252,11 +3364,20 @@
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); } catch (e) {}
             closeChoicePanel();
 
+            // Sceglie subito i rivali e avvia in parallelo il caricamento dei loro
+            // modelli e di quello del giocatore, prima di costruire la pista.
+            raceOpponentCarIds = chooseRaceOpponentCars();
+            const raceModelIds = [...new Set([selectedCarId, ...raceOpponentCarIds])].filter(Boolean);
+            raceModelIds.forEach(id => loadExternalCarModel(id).catch(error => {
+                console.warn('Modello 3D non ancora pronto per la gara (' + id + '):', error);
+            }));
+
             buildTrackEnvironment();
 
             // Reset stato gara
             totalProgressS = 6;
-            lateralX = 2.2;
+            lateralX = 0;
+            lateralVelocity = 0;
             speed = 0;
             nitro = 75;
             isNitroActive = false;
