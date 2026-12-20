@@ -3767,8 +3767,11 @@
             const w = window.innerWidth || 800;
             const h = window.innerHeight || 600;
 
-            // Collega prima i controlli HTML: restano utilizzabili anche se WebGL fallisce.
+            // Collega i controlli e popola subito garage/carriera: le liste
+            // devono restare visibili anche se WebGL o la GPU non sono disponibili.
             setupInputListeners();
+            renderCarCards();
+            renderLevelsGrid();
 
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(55, w / h, 0.2, 1800);
