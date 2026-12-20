@@ -2976,11 +2976,23 @@
                 driftSmokeTimer = 0.075;
             }
 
-            // La carreggiata non blocca più la vettura: può uscire dai bordi
-            // e muoversi lateralmente liberamente, senza rimbalzo o frenata forzata.
-            const wallLimit = ROAD_HALF_WIDTH - 1.42;
+            // I guard rail sono contenitivi: la vettura resta sulla carreggiata
+            // e scivola lungo il bordo senza essere respinta fuori pista.
+            const wallLimit = ROAD_HALF_WIDTH - 1.65;
+            if (!isAirborne && Math.abs(lateralX) > wallLimit) {
+                const edge = Math.sign(lateralX);
+                lateralX = edge * wallLimit;
+                lateralVelocity = -edge * Math.abs(lateralVelocity) * 0.18;
+                speed = Math.max(18, speed - 9 * delta);
+                barrierSlowTimer = Math.max(barrierSlowTimer, 0.12);
+                impactShakeTimer = Math.max(impactShakeTimer, 0.08);
+                if (wallScrapeCooldown <= 0) {
+                    soundFX.beep(105, 0.09, 'sawtooth', 0.045);
+                    wallScrapeCooldown = 0.28;
+                }
+            }
 
-            // Avanzamento lungo il tracciato 3D
+            // Avanzamento lungo il tracciato
             totalProgressS += speed * delta;
             const currModS = totalProgressS % trackLength;
 
