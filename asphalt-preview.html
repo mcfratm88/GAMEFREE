@@ -443,6 +443,7 @@
         CAR_CATALOG.ferrari849.modelRotationY = 0;
         CAR_CATALOG.paganiHuayra.modelRotationY = 0;
         CAR_CATALOG.aventadorSVJ.modelRotationY = 0;
+        CAR_CATALOG.jeskoAttack.modelRotationY = 0;
 
         const TRACK_CONFIGS = {
             whiteMountain: {
@@ -710,6 +711,24 @@
                 });
             }
             return externalCarModelPromises[carId];
+        }
+
+        // Precarica le auto possedute in piccoli gruppi quando si apre il garage:
+        // quando il giocatore ne sceglie una, il relativo GLB è già in cache.
+        let garagePreloadStarted = false;
+        async function preloadOwnedCarModels() {
+            if (garagePreloadStarted) return;
+            garagePreloadStarted = true;
+            const ids = Object.keys(CAR_CATALOG).filter(id =>
+                careerState.ownedCars.includes(id) && CAR_CATALOG[id].modelPath
+            );
+            for (let i = 0; i < ids.length; i += 3) {
+                await Promise.all(ids.slice(i, i + 3).map(id =>
+                    loadExternalCarModel(id).catch(error => {
+                        console.warn('Precaricamento rimandato per ' + id + ':', error);
+                    })
+                ));
+            }
         }
 
         function createCarModel(carId, customBodyHex = null) {
@@ -3211,6 +3230,10 @@
             document.getElementById('choice-panel-kicker').textContent = isCar ? 'GARAGE' : 'CARRIERA';
             document.getElementById('choice-panel-title').textContent = isCar ? 'SCEGLI AUTO' : 'SCEGLI PISTA';
             document.getElementById('garage-choice-overlay').classList.remove('hidden');
+            if (isCar) {
+                // Lascia prima apparire il garage, poi avvia il caricamento in background.
+                setTimeout(() => preloadOwnedCarModels(), 120);
+            }
         }
         function closeChoicePanel() { document.getElementById('garage-choice-overlay').classList.add('hidden'); }
         function setGarageNotice(message) {
