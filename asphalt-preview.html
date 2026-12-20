@@ -229,7 +229,7 @@
                 LIVELLO 1 • DEBUTTO COSTIERO
             </div>
             <div id="countdown-objective" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1 mb-4 bg-slate-950/75 border border-amber-400/40 rounded-full px-4 py-1 inline-block">
-                Obiettivo: Arriva almeno 3° evitando le barriere
+                Obiettivo: Arriva almeno 3°
             </div>
             <div id="countdown-number" class="font-racing text-7xl sm:text-8xl font-black italic text-white drop-shadow-[0_0_30px_rgba(56,189,248,0.85)]">
                 3
@@ -1764,10 +1764,6 @@
             const roadPositions = [];
             const roadUvs = [];
             const roadIndices = [];
-            const leftRailPos = [];
-            const rightRailPos = [];
-            const railIndices = [];
-
             for (let i = 0; i <= TRACK_SAMPLES; i++) {
                 const f = trackFrames[i % TRACK_SAMPLES];
                 const vCoord = i / TRACK_SAMPLES;
@@ -1779,15 +1775,6 @@
                 roadPositions.push(pRight.x, pRight.y, pRight.z);
                 roadUvs.push(0, vCoord);
                 roadUvs.push(1, vCoord);
-
-                // Guardrail metallici rialzati ai due margini
-                const gL0 = pLeft.clone();
-                const gL1 = pLeft.clone().addScaledVector(f.normal, 0.85);
-                leftRailPos.push(gL0.x, gL0.y, gL0.z, gL1.x, gL1.y, gL1.z);
-
-                const gR0 = pRight.clone();
-                const gR1 = pRight.clone().addScaledVector(f.normal, 0.85);
-                rightRailPos.push(gR0.x, gR0.y, gR0.z, gR1.x, gR1.y, gR1.z);
 
                 if (i < TRACK_SAMPLES) {
                     const base = i * 2;
@@ -1814,20 +1801,6 @@
             );
             trackGroup.add(roadMesh);
 
-            const railMat = new THREE.MeshStandardMaterial({
-                color: 0xcbd5e1,
-                metalness: 0.72,
-                roughness: 0.35,
-                side: THREE.DoubleSide
-            });
-
-            [leftRailPos, rightRailPos].forEach(arr => {
-                const rGeo = new THREE.BufferGeometry();
-                rGeo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-                rGeo.setIndex(railIndices);
-                rGeo.computeVertexNormals();
-                trackGroup.add(new THREE.Mesh(rGeo, railMat));
-            });
 
             }
 
@@ -1853,8 +1826,7 @@
 
             // Rampe e archi di monete disattivati su tutte le piste.
 
-            // 5. BARRIERE STRADALI DISTRUTTIBILI CHE RALLENTANO L'AUTO
-            buildLevelObstacles();
+            // Carreggiata libera: niente barriere o ostacoli collocati sul percorso.
 
             // 6. AVVERSARI IA
             buildOpponentCars();
