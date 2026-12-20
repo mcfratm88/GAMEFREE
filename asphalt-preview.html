@@ -3223,7 +3223,8 @@
         function updatePilotBadge() {
             const totalStars = Object.values(careerState.starsByLevel).reduce((a, b) => a + b, 0);
             const pilotLv = 1 + Math.floor(careerState.xp / 500);
-            document.getElementById('pilot-level-badge').textContent = `PILOTA LV. ${pilotLv} • ${totalStars} ★`;
+            const pilotBadge = document.getElementById('pilot-level-badge');
+            if (pilotBadge) pilotBadge.textContent = `PILOTA LV. ${pilotLv} • ${totalStars} ★`;
             const creditsBadge = document.getElementById('career-credits-badge');
             if (creditsBadge) creditsBadge.textContent = `🪙 ${careerState.credits} CR`;
         }
