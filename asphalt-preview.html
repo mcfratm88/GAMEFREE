@@ -2943,19 +2943,9 @@
                 driftSmokeTimer = 0.075;
             }
 
+            // La carreggiata non blocca più la vettura: può uscire dai bordi
+            // e muoversi lateralmente liberamente, senza rimbalzo o frenata forzata.
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
-            if (Math.abs(lateralX) >= wallLimit) {
-                lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
-                lateralVelocity *= -0.18;
-                if (!isAirborne) {
-                    speed = Math.max(35, speed - 34 * delta);
-                    if (wallScrapeCooldown <= 0) {
-                        wallScrapeCooldown = 0.14;
-                        spawnLandingEffects(true);
-                        soundFX.beep(160, 0.05, 'sawtooth', 0.04);
-                    }
-                }
-            }
 
             // Avanzamento lungo il tracciato 3D
             totalProgressS += speed * delta;
