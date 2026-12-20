@@ -1804,12 +1804,15 @@
                     const modelBounds = new THREE.Box3().setFromObject(mapModel);
                     const modelSize = modelBounds.getSize(new THREE.Vector3());
                     const modelCenter = modelBounds.getCenter(new THREE.Vector3());
-                    const modelExtent = Math.max(modelSize.x, modelSize.z);
-                    const routeExtent = Math.max(routeSize.x, routeSize.z);
-                    if (modelExtent > 0 && routeExtent > 0) mapModel.scale.setScalar(routeExtent / modelExtent);
-                    mapModel.position.x = routeCenter.x - modelCenter.x * mapModel.scale.x;
-                    mapModel.position.z = routeCenter.z - modelCenter.z * mapModel.scale.z;
-                    mapModel.position.y = routeBounds.min.y - modelBounds.min.y * mapModel.scale.y;
+                    // Adatta separatamente gli assi X/Z al perimetro del percorso,
+                    // evitando che una sola dimensione lasci la mappa fuori centro o troppo piccola.
+                    const scaleX = modelSize.x > 0 ? routeSize.x / modelSize.x : 1;
+                    const scaleZ = modelSize.z > 0 ? routeSize.z / modelSize.z : 1;
+                    const scaleY = Math.sqrt(Math.max(0.0001, scaleX * scaleZ));
+                    mapModel.scale.set(scaleX, scaleY, scaleZ);
+                    mapModel.position.x = routeCenter.x - modelCenter.x * scaleX;
+                    mapModel.position.z = routeCenter.z - modelCenter.z * scaleZ;
+                    mapModel.position.y = routeBounds.min.y - modelBounds.min.y * scaleY;
                     mapModel.traverse(obj => {
                         if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; if (obj.material) obj.material.side = THREE.DoubleSide; }
                     });
