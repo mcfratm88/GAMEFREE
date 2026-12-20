@@ -2695,7 +2695,6 @@
             playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 7.5));
 
             const ud = playerCarMesh.userData;
-            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
             const visualSteer = THREE.MathUtils.clamp(lateralVelocity / Math.max(activeCar.steerSensitivity * 0.48, 0.01), -1, 1);
 
             // Rollio/beccheggio locale carrozzeria + acrobazie aeree
