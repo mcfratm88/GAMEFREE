@@ -434,7 +434,7 @@
                 id, name, shortName, carClass, bodyHex: color, accentHex: 0x0f172a,
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'https://media.githubusercontent.com/media/mcfratm88/GAMEFREE/main/assets/cars/' + filename,
-                modelRotationY: Math.PI, modelTargetLength: 4.65, modelGroundOffset: 0.12,
+                modelRotationY: Math.PI, modelTargetLength: 9.3, modelGroundOffset: 0.12,
                 // Velocità di gioco più credibili: differenze tra auto mantenute,
                 // ma con un tetto comune e accelerazione meno aggressiva.
                 kmhFactor: 3.6, normalMaxSpeed: Math.min(topSpeed * 0.82, 190) / 3.6, nitroMaxSpeed: Math.min(topSpeed * 0.82 + 18, 210) / 3.6,
@@ -621,7 +621,7 @@
         // =========================================================================
         // 5. VARIABILI GLOBALI SCENA 3D, TRACCIATO E FISICA
         // =========================================================================
-        const ROAD_HALF_WIDTH = 8.4;
+        const ROAD_HALF_WIDTH = 16.8;
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
