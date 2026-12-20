@@ -459,7 +459,7 @@
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
                 // Conserva i progressi, ma non seleziona auto finché il catalogo è vuoto.
                 const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
-                \n                Object.keys(CAR_CATALOG).forEach(id => { if (!ownedCars.includes(id)) ownedCars.push(id); });
+                Object.keys(CAR_CATALOG).forEach(id => { if (!ownedCars.includes(id)) ownedCars.push(id); });
                 return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
             } catch (e) { return fresh; }
         })();
