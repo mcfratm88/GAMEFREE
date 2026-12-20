@@ -697,6 +697,7 @@
         // Input tastiera & touch
         let moveLeft = false;
         let moveRight = false;
+        let steeringInputSmooth = 0;
         let accelerateKey = false;
         let brakeKey = false;
         let nitroKey = false;
@@ -2687,9 +2688,9 @@
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
-            const steerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
-            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 1.15;
-            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 95, 0.12, 0.34);
+            const steerInput = steeringInputSmooth;
+            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.95;
+            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 115, 0.08, 0.24);
             const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.58, 0.58);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
             // Smorza la rotazione per mantenere una risposta fluida ma visibile.
@@ -2909,18 +2910,24 @@
             // 3. GUIDA ARCADE AD ALTA ADERENZA: la vettura resta composta nelle
             // curve normali; il drift entra solo frenando e sterzando insieme.
             const steerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
+            // Ammorbidisce l'ingresso digitale: l'auto prende la curva senza scatti.
+            steeringInputSmooth = THREE.MathUtils.lerp(
+                steeringInputSmooth,
+                steerInput,
+                1 - Math.exp(-delta * (steerInput === 0 ? 6.5 : 4.2))
+            );
+            const steeringControl = steeringInputSmooth;
             const isPlayerDrifting = !isAirborne && brakeKey && steerInput !== 0 && speed > 18;
             const driftTarget = isPlayerDrifting
                 ? THREE.MathUtils.clamp((speed - 18) / 78, 0.16, 0.62) : 0;
             const speedFactor = THREE.MathUtils.clamp(speed / 55, 0.28, 1.12);
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.26 : activeCar.steerSensitivity * 0.78;
-            const driftSteerFactor = isPlayerDrifting ? 1.28 : 1.0;
-            const targetLateralVelocity = steerInput * steerRate * speedFactor * driftSteerFactor;
-            // Risposta più pronta con aderenza elevata: niente scivolamento costante
-            // quando si tiene una curva normale.
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.8 : 5.2));
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.22 : activeCar.steerSensitivity * 0.66;
+            const driftSteerFactor = isPlayerDrifting ? 1.18 : 1.0;
+            const targetLateralVelocity = steeringControl * steerRate * speedFactor * driftSteerFactor;
+            // La velocità laterale cresce e rientra progressivamente, senza strattoni.
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.5 : 3.8));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00055, 0.84, 0.98);
+            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00032, 0.90, 0.99);
             if (!steerInput) {
                 lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 3.0 : 7.0));
             } else if (!isPlayerDrifting) {
