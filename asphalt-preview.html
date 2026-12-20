@@ -2885,16 +2885,10 @@
             const slopePenalty = slope > 0 ? slope * 52 * activeCar.slopePenaltyMult : slope * 52;
             const slopeBoost = -slopePenalty;
             const barrierFactor = barrierSlowTimer > 0 ? 0.55 : 1.0;
-            // Legge la curvatura poco più avanti: in curva la velocità viene
-            // limitata in modo progressivo, come farebbe un controllo di trazione.
-            const lookAheadFrame = getTrackFrame(totalProgressS + 16);
-            const turnAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(lookAheadFrame.tangent), -1, 1));
-            const curvature = turnAngle / 16;
-            const cornerSpeedLimit = curvature > 0.001
-                ? Math.sqrt(8.5 / curvature)
-                : activeCar.normalMaxSpeed;
+            // Nessun rallentamento automatico in curva: la velocità dipende
+            // dall'acceleratore e dal freno comandati dal giocatore.
             const straightMax = isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed;
-            const maxAllowed = Math.min(straightMax, cornerSpeedLimit) + slopeBoost * 0.30;
+            const maxAllowed = straightMax + slopeBoost * 0.30;
             const safeMaxAllowed = Math.max(12, maxAllowed) * barrierFactor;
 
             if (brakeKey) {
