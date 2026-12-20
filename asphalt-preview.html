@@ -406,13 +406,11 @@
         const CAR_SPECS = [
             // Velocità massime stradali/di gara in km/h; per i concept e le auto da corsa senza dato omologato sono stime di gioco.
             ['ajlaniDrakuma','Ajlani Drakuma','DRAKUMA','Hypercar',0x18a5a8,350,94,91,92,'2019_ajlani_drakuma.glb'],
-            ['bugattiChiron','Bugatti Chiron Sport','CHIRON SPORT','Hypercar',0x2563eb,420,96,88,94,'2020_bugatti_chiron_sport.glb'],
             ['bmwM4GT3','BMW M4 GT3 Evo','M4 GT3 EVO','GT Racing',0x2563eb,285,92,97,88,'2025_bmw_m4_gt3_evo_g82.glb'],
             ['porsche918Asphalt','Porsche 918 Spyder Asphalt Edition','918 SPYDER','Hypercar',0x0f766e,345,96,96,93,'2026_porsche_918_spyder_asphalt_edition.glb'],
             ['bugattiVeyronPolice','Bugatti Veyron Super Sport SCPD','VEYRON SCPD','Interceptor',0xffffff,415,94,89,92,'bugatti_veyron_16.4_super_sport_scpd_enforcement.glb'],
             ['ferrari849','Ferrari 849 Testarossa','849 TESTAROSSA','Hypercar',0xdc2626,330,97,93,94,'ferrari_849_testarossa.glb'],
             ['jeskoAttack','Koenigsegg Jesko Attack','JESKO ATTACK','Hypercar',0x84cc16,400,100,95,98,'koenigsegg_jesko_attack.glb'],
-            ['aventadorSVJ','Lamborghini Aventador SVJ Mansory','AVENTADOR SVJ','Hypercar',0x7c3aed,350,95,91,93,'lamborghini_aventador_svj_mansory_twin_turbo_pbr.glb'],
             ['terzoMillennio','Lamborghini Terzo Millennio','TERZO MILLENNIO','Concept',0x06b6d4,350,99,96,97,'lamborghini_terzo_millenio.glb'],
             ['paganiHuayra','Pagani Huayra BC','HUAYRA BC','Hypercar',0xd4a373,370,96,94,95,'pagani_huayra_bc.glb'],
             ['porsche996GT300','Porsche 996 GT300 Taisan','996 GT300','GT Racing',0xf59e0b,300,91,98,90,'porsche_996_gt300_yunker_power_taisan__vecarz.glb']
@@ -434,15 +432,11 @@
             };
         });
 
-        // La Chiron usa un asse longitudinale diverso: orientamento forzato lungo la pista.
-        CAR_CATALOG.bugattiChiron.modelRotationY = -Math.PI / 2;
-        CAR_CATALOG.bugattiChiron.modelAxisCorrection = 0;
 
         // Ferrari 849 e Pagani Huayra hanno il muso rivolto nel verso opposto
         // rispetto alla convenzione del gioco: ruotale di 180° per allinearle alla pista.
         CAR_CATALOG.ferrari849.modelRotationY = 0;
         CAR_CATALOG.paganiHuayra.modelRotationY = 0;
-        CAR_CATALOG.aventadorSVJ.modelRotationY = 0;
         CAR_CATALOG.jeskoAttack.modelRotationY = 0;
 
         const TRACK_CONFIGS = {
@@ -726,7 +720,6 @@
             if (garagePreloadStarted) return;
             garagePreloadStarted = true;
             const ids = Object.keys(CAR_CATALOG).filter(id =>
-                !['aventadorSVJ', 'bugattiChiron'].includes(id) &&
                 careerState.ownedCars.includes(id) && CAR_CATALOG[id].modelPath
             );
             for (let i = 0; i < ids.length; i += 3) {
@@ -862,49 +855,6 @@
                     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 0.48), carbonMat);
                     fin.position.set(x, 0.30, 2.20);
                     bodyTiltGroup.add(fin);
-                });
-            } else if (carId === 'aventador') {
-                // LAMBORGHINI AVENTADOR: Bianco perla V12, prese esagonali nere anteriori e laterali scolpite
-                const mainWedge = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.40, 4.66), paintMat);
-                mainWedge.position.set(0, 0.44, 0);
-                bodyTiltGroup.add(mainWedge);
-
-                const noseWedge = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.22, 1.55), paintMat);
-                noseWedge.position.set(0, 0.56, -1.52);
-                noseWedge.rotation.x = 0.17;
-                bodyTiltGroup.add(noseWedge);
-
-                // Doppie prese d'aria nere frontali Lamborghini
-                [-0.62, 0.62].forEach(ix => {
-                    const intake = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.22, 0.14), darkTrimMat);
-                    intake.position.set(ix, 0.34, -2.30);
-                    bodyTiltGroup.add(intake);
-
-                    const yLight = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.12), headlightMat);
-                    yLight.position.set(ix * 1.12, 0.60, -2.22);
-                    bodyTiltGroup.add(yLight);
-                });
-
-                // Stemma toro dorato sul muso
-                const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-                crest.position.set(0, 0.55, -2.22);
-                bodyTiltGroup.add(crest);
-
-                // Abitacolo basso supercar + cofano motore a lamelle nere
-                const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.40, 1.85), glassMat);
-                cockpit.position.set(0, 0.82, -0.22);
-                bodyTiltGroup.add(cockpit);
-
-                const engineLouvers = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.18, 1.48), darkTrimMat);
-                engineLouvers.position.set(0, 0.78, 1.32);
-                engineLouvers.rotation.x = -0.12;
-                bodyTiltGroup.add(engineLouvers);
-
-                // Prese d'aria scolpite sulle fiancate
-                [-1.09, 1.09].forEach(sx => {
-                    const sideScoop = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.95), darkTrimMat);
-                    sideScoop.position.set(sx, 0.52, 0.55);
-                    bodyTiltGroup.add(sideScoop);
                 });
             } else if (carId === 'ktm') {
                 // KTM X-BOW GTX: Nero carbonio opaco, cupolino tipo jet, splitter anteriore e grande ala GT
@@ -2351,7 +2301,6 @@
         function chooseRaceOpponentCars() {
             const availableIds = Object.keys(CAR_CATALOG).filter(id =>
                 id !== selectedCarId &&
-                !['aventadorSVJ', 'bugattiChiron'].includes(id) &&
                 !!CAR_CATALOG[id].modelPath
             );
             for (let i = availableIds.length - 1; i > 0; i--) {
@@ -3228,7 +3177,7 @@
                 `;
                 // Avvia il download solo quando l'utente si interessa a questa auto.
                 // La Promise condivisa evita di scaricare due volte lo stesso GLB al click.
-                if (owned && car.modelPath && car.id !== 'aventadorSVJ') {
+                if (owned && car.modelPath) {
                     btn.addEventListener('pointerenter', () => {
                         loadExternalCarModel(car.id).catch(() => {});
                     }, { once: true });
