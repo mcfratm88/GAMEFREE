@@ -2777,35 +2777,35 @@
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else {
-                // Inquadratura più ravvicinata: l'auto del giocatore resta grande e ben visibile.
-                // La distanza aumenta appena durante il Nitro per mantenere leggibile la strada.
-                const camDist = isNitroActive ? 5.9 : (6.4 + driftAmount * 0.25);
-                const camHeight = 2.45 + verticalOffset * 0.24;
+                // Inseguimento ravvicinato in stile racing: auto più grande nell'inquadratura,
+                // camera bassa e meno grandangolo per una prospettiva più naturale.
+                const camDist = isNitroActive ? 4.9 : (5.25 + driftAmount * 0.18);
+                const camHeight = 2.05 + verticalOffset * 0.20;
                 const desiredCamPos = frame.position.clone()
-                    .addScaledVector(frame.right, lateralX * 0.56)
+                    .addScaledVector(frame.right, lateralX * 0.48)
                     .addScaledVector(frame.tangent, -camDist)
                     .addScaledVector(frame.normal, camHeight);
 
-                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 5.2 : 4.2));
+                const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 6.4 : 5.6));
                 camera.position.lerp(desiredCamPos, cameraFollow);
 
-                // Vibrazioni leggere allineate alla strada, non agli assi del mondo.
+                // Piccole vibrazioni solo su nitro e impatti, mantenute molto contenute.
                 if (isNitroActive && gameState === 'RACING') {
-                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.035);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.025);
+                    camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * 0.022);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * 0.016);
                 }
                 if (impactShakeTimer > 0 && gameState === 'RACING') {
-                    const amp = impactShakeTimer * 0.32;
+                    const amp = impactShakeTimer * 0.24;
                     camera.position.addScaledVector(frame.right, (Math.random() - 0.5) * amp);
-                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.65);
+                    camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.55);
                 }
 
                 const lookAhead = carWorldPos.clone()
-                    .addScaledVector(frame.tangent, isNitroActive ? 12 : 10)
-                    .addScaledVector(frame.normal, 0.78);
+                    .addScaledVector(frame.tangent, isNitroActive ? 9.0 : 7.2)
+                    .addScaledVector(frame.normal, 0.62);
                 camera.lookAt(lookAhead);
 
-                const targetFov = isNitroActive ? 67 : (56 + driftAmount * 1.4);
+                const targetFov = isNitroActive ? 62 : (53 + driftAmount * 1.1);
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
                     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 6);
                     camera.updateProjectionMatrix();
