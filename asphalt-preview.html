@@ -825,7 +825,7 @@
         let rapierHandoffReadySince = 0;
         const RAPIER_HANDOFF_STABILITY_MS = 1000;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
-        const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
+        const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = true;
         // Bridge dinamico sperimentale: disattivato finché i sistemi gara
         // (rampe, AI, collisioni, lap trigger) non consumano tutti lo stato proiettato.
         let rapierDynamicStateBridgeEnabled = false;
@@ -2953,7 +2953,8 @@
             rapierWheelDriveCommands.inputTimestamp = performance.now();
             // Non applicare forze al telaio cinematico: in questa fase vengono
             // soltanto calcolate e registrate, pronte per la modalità dinamica.
-            if (RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()) {
+            if (RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
+                rapierDynamicStateBridgeEnabled && rapierVehicleBody.isDynamic()) {
                 for (let wheel = 0; wheel < 4; wheel++) {
                     rapierVehicleController.setWheelEngineForce(wheel, rapierWheelDriveCommands.engineForce[wheel]);
                     rapierVehicleController.setWheelBrake(wheel, rapierWheelDriveCommands.brakeForce[wheel]);
@@ -2966,7 +2967,8 @@
                 chassisMass,
                 dynamicBody: rapierVehicleBody.isDynamic(),
                 controllerAvailable: !!rapierVehicleController,
-                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic(),
+                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
+                    rapierDynamicStateBridgeEnabled && rapierVehicleBody.isDynamic(),
                 forceLimits: { engineMax: 12000, brakeMax: 16000 },
                 steeringFresh: performance.now() - rapierWheelDriveCommands.inputTimestamp < 100
             };
@@ -3011,7 +3013,8 @@
             rapierVehicleController.setWheelSteering(0, steeringAngle);
             rapierVehicleController.setWheelSteering(1, steeringAngle);
             window.__rapierWheelDrive.steeringApplied = steeringAngle;
-            if (rapierVehicleBody.isDynamic() && RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED) {
+            if (rapierVehicleBody.isDynamic() && RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
+                rapierDynamicStateBridgeEnabled) {
                 const velocity = rapierVehicleBody.linvel();
                 const lateralSpeed = velocity.x * frame.right.x +
                     velocity.y * frame.right.y + velocity.z * frame.right.z;
