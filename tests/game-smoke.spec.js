@@ -172,6 +172,39 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(opponentResponses.takedown.opponentSpeed).toBeCloseTo(29, 10);
   expect(opponentResponses.airborne.touching).toBe(false);
   expect(opponentResponses.distant.touching).toBe(false);
+  // Verifica i confini geometrici dei contatti: il sistema non deve
+  // generare collisioni quando si è esattamente fuori dalla soglia.
+  const collisionBoundaries = await page.evaluate(() => ({
+    opponentLongitudinalEdge: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 80, wallLimit: 8, grounded: true, powered: false },
+      { progressS: 104.35, lane: 0.5, speed: 40, hitCooldown: 0 }
+    ),
+    opponentLateralEdge: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 80, wallLimit: 8, grounded: true, powered: false },
+      { progressS: 102, lane: 2.05, speed: 40, hitCooldown: 0 }
+    ),
+    protectedTakedownCooldown: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: true, powered: true },
+      { progressS: 103, lane: 0.5, speed: 50, hitCooldown: 1 }
+    ),
+    barrierAtWallLimit: window.__calculateBarrierImpactResponse?.(100, 7.5, 0, 8, false)
+  }));
+  expect(collisionBoundaries.opponentLongitudinalEdge.touching).toBe(false);
+  expect(collisionBoundaries.opponentLateralEdge.touching).toBe(false);
+  expect(collisionBoundaries.protectedTakedownCooldown.touching).toBe(true);
+  expect(collisionBoundaries.protectedTakedownCooldown.takedown).toBe(false);
+  expect(collisionBoundaries.protectedTakedownCooldown.playerSpeed).toBeLessThan(100);
+  expect(collisionBoundaries.barrierAtWallLimit.lateralX).toBeLessThanOrEqual(8);
+  expect(collisionBoundaries.barrierAtWallLimit.lateralX).toBeGreaterThanOrEqual(-8);
+  const lapBoundaryCases = await page.evaluate(() => ({
+    justBeforeFinish: window.__calculateLapTransition?.(850, 150, 1150, 1, 3, 1000),
+    exactStartThreshold: window.__calculateLapTransition?.(850, 150, 1150, 1, 3, 1000),
+    multiLapProgress: window.__calculateLapTransition?.(900, 10, 3010, 2, 3, 1000)
+  }));
+  expect(lapBoundaryCases.justBeforeFinish.crossed).toBe(false);
+  expect(lapBoundaryCases.multiLapProgress).toEqual({
+    crossed: true, finished: true, nextLap: 4, completedLaps: 3
+  });
   const flightSteps = await page.evaluate(() => ({
     rising: window.__calculateFlightStep?.(2, 8, 0.1),
     falling: window.__calculateFlightStep?.(0.3, -4, 0.1),
