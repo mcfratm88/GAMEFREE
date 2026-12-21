@@ -3508,7 +3508,8 @@
             aiCars.forEach((ai, index) => {
                 if (delta > 0 && gameState === 'RACING') {
                     const diffFromPlayer = totalProgressS - ai.progressS;
-                    const rubber = diffFromPlayer > 85 ? 1.085 : (diffFromPlayer < -125 ? 0.985 : 1.025);
+                    // Recupero leggero se resta dietro; se è davanti lascia spazio al giocatore per riprenderlo.
+                    const rubber = THREE.MathUtils.clamp(1 + diffFromPlayer * 0.00055, 0.945, 1.06);
                     const frame = getTrackFrame(ai.progressS);
                     // Anticipa la curva su una distanza più ampia, così gli avversari
                     // frenano prima dell'ingresso e accelerano gradualmente in uscita.
@@ -3519,7 +3520,7 @@
                     const curvature = Math.max(nearAngle / 12, farAngle / 28 * 0.82);
                     const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(11.6 / curvature) : ai.baseSpeed * 1.08;
                     const slopeEffect = -frame.slope * 22;
-                    const targetSpeed = Math.min(ai.baseSpeed * rubber * 1.045, cornerSpeedLimit) + slopeEffect + (ai.isPassing ? 5.0 : 0);
+                    const targetSpeed = Math.min(ai.baseSpeed * rubber * (ai.isPassing ? 1.105 : 1.045), cornerSpeedLimit) + slopeEffect;
                     const speedResponse = 1 - Math.exp(-delta * (targetSpeed < ai.speed ? 4.0 : 2.2));
                     ai.speed = THREE.MathUtils.lerp(ai.speed, targetSpeed, speedResponse);
                     ai.progressS += ai.speed * delta;
@@ -3543,7 +3544,7 @@
 
                     // Cerca un varco per superare il giocatore quando è vicino.
                     ai.isPassing = false;
-                    if (ai.passCooldown <= 0 && Math.abs(diffFromPlayer) < 42) {
+                    if (ai.passCooldown <= 0 && diffFromPlayer > -18 && diffFromPlayer < 48) {
                         const playerLane = lateralX;
                         const leftClearance = Math.abs(-4.25 - playerLane);
                         const rightClearance = Math.abs(4.25 - playerLane);
@@ -3561,7 +3562,7 @@
                             desiredLane = alternate;
                             ai.isPassing = true;
                         }
-                        if (ai.isPassing) ai.passCooldown = 1.65 + index * 0.25;
+                        if (ai.isPassing) ai.passCooldown = 2.1 + index * 0.3;
                     }
 
                     // Evita di restare affiancato a un altro avversario.
@@ -3572,7 +3573,7 @@
                         }
                     });
                     ai.targetLane = THREE.MathUtils.clamp(desiredLane, -5.0, 5.0);
-                    const laneResponse = 1 - Math.exp(-delta * (ai.isPassing ? 2.8 : 3.8));
+                    const laneResponse = 1 - Math.exp(-delta * (ai.isPassing ? 3.5 : 3.8));
                     ai.lane = THREE.MathUtils.lerp(ai.lane, ai.targetLane, laneResponse);
                 }
 
