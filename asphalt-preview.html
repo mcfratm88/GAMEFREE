@@ -3304,8 +3304,8 @@
                 const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
                 ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
                 // In derapata la carrozzeria ruota leggermente verso l'esterno della curva.
-                const driftYaw = -visualSteer * (0.11 + driftAmount * 0.34);
-                const driftRoll = visualSteer * (0.06 + driftAmount * 0.24);
+                const driftYaw = -visualSteer * 0.11;
+                const driftRoll = visualSteer * 0.06;
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, driftYaw, delta * (driftAmount > 0.12 ? 5.5 : 10));
                 ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, driftRoll, delta * 8);
             }
@@ -3413,7 +3413,7 @@
                     camera.position.addScaledVector(frame.normal, (Math.random() - 0.5) * amp * 0.45);
                 }
 
-                const targetFov = isNitroActive ? 70 : (59 + driftAmount * 2.0);
+                const targetFov = isNitroActive ? 70 : 59;
                 if (Math.abs(camera.fov - targetFov) > 0.1) {
                     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 5);
                     camera.updateProjectionMatrix();
@@ -3502,27 +3502,22 @@
             const steerInput = steeringInputSmooth;
             // Derapata automatica in curva: basta sterzare a velocità sostenuta,
             // non serve più premere il freno a mano.
-            const automaticDrift = !isAirborne && speed > 30 && rawSteerInput !== 0;
-            const handbrakeDrift = brakeKey && automaticDrift;
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62
-                : activeCar.steerSensitivity * (automaticDrift ? (handbrakeDrift ? 1.65 : 1.22) : 1);
+            const automaticDrift = false;
+            const handbrakeDrift = false;
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
             const lateralAcceleration = steerInput * steerRate * 5.2;
             lateralVelocity += lateralAcceleration * delta;
             lateralVelocity *= Math.exp(-delta * (isAirborne ? 1.15 : (handbrakeDrift ? 0.85 : 2.15)));
             lateralX += lateralVelocity * delta;
             // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
-            const driftTarget = automaticDrift
-                ? THREE.MathUtils.clamp((speed - 24) / 48, 0.22, 1) * (handbrakeDrift ? 1.35 : 0.95) : 0;
+            const driftTarget = 0;
             driftAmount = THREE.MathUtils.lerp(driftAmount, Math.min(1.25, driftTarget), delta * (driftTarget > driftAmount ? 7.0 : 2.6));
             if (handbrakeDrift) {
                 speed = Math.max(48, speed - 22 * delta);
                 nitro = Math.min(100, nitro + 7.5 * delta);
             }
             driftSmokeTimer -= delta;
-            if (driftAmount > 0.2 && driftSmokeTimer <= 0) {
-                spawnDriftSmoke(frame);
-                driftSmokeTimer = handbrakeDrift ? 0.045 : 0.075;
-            }
+            driftSmokeTimer = 0;
 
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
@@ -3756,7 +3751,7 @@
 
             positionPlayerAndCamera(delta, false);
             updateHUD(slope);
-            soundFX.updateEngine(speed, isNitroActive, true, driftAmount);
+            soundFX.updateEngine(speed, isNitroActive, true, 0);
         }
 
         // =========================================================================
