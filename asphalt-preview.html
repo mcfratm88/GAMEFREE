@@ -970,10 +970,12 @@
             const bodyTiltGroup = new THREE.Group();
             root.add(bodyTiltGroup);
 
-            const paintMat = new THREE.MeshStandardMaterial({
+            const paintMat = new THREE.MeshPhysicalMaterial({
                 color: bodyColor,
-                metalness: carId === 'ktm' ? 0.35 : 0.62,
-                roughness: carId === 'ktm' ? 0.52 : 0.22
+                metalness: carId === 'ktm' ? 0.32 : 0.58,
+                roughness: carId === 'ktm' ? 0.48 : 0.25,
+                clearcoat: carId === 'ktm' ? 0.18 : 0.82,
+                clearcoatRoughness: 0.2
             });
             const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.4, roughness: 0.65 });
             const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.12 });
@@ -1559,7 +1561,8 @@
             tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(1, 115);
             tex.anisotropy = 8;
-            tex.colorSpace = THREE.SRGBColorSpace || tex.colorSpace;
+            tex.encoding = THREE.sRGBEncoding;
+            tex.anisotropy = Math.min(8, renderer && renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 4);
             cachedRoadTexture = tex;
             return tex;
         }
@@ -2278,8 +2281,10 @@
                 roadGeo,
                 new THREE.MeshStandardMaterial({
                     map: getRoadTexture(),
-                    roughness: 0.72,
-                    metalness: 0.1,
+                    bumpMap: getRoadTexture(),
+                    bumpScale: 0.035,
+                    roughness: 0.86,
+                    metalness: 0.035,
                     side: THREE.DoubleSide
                 })
             );
@@ -4606,6 +4611,11 @@
             renderer.setSize(w, h);
             // Rendering leggero: evita oversampling e riduce il carico GPU su telefoni e PC meno potenti.
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPowerDevice ? 1 : 1.25));
+            // Color grading cinematografico leggero: conserva dettagli nelle alte luci
+            // senza attivare post-processing costoso o ombre dinamiche.
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
             renderer.shadowMap.enabled = false;
             renderer.info.autoReset = true;
 
