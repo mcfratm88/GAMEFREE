@@ -3917,7 +3917,7 @@
             }
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
-            const rawSteerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const rawSteerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
             // Sterzo progressivo: input filtrato e velocità laterale con inerzia,
             // così i cambi corsia risultano morbidi ma rapidi e senza scatti.
             steeringInputSmooth = THREE.MathUtils.lerp(steeringInputSmooth, rawSteerInput, 1 - Math.exp(-delta * 24));
