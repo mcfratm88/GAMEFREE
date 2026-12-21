@@ -436,9 +436,9 @@
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'assets/cars/' + filename,
                 modelRotationY: Math.PI, modelTargetLength: 9.3, modelGroundOffset: 0.12,
-                // Velocità di gioco più credibili: differenze tra auto mantenute,
-                // ma con un tetto comune e accelerazione meno aggressiva.
-                kmhFactor: 3.6, normalMaxSpeed: Math.min(topSpeed * 0.82, 190) / 3.6, nitroMaxSpeed: Math.min(topSpeed * 0.82 + 18, 210) / 3.6,
+                // La velocità massima segue la statistica dichiarata per ogni auto;
+                // il boost Nitro aggiunge 18 km/h senza un tetto comune artificiale.
+                kmhFactor: 3.6, normalMaxSpeed: topSpeed / 3.6, nitroMaxSpeed: (topSpeed + 18) / 3.6,
                 accelRate: 5.2 + accel * 0.018, nitroAccelRate: 7.8 + accel * 0.020,
                 nitroDrainRate: 15 - nitro * 0.025, steerSensitivity: 1.65 + handling * 0.004,
                 slopePenaltyMult: 1.15 - handling * 0.002, stuntSpinMult: 0.9 + handling * 0.002,
