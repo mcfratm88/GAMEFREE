@@ -451,5 +451,45 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(resumedLegacyFrame.frame.owner).toBe('legacy');
   expect(resumedLegacyFrame.frame.dynamicBody).toBe(false);
   expect(resumedLegacyFrame.frame.progressAfter).toBeGreaterThan(resumedLegacyFrame.frame.progressBefore);
+  // Dopo il handback, riposiziona soltanto la fixture di test sulla rampa
+  // realmente costruita. La rampa, lo stacco e il volo sono gestiti dal loop
+  // gameplay di produzione, non da una simulazione di volo sintetica.
+  const legacyRampSetup = await page.evaluate(() => ({
+    positioned: window.__positionLegacyTestBeforeRealRamp?.(20, 55),
+    flight: window.__getRapierTestFlightState?.()
+  }));
+  expect(legacyRampSetup.positioned).toBeTruthy();
+  expect(legacyRampSetup.positioned.ahead).toBe(20);
+  expect(legacyRampSetup.positioned.speedKmh).toBe(55);
+  expect(legacyRampSetup.flight.isAirborne).toBe(false);
+  await page.keyboard.down('ArrowUp');
+  const reachedFlight = await page.waitForFunction(() => {
+    const state = window.__getRapierTestFlightState?.();
+    return state?.isAirborne === true;
+  }, undefined, { timeout: 60000 }).then(() => true).catch(() => false);
+  if (!reachedFlight) {
+    const diagnostics = await page.evaluate(() => window.__getRapierTestFlightState?.());
+    console.log('[GAMEFREE_REAL_RAMP_FLIGHT_TIMEOUT]', JSON.stringify(diagnostics));
+    throw new Error('Production race loop did not launch the car from the real ramp');
+  }
+  const airborneState = await page.evaluate(() => window.__getRapierTestFlightState?.());
+  console.log('[GAMEFREE_REAL_RAMP_AIRBORNE]', JSON.stringify(airborneState));
+  expect(airborneState.stuntType).toBe('JUMP');
+  expect(airborneState.verticalOffset).toBeGreaterThan(0);
+  const landed = await page.waitForFunction(() => {
+    const state = window.__getRapierTestFlightState?.();
+    return state?.isAirborne === false && state?.stuntType === 'NONE' &&
+      state?.landingAlignmentTimer > 0;
+  }, undefined, { timeout: 45000 }).then(() => true).catch(() => false);
+  if (!landed) {
+    const diagnostics = await page.evaluate(() => window.__getRapierTestFlightState?.());
+    console.log('[GAMEFREE_REAL_RAMP_LANDING_TIMEOUT]', JSON.stringify(diagnostics));
+    throw new Error('Production flight did not complete a landing after the real ramp');
+  }
+  const landedState = await page.evaluate(() => window.__getRapierTestFlightState?.());
+  console.log('[GAMEFREE_REAL_RAMP_LANDED]', JSON.stringify(landedState));
+  expect(landedState.score).toBeGreaterThanOrEqual(legacyRampSetup.positioned.score + 200);
+  expect(landedState.speedKmh).toBeGreaterThan(0);
+  await page.keyboard.up('ArrowUp');
   expect(pageErrors).toEqual([]);
 });
