@@ -785,6 +785,9 @@
 
         let selectedCarId = 'mustangShelbyGT500';
         let activeCar = CAR_CATALOG[selectedCarId];
+        // La preview usa temporaneamente il mesh del garage: va ripristinata
+        // l'auto posseduta prima di avviare una gara.
+        let isCarPreviewActive = false;
         let activeLevel = LEVEL_CONFIGS[0];
         let activeTrack = TRACK_CONFIGS[activeLevel.trackId];
 
@@ -4073,6 +4076,7 @@
         function previewCar(carId) {
             const car = CAR_CATALOG[carId];
             if (!car) return;
+            isCarPreviewActive = true;
             // La preview cambia solo il modello mostrato: non modifica auto selezionata,
             // proprietà, crediti o vettura usata dalla carriera.
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
@@ -4135,6 +4139,7 @@
 
         function selectCar(carId) {
             if (!CAR_CATALOG[carId] || !careerState.ownedCars.includes(carId)) return;
+            isCarPreviewActive = false;
             selectedCarId = carId;
             activeCar = CAR_CATALOG[carId];
             try { localStorage.setItem('gamefree_asphalt8_car_v2', carId); } catch (e) {}
@@ -4271,6 +4276,17 @@
 
         async function startLevelRace(levelNum) {
             soundFX.init();
+            // Se il giocatore ha soltanto guardato un'auto bloccata, ripristina
+            // il modello dell'ultima auto acquistata/selezionata: la preview
+            // non deve mai diventare la vettura effettiva della gara.
+            if (isCarPreviewActive) {
+                if (selectedCarId && careerState.ownedCars.includes(selectedCarId)) {
+                    selectCar(selectedCarId);
+                } else {
+                    isCarPreviewActive = false;
+                    playerCarMesh = null;
+                }
+            }
             const loadingToken = ++raceLoadingToken;
             const loadingOverlay = document.getElementById('race-loading-overlay');
             document.getElementById('race-loading-track').textContent = 'PREPARAZIONE • ' + (LEVEL_CONFIGS.find(l => l.level === levelNum)?.name || 'GARA').toUpperCase();
