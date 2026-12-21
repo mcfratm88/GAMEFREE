@@ -5169,10 +5169,12 @@
             const throttleTarget = accelerateKey || isNitroActive ? 1 : 0;
             const throttleResponse = throttleTarget > throttleSmooth ? 2.15 : 3.8;
             throttleSmooth = THREE.MathUtils.lerp(throttleSmooth, throttleTarget, 1 - Math.exp(-delta * throttleResponse));
+            if (brakeKey) {
+                throttleSmooth = THREE.MathUtils.lerp(throttleSmooth, 0, 1 - Math.exp(-delta * 7));
+            }
 
             if (!rapierOwnsVehicleMotion) {
                 if (brakeKey) {
-                    throttleSmooth = THREE.MathUtils.lerp(throttleSmooth, 0, 1 - Math.exp(-delta * 7));
                     speed = Math.max(0, speed - 48 * delta);
                 } else {
                     const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
