@@ -929,6 +929,7 @@
         let coinsThisLap = 0;
         let obstaclesHitCount = 0;
         let opponentCollisionsCount = 0;
+        let opponentTakedownsCount = 0;
         let lastRaceRank = 0;
         let lastRankFeedbackAt = 0;
 
@@ -3221,9 +3222,45 @@
             return { playerProgressS: totalProgressS, opponentProgressS: ai.progressS,
                 lane: ai.lane, playerSpeedKmh: speed, opponentSpeedKmh: ai.speed };
         };
-        window.__getRapierTestRaceState = () => window.__rapierDynamicTestMode ? ({
+        // Fixture test-only: attiva nitro e prepara un takedown tramite il loop AI reale.
+        window.__positionLegacyTestBeforeAITakedown = () => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody || rapierVehicleBody.isDynamic() ||
+                !Array.isArray(aiCars) || !aiCars.length || gameState !== 'RACING') return null;
+            const ai = aiCars[0];
+            totalProgressS = Math.max(0, totalProgressS);
+            lateralX = 0;
+            lateralVelocity = 0;
+            speed = 55;
+            nitro = 100;
+            nitroKey = true;
+            isNitroActive = false;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            ai.progressS = totalProgressS + 2.2;
+            ai.lane = 0;
+            ai.targetLane = 0;
+            ai.cruiseLane = 0;
+            ai.speed = 25;
+            ai.hitCooldown = 0;
+            ai.passCooldown = 100;
+            ai.isPassing = false;
+            opponentCollisionsCount = 0;
+            opponentTakedownsCount = 0;
+            window.__rapierAiCollisionTestEnabled = true;
+            return { playerProgressS: totalProgressS, opponentProgressS: ai.progressS,
+                lane: ai.lane, playerSpeedKmh: speed, opponentSpeedKmh: ai.speed, nitro };
+        };
+        window.__releaseLegacyTestNitro = () => {
+            if (!window.__rapierDynamicTestMode) return false;
+            nitroKey = false;
+            isNitroActive = false;
+            return true;
+        };
+        window.__getRapierTestRaceState" = () => window.__rapierDynamicTestMode ? ({
             gameState, progressS: totalProgressS, speedKmh: speed,
-            currentLap, totalLaps, obstaclesHitCount, opponentCollisionsCount, barrierSlowTimer,
+            currentLap, totalLaps, obstaclesHitCount, opponentCollisionsCount, opponentTakedownsCount, barrierSlowTimer,
             aiCars: aiCars.map(ai => ({ progressS: ai.progressS, lane: ai.lane, speed: ai.speed, hitCooldown: ai.hitCooldown })),
             obstacles: obstacles.map(obstacle => ({ s: obstacle.s, lane: obstacle.lane, smashed: obstacle.smashed }))
         }) : null;
@@ -6108,6 +6145,7 @@
                     opponentCollisionsCount++;
                     const { push, impactStrength } = response;
                     if (response.takedown) {
+                        opponentTakedownsCount++;
                         ai.hitCooldown = 1.15;
                         ai.targetLane = response.opponentTargetLane;
                         ai.lane = response.opponentLane;
