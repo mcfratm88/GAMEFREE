@@ -869,6 +869,7 @@
         let lateralX = 0;
         let lateralVelocity = 0;
         let speed = 0;
+        let throttleSmooth = 0;
         let nitro = 0;
         let isNitroActive = false;
         let driftAmount = 0;
@@ -3885,17 +3886,25 @@
             const barrierFactor = barrierSlowTimer > 0 ? 0.55 : 1.0;
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) + slopeBoost * 0.45) * barrierFactor;
 
+            // Il pedale non passa istantaneamente da zero a pieno gas:
+            // la coppia cresce progressivamente e il rilascio lascia spazio al freno motore.
+            const throttleTarget = accelerateKey || isNitroActive ? 1 : 0;
+            const throttleResponse = throttleTarget > throttleSmooth ? 2.15 : 3.8;
+            throttleSmooth = THREE.MathUtils.lerp(throttleSmooth, throttleTarget, 1 - Math.exp(-delta * throttleResponse));
+
             if (brakeKey) {
-                speed = Math.max(22, speed - 84 * delta);
+                throttleSmooth = THREE.MathUtils.lerp(throttleSmooth, 0, 1 - Math.exp(-delta * 7));
+                speed = Math.max(0, speed - 48 * delta);
             } else {
-                const rawAcc = isNitroActive
-                    ? activeCar.nitroAccelRate
-                    : (accelerateKey ? activeCar.accelRate : activeCar.accelRate * 0.90);
-                const effAcc = rawAcc * (barrierSlowTimer > 0 ? 0.45 : 1.0);
-                if (speed < maxAllowed) {
-                    speed = Math.min(maxAllowed, speed + (effAcc + slopeBoost * 0.35) * delta);
+                const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
+                const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1.0;
+                const engineDrag = 0.22 + speed * 0.022;
+                const driveForce = rawAcc * throttleSmooth * barrierFactor;
+                const netAcceleration = driveForce - engineDrag + slopeBoost * 0.35;
+                if (speed < maxAllowed || netAcceleration < 0) {
+                    speed = THREE.MathUtils.clamp(speed + netAcceleration * delta, 0, maxAllowed);
                 } else {
-                    speed = THREE.MathUtils.lerp(speed, maxAllowed, delta * (barrierSlowTimer > 0 ? 6.0 : 2.5));
+                    speed = THREE.MathUtils.lerp(speed, maxAllowed, 1 - Math.exp(-delta * (barrierSlowTimer > 0 ? 6.0 : 2.5)));
                 }
             }
 
