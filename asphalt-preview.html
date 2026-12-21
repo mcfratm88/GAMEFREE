@@ -928,6 +928,7 @@
         let collectedCoins = 0;
         let coinsThisLap = 0;
         let obstaclesHitCount = 0;
+        let opponentCollisionsCount = 0;
         let lastRaceRank = 0;
         let lastRankFeedbackAt = 0;
 
@@ -3194,9 +3195,36 @@
             }
             return { targetS, currentLap, totalLaps, speedKmh };
         };
+        // Fixture test-only: prepara un avversario vicino; il contatto viene rilevato dal loop gara.
+        window.__positionLegacyTestBeforeAICollision = () => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody || rapierVehicleBody.isDynamic() ||
+                !Array.isArray(aiCars) || !aiCars.length || gameState !== 'RACING') return null;
+            const ai = aiCars[0];
+            totalProgressS = Math.max(0, totalProgressS);
+            lateralX = 0;
+            lateralVelocity = 0;
+            speed = 55;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            ai.progressS = totalProgressS + 2.2;
+            ai.lane = 0;
+            ai.targetLane = 0;
+            ai.cruiseLane = 0;
+            ai.speed = 25;
+            ai.hitCooldown = 0;
+            ai.passCooldown = 100;
+            ai.isPassing = false;
+            opponentCollisionsCount = 0;
+            window.__rapierAiCollisionTestEnabled = true;
+            return { playerProgressS: totalProgressS, opponentProgressS: ai.progressS,
+                lane: ai.lane, playerSpeedKmh: speed, opponentSpeedKmh: ai.speed };
+        };
         window.__getRapierTestRaceState = () => window.__rapierDynamicTestMode ? ({
             gameState, progressS: totalProgressS, speedKmh: speed,
-            currentLap, totalLaps, obstaclesHitCount, barrierSlowTimer,
+            currentLap, totalLaps, obstaclesHitCount, opponentCollisionsCount, barrierSlowTimer,
+            aiCars: aiCars.map(ai => ({ progressS: ai.progressS, lane: ai.lane, speed: ai.speed, hitCooldown: ai.hitCooldown })),
             obstacles: obstacles.map(obstacle => ({ s: obstacle.s, lane: obstacle.lane, smashed: obstacle.smashed }))
         }) : null;
         window.__getRapierDynamicRaceDiagnostics = () => ({
@@ -6069,7 +6097,7 @@
 
             // Collisione fisica unificata con le auto IA: contatto, impulso,
             // perdita di velocità, deviazione laterale e risposta delle sospensioni.
-            if (!window.__rapierDynamicTestMode && verticalOffset < 1.2 && !isAirborne) {
+            if ((!window.__rapierDynamicTestMode || window.__rapierAiCollisionTestEnabled) && verticalOffset < 1.2 && !isAirborne) {
                 aiCars.forEach(ai => {
                     const response = calculateOpponentImpactResponse({
                         progressS: totalProgressS, lane: lateralX, speed, wallLimit,
@@ -6077,6 +6105,7 @@
                         powered: isNitroActive
                     }, ai);
                     if (!response || !response.touching) return;
+                    opponentCollisionsCount++;
                     const { push, impactStrength } = response;
                     if (response.takedown) {
                         ai.hitCooldown = 1.15;
