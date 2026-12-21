@@ -3141,20 +3141,71 @@
             };
         }
 
+        function activateRapierDynamicHandoff(plan) {
+            if (!RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED || !rapierVehicleBody ||
+                !rapierWorld || !rapierVehicleController || !window.__rapierModule) {
+                return { enabled: false, reason: 'dynamic-conversion-not-enabled' };
+            }
+            const validation = validateRapierDynamicHandoffPlan(plan);
+            if (!validation.valid) return { enabled: false, reason: 'handoff-plan-invalid', validation };
+            const RAPIER = window.__rapierModule;
+            const recovery = plan.legacyRecovery;
+            try {
+                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+                rapierVehicleBody.setTranslation(plan.translation, true);
+                rapierVehicleBody.setRotation(plan.rotation, true);
+                rapierVehicleBody.setLinvel(plan.linearVelocity, true);
+                rapierVehicleBody.setAngvel(plan.angularVelocity, true);
+                rapierVehicleBody.setCanSleep(false);
+                const bridge = setRapierDynamicStateBridge(true);
+                if (!bridge.enabled) throw new Error(bridge.reason || 'bridge-rejected');
+                rapierVehicleMotionOwner = 'rapier';
+                updateRapierWheelDriveCommands();
+                window.__rapierHandoffControl = {
+                    mode: 'rapier', dynamicEnabled: true, reason: 'dynamic-handoff-applied',
+                    validation, bridge, activatedAt: performance.now()
+                };
+                return window.__rapierHandoffControl;
+            } catch (error) {
+                // Rollback sullo stesso snapshot: nessun telaio dinamico orfano.
+                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+                restoreLegacyStateFromRapierRecovery(recovery);
+                const frame = getTrackFrame(totalProgressS);
+                const position = frame.position.clone()
+                    .addScaledVector(frame.right, lateralX)
+                    .addScaledVector(frame.normal, verticalOffset + 0.62);
+                const rotation = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+                rapierVehicleBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+                rapierVehicleBody.setRotation({ x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, true);
+                rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+                rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+                setRapierDynamicStateBridge(false);
+                rapierVehicleMotionOwner = 'legacy';
+                window.__rapierHandoffControl = {
+                    mode: 'legacy', dynamicEnabled: false,
+                    reason: 'dynamic-handoff-rolled-back',
+                    error: String(error && error.message || error),
+                    validation, rolledBackAt: performance.now()
+                };
+                return window.__rapierHandoffControl;
+            }
+        }
+
         function requestRapierDynamicHandoff() {
             const ready = assessRapierHandoffReadiness();
             const plan = window.__rapierDynamicHandoffPlan;
             const validation = ready ? validateRapierDynamicHandoffPlan(plan) : null;
             const canActivate = ready && !!validation?.valid &&
                 RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
+            if (canActivate) return activateRapierDynamicHandoff(plan);
             const control = {
                 mode: 'legacy',
                 dynamicEnabled: false,
-                activationAllowed: canActivate,
+                activationAllowed: false,
                 requested: true,
-                reason: canActivate ? 'activation-ready' :
-                    (!ready ? 'vehicle-not-stable' :
-                     (!validation?.valid ? 'handoff-plan-validation-failed' : 'dynamic-world-sync-not-implemented')),
+                reason: !ready ? 'vehicle-not-stable' :
+                    (!validation?.valid ? 'handoff-plan-validation-failed' : 'dynamic-world-sync-not-implemented'),
                 validation,
                 recoverySnapshotAvailable: !!(window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery),
                 requestedAt: performance.now()
@@ -3169,6 +3220,7 @@
         window.__assessRapierHandoffReadiness = assessRapierHandoffReadiness;
         window.__prepareRapierDynamicHandoff = prepareRapierDynamicHandoffPlan;
         window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
+        window.__activateRapierDynamicHandoff = activateRapierDynamicHandoff;
         window.__validateRapierDynamicHandoffPlan = validateRapierDynamicHandoffPlan;
         window.__setRapierDynamicStateBridge = setRapierDynamicStateBridge;
         // Stato esplicito di proprietà: utile al collaudo per impedire che
