@@ -2920,6 +2920,112 @@
             return true;
         }
 
+        function getRapierMotionHandbackReason() {
+            if (isAirborne) return 'airborne-state';
+            if (activeRamp) return 'ramp-active';
+            if (stuntType !== 'NONE') return 'stunt-active';
+            if (barrierSlowTimer > 0) return 'barrier-penalty';
+            const projection = window.__rapierTrackProjection;
+            const telemetry = window.__rapierVehicleTelemetry;
+            if (!projection || !Number.isFinite(projection.lateralX) ||
+                !Number.isFinite(projection.distanceSq) ||
+                projection.distanceSq > Math.pow(ROAD_HALF_WIDTH * 1.8, 2)) return 'projection-unsafe';
+            if (telemetry && Number.isFinite(telemetry.headingError) &&
+                Math.abs(telemetry.headingError) > 0.52) return 'heading-divergence';
+            const currentModS = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            const rampAhead = ramps.some(ramp => {
+                const ahead = signedCircularDiff(ramp.sCenter, currentModS);
+                return ahead >= -2 && ahead < 34 &&
+                    Math.abs(lateralX - ramp.lane) <= ramp.width * 0.5 + 2.5;
+            });
+            if (rampAhead) return 'ramp-approaching';
+            const obstacleAhead = obstacles.some(obstacle => {
+                if (obstacle.smashed) return false;
+                const ahead = signedCircularDiff(obstacle.s, currentModS);
+                return ahead >= -2 && ahead < 28 &&
+                    Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.5;
+            });
+            if (obstacleAhead) return 'barrier-approaching';
+            const opponentAhead = aiCars.some(opponent => {
+                if (!opponent || !Number.isFinite(opponent.progressS) || !Number.isFinite(opponent.lane)) return true;
+                return Math.abs(signedCircularDiff(opponent.progressS, currentModS)) < 24 &&
+                    Math.abs(lateralX - opponent.lane) < 5.2;
+            });
+            if (opponentAhead) return 'opponent-approaching';
+            if (Math.abs(lateralX) >= ROAD_HALF_WIDTH - 3.5) return 'guardrail-approaching';
+            return null;
+        }
+
+        function handoffRapierMotionToLegacy(reason = 'requested', delta = 1 / 60) {
+            if (!rapierVehicleBody || !rapierVehicleBody.isDynamic() || !window.__rapierModule) return false;
+            const position = rapierVehicleBody.translation();
+            const rotation = rapierVehicleBody.rotation();
+            const projected = projectWorldPositionToTrack(
+                new THREE.Vector3(position.x, position.y, position.z),
+                Number.isFinite(rapierProjectionReferenceS) ? rapierProjectionReferenceS : totalProgressS
+            );
+            const velocity = rapierVehicleBody.linvel();
+            if (!projected || ![position.x, position.y, position.z, velocity.x, velocity.y, velocity.z,
+                projected.progressS, projected.lateralX, projected.heightOffset, projected.distanceSq].every(Number.isFinite)) {
+                window.__rapierHandbackHealth = { success: false, reason: 'projection-invalid', trigger: reason, sampledAt: performance.now() };
+                return false;
+            }
+            const frame = getTrackFrame(projected.progressS);
+            const worldVelocity = new THREE.Vector3(velocity.x, velocity.y, velocity.z);
+            const forwardSpeed = worldVelocity.dot(frame.tangent);
+            const sideSpeed = worldVelocity.dot(frame.right);
+            const upSpeed = worldVelocity.dot(frame.normal);
+            const currentModS = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            const progressDelta = signedCircularDiff(projected.progressS, currentModS);
+            const maxSafeProgressDelta = Math.max(14, worldVelocity.length() * Math.max(delta, 0.016) * 3.2 + 5);
+            const safe = Math.abs(projected.lateralX) < ROAD_HALF_WIDTH + 2.5 &&
+                projected.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.8, 2) &&
+                forwardSpeed >= -5 && Math.abs(progressDelta) <= maxSafeProgressDelta &&
+                [forwardSpeed, sideSpeed, upSpeed, progressDelta, maxSafeProgressDelta].every(Number.isFinite);
+            if (!safe) {
+                window.__rapierHandbackHealth = {
+                    success: false, reason: 'projection-motion-out-of-bounds', trigger: reason,
+                    progressDelta, maxSafeProgressDelta, lateralX: projected.lateralX,
+                    distanceSq: projected.distanceSq, sampledAt: performance.now()
+                };
+                return false;
+            }
+
+            // Proietta la posa corrente prima di cambiare tipo: il telaio non viene
+            // teletrasportato e il loop legacy riparte dalla posizione appena simulata.
+            totalProgressS += progressDelta;
+            lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
+            verticalOffset = projected.heightOffset - 0.62;
+            speed = Math.max(0, forwardSpeed * 3.6);
+            lateralVelocity = sideSpeed;
+            verticalVelocity = upSpeed;
+            const groundedWheels = rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0);
+            if (groundedWheels < 2 && verticalOffset > 0.28) {
+                isAirborne = true;
+                activeRamp = null;
+                if (stuntType === 'NONE') stuntType = 'JUMP';
+            }
+
+            const RAPIER = window.__rapierModule;
+            rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+            rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+            rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+            rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
+            rapierVehicleBody.setNextKinematicRotation({
+                x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w
+            });
+            setRapierDynamicStateBridge(false);
+            rapierVehicleMotionOwner = 'legacy';
+            window.__rapierHandbackHealth = {
+                success: true, reason: 'dynamic-pose-transferred-to-legacy',
+                trigger: reason, progressS: totalProgressS, lateralX, speed,
+                verticalOffset, groundedWheels, sampledAt: performance.now()
+            };
+            return true;
+        }
+
+        window.__getRapierHandbackHealth = () => window.__rapierHandbackHealth || null;
+
         // Ripristino conservativo in caso di annullamento del passaggio: conserva
         // anche i dati di carriera e le risorse raccolte durante la gara.
         function restoreLegacyStateFromRapierRecovery(snapshot) {
@@ -5305,6 +5411,10 @@
             if (rapierOwnsVehicleMotion) {
                 stepRapierWheelPhysics(delta);
                 rapierWheelSteppedThisFrame = true;
+                const handbackReason = getRapierMotionHandbackReason();
+                if (handbackReason || !isRapierMotionOwnerActive()) {
+                    handoffRapierMotionToLegacy(handbackReason || 'bridge-disarmed', delta);
+                }
                 rapierOwnsVehicleMotion = isRapierMotionOwnerActive();
             } else {
                 totalProgressS += speed * delta;
@@ -5568,17 +5678,16 @@
             // velocità, rampe e collisioni, il telaio Rapier deve restare cinematico.
             // Un corpo dinamico non ancora integrato non deve poter vagare libero
             // mentre la gara continua a leggere coordinate legacy.
-            const legacyOwnsVehicleMotion = rapierVehicleMotionOwner !== 'rapier';
             if (rapierVehicleMotionOwner === 'rapier' &&
                 (!rapierDynamicStateBridgeEnabled || !rapierVehicleBody || !rapierVehicleBody.isDynamic())) {
                 rapierVehicleMotionOwner = 'legacy';
                 setRapierDynamicStateBridge(false);
             }
-            if (legacyOwnsVehicleMotion && rapierVehicleBody && rapierVehicleBody.isDynamic()) {
-                setRapierDynamicStateBridge(false);
+            if (rapierVehicleMotionOwner !== 'rapier' && rapierVehicleBody && rapierVehicleBody.isDynamic()) {
+                const handedBack = handoffRapierMotionToLegacy('unexpected-dynamic-body-while-legacy-owns-motion', delta);
                 window.__rapierDynamicBridgeHealth = {
                     synced: false,
-                    reason: 'unexpected-dynamic-body-while-legacy-owns-motion',
+                    reason: handedBack ? 'dynamic-body-safely-returned-to-legacy' : 'dynamic-body-handback-pending',
                     sampledAt: performance.now()
                 };
             }
