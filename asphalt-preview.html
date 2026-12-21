@@ -5806,7 +5806,8 @@
                     speed = Math.max(0, speed - 48 * delta);
                 } else {
                     const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
-                    const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1.0;
+                    // La penalità d'impatto deve coincidere con il limite di velocità
+                    // applicato sopra: evitare una seconda intensità divergente.
                     const engineDrag = 0.22 + speed * 0.022;
                     // Il contatto reale delle ruote Rapier modula leggermente la coppia
                     // trasferibile a terra: perdita di aderenza se il telaio è sollevato.
