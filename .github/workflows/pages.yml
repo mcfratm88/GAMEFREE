@@ -80,6 +80,87 @@ jobs:
           }, {});
           const targetMaterialCandidates = Object.entries(materialTagCounts)
             .filter(([tag]) => tag === '002' || tag === '024');
+          const identityMatrix = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+          const multiplyMatrices = (a, b) => {
+            const out = new Array(16).fill(0);
+            for (let col = 0; col < 4; col++) for (let row = 0; row < 4; row++)
+              for (let k = 0; k < 4; k++) out[col * 4 + row] += a[k * 4 + row] * b[col * 4 + k];
+            return out;
+          };
+          const localMatrix = node => {
+            if (Array.isArray(node.matrix) && node.matrix.length === 16) return node.matrix;
+            const [x, y, z, w] = node.rotation || [0, 0, 0, 1];
+            const [sx, sy, sz] = node.scale || [1, 1, 1];
+            const [tx, ty, tz] = node.translation || [0, 0, 0];
+            const xx = x*x, yy = y*y, zz = z*z, xy = x*y, xz = x*z, yz = y*z, wx = w*x, wy = w*y, wz = w*z;
+            return [
+              (1-2*(yy+zz))*sx, (2*(xy+wz))*sx, (2*(xz-wy))*sx, 0,
+              (2*(xy-wz))*sy, (1-2*(xx+zz))*sy, (2*(yz+wx))*sy, 0,
+              (2*(xz+wy))*sz, (2*(yz-wx))*sz, (1-2*(xx+yy))*sz, 0,
+              tx, ty, tz, 1
+            ];
+          };
+          const parents = new Array(nodes.length).fill(-1);
+          nodes.forEach((node, parentIndex) => (node.children || []).forEach(childIndex => {
+            if (!Number.isInteger(childIndex) || !nodes[childIndex] || parents[childIndex] !== -1)
+              throw new Error('White Mountain node hierarchy contains an invalid or multiply-parented child');
+            parents[childIndex] = parentIndex;
+          }));
+          const worldMatrices = new Array(nodes.length);
+          const resolving = new Set();
+          const worldMatrix = index => {
+            if (worldMatrices[index]) return worldMatrices[index];
+            if (resolving.has(index)) throw new Error('White Mountain node hierarchy contains a cycle');
+            resolving.add(index);
+            const parent = parents[index];
+            const world = parent === -1 ? localMatrix(nodes[index]) : multiplyMatrices(worldMatrix(parent), localMatrix(nodes[index]));
+            resolving.delete(index);
+            worldMatrices[index] = world;
+            return world;
+          };
+          const unitBounds = {};
+          let candidatePrimitiveCount = 0;
+          for (const node of meshNodes) {
+            const tag = node.match[3];
+            if (tag !== '002' && tag !== '024') continue;
+            const mesh = meshes[node.mesh];
+            if (!mesh) throw new Error('White Mountain named submesh references a missing mesh');
+            const matrix = worldMatrix(node.index);
+            for (const primitive of mesh.primitives || []) {
+              const accessor = accessors[primitive.attributes && primitive.attributes.POSITION];
+              if (!accessor || !Array.isArray(accessor.min) || !Array.isArray(accessor.max) ||
+                  accessor.min.length !== 3 || accessor.max.length !== 3) continue;
+              const bounds = unitBounds[node.match[1]] || (unitBounds[node.match[1]] = {
+                min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], tags: {}, primitives: 0
+              });
+              const tagBounds = bounds.tags[tag] || (bounds.tags[tag] = {
+                min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], primitives: 0
+              });
+              for (let mask = 0; mask < 8; mask++) {
+                const p = [0, 1, 2].map(axis => (mask & (1 << axis)) ? accessor.max[axis] : accessor.min[axis]);
+                const q = [
+                  matrix[0]*p[0] + matrix[4]*p[1] + matrix[8]*p[2] + matrix[12],
+                  matrix[1]*p[0] + matrix[5]*p[1] + matrix[9]*p[2] + matrix[13],
+                  matrix[2]*p[0] + matrix[6]*p[1] + matrix[10]*p[2] + matrix[14]
+                ];
+                for (let axis = 0; axis < 3; axis++) {
+                  bounds.min[axis] = Math.min(bounds.min[axis], q[axis]);
+                  bounds.max[axis] = Math.max(bounds.max[axis], q[axis]);
+                  tagBounds.min[axis] = Math.min(tagBounds.min[axis], q[axis]);
+                  tagBounds.max[axis] = Math.max(tagBounds.max[axis], q[axis]);
+                }
+              }
+              bounds.primitives++;
+              tagBounds.primitives++;
+              candidatePrimitiveCount++;
+            }
+          }
+          const compactBounds = Object.fromEntries(Object.entries(unitBounds).map(([unit, bounds]) => [
+            unit, { min: bounds.min.map(v => +v.toFixed(3)), max: bounds.max.map(v => +v.toFixed(3)),
+              primitives: bounds.primitives, tags: Object.fromEntries(Object.entries(bounds.tags).map(([tag, value]) => [
+                tag, { min: value.min.map(v => +v.toFixed(3)), max: value.max.map(v => +v.toFixed(3)), primitives: value.primitives }
+              ])) }
+          ]));
           let trianglePrimitives = 0;
           let triangleCount = 0;
           for (const mesh of meshes) {
@@ -120,6 +201,8 @@ jobs:
           console.log('White Mountain submesh node counts by unit: ' + JSON.stringify(sectionCounts));
           console.log('White Mountain named mesh nodes: ' + meshNodes.length + '; material tags: ' + JSON.stringify(materialTagCounts));
           console.log('White Mountain candidate material_002/024 mesh-node counts: ' + JSON.stringify(targetMaterialCandidates));
+          console.log('White Mountain candidate world-space bounds: ' + candidatePrimitiveCount + ' primitives with POSITION accessor bounds across ' + Object.keys(compactBounds).length + ' sections.');
+          console.log('White Mountain per-section candidate bounds: ' + JSON.stringify(compactBounds));
           console.log('White Mountain glTF material table entries: ' + materialNames.length);
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
