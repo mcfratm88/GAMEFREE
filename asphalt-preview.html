@@ -2561,6 +2561,30 @@
 
         // Controllo conservativo: il passaggio dinamico sarà consentito solo
         // con snapshot recente, orientamento valido e almeno due ruote a contatto.
+        function prepareRapierDynamicHandoffPlan() {
+            if (!rapierVehicleBody || !rapierVehicleController || !window.__rapierHandoffState) return null;
+            const position = rapierVehicleBody.translation();
+            const rotation = rapierVehicleBody.rotation();
+            const state = window.__rapierHandoffState;
+            const plan = {
+                mode: 'prepared-not-applied',
+                bodyTypeTarget: 'dynamic',
+                massKg: RAPIER_DEFAULT_CHASSIS_MASS_KG,
+                translation: { x: position.x, y: position.y, z: position.z },
+                rotation: { x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w },
+                linearVelocity: { ...state.linearVelocity },
+                angularVelocity: { ...state.angularVelocity },
+                progressS: totalProgressS,
+                lateralX,
+                verticalOffset,
+                wheelContacts: rapierWheelContacts.map(Boolean),
+                wheelSuspensionLengths: rapierWheelLengths.slice(),
+                preparedAt: performance.now()
+            };
+            window.__rapierDynamicHandoffPlan = plan;
+            return plan;
+        }
+
         function assessRapierHandoffReadiness() {
             const state = window.__rapierHandoffState;
             const now = performance.now();
@@ -2595,12 +2619,15 @@
             const stableForMs = rapierHandoffReadySince ? now - rapierHandoffReadySince : 0;
             checks.stableWindow = stableForMs >= RAPIER_HANDOFF_STABILITY_MS;
             const ready = baseReady && checks.stableWindow;
+            const handoffPlan = ready ? prepareRapierDynamicHandoffPlan() : null;
+            if (!ready) window.__rapierDynamicHandoffPlan = null;
             window.__rapierHandoffReadiness = {
                 ready,
                 checks,
                 wheelContacts,
                 stableForMs: Math.round(stableForMs),
                 requiredStableMs: RAPIER_HANDOFF_STABILITY_MS,
+                planPrepared: !!handoffPlan,
                 dynamicModeEnabled: false,
                 assessedAt: now
             };
