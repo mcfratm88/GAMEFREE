@@ -3209,18 +3209,20 @@
             const curveAngleNear = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameNear.tangent), -1, 1));
             const curveAngleFar = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameFar.tangent), -1, 1));
             const curveDemand = THREE.MathUtils.clamp(Math.max(curveAngleNear / 10, curveAngleFar / 24 * 0.8) * 5.5, 0, 1);
-            const steerRate = isAirborne ? 0.22 : 0.58 + curveDemand * 0.08;
-            const driftSteerFactor = isPlayerDrifting ? 1.35 : 1.0;
-            // La sterzata aumenta con la velocità, ma l'aderenza limita lo
-            // scorrimento laterale: niente spostamenti istantanei a "binario".
-            const targetLateralVelocity = steeringControl * steerRate * speed * speedFactor * driftSteerFactor;
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.2 : 3.2 + curveDemand * 0.55));
+            // Sterzo ispirato a una vettura: accelerazione laterale graduale,
+            // meno angolo utile alle alte velocità e inerzia quando si rilascia.
+            const steerRate = isAirborne ? 0.12 : 0.31 + curveDemand * 0.035;
+            const driftSteerFactor = isPlayerDrifting ? 1.42 : 1.0;
+            const highSpeedSteer = THREE.MathUtils.clamp(1.12 - speed * 0.0018, 0.58, 1.0);
+            const targetLateralVelocity = steeringControl * steerRate * speed * speedFactor * highSpeedSteer * driftSteerFactor;
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 1.65 : 2.35 + curveDemand * 0.25));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            const grip = THREE.MathUtils.clamp(1.0 - speed * 0.00042 + curveDemand * 0.035, 0.86, 0.985);
+            const grip = THREE.MathUtils.clamp(0.94 - speed * 0.00105 + curveDemand * 0.025, 0.62, 0.94);
             if (!steerInput) {
-                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.5 : 5.2));
+                // La velocità laterale si esaurisce con attrito, non con un rientro secco.
+                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 1.55 : 2.35));
             } else if (!isPlayerDrifting) {
-                lateralVelocity *= 1 - (1 - grip) * delta * 2.2;
+                lateralVelocity *= 1 - (1 - grip) * delta * 1.65;
             }
             lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
