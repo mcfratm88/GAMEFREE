@@ -2406,13 +2406,37 @@
             rapierWheelDriveCommands.steeringAngle = 0;
             // Carica Rapier solo quando serve una gara: il garage resta leggero.
             if (!rapierModulePromise) {
-                rapierModulePromise = import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/+esm')
-                    .then(async module => {
-                        const RAPIER = module.default || module;
-                        await RAPIER.init();
-                        window.__rapierModule = RAPIER;
-                        return RAPIER;
-                    });
+                rapierModulePromise = (async () => {
+                    const sources = [
+                        'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/+esm',
+                        'https://cdn.skypack.dev/@dimforge/rapier3d-compat@0.17.3'
+                    ];
+                    const failures = [];
+                    for (const source of sources) {
+                        try {
+                            const module = await import(source);
+                            const RAPIER = module.default || module;
+                            await RAPIER.init();
+                            window.__rapierModule = RAPIER;
+                            window.__rapierInitSource = source;
+                            window.__rapierInitAttempts = failures;
+                            return RAPIER;
+                        } catch (error) {
+                            failures.push({
+                                source,
+                                name: error && error.name || 'Error',
+                                message: String(error && error.message || error)
+                            });
+                        }
+                    }
+                    const failure = new Error('Rapier CDN initialization failed: ' +
+                        failures.map(item => item.source + ' -> ' + item.message).join(' | '));
+                    failure.attempts = failures;
+                    throw failure;
+                })().catch(error => {
+                    rapierModulePromise = null;
+                    throw error;
+                });
             }
             const RAPIER = await rapierModulePromise;
             if (rapierWorld) {
