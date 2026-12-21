@@ -3373,13 +3373,16 @@
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-            const handbrakeDrift = brakeKey && !isAirborne && speed > 62 && steerInput !== 0;
+            // Derapata automatica in curva: basta sterzare a velocità sostenuta,
+            // non serve più premere il freno a mano.
+            const automaticDrift = !isAirborne && speed > 30 && steerInput !== 0;
+            const handbrakeDrift = brakeKey && automaticDrift;
             const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62
-                : activeCar.steerSensitivity * (handbrakeDrift ? 1.65 : 1);
+                : activeCar.steerSensitivity * (automaticDrift ? (handbrakeDrift ? 1.65 : 1.22) : 1);
             lateralX += steerInput * steerRate * delta;
-            // Derapata attiva: freno + sterzo ad alta velocità, con coda che scivola.
-            const driftTarget = (!isAirborne && speed > 62 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 52) / 82, 0.18, 1) * (handbrakeDrift ? 1.35 : 0.62) : 0;
+            // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
+            const driftTarget = automaticDrift
+                ? THREE.MathUtils.clamp((speed - 24) / 48, 0.22, 1) * (handbrakeDrift ? 1.35 : 0.95) : 0;
             driftAmount = THREE.MathUtils.lerp(driftAmount, Math.min(1.25, driftTarget), delta * (driftTarget > driftAmount ? 7.0 : 2.6));
             if (handbrakeDrift) {
                 speed = Math.max(48, speed - 22 * delta);
