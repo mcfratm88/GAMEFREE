@@ -3029,6 +3029,14 @@
         window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
         window.__validateRapierDynamicHandoffPlan = validateRapierDynamicHandoffPlan;
         window.__setRapierDynamicStateBridge = setRapierDynamicStateBridge;
+        // Stato esplicito di proprietà: utile al collaudo per impedire che
+        // un futuro refactor abiliti il telaio dinamico prima del loop gara.
+        window.__getRapierChassisOwnershipStatus = () => ({
+            conversionImplemented: RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED,
+            bodyDynamic: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
+            bridgeEnabled: !!rapierDynamicStateBridgeEnabled,
+            mode: rapierDynamicStateBridgeEnabled ? 'rapier' : 'legacy'
+        });
         window.__restoreLegacyFromRapier = () => {
             const snapshot = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
             const restored = restoreLegacyStateFromRapierRecovery(snapshot);
