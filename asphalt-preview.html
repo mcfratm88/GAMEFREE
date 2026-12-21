@@ -1775,6 +1775,41 @@
             const deckMesh = new THREE.Mesh(deckGeo, deckMat);
             group.add(deckMesh);
 
+            // Corrimani tubolari continui: seguono il profilo della rampa e rendono
+            // leggibili i bordi anche sui salti inclinati e sulle sezioni elicoidali.
+            const railMat = new THREE.MeshStandardMaterial({
+                color: 0x94a3b8, metalness: 0.88, roughness: 0.24
+            });
+            const railFootMat = new THREE.MeshStandardMaterial({
+                color: 0x334155, metalness: 0.72, roughness: 0.38
+            });
+            [-1, 1].forEach(side => {
+                const railPoints = [];
+                for (let sample = 0; sample <= 18; sample++) {
+                    const u = sample / 18;
+                    const z = THREE.MathUtils.lerp(halfL, -halfL, u);
+                    const x = side * (halfW - 0.08);
+                    const surface = evaluateRampSurface(ramp, u, x);
+                    railPoints.push(new THREE.Vector3(x, surface.y + 0.48, z));
+                }
+                const railCurve = new THREE.CatmullRomCurve3(railPoints);
+                const guardRail = new THREE.Mesh(new THREE.TubeGeometry(railCurve, 36, 0.065, 8, false), railMat);
+                group.add(guardRail);
+
+                // Montanti ravvicinati e piastre di ancoraggio lungo il bordo.
+                [0.12, 0.34, 0.56, 0.78, 0.96].forEach(u => {
+                    const z = THREE.MathUtils.lerp(halfL, -halfL, u);
+                    const x = side * (halfW - 0.08);
+                    const surface = evaluateRampSurface(ramp, u, x);
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.42, 8), railFootMat);
+                    post.position.set(x, surface.y + 0.22, z);
+                    group.add(post);
+                    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.22), steelMat);
+                    foot.position.set(x, surface.y + 0.045, z);
+                    group.add(foot);
+                });
+            });
+
             // Sottostruttura travi I-beam in acciaio, zavorre in cemento e cordoli
             const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.3 });
             const ballastMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
