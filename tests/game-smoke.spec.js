@@ -34,6 +34,16 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(heldPose.progressS).toBe(6);
   expect(heldPose.speed).toBe(0);
   expect(heldPose.positionError).toBeLessThan(0.001);
+  const opponentGate = await page.evaluate(() => ({
+    nearby: window.__isRapierOpponentInTransferZone?.({
+      progressS: window.__raceStartPoseHealth.progressS + 5, lane: 0
+    }),
+    distant: window.__isRapierOpponentInTransferZone?.({
+      progressS: window.__raceStartPoseHealth.progressS + 40, lane: 0
+    }),
+    invalid: window.__isRapierOpponentInTransferZone?.({ lane: 0 })
+  }));
+  expect(opponentGate).toEqual({ nearby: true, distant: false, invalid: true });
   await page.keyboard.down('ArrowUp');
   await expect(page.locator('#hud-speed')).not.toHaveText('0', { timeout: 10000 });
   await page.waitForTimeout(1200);
