@@ -816,6 +816,8 @@
         const rapierVehicleMaxSubSteps = 4;
         const rapierWheelLengths = [rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength];
         const rapierWheelContacts = [false, false, false, false];
+        let rapierSuspensionRoll = 0;
+        let rapierSuspensionPitch = 0;
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -2384,6 +2386,8 @@
             const RAPIER = window.__rapierModule;
             if (!RAPIER) return false;
             rapierVehicleAccumulator = 0;
+            rapierSuspensionRoll = 0;
+            rapierSuspensionPitch = 0;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2489,6 +2493,24 @@
                     rapierWheelLengths[wheel] = rapierWheelRestLength + 0.06;
                 }
             }
+            // Il differenziale di corsa tra i quattro ammortizzatori alimenta
+            // un piccolo rollio/beccheggio della carrozzeria, senza alterare
+            // la traiettoria legacy né interferire con rampe e salti.
+            const leftContact = rapierWheelContacts[0] || rapierWheelContacts[2];
+            const rightContact = rapierWheelContacts[1] || rapierWheelContacts[3];
+            const frontContact = rapierWheelContacts[0] || rapierWheelContacts[1];
+            const rearContact = rapierWheelContacts[2] || rapierWheelContacts[3];
+            const leftTravel = rapierWheelRestLength - (rapierWheelLengths[0] + rapierWheelLengths[2]) * 0.5;
+            const rightTravel = rapierWheelRestLength - (rapierWheelLengths[1] + rapierWheelLengths[3]) * 0.5;
+            const frontTravel = rapierWheelRestLength - (rapierWheelLengths[0] + rapierWheelLengths[1]) * 0.5;
+            const rearTravel = rapierWheelRestLength - (rapierWheelLengths[2] + rapierWheelLengths[3]) * 0.5;
+            const targetRoll = leftContact && rightContact
+                ? THREE.MathUtils.clamp((rightTravel - leftTravel) * 0.16, -0.035, 0.035) : 0;
+            const targetPitch = frontContact && rearContact
+                ? THREE.MathUtils.clamp((frontTravel - rearTravel) * 0.13, -0.028, 0.028) : 0;
+            const suspensionBlend = 1 - Math.exp(-Math.min(delta, 0.05) * 9);
+            rapierSuspensionRoll = THREE.MathUtils.lerp(rapierSuspensionRoll, targetRoll, suspensionBlend);
+            rapierSuspensionPitch = THREE.MathUtils.lerp(rapierSuspensionPitch, targetPitch, suspensionBlend);
         }
 
         function buildTrackEnvironment() {
@@ -3873,14 +3895,22 @@
                 ud.bodyTiltGroup.rotation.set(onRampPitch, -steerInput * 0.08, onRampRoll);
             } else {
                 const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
-                ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
+                const rapierPitch = window.__rapierVehicleReady ? rapierSuspensionPitch : 0;
+                const rapierRoll = window.__rapierVehicleReady ? rapierSuspensionRoll : 0;
+                ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(
+                    ud.bodyTiltGroup.rotation.x,
+                    (brakeKey ? -0.04 : (isNitroActive ? 0.03 : 0)) + impactPitch + rapierPitch,
+                    delta * (impactShakeTimer > 0 ? 18 : 10)
+                );
                 // In derapata la carrozzeria ruota leggermente verso l'esterno della curva.
                 const driftYaw = -visualSteer * 0.055;
                 // Rollio più leggibile verso l'esterno della curva, proporzionale
                 // allo sterzo e alla velocità, con un limite contenuto da auto stradale.
                 const driftRoll = THREE.MathUtils.clamp(visualSteer * (0.045 + speedAuthority * 0.035), -0.085, 0.085);
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, driftYaw, delta * (driftAmount > 0.12 ? 5.5 : 10));
-                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, driftRoll, delta * 8);
+                ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(
+                    ud.bodyTiltGroup.rotation.z, driftRoll + rapierRoll, delta * 8
+                );
             }
 
             // Rotazione ruote e sterzo mozzi anteriori
