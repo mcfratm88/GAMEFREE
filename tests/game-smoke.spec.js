@@ -293,7 +293,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   await page.keyboard.down('ArrowDown');
   await page.waitForFunction(() =>
     window.__rapierHandoffReadiness?.checks?.lowTransferSpeed === true,
-    { timeout: 5000 }
+    undefined, { timeout: 5000 }
   ).catch(() => null);
   await page.keyboard.up('ArrowDown');
   await page.waitForFunction(() => {
