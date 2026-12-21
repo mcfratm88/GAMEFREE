@@ -838,8 +838,8 @@
             dynamicBody: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
             kinematicBody: !!(rapierVehicleBody && rapierVehicleBody.isKinematic()),
             kinematicVelocityBased: !!(rapierVehicleBody &&
-                typeof rapierVehicleBody.isKinematicVelocityBased === 'function' &&
-                rapierVehicleBody.isKinematicVelocityBased()),
+                typeof rapierVehicleBody.isKinematicPositionBased === 'function' &&
+                rapierVehicleBody.isKinematicPositionBased()),
             conversionImplemented: RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED,
             sampledAt: performance.now()
         });
@@ -2513,7 +2513,7 @@
                 new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
             );
             const rotation = { x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w };
-            const bodyDesc = RAPIER.RigidBodyDesc.kinematicVelocityBased()
+            const bodyDesc = RAPIER.RigidBodyDesc.kinematicPositionBased()
                 .setTranslation(position.x, position.y, position.z)
                 .setRotation(rotation);
             rapierVehicleBody = rapierWorld.createRigidBody(bodyDesc);
@@ -3013,7 +3013,7 @@
                     .addScaledVector(frame.normal, verticalOffset + 0.62);
                 const safeRotation = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame))
                     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
-                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
                 rapierVehicleBody.setTranslation({ x: safePosition.x, y: safePosition.y, z: safePosition.z }, true);
                 rapierVehicleBody.setRotation({
                     x: safeRotation.x, y: safeRotation.y, z: safeRotation.z, w: safeRotation.w
@@ -3076,7 +3076,7 @@
                 if (stuntType === 'NONE') stuntType = 'JUMP';
             }
 
-            rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+            rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
             rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
             rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
             rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
@@ -3216,7 +3216,7 @@
                 return window.__rapierHandoffControl;
             } catch (error) {
                 // Rollback sullo stesso snapshot: nessun telaio dinamico orfano.
-                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
                 restoreLegacyStateFromRapierRecovery(recovery);
                 const frame = getTrackFrame(totalProgressS);
                 const position = frame.position.clone()
