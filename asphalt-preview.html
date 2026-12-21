@@ -2397,6 +2397,13 @@
         }
 
         async function prepareRapierTrackPhysics() {
+            // Ogni nuova gara ricrea mondo e telaio: azzera sempre la proprietà
+            // precedente prima di eliminare eventuali corpi dinamici della gara finita.
+            rapierDynamicStateBridgeEnabled = false;
+            rapierVehicleMotionOwner = 'legacy';
+            rapierWheelDriveCommands.engineForce = [0, 0, 0, 0];
+            rapierWheelDriveCommands.brakeForce = [0, 0, 0, 0];
+            rapierWheelDriveCommands.steeringAngle = 0;
             // Carica Rapier solo quando serve una gara: il garage resta leggero.
             if (!rapierModulePromise) {
                 rapierModulePromise = import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/+esm')
@@ -2444,6 +2451,8 @@
         }
 
         function createRapierVehicleForRace() {
+            rapierDynamicStateBridgeEnabled = false;
+            rapierVehicleMotionOwner = 'legacy';
             if (!rapierWorld || !window.__rapierPhysicsReady) return false;
             const RAPIER = window.__rapierModule;
             if (!RAPIER) return false;
