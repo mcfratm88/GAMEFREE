@@ -2624,7 +2624,17 @@
                     now - window.__rapierTrackProjection.capturedAt < 150,
                 trackProjectionWithinRoad: !!window.__rapierTrackProjection &&
                     Number.isFinite(window.__rapierTrackProjection.distanceSq) &&
-                    window.__rapierTrackProjection.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.5, 2),
+                    window.__rapierTrackProjection.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.5, 2) &&
+                    Number.isFinite(window.__rapierTrackProjection.lateralX) &&
+                    Math.abs(window.__rapierTrackProjection.lateralX) < ROAD_HALF_WIDTH - 1.5,
+                legacyAndRapierPositionsAgree: !!window.__rapierTrackProjection &&
+                    Number.isFinite(window.__rapierTrackProjection.progressS) &&
+                    Math.abs((((window.__rapierTrackProjection.progressS - totalProgressS + trackLength * 0.5) % trackLength) + trackLength) % trackLength - trackLength * 0.5) < 14,
+                recoverySnapshotValid: !!state && !!state.legacyRecovery &&
+                    [state.legacyRecovery.progressS, state.legacyRecovery.lateralX,
+                     state.legacyRecovery.speedKmh, state.legacyRecovery.lateralVelocity,
+                     state.legacyRecovery.verticalOffset, state.legacyRecovery.verticalVelocity]
+                        .every(Number.isFinite),
                 headingAligned: !!window.__rapierVehicleTelemetry &&
                     Number.isFinite(window.__rapierVehicleTelemetry.headingError) &&
                     Math.abs(window.__rapierVehicleTelemetry.headingError) < 0.6
@@ -2643,6 +2653,7 @@
             window.__rapierHandoffReadiness = {
                 ready,
                 checks,
+                failedChecks: Object.keys(checks).filter(key => !checks[key]),
                 wheelContacts,
                 stableForMs: Math.round(stableForMs),
                 requiredStableMs: RAPIER_HANDOFF_STABILITY_MS,
