@@ -53,6 +53,20 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(lapTransitions.nextLap).toEqual({ crossed: true, finished: false, nextLap: 2, completedLaps: 1 });
   expect(lapTransitions.finish).toEqual({ crossed: true, finished: true, nextLap: 2, completedLaps: 1 });
   expect(lapTransitions.invalid.crossed).toBe(false);
+  const barrierResponses = await page.evaluate(() => ({
+    normal: window.__calculateBarrierImpactResponse?.(100, 2, 0, 8, false),
+    powered: window.__calculateBarrierImpactResponse?.(100, 2, 0, 8, true),
+    invalid: window.__calculateBarrierImpactResponse?.(100, 2, 0, 0, false)
+  }));
+  expect(barrierResponses.normal).toEqual({
+    smashedThrough: false, speed: 45, barrierSlowTimer: 1.25,
+    impactShakeTimer: 0.45, suspensionVelocity: -3.4, lateralX: 3.35
+  });
+  expect(barrierResponses.powered).toEqual({
+    smashedThrough: true, speed: 100, barrierSlowTimer: 0,
+    impactShakeTimer: 0.20, suspensionVelocity: null, lateralX: 2
+  });
+  expect(barrierResponses.invalid).toBeNull();
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
