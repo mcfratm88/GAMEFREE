@@ -829,6 +829,16 @@
         // Bridge dinamico sperimentale: disattivato finché i sistemi gara
         // (rampe, AI, collisioni, lap trigger) non consumano tutti lo stato proiettato.
         let rapierDynamicStateBridgeEnabled = false;
+        // Un solo proprietario della cinematica di gara alla volta: legacy finché
+        // la pipeline eventi non è stata trasferita integralmente al mondo Rapier.
+        let rapierVehicleMotionOwner = 'legacy';
+        window.__getRapierMotionOwnership = () => ({
+            owner: rapierVehicleMotionOwner,
+            bridgeEnabled: rapierDynamicStateBridgeEnabled,
+            dynamicBody: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
+            conversionImplemented: RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED,
+            sampledAt: performance.now()
+        });
         // Massa di riferimento per i calcoli delle forze: il corpo cinematico
         // restituisce massa nulla, quindi non va usato body.mass() in questa fase.
         const RAPIER_DEFAULT_CHASSIS_MASS_KG = 1350;
@@ -2793,6 +2803,9 @@
             rapierDynamicStateBridgeEnabled = !!enabled && raceLoopOwnershipReady &&
                 !!rapierWorld && !!rapierVehicleBody && rapierVehicleBody.isDynamic() &&
                 projectionSafe && telemetrySafe && gameplaySafe;
+            // Aggiorna il proprietario solo dopo aver verificato tutti i requisiti:
+            // una richiesta rifiutata lascia esplicitamente la gara alla legacy.
+            rapierVehicleMotionOwner = rapierDynamicStateBridgeEnabled ? 'rapier' : 'legacy';
             // Quando il ponte viene disarmato, azzera subito coppia e sterzo
             // memorizzati dal controller: non lasciare comandi residui al telaio.
             if (!rapierDynamicStateBridgeEnabled && rapierVehicleController) {
@@ -5391,7 +5404,12 @@
             // velocità, rampe e collisioni, il telaio Rapier deve restare cinematico.
             // Un corpo dinamico non ancora integrato non deve poter vagare libero
             // mentre la gara continua a leggere coordinate legacy.
-            const legacyOwnsVehicleMotion = !rapierDynamicStateBridgeEnabled;
+            const legacyOwnsVehicleMotion = rapierVehicleMotionOwner !== 'rapier';
+            if (rapierVehicleMotionOwner === 'rapier' &&
+                (!rapierDynamicStateBridgeEnabled || !rapierVehicleBody || !rapierVehicleBody.isDynamic())) {
+                rapierVehicleMotionOwner = 'legacy';
+                setRapierDynamicStateBridge(false);
+            }
             if (legacyOwnsVehicleMotion && rapierVehicleBody && rapierVehicleBody.isDynamic()) {
                 setRapierDynamicStateBridge(false);
                 window.__rapierDynamicBridgeHealth = {
