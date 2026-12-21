@@ -5596,6 +5596,8 @@
 
             // Il solver dinamico avanza prima degli eventi: monete, rampe, ostacoli,
             // avversari e giri vedono così la stessa proiezione aggiornata nel frame.
+            const progressBeforeRapierMotion = totalProgressS;
+            const speedBeforeRapierMotion = speed;
             if (rapierOwnsVehicleMotion) {
                 stepRapierWheelPhysics(delta);
                 rapierWheelSteppedThisFrame = true;
@@ -5618,6 +5620,17 @@
             } else {
                 totalProgressS += speed * delta;
             }
+            window.__lastRapierMotionFrame = {
+                delta, gameState,
+                progressBefore: progressBeforeRapierMotion,
+                progressAfter: totalProgressS,
+                speedBefore: speedBeforeRapierMotion,
+                speedAfter: speed,
+                rapierOwnsVehicleMotion,
+                owner: rapierVehicleMotionOwner,
+                dynamicBody: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
+                sampledAt: performance.now()
+            };
             const currModS = totalProgressS % trackLength;
 
             // 4. SALITA SULLE RAMPE REALISTICHE & SALTI PIÙ BREVI E REATTIVI
