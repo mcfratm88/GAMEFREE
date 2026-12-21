@@ -592,6 +592,70 @@
                     const y = 22 + 18 * Math.cos(2 * theta + 0.5) + 11 * Math.sin(3 * theta) + 6 * Math.cos(5 * theta);
                     return new THREE.Vector3(x, y, z);
                 }
+            },
+            white_mountain: {
+                id: 'white_mountain',
+                name: 'Burnout Revenge — White Mountain',
+                skyTop: 0x9ac8e8,
+                fogColor: 0xb7c9d5,
+                fogDensity: 0.00055,
+                sunColor: 0xfff4dc,
+                groundColor: 0x65745f,
+                cliffColor: 0x64748b,
+                hasOcean: false,
+                oceanColor: 0x64748b,
+                treeType: 'alpine',
+                roadHalfWidth: 14.5,
+                gpsPoints: [
+                    new THREE.Vector3(-66.6117, 23.5671, 49.7301),
+                    new THREE.Vector3(-78.7033, 23.8240, 42.9061),
+                    new THREE.Vector3(-87.9198, 22.2938, 31.2965),
+                    new THREE.Vector3(-97.9462, 19.9930, 28.9938),
+                    new THREE.Vector3(-105.1861, 16.8497, 18.2216),
+                    new THREE.Vector3(-111.4595, 16.6752, 1.9629),
+                    new THREE.Vector3(-111.8529, 17.1678, -7.3141),
+                    new THREE.Vector3(-110.7262, 17.0543, -12.8573),
+                    new THREE.Vector3(-111.4894, 16.9109, -18.1773),
+                    new THREE.Vector3(-114.0952, 17.0667, -23.7243),
+                    new THREE.Vector3(-115.0610, 16.5592, -30.4242),
+                    new THREE.Vector3(-110.2698, 16.7556, -36.6994),
+                    new THREE.Vector3(-107.8174, 16.7070, -40.6633),
+                    new THREE.Vector3(-105.5035, 16.8254, -43.8339),
+                    new THREE.Vector3(-100.5807, 16.9370, -46.7702),
+                    new THREE.Vector3(-94.3771, 16.6845, -50.5288),
+                    new THREE.Vector3(-88.9280, 16.5573, -53.4800),
+                    new THREE.Vector3(-82.8130, 16.4451, -54.9628),
+                    new THREE.Vector3(-84.9131, 16.3310, -64.8371),
+                    new THREE.Vector3(-83.0724, 16.0273, -73.0615),
+                    new THREE.Vector3(-79.7259, 15.9662, -81.7200),
+                    new THREE.Vector3(-74.8305, 15.9768, -85.1419),
+                    new THREE.Vector3(-65.9807, 16.2468, -88.7647),
+                    new THREE.Vector3(-44.9787, 17.9584, -85.0141),
+                    new THREE.Vector3(-30.8588, 21.0923, -83.8231),
+                    new THREE.Vector3(-24.6721, 22.6786, -80.7217),
+                    new THREE.Vector3(-21.1366, 23.7043, -70.9658),
+                    new THREE.Vector3(-19.4923, 21.4053, -53.0280),
+                    new THREE.Vector3(-14.9374, 24.3234, -41.3111),
+                    new THREE.Vector3(-5.2471, 28.0653, -25.5207),
+                    new THREE.Vector3(4.4838, 25.7613, -19.3458),
+                    new THREE.Vector3(8.7713, 23.2578, -10.1349),
+                    new THREE.Vector3(12.6696, 26.8962, 3.5398),
+                    new THREE.Vector3(12.6509, 28.5809, 13.6822),
+                    new THREE.Vector3(12.5817, 24.6502, 28.1614),
+                    new THREE.Vector3(27.4306, 26.3325, 37.2687),
+                    new THREE.Vector3(36.9975, 22.9722, 52.1369),
+                    new THREE.Vector3(35.1481, 23.8415, 66.8717),
+                    new THREE.Vector3(29.5094, 23.6139, 84.7054),
+                    new THREE.Vector3(6.7442, 24.0061, 80.5558),
+                    new THREE.Vector3(-9.3412, 22.0912, 62.7601),
+                    new THREE.Vector3(-28.1645, 19.7729, 58.7770),
+                    new THREE.Vector3(-40.8210, 20.5822, 59.6337),
+                    new THREE.Vector3(-53.9589, 22.8706, 55.6973)
+                ],
+                sampleCurve(theta) {
+                    const r = 105 + 18 * Math.sin(3 * theta) + 8 * Math.cos(5 * theta);
+                    return new THREE.Vector3(Math.cos(theta) * r, 22, Math.sin(theta) * r);
+                }
             }
         };
 
@@ -604,7 +668,16 @@
         // resta la route di gioco finché non viene fornita una route dedicata.
         const TRACK_GLB_ASSETS = Object.freeze({
             // amalfi: { path: 'assets/tracks/amalfi.glb', transform: { targetSpan: 1050 } },
-            // canyon: { path: 'assets/tracks/canyon.glb', transform: { targetSpan: 1050 } }
+            // canyon: { path: 'assets/tracks/canyon.glb', transform: { targetSpan: 1050 } },
+            white_mountain: {
+                path: 'assets/assets/tracks/burnout_revenge_white_mountain.glb',
+                transform: {
+                    scale: 6.2353559069,
+                    centerX: 2.0368,
+                    centerZ: 8.0165,
+                    minY: -3.2065459488359314
+                }
+            }
         });
 
         // =========================================================================
@@ -702,6 +775,21 @@
                 reqScore: 2000,
                 reqCoins: 12,
                 objectiveText: '1° Posto + 2.000 Punti + 12 Monete'
+            },
+            {
+                level: 9,
+                name: 'White Mountain — Discesa Alpina',
+                trackId: 'white_mountain',
+                trackBadge: '🏔️ White Mountain',
+                difficulty: 'Esperto',
+                laps: 3,
+                rampCount: 5,
+                obstacleCount: 8,
+                aiSpeedMult: 0.98,
+                reqRank: 2,
+                reqScore: 1200,
+                reqCoins: 5,
+                objectiveText: 'Completa 3 giri, arriva almeno 2° e raccogli 5 monete'
             }
         ];
 
@@ -713,7 +801,7 @@
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
-                for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
+                for (let i = 1; i <= LEVEL_CONFIGS.length; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
                 // Migrazione una tantum dei vecchi salvataggi: la Shelby resta l'auto iniziale.
                 // Dopo la migrazione, gli acquisti vengono conservati anche ai caricamenti successivi.
                 const garageIsMigrated = Number(saved.garageVersion) >= 2;
@@ -811,7 +899,7 @@
         // =========================================================================
         // 5. VARIABILI GLOBALI SCENA 3D, TRACCIATO E FISICA
         // =========================================================================
-        const ROAD_HALF_WIDTH = 16.8;
+        let ROAD_HALF_WIDTH = 16.8;
         // Rapier viene preparato in parallelo alla fisica legacy: la migrazione del telaio
         // avverrà per fasi, mantenendo intatti progressione spline, rampe e avversari.
         let rapierModulePromise = null;
@@ -4137,9 +4225,12 @@
                         const modelScale = Number(trackGlbConfig.scale) > 0
                             ? Number(trackGlbConfig.scale) : targetSpan / horizontalSpan;
                         mapModel.scale.setScalar(modelScale);
-                        mapModel.position.x = -modelCenter.x * modelScale + (Number(trackGlbConfig.offsetX) || 0);
-                        mapModel.position.z = -modelCenter.z * modelScale + (Number(trackGlbConfig.offsetZ) || 0);
-                        mapModel.position.y = -modelBounds.min.y * modelScale - 6 + (Number(trackGlbConfig.offsetY) || 0);
+                        const modelCenterX = Number.isFinite(Number(trackGlbConfig.centerX)) ? Number(trackGlbConfig.centerX) : modelCenter.x;
+                        const modelCenterZ = Number.isFinite(Number(trackGlbConfig.centerZ)) ? Number(trackGlbConfig.centerZ) : modelCenter.z;
+                        const modelMinY = Number.isFinite(Number(trackGlbConfig.minY)) ? Number(trackGlbConfig.minY) : modelBounds.min.y;
+                        mapModel.position.x = -modelCenterX * modelScale + (Number(trackGlbConfig.offsetX) || 0);
+                        mapModel.position.z = -modelCenterZ * modelScale + (Number(trackGlbConfig.offsetZ) || 0);
+                        mapModel.position.y = -modelMinY * modelScale - 6 + (Number(trackGlbConfig.offsetY) || 0);
                         if (Number.isFinite(Number(trackGlbConfig.rotationY))) {
                             mapModel.rotation.y = Number(trackGlbConfig.rotationY);
                         }
@@ -6700,6 +6791,7 @@
 
             activeLevel = requestedTrack;
             activeTrack = TRACK_CONFIGS[activeLevel.trackId];
+            ROAD_HALF_WIDTH = Number(activeTrack.roadHalfWidth) > 0 ? Number(activeTrack.roadHalfWidth) : 16.8;
             careerState.selectedLevel = activeLevel.level;
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); } catch (e) {}
             closeChoicePanel();
