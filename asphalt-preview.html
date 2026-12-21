@@ -198,8 +198,7 @@
         .start-light-rig[data-stage="1"] .red-light { background:#ff263d; opacity:1; transform:scale(1.04); box-shadow:0 0 9px #ff263d,0 0 22px rgba(255,38,61,.8),inset 0 1px 5px rgba(255,255,255,.65); }
         .start-light-rig[data-stage="go"] .green-light { background:#39ff82; opacity:1; transform:scale(1.08); box-shadow:0 0 10px #39ff82,0 0 28px rgba(57,255,130,.9),inset 0 1px 5px rgba(255,255,255,.75); }
         .countdown-digit { display:block; min-height:1.15em; animation:countdown-arrive .42s cubic-bezier(.2,.85,.25,1) both; will-change:transform,opacity; }
-        .countdown-digit.countdown-refresh { animation:none; }
-        @keyframes countdown-arrive { 0%{opacity:0;transform:translateY(22px) scale(.72);filter:blur(7px)} 65%{opacity:1;transform:translateY(-3px) scale(1.08);filter:blur(0)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+        @keyframes countdown-arrive { 0%{opacity:0;transform:translateY(22px) scale(.72)} 65%{opacity:1;transform:translateY(-3px) scale(1.08)} 100%{opacity:1;transform:translateY(0) scale(1)} }
         @media(prefers-reduced-motion:reduce){.countdown-digit{animation:none}.start-light{transition:none}}
 </style>
 </head>
@@ -3822,7 +3821,8 @@
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
             // La camera resta aggiornata così la griglia è già pronta al VIA.
             if (gameState === 'COUNTDOWN') {
-                positionPlayerAndCamera(delta, false);
+                // Posizione e camera sono già state impostate prima del countdown:
+                // durante i secondi di attesa evitiamo calcoli 3D inutili a ogni frame.
                 soundFX.updateEngine(0, false, false);
                 return;
             }
@@ -4780,10 +4780,10 @@
                 cdNum.style.animation = 'none';
                 cdNum.textContent = value;
                 if (startLights) startLights.dataset.stage = stage;
-                // Forza il riavvio dell'animazione una sola volta per fase.
+                // Riavvia l'animazione con un solo reflow; niente classe
+                // persistente che disattivi l'animazione via CSS.
                 void cdNum.offsetWidth;
                 cdNum.style.animation = '';
-                cdNum.classList.add('countdown-refresh');
             };
             const playCountdownBeep = (frequency, duration, type, volume) => {
                 try { soundFX.beep(frequency, duration, type, volume); }
