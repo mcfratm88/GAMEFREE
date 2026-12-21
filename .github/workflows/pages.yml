@@ -23,6 +23,35 @@ jobs:
         with:
           lfs: true
 
+      - name: Validate White Mountain GLB and route candidate
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const glbPath = 'assets/assets/tracks/burnout_revenge_white_mountain.glb';
+          const routePath = 'assets/assets/tracks/white_mountain_route_candidate.json';
+          if (!fs.existsSync(glbPath)) throw new Error('White Mountain GLB missing after Git LFS checkout');
+          const header = Buffer.alloc(4);
+          const fd = fs.openSync(glbPath, 'r');
+          fs.readSync(fd, header, 0, 4, 0);
+          fs.closeSync(fd);
+          if (header.toString('ascii') !== 'glTF') {
+            throw new Error('White Mountain asset is not a hydrated GLB; Git LFS pointer may have been deployed');
+          }
+          const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
+          if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
+            throw new Error('White Mountain route candidate has an unexpected structure');
+          }
+          for (const point of route.route) {
+            if (![point.x, point.y, point.z].every(Number.isFinite)) {
+              throw new Error('White Mountain route candidate contains invalid coordinates');
+            }
+          }
+          if (route.status !== 'road_surface_sample_candidate_not_gameplay_validated') {
+            throw new Error('White Mountain route validation status changed; review before enabling gameplay');
+          }
+          console.log('White Mountain GLB hydrated and route candidate validated (44 points; not yet approved for gameplay).');
+          NODE
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
