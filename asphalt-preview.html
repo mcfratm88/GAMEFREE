@@ -2834,6 +2834,7 @@
 
         // API diagnostiche per collaudo controllato dalla console del browser.
         // L'attivazione dinamica resta bloccata finché il loop gara non è migrato.
+        window.__getRapierProjectionHealth = () => window.__rapierProjectionHealth || null;
         window.__assessRapierHandoffReadiness = assessRapierHandoffReadiness;
         window.__prepareRapierDynamicHandoff = prepareRapierDynamicHandoffPlan;
         window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
@@ -2943,6 +2944,22 @@
                     }
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
+                    const previousProjection = window.__rapierTrackProjection;
+                    const projectionDeltaS = previousProjection &&
+                        Number.isFinite(previousProjection.progressS)
+                        ? ((projected.progressS - previousProjection.progressS + trackLength * 0.5) % trackLength + trackLength) % trackLength - trackLength * 0.5
+                        : 0;
+                    window.__rapierProjectionHealth = {
+                        capturedAt: performance.now(),
+                        valid: Number.isFinite(projected.progressS) &&
+                            Number.isFinite(projected.lateralX) &&
+                            Number.isFinite(projected.distanceSq),
+                        lateralInBounds: Math.abs(projected.lateralX) < ROAD_HALF_WIDTH,
+                        distanceSq: projected.distanceSq,
+                        progressDelta: projectionDeltaS,
+                        estimatedSpeedKmh: delta > 0 ? Math.abs(projectionDeltaS / delta) * 3.6 : 0,
+                        referenceProgressS: rapierProjectionReferenceS
+                    };
                     const trackFrame = getTrackFrame(projected.progressS);
                     const bodyVelocity = rapierVehicleBody.linvel();
                     const bodyRotation = rapierVehicleBody.rotation();
