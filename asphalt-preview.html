@@ -823,7 +823,7 @@
         let rapierHandoffPreviousRotation = null;
         let rapierHandoffPreviousTime = 0;
         let rapierHandoffReadySince = 0;
-        const RAPIER_HANDOFF_STABILITY_MS = 600;
+        const RAPIER_HANDOFF_STABILITY_MS = 1000;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
         const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
         // Massa di riferimento per i calcoli delle forze: il corpo cinematico
@@ -2579,7 +2579,12 @@
                 linearVelocityValid: !!state && finiteVector(state.linearVelocity),
                 angularVelocityValid: !!state && finiteVector(state.angularVelocity),
                 orientationValid: Number.isFinite(quaternionNorm) && Math.abs(quaternionNorm - 1) < 0.02,
-                grounded: !!state && !state.airborne && wheelContacts >= 2
+                grounded: !!state && !state.airborne && wheelContacts >= 3,
+                lowTransferSpeed: Number.isFinite(speed) && speed <= 90,
+                clearOfGuardrails: Math.abs(lateralX) < ROAD_HALF_WIDTH - 3,
+                noActiveRamp: !activeRamp,
+                noStunt: stuntType === 'NONE',
+                noBarrierPenalty: barrierSlowTimer <= 0
             };
             const baseReady = Object.values(checks).every(Boolean);
             if (baseReady) {
