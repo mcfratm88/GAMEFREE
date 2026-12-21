@@ -836,6 +836,10 @@
             owner: rapierVehicleMotionOwner,
             bridgeEnabled: rapierDynamicStateBridgeEnabled,
             dynamicBody: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
+            kinematicBody: !!(rapierVehicleBody && rapierVehicleBody.isKinematic()),
+            kinematicVelocityBased: !!(rapierVehicleBody &&
+                typeof rapierVehicleBody.isKinematicVelocityBased === 'function' &&
+                rapierVehicleBody.isKinematicVelocityBased()),
             conversionImplemented: RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED,
             sampledAt: performance.now()
         });
