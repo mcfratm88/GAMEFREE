@@ -461,65 +461,32 @@
             whiteMountain: {
                 id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
                 sunColor:0xfff1d6, groundColor:0x52665c, cliffColor:0x64748b, treeType:'alpine', hasOcean:false,
-                // Pista ricostruita dai 44 campioni candidati estratti dalle superfici del GLB.
-                // Scala orizzontale 5.5x per adattare il tracciato alle dimensioni del mondo di gara.
-                gpsPoints: [
-                    new THREE.Vector3(-272.855, 4.380, 520.602),
-                    new THREE.Vector3(-316.415, 2.940, 433.180),
-                    new THREE.Vector3(-392.645, 3.220, 440.743),
-                    new THREE.Vector3(-450.422, 2.320, 408.072),
-                    new THREE.Vector3(-492.470, 1.280, 362.697),
-                    new THREE.Vector3(-462.220, 0.420, 258.335),
-                    new THREE.Vector3(-453.145, 0.720, 208.725),
-                    new THREE.Vector3(-516.973, 0.760, 161.838),
-                    new THREE.Vector3(-527.862, 0.660, 137.637),
-                    new THREE.Vector3(-494.285, 0.640, 124.630),
-                    new THREE.Vector3(-463.732, 0.220, 106.782),
-                    new THREE.Vector3(-437.717, -0.420, 87.422),
-                    new THREE.Vector3(-411.098, -0.160, 72.297),
-                    new THREE.Vector3(-403.535, -0.140, 58.987),
-                    new THREE.Vector3(-378.730, -0.500, 46.282),
-                    new THREE.Vector3(-353.925, -0.260, 25.712),
-                    new THREE.Vector3(-324.582, 0.300, 14.217),
-                    new THREE.Vector3(-322.163, 0.460, -8.168),
-                    new THREE.Vector3(-408.980, 0.440, -126.445),
-                    new THREE.Vector3(-399.603, 0.400, -180.593),
-                    new THREE.Vector3(-340.010, 0.380, -183.315),
-                    new THREE.Vector3(-310.668, 0.460, -186.038),
-                    new THREE.Vector3(-256.822, 0.520, -200.558),
-                    new THREE.Vector3(-164.560, 0.820, -163.350),
-                    new THREE.Vector3(-148.225, 2.180, -86.515),
-                    new THREE.Vector3(-119.488, 2.700, -85.305),
-                    new THREE.Vector3(-35.998, 3.800, -87.725),
-                    new THREE.Vector3(15.730, 4.240, -35.695),
-                    new THREE.Vector3(-3.327, 4.620, 39.325),
-                    new THREE.Vector3(5.143, 5.420, 106.782),
-                    new THREE.Vector3(-15.730, 2.140, 175.450),
-                    new THREE.Vector3(66.248, 3.900, 208.120),
-                    new THREE.Vector3(96.800, 5.020, 260.150),
-                    new THREE.Vector3(189.970, 8.000, 292.820),
-                    new THREE.Vector3(161.233, 7.260, 364.210),
-                    new THREE.Vector3(85.608, 2.960, 464.942),
-                    new THREE.Vector3(154.275, 3.280, 497.310),
-                    new THREE.Vector3(406.257, 6.740, 673.970),
-                    new THREE.Vector3(386.293, 5.400, 773.795),
-                    new THREE.Vector3(142.175, 1.840, 707.245),
-                    new THREE.Vector3(-11.495, 5.420, 551.760),
-                    new THREE.Vector3(-68.063, 4.200, 494.890),
-                    new THREE.Vector3(-117.370, 3.900, 467.362),
-                    new THREE.Vector3(-183.012, 3.280, 453.447)
-                ],
-                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (190 + 28 * Math.sin(3 * theta)), 1.5 + 2.2 * Math.sin(2 * theta) + 0.8 * Math.sin(5 * theta), Math.sin(theta) * (145 + 22 * Math.cos(4 * theta)))
+                // Nuovo tracciato originale: circuito alpino lungo, con rettilineo principale,
+                // tornanti alternati e una sezione veloce in quota. Coordinate generate da zero.
+                sampleCurve: theta => {
+                    const r = 1 + 0.16*Math.sin(3*theta) + 0.09*Math.cos(5*theta);
+                    const x = Math.cos(theta)*220*r + 38*Math.sin(2*theta);
+                    const z = Math.sin(theta)*165*r + 24*Math.sin(4*theta);
+                    const y = 2.5 + 5*Math.sin(2*theta) + 2.2*Math.sin(5*theta);
+                    return new THREE.Vector3(x,y,z);
+                }
             },
             paris: {
                 id:'paris', name:'Paris', skyTop:0x8db7d2, fogColor:0x8db7d2, fogDensity:0.0012,
                 sunColor:0xffe6c2, groundColor:0x64748b, cliffColor:0x475569, treeType:'deciduous', hasOcean:false,
-                sampleCurve: theta => new THREE.Vector3(Math.cos(theta) * (175 + 18 * Math.sin(2 * theta)), 1.2 + 1.5 * Math.sin(3 * theta), Math.sin(theta) * (155 + 16 * Math.cos(3 * theta)))
+                // Circuito urbano originale: anello asimmetrico, chicane e rettilinei più lunghi.
+                sampleCurve: theta => {
+                    const r = 1 + 0.12*Math.cos(2*theta) - 0.08*Math.sin(4*theta);
+                    const x = Math.cos(theta)*205*r + 32*Math.sin(3*theta);
+                    const z = Math.sin(theta)*150*r + 20*Math.cos(2*theta);
+                    const y = 1.2 + 1.8*Math.sin(3*theta) + 0.7*Math.cos(5*theta);
+                    return new THREE.Vector3(x,y,z);
+                }
             }
         };
         const LEVEL_CONFIGS = [
-            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', glbPath:'assets/assets/tracks/burnout_revenge_white_mountain.glb', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
-            { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', glbPath:'assets/assets/tracks/sports_car_racing_paris.glb', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
+            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
+            { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
         ];
 
         // Stato Carriera in memoria (sessione corrente)
