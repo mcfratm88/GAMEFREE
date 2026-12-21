@@ -3289,19 +3289,16 @@
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
             const steerInput = steeringInputSmooth;
-            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.46;
-            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 180, 0.04, 0.18);
-            const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.42, 0.42);
+            // L'auto punta nella direzione reale del moto laterale: un solo
+            // orientamento evita il doppio yaw che faceva "scivolare" il modello.
+            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 8));
+            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 34, 0.08, 0.28) * 0.32;
+            const headingYaw = THREE.MathUtils.clamp(headingFromMotion * 0.72 + steeringYaw, -0.38, 0.38);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
-            // Smorza la rotazione per mantenere una risposta fluida ma visibile.
-            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 7.5));
+            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 11));
 
             const ud = playerCarMesh.userData;
-            const visualSteer = THREE.MathUtils.clamp(lateralVelocity / Math.max(activeCar.steerSensitivity * 0.48, 0.01), -1, 1);
-            // Il muso inclina la direzione come le auto CPU, con angolo più leggibile.
-            const arcadeYaw = THREE.MathUtils.clamp(visualSteer * (0.16 + speed * 0.0012), -0.34, 0.34);
-            baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), arcadeYaw));
-            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 9));
+            const visualSteer = THREE.MathUtils.clamp(steerInput + lateralVelocity * 0.10, -1, 1);
 
             // Rollio/beccheggio locale carrozzeria + acrobazie aeree
             if (isAirborne) {
@@ -3526,10 +3523,14 @@
             // non serve più premere il freno a mano.
             const automaticDrift = false;
             const handbrakeDrift = false;
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
-            const lateralAcceleration = steerInput * steerRate * 5.2;
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.38 : activeCar.steerSensitivity;
+            // Modello laterale più credibile: la forza di sterzo cresce con la
+            // velocità, mentre l'aderenza riallinea progressivamente l'auto.
+            const speedForGrip = THREE.MathUtils.clamp(speed, 8, 34);
+            const lateralAcceleration = steerInput * steerRate * speedForGrip * (isAirborne ? 0.16 : 0.30);
             lateralVelocity += lateralAcceleration * delta;
-            lateralVelocity *= Math.exp(-delta * (isAirborne ? 1.15 : (handbrakeDrift ? 0.85 : 2.15)));
+            lateralVelocity *= Math.exp(-delta * (isAirborne ? 0.8 : 3.15));
+            lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -7.5, 7.5);
             lateralX += lateralVelocity * delta;
             // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
             const driftTarget = 0;
