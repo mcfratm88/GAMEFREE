@@ -2569,7 +2569,8 @@
         // Ricostruisce la velocità mondo dal modello legacy usando la base locale
         // della pista. È il dato iniziale da trasferire al telaio quando diventerà dinamico.
         function captureRapierHandoffState(frame = getTrackFrame(totalProgressS)) {
-            const forwardSpeed = speed;
+            // speed è km/h nel gameplay legacy; la velocità del corpo Rapier è m/s.
+            const forwardSpeed = legacySpeedKmhToRapierMps(speed);
             const worldVelocity = frame.tangent.clone().multiplyScalar(forwardSpeed)
                 .addScaledVector(frame.right, lateralVelocity)
                 .addScaledVector(frame.normal, verticalVelocity);
@@ -2611,7 +2612,7 @@
                 legacyRecovery: {
                     progressS: totalProgressS,
                     lateralX,
-                    speedMps: speed,
+                    speedMps: forwardSpeed,
                     lateralVelocity,
                     verticalOffset,
                     verticalVelocity,
@@ -2920,7 +2921,13 @@
         function rapierSpeedMpsToLegacyKmh(speedMps) {
             return Number.isFinite(speedMps) ? Math.max(0, speedMps * 3.6) : null;
         }
+        // Il modello legacy memorizza la velocità longitudinale in km/h;
+        // Rapier usa esclusivamente m/s per velocità e velocità lineare.
+        function legacySpeedKmhToRapierMps(speedKmh) {
+            return Number.isFinite(speedKmh) ? Math.max(0, speedKmh) / 3.6 : null;
+        }
         window.__rapierSpeedMpsToLegacyKmh = rapierSpeedMpsToLegacyKmh;
+        window.__legacySpeedKmhToRapierMps = legacySpeedKmhToRapierMps;
 
         function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
             if (!rapierDynamicStateBridgeEnabled || !projected || !bodyVelocity ||
@@ -3122,7 +3129,8 @@
                 snapshot.activeRampIndex < -1 || snapshot.activeRampIndex >= ramps.length) return false;
             totalProgressS = snapshot.progressS;
             lateralX = snapshot.lateralX;
-            speed = Math.max(0, snapshot.speedMps);
+            // Ripristina la rappresentazione legacy in km/h dal valore SI salvato.
+            speed = rapierSpeedMpsToLegacyKmh(snapshot.speedMps);
             lateralVelocity = snapshot.lateralVelocity;
             verticalOffset = snapshot.verticalOffset;
             verticalVelocity = snapshot.verticalVelocity;
