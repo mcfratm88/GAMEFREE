@@ -467,7 +467,7 @@
                 id, name, shortName, carClass, bodyHex: color, accentHex: 0x0f172a,
                 badgeBg: '#' + color.toString(16).padStart(6,'0'),
                 modelPath: 'assets/cars/' + filename,
-                modelRotationY: Math.PI, modelTargetLength: 9.3, modelGroundOffset: 0.12,
+                modelRotationY: Math.PI, modelTargetLength: 9.3, modelGroundOffset: -0.045,
                 // La velocità massima segue la statistica dichiarata per ogni auto;
                 // il boost Nitro aggiunge 18 km/h senza un tetto comune artificiale.
                 kmhFactor: 3.6, normalMaxSpeed: topSpeed / 3.6, nitroMaxSpeed: (topSpeed + 18) / 3.6,
@@ -777,6 +777,7 @@
         let glbCollisionMeshes = [];
         const glbGroundRaycaster = new THREE.Raycaster();
         let showroomGroup = null;
+        let showroomPlatformGroup = null;
         let playerCarMesh = null;
         // Fiamme 3D dalle marmitte durante il boost: glow caldo + nucleo luminoso.
         let nitroExhaustFlames = null;
@@ -942,7 +943,8 @@
                         model.position.x -= center.x;
                         model.position.z -= center.z;
                         model.position.y -= scaledBounds.min.y;
-                        model.position.y += Number.isFinite(def.modelGroundOffset) ? def.modelGroundOffset : 0.12;
+                        // Allinea il punto più basso delle gomme al piano superiore della piattaforma.
+                        model.position.y += Number.isFinite(def.modelGroundOffset) ? def.modelGroundOffset : -0.045;
                         let meshCount = 0;
                         model.userData.animatedWheelMeshes = [];
                         model.traverse(object => {
@@ -4117,14 +4119,14 @@
             const previewMesh = createCarModel(carId);
             playerCarMesh = previewMesh;
             previewMesh.visible = true;
-            // Mostra subito il modello procedurale: la preview non deve restare
-            // vuota mentre il GLB viene scaricato o se la rete non lo rende disponibile.
-            previewMesh.userData.bodyTiltGroup.visible = true;
+            // Per le auto con GLB la piazzola resta vuota fino al caricamento reale.
+            const hasExternalModel = !!car.modelPath;
+            previewMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
+            (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = !hasExternalModel; });
             if (scene) {
                 previewMesh.position.set(window.innerWidth < 720 ? 0 : 3.35, 0, 0);
                 scene.add(previewMesh);
             }
-            const hasExternalModel = !!car.modelPath;
             if (hasExternalModel) {
                 loadExternalCarModel(carId).then(model => {
                     if (playerCarMesh !== previewMesh || gameState !== 'MENU') return;
@@ -4134,8 +4136,11 @@
                     (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                 }).catch(error => {
                     console.warn('Anteprima GLB non disponibile (' + carId + '):', error);
-                    if (playerCarMesh === previewMesh) previewMesh.userData.bodyTiltGroup.visible = true;
-                    setGarageNotice('Anteprima procedurale visualizzata: modello dettagliato non disponibile.');
+                    if (playerCarMesh === previewMesh) {
+                        previewMesh.userData.bodyTiltGroup.visible = false;
+                        (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+                    }
+                    setGarageNotice('Modello 3D non disponibile per questa auto.');
                 });
             }
             document.getElementById('stat-car-name').textContent = car.name.toUpperCase();
@@ -4190,12 +4195,10 @@
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // La vettura procedurale resta sempre visibile come fallback.
-            // Il modello GLB la sostituisce solo dopo il caricamento riuscito:
-            // rete lenta o file mancanti non devono lasciare il garage/la gara vuoti.
+            // Se esiste un GLB, non mostrare il modello procedurale temporaneo.
             playerCarMesh.visible = true;
-            playerCarMesh.userData.bodyTiltGroup.visible = true;
-            (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
+            playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
+            (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = !hasExternalModel; });
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -4211,12 +4214,11 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Mantieni la vettura procedurale: la gara resta giocabile
-                    // anche se il modello dettagliato non è raggiungibile.
-                    targetCar.userData.bodyTiltGroup.visible = true;
-                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
+                    // Se il GLB non è disponibile, non sostituirlo con una sagoma fittizia.
+                    targetCar.userData.bodyTiltGroup.visible = false;
+                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
                     targetCar.visible = true;
-                    setGarageNotice('Modello dettagliato non disponibile: uso l’auto di riserva.');
+                    setGarageNotice('Modello 3D non disponibile per questa auto. Riprova il caricamento.');
                 });
             }
 
@@ -4703,6 +4705,8 @@
                 renderer.setSize(w, h);
                 const lowPower = w < 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.6));
+                if (showroomPlatformGroup) showroomPlatformGroup.position.x = w < 720 ? 0 : 3.35;
+                if (gameState === 'MENU' && playerCarMesh) playerCarMesh.position.x = w < 720 ? 0 : 3.35;
             });
         }
 
@@ -4725,19 +4729,23 @@
         function createShowroomEnvironment() {
             if (showroomGroup) scene.remove(showroomGroup);
             showroomGroup = new THREE.Group();
+            // Piattaforma separata e centrata esattamente sotto l'auto.
+            showroomPlatformGroup = new THREE.Group();
+            showroomPlatformGroup.position.x = window.innerWidth < 720 ? 0 : 3.35;
+            showroomGroup.add(showroomPlatformGroup);
             const floor = new THREE.Mesh(
                 new THREE.CircleGeometry(7.5, 96),
                 new THREE.MeshStandardMaterial({ color: 0x101b2c, metalness: 0.62, roughness: 0.32, side: THREE.DoubleSide })
             );
             floor.rotation.x = -Math.PI / 2;
             floor.position.y = -0.42;
-            showroomGroup.add(floor);
+            showroomPlatformGroup.add(floor);
             const platform = new THREE.Mesh(
                 new THREE.CylinderGeometry(4.9, 5.25, 0.34, 96),
                 new THREE.MeshStandardMaterial({ color: 0x172b43, metalness: 0.78, roughness: 0.27 })
             );
             platform.position.y = -0.23;
-            showroomGroup.add(platform);
+            showroomPlatformGroup.add(platform);
             [5.0, 6.35].forEach((radius, index) => {
                 const ring = new THREE.Mesh(
                     new THREE.TorusGeometry(radius, index === 0 ? 0.045 : 0.025, 10, 128),
@@ -4745,7 +4753,7 @@
                 );
                 ring.rotation.x = Math.PI / 2;
                 ring.position.y = index === 0 ? -0.035 : -0.39;
-                showroomGroup.add(ring);
+                showroomPlatformGroup.add(ring);
             });
             const glow = new THREE.PointLight(0x38bdf8, 3.2, 34);
             glow.position.set(0, 3.8, 1.5);
