@@ -2993,7 +2993,7 @@
             const availableIds = raceOpponentCarIds.length ? raceOpponentCarIds : chooseRaceOpponentCars();
             const lanes = [-3.6, 3.6, -1.8];
             const starts = [14, 24, 34];
-            const mult = activeLevel ? activeLevel.aiSpeedMult : 0.92;
+            const mult = (activeLevel ? activeLevel.aiSpeedMult : 0.92) * 1.10;
             const rivalCount = Math.min(3, availableIds.length);
 
             for (let idx = 0; idx < rivalCount; idx++) {
@@ -3018,7 +3018,7 @@
                     baseSpeed: baseSpeed * mult,
                     phase: idx * 2.1,
                     cruiseLane: lane,
-                    passCooldown: 0.8 + idx * 0.45,
+                    passCooldown: 0.55 + idx * 0.32,
                     hitCooldown: 0,
                     isPassing: false
                 };
@@ -3214,7 +3214,7 @@
             aiCars.forEach((ai, index) => {
                 if (delta > 0 && gameState === 'RACING') {
                     const diffFromPlayer = totalProgressS - ai.progressS;
-                    const rubber = diffFromPlayer > 110 ? 1.055 : (diffFromPlayer < -150 ? 0.965 : 1.0);
+                    const rubber = diffFromPlayer > 85 ? 1.085 : (diffFromPlayer < -125 ? 0.985 : 1.025);
                     const frame = getTrackFrame(ai.progressS);
                     // Anticipa la curva su una distanza più ampia, così gli avversari
                     // frenano prima dell'ingresso e accelerano gradualmente in uscita.
@@ -3223,9 +3223,9 @@
                     const nearAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(nearFrame.tangent), -1, 1));
                     const farAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(lookAheadFrame.tangent), -1, 1));
                     const curvature = Math.max(nearAngle / 12, farAngle / 28 * 0.82);
-                    const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(10.2 / curvature) : ai.baseSpeed;
+                    const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(11.6 / curvature) : ai.baseSpeed * 1.08;
                     const slopeEffect = -frame.slope * 22;
-                    const targetSpeed = Math.min(ai.baseSpeed * rubber, cornerSpeedLimit) + slopeEffect + (ai.isPassing ? 3.5 : 0);
+                    const targetSpeed = Math.min(ai.baseSpeed * rubber * 1.045, cornerSpeedLimit) + slopeEffect + (ai.isPassing ? 5.0 : 0);
                     const speedResponse = 1 - Math.exp(-delta * (targetSpeed < ai.speed ? 4.0 : 2.2));
                     ai.speed = THREE.MathUtils.lerp(ai.speed, targetSpeed, speedResponse);
                     ai.progressS += ai.speed * delta;
@@ -3249,7 +3249,7 @@
 
                     // Cerca un varco per superare il giocatore quando è vicino.
                     ai.isPassing = false;
-                    if (ai.passCooldown <= 0 && Math.abs(diffFromPlayer) < 34) {
+                    if (ai.passCooldown <= 0 && Math.abs(diffFromPlayer) < 42) {
                         const playerLane = lateralX;
                         const leftClearance = Math.abs(-4.25 - playerLane);
                         const rightClearance = Math.abs(4.25 - playerLane);
@@ -3267,7 +3267,7 @@
                             desiredLane = alternate;
                             ai.isPassing = true;
                         }
-                        if (ai.isPassing) ai.passCooldown = 2.2 + index * 0.35;
+                        if (ai.isPassing) ai.passCooldown = 1.65 + index * 0.25;
                     }
 
                     // Evita di restare affiancato a un altro avversario.
@@ -3295,6 +3295,28 @@
                 }
                 // Ruote AI ferme visivamente durante la guida.
             });
+
+            // Collisioni fisiche tra rivali: urto laterale, perdita di velocità
+            // e separazione delle traiettorie per evitare che le auto si attraversino.
+            for (let i = 0; i < aiCars.length; i++) {
+                for (let j = i + 1; j < aiCars.length; j++) {
+                    const a = aiCars[i], b = aiCars[j];
+                    const longitudinalGap = Math.abs(a.progressS - b.progressS);
+                    const lateralGap = a.lane - b.lane;
+                    if (longitudinalGap < 3.9 && Math.abs(lateralGap) < 2.35 &&
+                        a.hitCooldown <= 0 && b.hitCooldown <= 0) {
+                        const side = lateralGap === 0 ? (i % 2 ? 1 : -1) : Math.sign(lateralGap);
+                        a.targetLane = THREE.MathUtils.clamp(a.lane + side * 2.0, -5.2, 5.2);
+                        b.targetLane = THREE.MathUtils.clamp(b.lane - side * 2.0, -5.2, 5.2);
+                        a.speed *= 0.84;
+                        b.speed *= 0.84;
+                        a.hitCooldown = b.hitCooldown = 0.9;
+                        a.lane = THREE.MathUtils.clamp(a.lane + side * 0.55, -5.2, 5.2);
+                        b.lane = THREE.MathUtils.clamp(b.lane - side * 0.55, -5.2, 5.2);
+                        soundFX.playCrash(false);
+                    }
+                }
+            }
         }
 
         function positionPlayerAndCamera(delta, isShowroomMode) {
@@ -3797,7 +3819,12 @@
                             soundFX.playCrash(false);
                             showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         } else {
-                            lateralX = THREE.MathUtils.clamp(lateralX + push * 0.9, -wallLimit, wallLimit);
+                            lateralX = THREE.MathUtils.clamp(lateralX + push * 1.15, -wallLimit, wallLimit);
+                            speed = Math.max(24, speed * 0.82);
+                            ai.speed *= 0.88;
+                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 1.45, -5.2, 5.2);
+                            impactShakeTimer = Math.max(impactShakeTimer, 0.18);
+                            soundFX.playCrash(true);
                         }
                     }
                 });
