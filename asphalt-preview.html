@@ -811,6 +811,7 @@
         let raceTime = 0;
         let score = 0;
         let collectedCoins = 0;
+        let coinsThisLap = 0;
         let lastRaceRank = 0;
         let lastRankFeedbackAt = 0;
 
@@ -3671,12 +3672,13 @@
             // 5. RACCOLTA MONETE DORATE (A TERRA E IN VOLO)
             for (let i = 0; i < coins.length; i++) {
                 const c = coins[i];
-                if (c.collected) continue;
+                if (c.collected || coinsThisLap >= 5) continue;
                 const ds = Math.abs(signedCircularDiff(currModS, c.s));
                 if (ds < 3.0 && Math.abs(lateralX - c.lane) < 2.0 && Math.abs((verticalOffset + 0.9) - c.height) < 2.1) {
                     c.collected = true;
                     c.mesh.visible = false;
                     collectedCoins++;
+                    coinsThisLap++;
                     score += 100;
                     nitro = Math.min(100, nitro + 10);
                     // Ogni moneta raccolta diventa subito valuta spendibile nel garage.
@@ -3760,6 +3762,7 @@
                     return;
                 } else if (completedLaps + 1 > currentLap) {
                     currentLap = completedLaps + 1;
+                    coinsThisLap = 0;
                     // Rigenera monete sul nuovo giro
                     coins.forEach(c => { c.collected = false; c.mesh.visible = true; });
                     soundFX.playLap();
@@ -4123,6 +4126,7 @@
             raceTime = 0;
             score = 0;
             collectedCoins = 0;
+            coinsThisLap = 0;
             lastRaceRank = 0;
             lastRankFeedbackAt = 0;
 
