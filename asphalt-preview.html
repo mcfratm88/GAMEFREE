@@ -2446,9 +2446,12 @@
         }
 
         function buildRoadsideScenery() {
-            const rockMat = new THREE.MeshStandardMaterial({ color: activeTrack.cliffColor, roughness: 0.88 });
-            const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
-            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+            const rockMat = new THREE.MeshStandardMaterial({ color: activeTrack.cliffColor, roughness: 0.96, flatShading: true });
+            const rockShadeMat = new THREE.MeshStandardMaterial({ color: activeTrack.id === 'canyon' ? 0x78350f : 0x57534e, roughness: 1, flatShading: true });
+            const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.82 });
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.96 });
+            const branchMat = new THREE.MeshStandardMaterial({ color: activeTrack.treeType === 'alpine' ? 0x1f5135 : 0x365b2a, roughness: 0.95 });
+            const shrubMat = new THREE.MeshStandardMaterial({ color: activeTrack.treeType === 'cactus' ? 0x64752b : 0x47733a, roughness: 1 });
             const pillarReflectMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.55 });
             const redReflectMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
             const whiteReflectMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
@@ -2504,44 +2507,70 @@
                 const side = activeTrack.hasOcean ? 1 : (i % 16 === 0 ? 1 : -1);
                 const dist = ROAD_HALF_WIDTH + 18 + (i % 5) * 7;
                 const h = 22 + (i % 7) * 8;
-                const mountain = new THREE.Mesh(new THREE.ConeGeometry(16 + (i % 4) * 4, h, 7), rockMat);
+                const mountainGeo = new THREE.IcosahedronGeometry(1, 1);
+                const mountain = new THREE.Mesh(mountainGeo, rockMat);
                 const mPos = f.position.clone().addScaledVector(f.right, side * dist);
-                mountain.position.set(mPos.x, mPos.y + h * 0.32 - 6, mPos.z);
-                mountain.rotation.y = i * 0.7;
+                mountain.position.set(mPos.x, mPos.y + h * 0.18 - 5, mPos.z);
+                mountain.scale.set(17 + (i % 4) * 5, h * 0.62, 15 + (i % 3) * 6);
+                mountain.rotation.set(0.08 * (i % 3), i * 0.71, 0.12 * (i % 5));
                 trackGroup.add(mountain);
+                const rockFace = new THREE.Mesh(mountainGeo, rockShadeMat);
+                rockFace.position.copy(mountain.position).addScaledVector(f.right, side * (8 + i % 7));
+                rockFace.scale.set(9 + (i % 5) * 2, h * 0.36, 11 + (i % 4) * 2);
+                rockFace.rotation.set(0.1, i * 0.43, 0.16);
+                trackGroup.add(rockFace);
 
                 if (activeTrack.id === 'stelvio' && h > 34) {
-                    const snowCap = new THREE.Mesh(new THREE.ConeGeometry(7.5, h * 0.34, 7), snowMat);
-                    snowCap.position.set(mPos.x, mountain.position.y + h * 0.34, mPos.z);
+                    const snowCap = new THREE.Mesh(new THREE.ConeGeometry(8 + (i % 3) * 2, h * 0.28, 7), snowMat);
+                    snowCap.position.set(mPos.x, mountain.position.y + h * 0.42, mPos.z);
                     snowCap.rotation.y = mountain.rotation.y;
                     trackGroup.add(snowCap);
                 }
 
-                // Alberi o cactus lungo il bordo strada
-                const treeSide = activeTrack.hasOcean ? 1 : (i % 16 === 0 ? -1 : 1);
-                const tPos = f.position.clone().addScaledVector(f.right, treeSide * (ROAD_HALF_WIDTH + 4.5 + (i % 3) * 2.2));
+                // Vegetazione più varia, con chiome stratificate e dimensioni naturali.
+                const treeSide = activeTrack.hasOcean ? (i % 3 === 0 ? -1 : 1) : (i % 16 === 0 ? -1 : 1);
+                const tPos = f.position.clone().addScaledVector(f.right, treeSide * (ROAD_HALF_WIDTH + 5.5 + (i % 5) * 2.1));
                 const treeGroup = new THREE.Group();
                 treeGroup.position.copy(tPos);
-
+                const scale = 0.72 + (i % 7) * 0.095;
+                treeGroup.scale.setScalar(scale);
                 if (activeTrack.treeType === 'cactus') {
-                    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 4.2, 8), leafMat);
-                    stem.position.y = 2.1;
-                    treeGroup.add(stem);
+                    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.48, 4.4, 9), leafMat);
+                    stem.position.y = 2.2; treeGroup.add(stem);
+                    [-1, 1].forEach((armSide, armIndex) => {
+                        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.24, 1.8, 8), leafMat);
+                        arm.position.set(armSide * 0.62, 2.5 + armIndex * 0.45, 0);
+                        arm.rotation.z = -armSide * 0.28; treeGroup.add(arm);
+                    });
                 } else {
-                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.36, 2.4, 7), trunkMat);
-                    trunk.position.y = 1.2;
-                    treeGroup.add(trunk);
-
-                    const crown = new THREE.Mesh(
-                        activeTrack.treeType === 'alpine'
-                            ? new THREE.ConeGeometry(1.9, 5.2, 8)
-                            : new THREE.SphereGeometry(2.1, 8, 7),
-                        leafMat
-                    );
-                    crown.position.y = activeTrack.treeType === 'alpine' ? 4.2 : 3.6;
-                    treeGroup.add(crown);
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 3.1, 8), trunkMat);
+                    trunk.position.y = 1.55; treeGroup.add(trunk);
+                    if (activeTrack.treeType === 'alpine') {
+                        [0, 1, 2].forEach(layer => {
+                            const crown = new THREE.Mesh(new THREE.ConeGeometry(2.25 - layer * 0.24, 3.4, 9), leafMat);
+                            crown.position.y = 3.2 + layer * 1.35;
+                            crown.scale.set(1, 1, 0.9); treeGroup.add(crown);
+                        });
+                    } else {
+                        [-1, 0, 1].forEach((offset, index) => {
+                            const crown = new THREE.Mesh(new THREE.SphereGeometry(1.65 + (index % 2) * 0.25, 10, 8), leafMat);
+                            crown.position.set(offset * 1.05, 3.35 + (index === 1 ? 0.45 : 0), (index - 1) * 0.42);
+                            crown.scale.set(1.15, 0.9, 1); treeGroup.add(crown);
+                        });
+                    }
                 }
                 trackGroup.add(treeGroup);
+
+                // Cespugli bassi e massi di bordo per evitare l'effetto paesaggio ripetuto.
+                if (activeTrack.treeType !== 'cactus' || i % 2 === 0) {
+                    for (let shrubIndex = 0; shrubIndex < 2; shrubIndex++) {
+                        const shrub = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + shrubIndex * 0.22, 1), shrubMat);
+                        shrub.position.copy(tPos).addScaledVector(f.right, treeSide * (2.4 + shrubIndex * 1.3));
+                        shrub.position.y += 0.55;
+                        shrub.scale.set(1.5, 0.72, 1.15);
+                        trackGroup.add(shrub);
+                    }
+                }
 
                 // Delineatori catarifrangenti ai margini della carreggiata
                 [-1, 1].forEach(edge => {
