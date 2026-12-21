@@ -3297,18 +3297,16 @@
                 document.getElementById('impact-flash').style.opacity = '0';
             }
 
-            // Sospensioni leggermente più morbide e smorzate: assorbono
-            // meglio gli avvallamenti senza far oscillare continuamente la carrozzeria.
+            // Molla ammortizzatori sospensioni
             suspensionOffset += suspensionVel * delta;
-            suspensionVel += (-suspensionOffset * 48 - suspensionVel * 10) * delta;
+            suspensionVel += (-suspensionOffset * 65 - suspensionVel * 11) * delta;
 
             const prevModS = totalProgressS % trackLength;
             const frame = getTrackFrame(totalProgressS);
             const slope = frame.slope;
 
             // 1. NITRO BOOST & SPEED LINES
-            // Nitro utilizzabile solo insieme all'acceleratore: nessuna spinta autonoma.
-            if (nitroKey && accelerateKey && nitro > 1) {
+            if (nitroKey && nitro > 1) {
                 isNitroActive = true;
                 nitro = Math.max(0, nitro - activeCar.nitroDrainRate * delta);
             } else {
@@ -3321,82 +3319,49 @@
             const slopePenalty = slope > 0 ? slope * 52 * activeCar.slopePenaltyMult : slope * 52;
             const slopeBoost = -slopePenalty;
             const barrierFactor = barrierSlowTimer > 0 ? 0.55 : 1.0;
-            // Nessun rallentamento automatico in curva: la velocità dipende
-            // dall'acceleratore e dal freno comandati dal giocatore.
-            const straightMax = isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed;
-            const maxAllowed = straightMax + slopeBoost * 0.30;
-            const safeMaxAllowed = Math.max(12, maxAllowed) * barrierFactor;
+            const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) + slopeBoost * 0.45) * barrierFactor;
 
             if (brakeKey) {
-                // Frenata più decisa alle alte velocità, ma senza bloccaggio istantaneo.
-                const brakeDecel = 13.5 + speed * 0.065;
-                speed = Math.max(0, speed - brakeDecel * delta);
-            } else if (accelerateKey) {
-                const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
-                const effAcc = rawAcc * (barrierSlowTimer > 0 ? 0.45 : 1.0);
-                if (speed < safeMaxAllowed) {
-                    speed = Math.min(safeMaxAllowed, speed + (effAcc + slopeBoost * 0.25) * delta);
-                } else {
-                    speed = THREE.MathUtils.lerp(speed, safeMaxAllowed, delta * 2.8);
-                }
+                speed = Math.max(22, speed - 84 * delta);
             } else {
-                // Rilascio acceleratore: resistenza aerodinamica e rotolamento.
-                speed = Math.max(0, speed - (0.65 + speed * 0.022) * delta);
+                const rawAcc = isNitroActive
+                    ? activeCar.nitroAccelRate
+                    : (accelerateKey ? activeCar.accelRate : activeCar.accelRate * 0.90);
+                const effAcc = rawAcc * (barrierSlowTimer > 0 ? 0.45 : 1.0);
+                if (speed < maxAllowed) {
+                    speed = Math.min(maxAllowed, speed + (effAcc + slopeBoost * 0.35) * delta);
+                } else {
+                    speed = THREE.MathUtils.lerp(speed, maxAllowed, delta * (barrierSlowTimer > 0 ? 6.0 : 2.5));
+                }
             }
 
-            // 3. GUIDA ARCADE AD ALTA ADERENZA: la vettura resta composta nelle
-            // curve normali; il drift entra solo frenando e sterzando insieme.
+            // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-            // Ammorbidisce l'ingresso digitale: l'auto prende la curva senza scatti.
-            steeringInputSmooth = THREE.MathUtils.lerp(
-                steeringInputSmooth,
-                steerInput,
-                1 - Math.exp(-delta * (steerInput === 0 ? 6.5 : 4.2))
-            );
-            const steeringControl = steeringInputSmooth;
-            const isPlayerDrifting = !isAirborne && brakeKey && steerInput !== 0 && speed > 18;
-            const driftTarget = isPlayerDrifting
-                ? THREE.MathUtils.clamp((speed - 18) / 78, 0.16, 0.62) : 0;
-            const speedFactor = THREE.MathUtils.clamp(speed / 100, 0.22, 1.0);
-            // Legge la curva davanti all'auto: sterzo più progressivo e grip
-            // leggermente rinforzato nei curvoni, senza bloccare la guida libera.
-            const curveFrameNear = getTrackFrame(totalProgressS + 10);
-            const curveFrameFar = getTrackFrame(totalProgressS + 24);
-            const curveAngleNear = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameNear.tangent), -1, 1));
-            const curveAngleFar = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameFar.tangent), -1, 1));
-            const curveDemand = THREE.MathUtils.clamp(Math.max(curveAngleNear / 10, curveAngleFar / 24 * 0.8) * 5.5, 0, 1);
-            // Sterzo arcade: risposta immediata, traiettoria precisa e grip stabile.
-            // La velocità aumenta lo spostamento, ma limita gradualmente l'intensità.
-            const steerPower = isAirborne ? 0.10 : 0.30;
-            const driftSteerFactor = isPlayerDrifting ? 1.22 : 1.0;
-            const highSpeedSteer = THREE.MathUtils.clamp(1.12 - speed * 0.0018, 0.72, 1.0);
-            const targetLateralVelocity = steeringControl * steerPower * speed * speedFactor * highSpeedSteer * driftSteerFactor;
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.8 : 8.5));
-            lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            // Quando si lascia il comando, la macchina si stabilizza rapidamente.
-            if (!steerInput) {
-                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.8 : 6.2));
-            } else if (!isPlayerDrifting) {
-                lateralVelocity *= Math.exp(-delta * 0.35);
-            }
-            lateralX += lateralVelocity * delta;
-            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
+            lateralX += steerInput * steerRate * delta;
+            const driftTarget = (!isAirborne && !brakeKey && speed > 68 && steerInput !== 0)
+                ? THREE.MathUtils.clamp((speed - 58) / 75, 0.18, 1) : 0;
+            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
             driftSmokeTimer -= delta;
             if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
                 spawnDriftSmoke(frame);
                 driftSmokeTimer = 0.075;
             }
 
-            // Sterzata libera: niente clamp laterale invisibile né correzione
-            // automatica che possa incollare l'auto alla barriera.
-            const wallLimit = ROAD_HALF_WIDTH + 14;
-            if (!isAirborne && Math.abs(lateralX) > ROAD_HALF_WIDTH - 1.5 && wallScrapeCooldown <= 0) {
-                soundFX.beep(125, 0.045, 'sawtooth', 0.018);
-                wallScrapeCooldown = 0.55;
-                impactShakeTimer = Math.max(impactShakeTimer, 0.025);
+            const wallLimit = ROAD_HALF_WIDTH - 1.42;
+            if (Math.abs(lateralX) >= wallLimit) {
+                lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
+                if (!isAirborne) {
+                    speed = Math.max(35, speed - 34 * delta);
+                    if (wallScrapeCooldown <= 0) {
+                        wallScrapeCooldown = 0.14;
+                        spawnLandingEffects(true);
+                        soundFX.beep(160, 0.05, 'sawtooth', 0.04);
+                    }
+                }
             }
 
-            // Avanzamento lungo il tracciato
+            // Avanzamento lungo il tracciato 3D
             totalProgressS += speed * delta;
             const currModS = totalProgressS % trackLength;
 
@@ -3545,13 +3510,12 @@
                                 activeCar.takedownPower ? 'DEFENDER 4X4 NESSUN RALLENTAMENTO!' : 'SFONDATA A TUTTO NITRO!'
                             );
                         } else {
-                            speed = Math.max(30, speed * 0.72);
-                            barrierSlowTimer = 0.28;
-                            impactShakeTimer = 0.18;
-                            suspensionVel = -2.0;
+                            speed = Math.max(22, speed * 0.45);
+                            barrierSlowTimer = 1.25;
+                            impactShakeTimer = 0.45;
+                            suspensionVel = -3.4;
                             const pushDir = lateralX >= obs.lane ? 1 : -1;
-                            lateralVelocity += pushDir * 1.8;
-                            lateralX += pushDir * 0.45;
+                            lateralX = THREE.MathUtils.clamp(lateralX + pushDir * 1.35, -wallLimit, wallLimit);
                             soundFX.playCrash(true);
                             showStuntBanner('IMPATTO BARRIERA! -55% VELOCITÀ', 'SEGUI LE FRECCE O USA IL NITRO!');
                         }
@@ -3559,32 +3523,22 @@
                 }
             }
 
-            // 7. COLLISIONI REALI CON GLI AVVERSARI: contatto, spinta e perdita di velocità.
+            // 7. AGGIORNAMENTO E COLLISIONE SPALLA-A-SPALLA CON AVVERSARI IA
             updateAICars(delta);
             if (verticalOffset < 1.2) {
                 aiCars.forEach(ai => {
                     const ds = Math.abs(totalProgressS - ai.progressS);
-                    const sideGap = lateralX - ai.lane;
-                    if (ai.hitCooldown <= 0 && ds < 4.4 && Math.abs(sideGap) < 2.15) {
-                        ai.hitCooldown = 1.0;
-                        const push = sideGap >= 0 ? 1 : -1;
-                        // Entrambe le auto perdono velocità: non possono attraversarsi.
-                        speed = Math.max(8, speed * (isNitroActive ? 0.90 : 0.70));
-                        ai.speed = Math.max(8, ai.speed * (isNitroActive ? 0.58 : 0.72));
-                        lateralX += push * 0.72;
-                        lateralVelocity += push * (isNitroActive ? 2.8 : 4.2);
-
-                        if (isNitroActive || activeCar.takedownPower > 1.25) {
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.0, -5.5, 5.5);
-                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.9, -5.5, 5.5);
+                    if (ai.hitCooldown <= 0 && ds < 3.8 && Math.abs(lateralX - ai.lane) < 1.95) {
+                        ai.hitCooldown = 1.15;
+                        const push = lateralX >= ai.lane ? 1 : -1;
+                        if (isNitroActive || activeCar.takedownPower) {
+                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.4, -5.5, 5.5);
+                            ai.speed *= 0.78;
                             score += 200;
                             soundFX.playCrash(false);
                             showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         } else {
-                            // Urto laterale: anche il rivale viene spostato e rientra gradualmente.
-                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.85, -5.5, 5.5);
-                            ai.targetLane = ai.lane;
-                            soundFX.playCrash(true);
+                            lateralX = THREE.MathUtils.clamp(lateralX + push * 0.9, -wallLimit, wallLimit);
                         }
                     }
                 });
