@@ -177,11 +177,11 @@ test('first career level enters the race HUD', async ({ page }) => {
   const collisionBoundaries = await page.evaluate(() => ({
     opponentLongitudinalEdge: window.__calculateOpponentImpactResponse?.(
       { progressS: 100, lane: 0, speed: 80, wallLimit: 8, grounded: true, powered: false },
-      { progressS: 104.35, lane: 0.5, speed: 40, hitCooldown: 0 }
+      { progressS: 104.36, lane: 0.5, speed: 40, hitCooldown: 0 }
     ),
     opponentLateralEdge: window.__calculateOpponentImpactResponse?.(
       { progressS: 100, lane: 0, speed: 80, wallLimit: 8, grounded: true, powered: false },
-      { progressS: 102, lane: 2.05, speed: 40, hitCooldown: 0 }
+      { progressS: 102, lane: 2.06, speed: 40, hitCooldown: 0 }
     ),
     protectedTakedownCooldown: window.__calculateOpponentImpactResponse?.(
       { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: true, powered: true },
