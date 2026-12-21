@@ -2427,7 +2427,10 @@
                 [
                     ['atmosfera', buildTrackAtmosphere],
                     ['dettagli circuito', buildProceduralCircuitDetails],
-                    ['scenografia laterale', buildRoadsideScenery]
+                    ['scenografia laterale', buildRoadsideScenery],
+                    ['architettura costiera', () => {
+                        if (activeTrack.id === 'amalfi') buildAmalfiCoastDetails();
+                    }]
                 ].forEach(([label, build]) => {
                     try { build(); }
                     catch (error) {
@@ -2569,6 +2572,19 @@
                 color: activeTrack.treeType === 'alpine' ? 0x14532d : (activeTrack.treeType === 'cactus' ? 0x3f6212 : 0x15803d),
                 roughness: 0.8
             });
+            // Geometria montuosa condivisa e leggermente irregolare: evita di creare
+            // centinaia di geometrie duplicate e rompe il profilo artificiale dei massi.
+            const mountainGeo = new THREE.IcosahedronGeometry(1, 2);
+            const mountainVertices = mountainGeo.attributes.position;
+            for (let vertex = 0; vertex < mountainVertices.count; vertex++) {
+                const x = mountainVertices.getX(vertex);
+                const y = mountainVertices.getY(vertex);
+                const z = mountainVertices.getZ(vertex);
+                const noise = 1 + 0.13 * Math.sin(x * 8.7 + z * 4.1) * Math.cos(y * 6.3 - x * 2.8);
+                mountainVertices.setXYZ(vertex, x * noise, y * noise, z * noise);
+            }
+            mountainGeo.computeVertexNormals();
+
             // Guard rail a tubi continui: collocati vicino al bordo asfaltato e ben contrastati,
             // così restano visibili anche con camera bassa e illuminazione forte.
             const guardRailMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
@@ -2617,7 +2633,6 @@
                 const mountainRadius = 44;
                 const dist = ROAD_HALF_WIDTH + mountainRadius + 9 + (i % 4) * 7;
                 const h = 22 + (i % 7) * 8;
-                const mountainGeo = new THREE.IcosahedronGeometry(1, 1);
                 const mountain = new THREE.Mesh(mountainGeo, rockMat);
                 const mPos = f.position.clone().addScaledVector(f.right, side * dist);
                 mountain.position.set(mPos.x, mPos.y + h * 0.18 - 5, mPos.z);
