@@ -2766,6 +2766,40 @@
             return window.__rapierDynamicBridgeStatus;
         }
 
+        // Snapshot coerente della posa dinamica Rapier per sincronizzazione visiva,
+        // proiezione pista e recupero. Non muta il corpo né lo stato legacy.
+        function readRapierDynamicPoseSnapshot() {
+            if (!rapierVehicleBody || !rapierVehicleBody.isDynamic()) return null;
+            const p = rapierVehicleBody.translation();
+            const q = rapierVehicleBody.rotation();
+            const v = rapierVehicleBody.linvel();
+            const w = rapierVehicleBody.angvel();
+            const position = new THREE.Vector3(p.x, p.y, p.z);
+            const rotation = new THREE.Quaternion(q.x, q.y, q.z, q.w);
+            const velocity = new THREE.Vector3(v.x, v.y, v.z);
+            const angularVelocity = new THREE.Vector3(w.x, w.y, w.z);
+            if (![...position.toArray(), ...rotation.toArray(), ...velocity.toArray(),
+                ...angularVelocity.toArray()].every(Number.isFinite)) return null;
+            const projected = trackFrames.length > 1
+                ? projectWorldPositionToTrack(position, rapierProjectionReferenceS)
+                : null;
+            return {
+                position: position.toArray(),
+                rotation: rotation.toArray(),
+                linearVelocity: velocity.toArray(),
+                angularVelocity: angularVelocity.toArray(),
+                speedMps: velocity.length(),
+                projection: projected ? {
+                    progressS: projected.progressS,
+                    lateralX: projected.lateralX,
+                    heightOffset: projected.heightOffset,
+                    distanceSq: projected.distanceSq
+                } : null,
+                capturedAt: performance.now()
+            };
+        }
+        window.__getRapierDynamicPoseSnapshot = readRapierDynamicPoseSnapshot;
+
         function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
             if (!rapierDynamicStateBridgeEnabled || !projected || !bodyVelocity ||
                 !Number.isFinite(delta) || delta <= 0) return false;
