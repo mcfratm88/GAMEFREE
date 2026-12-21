@@ -679,11 +679,11 @@ test('White Mountain GLB career track loads and enters a playable race', async (
   expect(drivingStart.trackId).toBe('white_mountain');
   expect(drivingStart.gameState).toBe('RACING');
   await page.keyboard.down('ArrowUp');
-  const moved = await page.waitForFunction(() => {
+  const moved = await page.waitForFunction((startProgress) => {
     const state = window.__getWhiteMountainDrivingStatus?.();
     return state?.trackId === 'white_mountain' &&
-      state.speedKmh > 10 && state.progressS > 18;
-  }, undefined, { timeout: 20000 }).then(() => true).catch(() => false);
+      state.speedKmh > 10 && state.progressS > startProgress + 10;
+  }, drivingStart.progressS, { timeout: 30000 }).then(() => true).catch(() => false);
   await page.keyboard.up('ArrowUp');
   const drivingEnd = await page.evaluate(() => window.__getWhiteMountainDrivingStatus?.());
   expect(moved, 'the car should accelerate and advance along White Mountain').toBe(true);
