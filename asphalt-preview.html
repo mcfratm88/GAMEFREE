@@ -2025,6 +2025,86 @@
                     }
                 });
             }
+
+            // Scenografia extra: paesaggio lontano, vegetazione e dettagli stradali.
+            // Modelli low-poly riutilizzati per mantenere buone prestazioni anche su mobile.
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x59402b, roughness: 0.95 });
+            const foliageMats = [0x315b36, 0x477344, 0x24452d].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+            const rockMats = [0x77736b, 0x92877a, 0x5d6268].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+            const buildingMats = [0xd6c6a6, 0xb9c0c5, 0x9b8067, 0xe0d5c2].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.86 }));
+            const lampMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+            const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff1bd });
+            const signMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
+            const trunkGeo = new THREE.CylinderGeometry(0.22, 0.34, 3.2, 7);
+            const crownGeo = new THREE.ConeGeometry(2.15, 5.2, 7);
+            const rockGeo = new THREE.DodecahedronGeometry(2.6, 0);
+            const houseGeo = new THREE.BoxGeometry(8, 5.4, 7);
+            const roofGeo = new THREE.ConeGeometry(6.1, 2.6, 4);
+            const lampPoleGeo = new THREE.CylinderGeometry(0.09, 0.14, 7.5, 6);
+            const sceneryStep = Math.max(12, Math.floor(sampleCount / 100));
+
+            for (let i = 8; i < sampleCount; i += sceneryStep) {
+                const f = trackFrames[i];
+                [-1, 1].forEach((side, sideIndex) => {
+                    const spread = ROAD_HALF_WIDTH + 13 + ((i * 7 + sideIndex * 11) % 18);
+                    const pos = f.position.clone().addScaledVector(f.right, side * spread);
+                    pos.addScaledVector(f.tangent, ((i % 3) - 1) * 4);
+                    const type = activeTrack.treeType || 'pine';
+
+                    if (type === 'cactus') {
+                        const cactusMat = foliageMats[1];
+                        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 4.2, 7), cactusMat);
+                        stem.position.copy(pos); stem.position.y += 2.1; trackGroup.add(stem);
+                        [-1, 1].forEach(armSide => {
+                            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 1.8, 6), cactusMat);
+                            arm.position.copy(pos); arm.position.x += armSide * 0.9; arm.position.y += 2.4;
+                            arm.rotation.z = armSide * -0.5; trackGroup.add(arm);
+                        });
+                        const boulder = new THREE.Mesh(rockGeo, rockMats[(i + sideIndex) % rockMats.length]);
+                        boulder.position.copy(pos).addScaledVector(f.right, side * 4); boulder.position.y += 1.1;
+                        boulder.scale.set(1.2, 0.55, 1.1); trackGroup.add(boulder);
+                    } else if (type === 'alpine' || type === 'pine') {
+                        const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+                        trunk.position.copy(pos); trunk.position.y += 1.6; trackGroup.add(trunk);
+                        for (let tier = 0; tier < 3; tier++) {
+                            const crown = new THREE.Mesh(crownGeo, foliageMats[(i + tier + sideIndex) % foliageMats.length]);
+                            crown.position.copy(pos); crown.position.y += 3.0 + tier * 1.25;
+                            crown.scale.set(1, 0.82, 1); trackGroup.add(crown);
+                        }
+                        if (type === 'alpine' && i % (sceneryStep * 2) === 0) {
+                            const rock = new THREE.Mesh(rockGeo, rockMats[i % rockMats.length]);
+                            rock.position.copy(pos).addScaledVector(f.right, side * 5); rock.position.y += 1.4;
+                            rock.scale.set(1.8, 1.15, 1.4); trackGroup.add(rock);
+                        }
+                    }
+
+                    // Case e piccoli edifici distanziati, con tetto e finestre.
+                    if (i % (sceneryStep * 3) === 0) {
+                        const house = new THREE.Mesh(houseGeo, buildingMats[(i + sideIndex) % buildingMats.length]);
+                        house.position.copy(pos).addScaledVector(f.right, side * 10); house.position.y += 2.7;
+                        house.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                        house.castShadow = true; trackGroup.add(house);
+                        const roof = new THREE.Mesh(roofGeo, redMat);
+                        roof.position.copy(house.position); roof.position.y += 3.5;
+                        roof.rotation.y = Math.PI / 4; trackGroup.add(roof);
+                        const windows = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 0.12), glassMat);
+                        windows.position.copy(house.position).addScaledVector(f.normal, 3.56);
+                        windows.position.y += 0.5; windows.quaternion.copy(house.quaternion); trackGroup.add(windows);
+                    }
+
+                    // Lampioni e cartelli lungo il bordo, soprattutto nei tratti abitati.
+                    if (i % (sceneryStep * 2) === 0) {
+                        const pole = new THREE.Mesh(lampPoleGeo, lampMat);
+                        pole.position.copy(f.position).addScaledVector(f.right, side * (ROAD_HALF_WIDTH + 5.2));
+                        pole.position.y += 3.75; trackGroup.add(pole);
+                        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 0.12), lampMat);
+                        arm.position.copy(pole.position).add(new THREE.Vector3(side * 0.7, 3.55, 0));
+                        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), lampGlowMat);
+                        bulb.position.copy(arm.position).add(new THREE.Vector3(side * 0.7, -0.05, 0));
+                        trackGroup.add(arm, bulb);
+                    }
+                });
+            }
         }
 
         function buildTrackEnvironment() {
