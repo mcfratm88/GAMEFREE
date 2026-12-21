@@ -3209,21 +3209,19 @@
             const curveAngleNear = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameNear.tangent), -1, 1));
             const curveAngleFar = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(curveFrameFar.tangent), -1, 1));
             const curveDemand = THREE.MathUtils.clamp(Math.max(curveAngleNear / 10, curveAngleFar / 24 * 0.8) * 5.5, 0, 1);
-            // Sterzo ispirato a una vettura: accelerazione laterale graduale,
-            // meno angolo utile alle alte velocità e inerzia quando si rilascia.
-            const steerRate = isAirborne ? 0.08 : 0.19 + curveDemand * 0.025;
-            const driftSteerFactor = isPlayerDrifting ? 1.28 : 1.0;
-            const highSpeedSteer = THREE.MathUtils.clamp(1.08 - speed * 0.00135, 0.68, 1.0);
-            const targetLateralVelocity = steeringControl * steerRate * speed * speedFactor * highSpeedSteer * driftSteerFactor;
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 1.9 : 3.7 + curveDemand * 0.25));
+            // Sterzo arcade: risposta immediata, traiettoria precisa e grip stabile.
+            // La velocità aumenta lo spostamento, ma limita gradualmente l'intensità.
+            const steerPower = isAirborne ? 0.10 : 0.30;
+            const driftSteerFactor = isPlayerDrifting ? 1.22 : 1.0;
+            const highSpeedSteer = THREE.MathUtils.clamp(1.12 - speed * 0.0018, 0.72, 1.0);
+            const targetLateralVelocity = steeringControl * steerPower * speed * speedFactor * highSpeedSteer * driftSteerFactor;
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 2.8 : 8.5));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            // Grip elevato nella guida normale: il pattinamento è riservato
-            // alle frenate in curva, non al semplice sterzo.
-            const grip = THREE.MathUtils.clamp(0.97 - speed * 0.00055 + curveDemand * 0.018, 0.78, 0.97);
+            // Quando si lascia il comando, la macchina si stabilizza rapidamente.
             if (!steerInput) {
-                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.0 : 3.8));
+                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.8 : 6.2));
             } else if (!isPlayerDrifting) {
-                lateralVelocity *= 1 - (1 - grip) * delta * 2.0;
+                lateralVelocity *= Math.exp(-delta * 0.35);
             }
             lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
