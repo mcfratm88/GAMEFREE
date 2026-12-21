@@ -4276,17 +4276,18 @@
 
         async function startLevelRace(levelNum) {
             soundFX.init();
-            // Se il giocatore ha soltanto guardato un'auto bloccata, ripristina
-            // il modello dell'ultima auto acquistata/selezionata: la preview
-            // non deve mai diventare la vettura effettiva della gara.
-            if (isCarPreviewActive) {
-                if (selectedCarId && careerState.ownedCars.includes(selectedCarId)) {
-                    selectCar(selectedCarId);
-                } else {
-                    isCarPreviewActive = false;
-                    playerCarMesh = null;
-                }
+            // Controllo definitivo prima di OGNI gara: l'auto in uso deve
+            // risultare acquistata nel salvataggio corrente. La preview del
+            // garage non è mai una selezione valida per la gara.
+            if (!Array.isArray(careerState.ownedCars)) careerState.ownedCars = ['mustangShelbyGT500'];
+            if (!careerState.ownedCars.includes('mustangShelbyGT500')) careerState.ownedCars.unshift('mustangShelbyGT500');
+            if (!selectedCarId || !careerState.ownedCars.includes(selectedCarId) || !CAR_CATALOG[selectedCarId]) {
+                selectedCarId = 'mustangShelbyGT500';
             }
+            isCarPreviewActive = false;
+            // Ricrea sempre il modello effettivo dal carId posseduto, così
+            // un mesh rimasto in anteprima non può finire accidentalmente in gara.
+            selectCar(selectedCarId);
             const loadingToken = ++raceLoadingToken;
             const loadingOverlay = document.getElementById('race-loading-overlay');
             document.getElementById('race-loading-track').textContent = 'PREPARAZIONE • ' + (LEVEL_CONFIGS.find(l => l.level === levelNum)?.name || 'GARA').toUpperCase();
