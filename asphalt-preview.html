@@ -3206,7 +3206,7 @@
                 rapierVehicleBody.setRotation(plan.rotation, true);
                 rapierVehicleBody.setLinvel(plan.linearVelocity, true);
                 rapierVehicleBody.setAngvel(plan.angularVelocity, true);
-                rapierVehicleBody.setCanSleep(false);
+                rapierVehicleBody.wakeUp();
                 const bridge = setRapierDynamicStateBridge(true);
                 if (!bridge.enabled) throw new Error(bridge.reason || 'bridge-rejected');
                 rapierVehicleMotionOwner = 'rapier';
@@ -3428,6 +3428,9 @@
                 rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
             }
             captureRapierHandoffState(frame);
+            if (rapierVehicleBody.isDynamic() && rapierDynamicStateBridgeEnabled) {
+                rapierVehicleBody.wakeUp();
+            }
             updateRapierWheelDriveCommands();
             const steeringAngle = THREE.MathUtils.clamp(
                 Number.isFinite(rapierWheelDriveCommands.steeringAngle)
