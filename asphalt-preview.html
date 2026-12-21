@@ -3645,7 +3645,10 @@
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
-            const steerInput = steeringInputSmooth;
+            const visualWallLimit = ROAD_HALF_WIDTH - 1.65;
+            let steerInput = steeringInputSmooth;
+            if (lateralX >= visualWallLimit - 0.35 && steerInput > 0) steerInput = 0;
+            if (lateralX <= -visualWallLimit + 0.35 && steerInput < 0) steerInput = 0;
             const speedAuthority = THREE.MathUtils.clamp(speed / 145, 0.38, 1);
             // L'auto punta nella direzione reale del moto laterale: un solo
             // orientamento evita il doppio yaw che faceva "scivolare" il modello.
@@ -3948,9 +3951,11 @@
                 // fino ai guardrail senza una corsia o un richiamo verso il centro.
                 const lateralAcceleration = steerInput * (13.5 + speed * 0.12) * speedAuthority;
                 lateralVelocity += lateralAcceleration * delta;
-                const tireGrip = Math.abs(steerInput) > 0.08 ? 1.9 : 3.4;
+                const tireGrip = Math.abs(steerInput) > 0.08 ? 2.35 : 4.0;
                 lateralVelocity *= Math.exp(-tireGrip * delta);
-                const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.24, 8.0, 24.0);
+                // Da fermo non deve scivolare lateralmente come se fosse su rotaie;
+                // ad alta velocità resta comunque possibile attraversare tutta la pista.
+                const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.23, 2.2, 22.0);
                 lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -maxLateralSpeed, maxLateralSpeed);
             }
             lateralX += lateralVelocity * delta;
