@@ -2739,7 +2739,7 @@
                 return distanceAhead >= -2 && distanceAhead < 30 &&
                     Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.0;
             });
-            const hasNearbyOpponent = aiCars.some(opponent =>
+            const hasNearbyOpponent = !window.__rapierDynamicTestMode && aiCars.some(opponent =>
                 isRapierOpponentInTransferZone(opponent, currentModS)
             );
             const checks = {
@@ -2990,7 +2990,7 @@
                     Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.5;
             });
             if (obstacleAhead) return 'barrier-approaching';
-            const opponentAhead = aiCars.some(opponent => {
+            const opponentAhead = !window.__rapierDynamicTestMode && aiCars.some(opponent => {
                 if (!opponent || !Number.isFinite(opponent.progressS) || !Number.isFinite(opponent.lane)) return true;
                 return Math.abs(signedCircularDiff(opponent.progressS, currentModS)) < 24 &&
                     Math.abs(lateralX - opponent.lane) < 5.2;
@@ -5836,7 +5836,7 @@
 
             // Collisione fisica unificata con le auto IA: contatto, impulso,
             // perdita di velocità, deviazione laterale e risposta delle sospensioni.
-            if (verticalOffset < 1.2 && !isAirborne) {
+            if (!window.__rapierDynamicTestMode && verticalOffset < 1.2 && !isAirborne) {
                 aiCars.forEach(ai => {
                     const response = calculateOpponentImpactResponse({
                         progressS: totalProgressS, lane: lateralX, speed, wallLimit,
