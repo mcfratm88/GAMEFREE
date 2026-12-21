@@ -4156,15 +4156,12 @@
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Le auto GLB non mostrano la carrozzeria fittizia durante il caricamento.
-            // Per le auto senza modello esterno resta attiva la vettura procedurale.
+            // La vettura procedurale resta sempre visibile come fallback.
+            // Il modello GLB la sostituisce solo dopo il caricamento riuscito:
+            // rete lenta o file mancanti non devono lasciare il garage/la gara vuoti.
             playerCarMesh.visible = true;
-            playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
-            // Nasconde subito anche le ruote procedurali: non devono apparire
-            // da sole mentre il modello GLB reale viene scaricato.
-            if (hasExternalModel) {
-                (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
-            }
+            playerCarMesh.userData.bodyTiltGroup.visible = true;
+            (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
@@ -4180,9 +4177,12 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Non ripristinare l'auto fittizia: lascia visibile solo l'ombra.
-                    targetCar.userData.bodyTiltGroup.visible = false;
-                    setGarageNotice('Non è stato possibile caricare il modello 3D. Riprova.');
+                    // Mantieni la vettura procedurale: la gara resta giocabile
+                    // anche se il modello dettagliato non è raggiungibile.
+                    targetCar.userData.bodyTiltGroup.visible = true;
+                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
+                    targetCar.visible = true;
+                    setGarageNotice('Modello dettagliato non disponibile: uso l’auto di riserva.');
                 });
             }
 
@@ -4359,7 +4359,17 @@
             // Consente al browser di aggiornare la barra prima della generazione della pista.
             await new Promise(resolve => requestAnimationFrame(resolve));
             if (loadingToken !== raceLoadingToken) return;
-            buildTrackEnvironment();
+            try {
+                buildTrackEnvironment();
+            } catch (error) {
+                console.error('Preparazione pista fallita:', error);
+                loadingOverlay.classList.add('hidden');
+                document.getElementById('main-menu').classList.remove('hidden');
+                document.getElementById('race-hud').classList.add('hidden');
+                gameState = 'MENU';
+                setGarageNotice('Errore durante la preparazione della pista. Riprova ad avviare la gara.');
+                return;
+            }
             setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
 
             // Reset stato gara
