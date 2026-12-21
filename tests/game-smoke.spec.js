@@ -29,6 +29,11 @@ test('first career level enters the race HUD', async ({ page }) => {
     bridgeEnabled: false,
     mode: 'legacy'
   });
+  const motionOwnership = await page.evaluate(() => window.__getRapierMotionOwnership?.());
+  expect(motionOwnership.owner).toBe('legacy');
+  expect(motionOwnership.bridgeEnabled).toBe(false);
+  expect(motionOwnership.dynamicBody).toBe(false);
+  expect(motionOwnership.conversionImplemented).toBe(false);
   const bridgeAttempt = await page.evaluate(() => window.__setRapierDynamicStateBridge?.(true));
   expect(bridgeAttempt.enabled).toBe(false);
   expect(bridgeAttempt.bodyDynamic).toBe(false);
