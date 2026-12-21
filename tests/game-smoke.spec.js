@@ -554,6 +554,26 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(afterObstacle.barrierSlowTimer).toBeGreaterThan(0);
   expect(afterObstacle.speedKmh).toBeLessThan(obstacleSetup.positioned.initialSpeedKmh);
 
+  // Verifica il passaggio al secondo giro tramite il normale loop gara:
+  // la fixture colloca l'auto appena prima della linea, non chiama la regola pura.
+  const lapSetup = await page.evaluate(() => window.__positionLegacyTestBeforeLapBoundary?.(55));
+  expect(lapSetup).toBeTruthy();
+  expect(lapSetup.currentLap).toBe(1);
+  expect(lapSetup.totalLaps).toBeGreaterThan(1);
+  const advancedLap = await page.waitForFunction(() => {
+    const state = window.__getRapierTestRaceState?.();
+    return state?.currentLap === 2 && state.progressS > state.totalLaps * 0 + 0;
+  }, undefined, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!advancedLap) {
+    console.log('[GAMEFREE_LAP_BOUNDARY_DIAGNOSTICS]', JSON.stringify(
+      await page.evaluate(() => window.__getRapierTestRaceState?.())
+    ));
+    throw new Error('Production race loop did not advance from lap one to lap two');
+  }
+  const advancedLapState = await page.evaluate(() => window.__getRapierTestRaceState?.());
+  expect(advancedLapState.currentLap).toBe(2);
+  expect(advancedLapState.progressS).toBeGreaterThan(lapSetup.targetS);
+
   // Prepara l'ultimo tratto, ma lascia al loop reale l'attraversamento della
   // linea e a completeRace la gestione del risultato.
   const finishSetup = await page.evaluate(() => window.__positionLegacyTestBeforeFinish?.(55));
