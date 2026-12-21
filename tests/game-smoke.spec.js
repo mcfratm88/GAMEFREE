@@ -491,5 +491,11 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(landedState.score).toBeGreaterThanOrEqual(legacyRampSetup.positioned.score);
   expect(landedState.speedKmh).toBeGreaterThan(0);
   await page.keyboard.up('ArrowUp');
+  await page.waitForTimeout(500);
+  const postLandingState = await page.evaluate(() => window.__getRapierTestFlightState?.());
+  expect(postLandingState.isAirborne).toBe(false);
+  expect(postLandingState.stuntType).toBe('NONE');
+  expect(postLandingState.progressS).toBeGreaterThan(landedState.progressS);
+  expect(Number.isFinite(postLandingState.speedKmh)).toBe(true);
   expect(pageErrors).toEqual([]);
 });
