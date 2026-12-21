@@ -265,3 +265,67 @@ test('first career level enters the race HUD', async ({ page }) => {
   await expect(page.locator('#hud-speed')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+
+test('Rapier dynamic chassis can take and return motion ownership', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('http://127.0.0.1:4173/asphalt-preview.html?rapier-dynamic-test=1', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#route-load-status')).toContainText('GARAGE 3D PRONTO', { timeout: 60000 });
+  await page.locator('#open-track-choice').click();
+  await expect(page.locator('#levels-grid')).not.toBeEmpty();
+  await page.locator('#levels-grid').locator('button', { hasText: 'GAREGGIA' }).first().click();
+  await expect(page.locator('#race-loading-overlay')).toBeHidden({ timeout: 120000 });
+  await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
+  const rapierReady = await page.evaluate(() => ({
+    physics: !!window.__rapierPhysicsReady,
+    vehicle: !!window.__rapierVehicleReady,
+    dynamicTestMode: !!window.__rapierDynamicTestMode
+  }));
+  if (!rapierReady.physics || !rapierReady.vehicle) {
+    test.skip(true, 'Rapier physics/controller unavailable in this browser');
+  }
+  expect(rapierReady.dynamicTestMode).toBe(true);
+  await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#countdown-overlay')).toBeHidden({ timeout: 10000 });
+  await page.waitForFunction(() => {
+    const owner = window.__getRapierMotionOwnership?.()?.owner;
+    const failed = window.__rapierHandoffReadiness?.failedChecks || [];
+    return owner === 'rapier' ||
+      ['noRampInTransferZone', 'noObstacleInTransferZone', 'noOpponentInTransferZone'].some(key => failed.includes(key));
+  }, { timeout: 15000 }).catch(() => null);
+  const readiness = await page.evaluate(() => ({
+    ownership: window.__getRapierMotionOwnership?.() || null,
+    status: window.__rapierHandoffReadiness || null
+  }));
+  if (readiness.ownership?.owner !== 'rapier') {
+    const blockedByNearbyHazard = ['noRampInTransferZone', 'noObstacleInTransferZone', 'noOpponentInTransferZone']
+      .some(key => readiness.status?.failedChecks?.includes(key));
+    if (blockedByNearbyHazard) test.skip(true, 'Starting grid is inside a gameplay hazard transfer zone');
+    throw new Error('Rapier handoff did not become ready: ' + JSON.stringify(readiness.status));
+  }
+  expect(readiness.ownership.dynamicBody).toBe(true);
+  expect(readiness.ownership.bridgeEnabled).toBe(true);
+  await page.keyboard.down('ArrowUp');
+  await page.waitForTimeout(500);
+  const dynamicDrive = await page.evaluate(() => ({
+    ownership: window.__getRapierMotionOwnership?.(),
+    drive: window.__rapierWheelDrive || null
+  }));
+  expect(dynamicDrive.ownership.owner).toBe('rapier');
+  expect(dynamicDrive.drive.applied).toBe(true);
+  expect(dynamicDrive.drive.engineForce[2]).toBeGreaterThan(0);
+  const handedBack = await page.evaluate(() =>
+    window.__requestRapierLegacyHandback?.('playwright-dynamic-smoke')
+  );
+  expect(handedBack).toBe(true);
+  const legacyState = await page.evaluate(() => ({
+    ownership: window.__getRapierMotionOwnership?.(),
+    health: window.__getRapierHandbackHealth?.()
+  }));
+  expect(legacyState.ownership).toEqual(expect.objectContaining({
+    owner: 'legacy', bridgeEnabled: false, dynamicBody: false
+  }));
+  expect(legacyState.health.success).toBe(true);
+  expect(pageErrors).toEqual([]);
+});
