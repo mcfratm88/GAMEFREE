@@ -3045,7 +3045,23 @@
                     rapierProjectionReferenceS = projected.progressS;
                     window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
                     if (rapierDynamicStateBridgeEnabled) {
-                        applyRapierStateToLegacy(projected, rapierVehicleBody.linvel(), delta);
+                        const synced = applyRapierStateToLegacy(projected, rapierVehicleBody.linvel(), delta);
+                        // Monitor di divergenza: se la proiezione non può più essere
+                        // sincronizzata, disarma il bridge prima che la legacy riceva
+                        // coordinate non valide o fuori pista.
+                        const bridgeHealth = {
+                            synced,
+                            projectionFinite: [projected.progressS, projected.lateralX,
+                                projected.heightOffset, projected.distanceSq].every(Number.isFinite),
+                            withinRoad: Math.abs(projected.lateralX) < ROAD_HALF_WIDTH - 1.5,
+                            projectionDistanceSq: projected.distanceSq,
+                            sampledAt: performance.now()
+                        };
+                        window.__rapierDynamicBridgeHealth = bridgeHealth;
+                        if (!synced || !bridgeHealth.projectionFinite || !bridgeHealth.withinRoad) {
+                            setRapierDynamicStateBridge(false);
+                            window.__rapierDynamicBridgeHealth.reason = 'projection-divergence-auto-disarm';
+                        }
                     }
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
