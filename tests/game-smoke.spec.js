@@ -29,11 +29,15 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(startPose.lateralX).toBe(0);
   expect(startPose.speed).toBe(0);
   expect(startPose.positionError).toBeLessThan(0.001);
+  expect(startPose.cameraPosition).toHaveLength(3);
+  expect(startPose.cameraPosition.every(Number.isFinite)).toBe(true);
+  expect(startPose.cameraDistance).toBeGreaterThan(1);
   await page.waitForTimeout(450);
   const heldPose = await page.evaluate(() => window.__getRaceStartPoseSnapshot?.());
   expect(heldPose.progressS).toBe(6);
   expect(heldPose.speed).toBe(0);
   expect(heldPose.positionError).toBeLessThan(0.001);
+  expect(heldPose.sampledAt).toBeGreaterThan(startPose.sampledAt);
   const opponentGate = await page.evaluate(() => ({
     nearby: window.__isRapierOpponentInTransferZone?.({
       progressS: window.__raceStartPoseHealth.progressS + 5, lane: 0
