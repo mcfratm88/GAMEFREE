@@ -195,6 +195,7 @@ jobs:
             return values;
           };
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
+          const surfaceStats = {};
           const closestPointOnTriangle = (p, a, b, c) => {
             const sub = (u, v) => u.map((x, i) => x - v[i]);
             const dot = (u, v) => u.reduce((sum, x, i) => sum + x * v[i], 0);
