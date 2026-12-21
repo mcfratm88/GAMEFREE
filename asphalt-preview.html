@@ -176,6 +176,31 @@
                 background: rgba(2, 8, 23, 0.90) !important;
             }
         }
+
+        /* Countdown fluido e semaforo di partenza */
+        #countdown-overlay { background: radial-gradient(ellipse at center, rgba(2,8,23,.38), rgba(2,8,23,.78)); }
+        #countdown-overlay > div { transform: translateY(-2vh); }
+        .start-light-rig {
+            display:flex; align-items:center; justify-content:center; gap:clamp(9px,2vw,16px);
+            width:max-content; margin:clamp(12px,2.4vh,22px) auto 8px; padding:12px 18px;
+            border:2px solid rgba(148,163,184,.48); border-radius:18px;
+            background:linear-gradient(180deg,#263244,#080e19 72%);
+            box-shadow:0 12px 28px rgba(0,0,0,.58), inset 0 2px 5px rgba(255,255,255,.12);
+        }
+        .start-light {
+            display:block; width:clamp(22px,4.8vw,34px); height:clamp(22px,4.8vw,34px);
+            border-radius:50%; background:#1b2635; border:2px solid rgba(255,255,255,.12);
+            box-shadow:inset 0 3px 7px rgba(0,0,0,.85); opacity:.42;
+            transition:background .22s ease, opacity .22s ease, box-shadow .22s ease, transform .22s ease;
+        }
+        .start-light-rig[data-stage="3"] .red-light:nth-child(1),
+        .start-light-rig[data-stage="2"] .red-light:nth-child(-n+2),
+        .start-light-rig[data-stage="1"] .red-light { background:#ff263d; opacity:1; transform:scale(1.04); box-shadow:0 0 9px #ff263d,0 0 22px rgba(255,38,61,.8),inset 0 1px 5px rgba(255,255,255,.65); }
+        .start-light-rig[data-stage="go"] .green-light { background:#39ff82; opacity:1; transform:scale(1.08); box-shadow:0 0 10px #39ff82,0 0 28px rgba(57,255,130,.9),inset 0 1px 5px rgba(255,255,255,.75); }
+        .countdown-digit { display:block; min-height:1.15em; animation:countdown-arrive .42s cubic-bezier(.2,.85,.25,1) both; will-change:transform,opacity; }
+        .countdown-digit.countdown-refresh { animation:none; }
+        @keyframes countdown-arrive { 0%{opacity:0;transform:translateY(22px) scale(.72);filter:blur(7px)} 65%{opacity:1;transform:translateY(-3px) scale(1.08);filter:blur(0)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+        @media(prefers-reduced-motion:reduce){.countdown-digit{animation:none}.start-light{transition:none}}
 </style>
 </head>
 <body>
@@ -264,7 +289,13 @@
             <div id="countdown-objective" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1 mb-4 bg-slate-950/75 border border-amber-400/40 rounded-full px-4 py-1 inline-block">
                 Obiettivo: Arriva almeno 3°
             </div>
-            <div id="countdown-number" class="font-racing text-7xl sm:text-8xl font-black italic text-white drop-shadow-[0_0_30px_rgba(56,189,248,0.85)]">
+            <div id="countdown-start-lights" class="start-light-rig" data-stage="3" aria-label="Semaforo di partenza: rosso">
+                <span class="start-light red-light"></span>
+                <span class="start-light red-light"></span>
+                <span class="start-light red-light"></span>
+                <span class="start-light green-light"></span>
+            </div>
+            <div id="countdown-number" class="countdown-digit font-racing text-7xl sm:text-8xl font-black italic text-white drop-shadow-[0_0_30px_rgba(56,189,248,0.85)]">
                 3
             </div>
         </div>
@@ -4577,17 +4608,29 @@
             document.getElementById('countdown-objective').textContent = `Obiettivo: ${activeLevel.objectiveText}`;
             cdOverlay.classList.remove('hidden');
 
+            const startLights = document.getElementById('countdown-start-lights');
+            const animateCountdown = (value, stage) => {
+                cdNum.classList.remove('countdown-refresh');
+                void cdNum.offsetWidth;
+                cdNum.textContent = value;
+                cdNum.classList.add('countdown-refresh');
+                cdNum.style.animation = 'none';
+                void cdNum.offsetWidth;
+                cdNum.style.animation = '';
+                if (startLights) startLights.dataset.stage = stage;
+            };
             let count = 3;
-            cdNum.textContent = '3';
+            animateCountdown('3', '3');
             soundFX.beep(440, 0.14, 'sine', 0.09);
 
             countdownTimerId = setInterval(() => {
                 count--;
                 if (count > 0) {
-                    cdNum.textContent = String(count);
+                    animateCountdown(String(count), String(count));
                     soundFX.beep(440, 0.14, 'sine', 0.09);
                 } else if (count === 0) {
-                    cdNum.textContent = 'VIA!';
+                    animateCountdown('VIA!', 'go');
+                    if (startLights) startLights.setAttribute('aria-label', 'Semaforo verde: partenza');
                     soundFX.beep(880, 0.25, 'triangle', 0.11);
                     gameState = 'RACING';
                     speed = 36;
@@ -4595,8 +4638,9 @@
                     clearInterval(countdownTimerId);
                     countdownTimerId = null;
                     cdOverlay.classList.add('hidden');
+                    if (startLights) startLights.dataset.stage = 'off';
                 }
-            }, 750);
+            }, 1000);
         }
 
         // Protegge l'intero flusso di avvio, inclusi reset, HUD e countdown.
