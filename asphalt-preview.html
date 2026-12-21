@@ -2556,6 +2556,39 @@
             return state;
         }
 
+        // Controllo conservativo: il passaggio dinamico sarà consentito solo
+        // con snapshot recente, orientamento valido e almeno due ruote a contatto.
+        function assessRapierHandoffReadiness() {
+            const state = window.__rapierHandoffState;
+            const now = performance.now();
+            const finiteVector = value => value && Number.isFinite(value.x) &&
+                Number.isFinite(value.y) && Number.isFinite(value.z);
+            const q = state && state.rotation;
+            const quaternionNorm = q
+                ? Math.hypot(q.x, q.y, q.z, q.w) : 0;
+            const wheelContacts = rapierWheelContacts.reduce(
+                (count, touching) => count + (touching ? 1 : 0), 0
+            );
+            const checks = {
+                racing: gameState === 'RACING',
+                physicsReady: !!rapierWorld && !!rapierVehicleBody && !!rapierVehicleController,
+                snapshotFresh: !!state && now - state.capturedAt < 250,
+                linearVelocityValid: !!state && finiteVector(state.linearVelocity),
+                angularVelocityValid: !!state && finiteVector(state.angularVelocity),
+                orientationValid: Number.isFinite(quaternionNorm) && Math.abs(quaternionNorm - 1) < 0.02,
+                grounded: !!state && !state.airborne && wheelContacts >= 2
+            };
+            const ready = Object.values(checks).every(Boolean);
+            window.__rapierHandoffReadiness = {
+                ready,
+                checks,
+                wheelContacts,
+                dynamicModeEnabled: false,
+                assessedAt: now
+            };
+            return ready;
+        }
+
         function updateRapierWheelDriveCommands() {
             if (!rapierVehicleController || !rapierVehicleBody) return;
             const RAPIER = window.__rapierModule;
@@ -2673,6 +2706,7 @@
             }
             const groundedWheels = rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0);
             const targetContactConfidence = groundedWheels / 4;
+            assessRapierHandoffReadiness();
             rapierTireContactConfidence = THREE.MathUtils.lerp(
                 rapierTireContactConfidence,
                 targetContactConfidence,
