@@ -308,6 +308,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     telemetry: window.__rapierVehicleTelemetry || null,
     projectionHealth: window.__rapierProjectionHealth || null,
     legacySpeedMps: window.__rapierHandoffState?.legacyRecovery?.speedMps ?? null,
+    motionFrame: window.__lastRapierMotionFrame || null,
     handoffControl: window.__rapierHandoffControl || null
   }));
   console.log('[GAMEFREE_DYNAMIC_HANDOFF_READINESS]', JSON.stringify(readiness));
