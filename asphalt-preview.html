@@ -820,6 +820,9 @@
         let rapierSuspensionPitch = 0;
         let rapierTireContactConfidence = 1;
         let rapierProjectionReferenceS = null;
+        // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
+        const RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
+        const rapierWheelDriveCommands = { engineForce: [0, 0, 0, 0], brakeForce: [0, 0, 0, 0] };
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -2486,6 +2489,39 @@
             return window.__rapierVehicleReady;
         }
 
+        function updateRapierWheelDriveCommands() {
+            if (!rapierVehicleController || !rapierVehicleBody) return;
+            const RAPIER = window.__rapierModule;
+            if (!RAPIER) return;
+            const throttle = accelerateKey || isNitroActive ? 1 : 0;
+            const braking = brakeKey ? 1 : 0;
+            const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1;
+            const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
+            // Conversione km/h/s -> m/s²; la massa Rapier determina la forza richiesta.
+            const driveAcceleration = Math.max(0, accelerationKmhPerSecond) / 3.6 * throttle * barrierFactor;
+            const brakeDeceleration = 48 / 3.6 * braking;
+            const chassisMass = Math.max(1, rapierVehicleBody.mass());
+            const rearDriveForce = THREE.MathUtils.clamp(chassisMass * driveAcceleration * 0.5, 0, 12000);
+            const brakeForce = THREE.MathUtils.clamp(chassisMass * brakeDeceleration * 0.25, 0, 16000);
+            rapierWheelDriveCommands.engineForce = [0, 0, rearDriveForce, rearDriveForce];
+            rapierWheelDriveCommands.brakeForce = [brakeForce, brakeForce, brakeForce, brakeForce];
+            // Non applicare forze al telaio cinematico: in questa fase vengono
+            // soltanto calcolate e registrate, pronte per la modalità dinamica.
+            if (RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()) {
+                for (let wheel = 0; wheel < 4; wheel++) {
+                    rapierVehicleController.setWheelEngineForce(wheel, rapierWheelDriveCommands.engineForce[wheel]);
+                    rapierVehicleController.setWheelBrake(wheel, rapierWheelDriveCommands.brakeForce[wheel]);
+                }
+            }
+            window.__rapierWheelDrive = {
+                ...rapierWheelDriveCommands,
+                throttle,
+                braking,
+                chassisMass,
+                applied: RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()
+            };
+        }
+
         function stepRapierWheelPhysics(delta) {
             if (!rapierWorld || !rapierVehicleBody || !rapierVehicleController || gameState !== 'RACING') return;
             const frame = getTrackFrame(totalProgressS);
@@ -2507,6 +2543,7 @@
             );
             rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
             rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
+            updateRapierWheelDriveCommands();
             const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
             rapierVehicleController.setWheelSteering(0, steeringAngle);
             rapierVehicleController.setWheelSteering(1, steeringAngle);
