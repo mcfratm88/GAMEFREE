@@ -4381,6 +4381,7 @@
             });
         }
 
+        let lastRenderTime = 0;
         function animateLoop(now) {
             requestAnimationFrame(animateLoop);
             if (document.hidden) return;
@@ -4388,7 +4389,12 @@
             lastFrameTime = now;
 
             updatePhysics(delta);
-            renderer.render(scene, camera);
+            // La simulazione continua fluida, ma il rendering viene limitato a 45 FPS
+            // per non saturare la GPU con frame inutilmente ravvicinati.
+            if (now - lastRenderTime >= 1000 / 45) {
+                lastRenderTime = now;
+                renderer.render(scene, camera);
+            }
         }
 
         function createShowroomEnvironment() {
@@ -4448,10 +4454,12 @@
             camera = new THREE.PerspectiveCamera(55, w / h, 0.2, 1800);
 
             const isLowPowerDevice = w < 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: !isLowPowerDevice, powerPreference: isLowPowerDevice ? 'low-power' : 'high-performance' });
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power', stencil: false, depth: true });
             renderer.setSize(w, h);
-            // Riduce i pixel da renderizzare su mobile: migliora gli FPS senza cambiare la scena.
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPowerDevice ? 1.25 : 1.6));
+            // Rendering leggero: evita oversampling e riduce il carico GPU su telefoni e PC meno potenti.
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPowerDevice ? 1 : 1.25));
+            renderer.shadowMap.enabled = false;
+            renderer.info.autoReset = true;
 
             ambientLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.8);
             scene.add(ambientLight);
