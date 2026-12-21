@@ -2562,6 +2562,15 @@
                     verticalVelocity,
                     isAirborne: !!isAirborne,
                     steeringInput: steeringInputSmooth,
+                    throttleSmooth,
+                    nitro,
+                    driftAmount,
+                    currentLap,
+                    raceTime,
+                    score,
+                    collectedCoins,
+                    coinsThisLap,
+                    obstaclesHitCount,
                     capturedAt: now
                 },
                 capturedAt: now
@@ -2588,6 +2597,7 @@
                 progressS: totalProgressS,
                 lateralX,
                 verticalOffset,
+                legacyRecovery: { ...state.legacyRecovery },
                 wheelContacts: rapierWheelContacts.map(Boolean),
                 wheelSuspensionLengths: rapierWheelLengths.slice(),
                 preparedAt: performance.now()
@@ -2633,7 +2643,12 @@
                 recoverySnapshotValid: !!state && !!state.legacyRecovery &&
                     [state.legacyRecovery.progressS, state.legacyRecovery.lateralX,
                      state.legacyRecovery.speedKmh, state.legacyRecovery.lateralVelocity,
-                     state.legacyRecovery.verticalOffset, state.legacyRecovery.verticalVelocity]
+                     state.legacyRecovery.verticalOffset, state.legacyRecovery.verticalVelocity,
+                     state.legacyRecovery.steeringInput, state.legacyRecovery.throttleSmooth,
+                     state.legacyRecovery.nitro, state.legacyRecovery.driftAmount,
+                     state.legacyRecovery.currentLap, state.legacyRecovery.raceTime,
+                     state.legacyRecovery.score, state.legacyRecovery.collectedCoins,
+                     state.legacyRecovery.coinsThisLap, state.legacyRecovery.obstaclesHitCount]
                         .every(Number.isFinite),
                 headingAligned: !!window.__rapierVehicleTelemetry &&
                     Number.isFinite(window.__rapierVehicleTelemetry.headingError) &&
