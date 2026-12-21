@@ -2747,20 +2747,31 @@
         function buildTrackAtmosphere() {
             animatedClouds = [];
             atmosphericParticles = null;
-            if (activeTrack.id === 'amalfi') {
-                const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 1, depthWrite: false });
-                for (let i = 0; i < 7; i++) {
+            // Nuvole leggere su tutti i circuiti: aggiungono profondità al cielo senza post-processing.
+            {
+                const cloudCount = activeTrack.id === 'amalfi' ? 8 : 5;
+                const cloudMat = new THREE.MeshStandardMaterial({
+                    color: activeTrack.id === 'stelvio' ? 0xf1f5f9 : 0xffffff,
+                    transparent: true, opacity: activeTrack.id === 'stelvio' ? 0.58 : 0.68,
+                    roughness: 1, depthWrite: false
+                });
+                for (let i = 0; i < cloudCount; i++) {
                     const cloud = new THREE.Group();
-                    for (let j = 0; j < 3; j++) {
-                        const puff = new THREE.Mesh(new THREE.SphereGeometry(7 + ((i + j) % 3) * 2.2, 9, 7), cloudMat);
-                        puff.scale.y = 0.42;
-                        puff.position.set((j - 1) * 8, (j % 2) * 1.8, (j - 1) * 2.5);
+                    const puffCount = 3 + (i % 2);
+                    for (let j = 0; j < puffCount; j++) {
+                        const puff = new THREE.Mesh(
+                            new THREE.SphereGeometry(6.5 + ((i + j) % 3) * 2.1, 8, 6),
+                            cloudMat
+                        );
+                        puff.scale.set(1.25, 0.38, 0.82);
+                        puff.position.set((j - (puffCount - 1) / 2) * 7.2, (j % 2) * 1.5, (j % 3 - 1) * 2.2);
                         cloud.add(puff);
                     }
-                    const f = trackFrames[(i * 43 + 18) % TRACK_SAMPLES];
-                    cloud.position.copy(f.position).addScaledVector(f.normal, 58 + (i % 3) * 8);
-                    cloud.position.x += (i % 2 ? 1 : -1) * 34;
-                    cloud.position.z += (i % 3 - 1) * 28;
+                    const f = trackFrames[(i * 47 + 18) % TRACK_SAMPLES];
+                    cloud.position.copy(f.position).addScaledVector(f.normal, 62 + (i % 3) * 9);
+                    cloud.position.x += (i % 2 ? 1 : -1) * (30 + (i % 3) * 8);
+                    cloud.position.z += (i % 3 - 1) * 25;
+                    cloud.rotation.y = (i % 4) * 0.42;
                     trackGroup.add(cloud);
                     animatedClouds.push({ mesh: cloud, phase: i * 0.9 });
                 }
