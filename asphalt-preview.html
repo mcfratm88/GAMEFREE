@@ -3337,15 +3337,22 @@
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62 : activeCar.steerSensitivity;
+            const handbrakeDrift = brakeKey && !isAirborne && speed > 62 && steerInput !== 0;
+            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62
+                : activeCar.steerSensitivity * (handbrakeDrift ? 1.65 : 1);
             lateralX += steerInput * steerRate * delta;
-            const driftTarget = (!isAirborne && !brakeKey && speed > 68 && steerInput !== 0)
-                ? THREE.MathUtils.clamp((speed - 58) / 75, 0.18, 1) : 0;
-            driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, delta * (driftTarget > driftAmount ? 5.5 : 3.2));
+            // Derapata attiva: freno + sterzo ad alta velocità, con coda che scivola.
+            const driftTarget = (!isAirborne && speed > 62 && steerInput !== 0)
+                ? THREE.MathUtils.clamp((speed - 52) / 82, 0.18, 1) * (handbrakeDrift ? 1.35 : 0.62) : 0;
+            driftAmount = THREE.MathUtils.lerp(driftAmount, Math.min(1.25, driftTarget), delta * (driftTarget > driftAmount ? 7.0 : 2.6));
+            if (handbrakeDrift) {
+                speed = Math.max(48, speed - 22 * delta);
+                nitro = Math.min(100, nitro + 7.5 * delta);
+            }
             driftSmokeTimer -= delta;
-            if (driftAmount > 0.22 && driftSmokeTimer <= 0) {
+            if (driftAmount > 0.2 && driftSmokeTimer <= 0) {
                 spawnDriftSmoke(frame);
-                driftSmokeTimer = 0.075;
+                driftSmokeTimer = handbrakeDrift ? 0.045 : 0.075;
             }
 
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
