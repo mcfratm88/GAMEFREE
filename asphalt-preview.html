@@ -822,6 +822,8 @@
         let rapierProjectionReferenceS = null;
         let rapierHandoffPreviousRotation = null;
         let rapierHandoffPreviousTime = 0;
+        let rapierHandoffReadySince = 0;
+        const RAPIER_HANDOFF_STABILITY_MS = 600;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
         const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
         // Massa di riferimento per i calcoli delle forze: il corpo cinematico
@@ -2439,6 +2441,7 @@
             rapierProjectionReferenceS = null;
             rapierHandoffPreviousRotation = null;
             rapierHandoffPreviousTime = 0;
+            rapierHandoffReadySince = 0;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2578,11 +2581,21 @@
                 orientationValid: Number.isFinite(quaternionNorm) && Math.abs(quaternionNorm - 1) < 0.02,
                 grounded: !!state && !state.airborne && wheelContacts >= 2
             };
-            const ready = Object.values(checks).every(Boolean);
+            const baseReady = Object.values(checks).every(Boolean);
+            if (baseReady) {
+                if (!rapierHandoffReadySince) rapierHandoffReadySince = now;
+            } else {
+                rapierHandoffReadySince = 0;
+            }
+            const stableForMs = rapierHandoffReadySince ? now - rapierHandoffReadySince : 0;
+            checks.stableWindow = stableForMs >= RAPIER_HANDOFF_STABILITY_MS;
+            const ready = baseReady && checks.stableWindow;
             window.__rapierHandoffReadiness = {
                 ready,
                 checks,
                 wheelContacts,
+                stableForMs: Math.round(stableForMs),
+                requiredStableMs: RAPIER_HANDOFF_STABILITY_MS,
                 dynamicModeEnabled: false,
                 assessedAt: now
             };
