@@ -636,7 +636,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(pageErrors).toEqual([]);
 });
 
-test('White Mountain GLB career track loads and enters a playable race', async ({ page }) => {
+test('White Mountain aligned procedural track enters a playable race', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
@@ -660,8 +660,8 @@ test('White Mountain GLB career track loads and enters a playable race', async (
   await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
   await page.waitForFunction(() => {
     const state = window.__getWhiteMountainTrackStatus?.();
-    return state?.trackId === 'white_mountain' && state.glbMeshCount > 0;
-  }, undefined, { timeout: 90000 });
+    return state?.trackId === 'white_mountain' && state.trackFrameCount === 720;
+  }, undefined, { timeout: 30000 });
   const track = await page.evaluate(() => window.__getWhiteMountainTrackStatus?.());
   expect(track.trackId).toBe('white_mountain');
   expect(track.routePointCount).toBe(44);
@@ -669,7 +669,8 @@ test('White Mountain GLB career track loads and enters a playable race', async (
   expect(track.trackLength).toBeGreaterThan(400);
   expect(track.trackLength).toBeLessThan(700);
   expect(track.roadHalfWidth).toBe(14.5);
-  expect(track.glbMeshCount).toBeGreaterThan(0);
+  // Il GLB attualmente non è allineato alla route: non deve più essere sovrapposto alla strada.
+  expect(track.glbMeshCount).toBe(0);
   expect(track.routeStart).toHaveLength(3);
 
   // La verifica non si ferma al caricamento: l'auto deve avanzare davvero
