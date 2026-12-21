@@ -826,6 +826,9 @@
         const RAPIER_HANDOFF_STABILITY_MS = 1000;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
         const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
+        // Bridge dinamico sperimentale: disattivato finché i sistemi gara
+        // (rampe, AI, collisioni, lap trigger) non consumano tutti lo stato proiettato.
+        let rapierDynamicStateBridgeEnabled = false;
         // Massa di riferimento per i calcoli delle forze: il corpo cinematico
         // restituisce massa nulla, quindi non va usato body.mass() in questa fase.
         const RAPIER_DEFAULT_CHASSIS_MASS_KG = 1350;
@@ -2705,8 +2708,23 @@
 
         // Ponte di stato per il passaggio bidirezionale: la proiezione Rapier
         // viene convertita nel sistema di coordinate usato da carriera e circuiti.
+        function setRapierDynamicStateBridge(enabled) {
+            rapierDynamicStateBridgeEnabled = !!enabled &&
+                !!rapierWorld && !!rapierVehicleBody && rapierVehicleBody.isDynamic();
+            window.__rapierDynamicBridgeStatus = {
+                enabled: rapierDynamicStateBridgeEnabled,
+                bodyDynamic: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
+                projectionAvailable: !!window.__rapierTrackProjection,
+                enabledAt: performance.now(),
+                reason: rapierDynamicStateBridgeEnabled ? 'dynamic-body-projection-bridge-enabled' :
+                    'requires-live-dynamic-rapier-body'
+            };
+            return window.__rapierDynamicBridgeStatus;
+        }
+
         function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
-            if (!projected || !bodyVelocity || !Number.isFinite(delta) || delta <= 0) return false;
+            if (!rapierDynamicStateBridgeEnabled || !projected || !bodyVelocity ||
+                !Number.isFinite(delta) || delta <= 0) return false;
             const wrappedDelta = ((projected.progressS - totalProgressS + trackLength * 0.5) % trackLength + trackLength) % trackLength - trackLength * 0.5;
             const nextProgress = totalProgressS + wrappedDelta;
             const frame = getTrackFrame(nextProgress);
@@ -2795,6 +2813,7 @@
         window.__assessRapierHandoffReadiness = assessRapierHandoffReadiness;
         window.__prepareRapierDynamicHandoff = prepareRapierDynamicHandoffPlan;
         window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
+        window.__setRapierDynamicStateBridge = setRapierDynamicStateBridge;
         window.__restoreLegacyFromRapier = () => {
             const snapshot = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
             const restored = restoreLegacyStateFromRapierRecovery(snapshot);
@@ -2895,6 +2914,9 @@
                 if (projected) {
                     rapierProjectionReferenceS = projected.progressS;
                     window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
+                    if (rapierDynamicStateBridgeEnabled) {
+                        applyRapierStateToLegacy(projected, rapierVehicleBody.linvel(), delta);
+                    }
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
                     const trackFrame = getTrackFrame(projected.progressS);
