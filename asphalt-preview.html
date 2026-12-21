@@ -3879,40 +3879,76 @@
             Object.values(CAR_CATALOG).forEach(car => {
                 const owned = careerState.ownedCars.includes(car.id);
                 const isSelected = car.id === selectedCarId;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `arcade-btn garage-car-card text-left border transition-all ${isSelected ? 'is-selected' : ''}`;
-
-                btn.innerHTML = `
+                const card = document.createElement('div');
+                card.className = `arcade-btn garage-car-card text-left border transition-all ${isSelected ? 'is-selected' : ''}`;
+                card.innerHTML = `
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="w-3.5 h-3.5 rounded-full border border-white/40 inline-block" style="background:${car.badgeBg}"></span>
                         <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${car.stats.speedLabel}</span>
                     </div>
                     <div class="car-card-name text-white truncate">${car.shortName}</div>
                     <div class="car-card-meta truncate mt-1">${owned ? car.carClass : `🔒 ${(car.unlockCost || 0).toLocaleString('it-IT')} CR`}</div>
+                    <div class="grid grid-cols-2 gap-1 mt-2">
+                        <button type="button" class="car-preview-btn rounded-md border border-sky-400/50 bg-sky-950/70 px-2 py-1.5 text-[9px] font-bold text-sky-200">VEDI AUTO</button>
+                        ${owned ? '<span class="rounded-md bg-emerald-950/70 px-2 py-1.5 text-center text-[9px] font-bold text-emerald-200">ACQUISTATA</span>' : '<button type="button" class="car-buy-btn rounded-md border border-amber-400/50 bg-amber-950/70 px-2 py-1.5 text-[9px] font-bold text-amber-200">ACQUISTA</button>'}
+                    </div>
                 `;
-                // Avvia il download solo quando l'utente si interessa a questa auto.
-                // La Promise condivisa evita di scaricare due volte lo stesso GLB al click.
-                if (owned && car.modelPath) {
-                    btn.addEventListener('pointerenter', () => {
-                        loadExternalCarModel(car.id).catch(() => {});
-                    }, { once: true });
-                    btn.addEventListener('focus', () => {
-                        loadExternalCarModel(car.id).catch(() => {});
-                    }, { once: true });
+                const previewButton = card.querySelector('.car-preview-btn');
+                previewButton.addEventListener('click', () => previewCar(car.id));
+                if (car.modelPath) {
+                    previewButton.addEventListener('pointerenter', () => loadExternalCarModel(car.id).catch(() => {}), { once: true });
                 }
-                btn.addEventListener('click', () => {
-                    if (!owned) {
-                        if (careerState.credits < (car.unlockCost || 0)) { setGarageNotice(`Servono ${(car.unlockCost || 0).toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
-                        careerState.credits -= car.unlockCost;
-                        careerState.ownedCars.push(car.id);
-                        saveCareerProgress(); updatePilotBadge(); renderCarCards();
-                        setGarageNotice(`${car.shortName} sbloccata! Ora è tua.`);
-                    }
-                    selectCar(car.id);
+                const buyButton = card.querySelector('.car-buy-btn');
+                if (buyButton) buyButton.addEventListener('click', () => {
+                    const price = car.unlockCost || 0;
+                    if (careerState.credits < price) { setGarageNotice(`Servono ${price.toLocaleString('it-IT')} crediti per ${car.shortName}.`); return; }
+                    careerState.credits -= price;
+                    careerState.ownedCars.push(car.id);
+                    saveCareerProgress(); updatePilotBadge(); renderCarCards();
+                    setGarageNotice(`${car.shortName} acquistata! Ora puoi selezionarla e gareggiare.`);
                 });
-                container.appendChild(btn);
+                if (owned) {
+                    card.addEventListener('dblclick', () => selectCar(car.id));
+                    card.title = 'Premi VEDI AUTO per visualizzarla; doppio clic per selezionarla.';
+                }
+                container.appendChild(card);
             });
+        }
+
+        function previewCar(carId) {
+            const car = CAR_CATALOG[carId];
+            if (!car) return;
+            // La preview cambia solo il modello mostrato: non modifica auto selezionata,
+            // proprietà, crediti o vettura usata dalla carriera.
+            if (playerCarMesh && scene) scene.remove(playerCarMesh);
+            const previewMesh = createCarModel(carId);
+            playerCarMesh = previewMesh;
+            previewMesh.visible = true;
+            const hasExternalModel = !!car.modelPath;
+            previewMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
+            if (hasExternalModel) (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+            if (scene) scene.add(previewMesh);
+            if (hasExternalModel) {
+                loadExternalCarModel(carId).then(model => {
+                    if (playerCarMesh !== previewMesh) return;
+                    previewMesh.userData.bodyTiltGroup.clear();
+                    previewMesh.userData.bodyTiltGroup.add(model);
+                    previewMesh.userData.bodyTiltGroup.visible = true;
+                    (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+                }).catch(() => setGarageNotice('Modello 3D non disponibile al momento.'));
+            }
+            document.getElementById('stat-car-name').textContent = car.name.toUpperCase();
+            document.getElementById('stat-car-class').textContent = car.carClass + (careerState.ownedCars.includes(carId) ? '' : ' • ANTEPRIMA');
+            document.getElementById('stat-car-perk').textContent = car.perkText;
+            document.getElementById('stat-val-speed').textContent = car.stats.speedLabel;
+            document.getElementById('stat-bar-speed').style.width = `${car.stats.speedPct}%`;
+            document.getElementById('stat-val-accel').textContent = car.stats.accelLabel;
+            document.getElementById('stat-bar-accel').style.width = `${car.stats.accelPct}%`;
+            document.getElementById('stat-val-handle').textContent = car.stats.handleLabel;
+            document.getElementById('stat-bar-handle').style.width = `${car.stats.handlePct}%`;
+            document.getElementById('stat-val-nitro').textContent = car.stats.nitroLabel;
+            document.getElementById('stat-bar-nitro').style.width = `${car.stats.nitroPct}%`;
+            setGarageNotice(careerState.ownedCars.includes(carId) ? `${car.shortName}: auto disponibile.` : `${car.shortName}: solo anteprima, acquistala per gareggiare.`);
         }
 
         function openChoicePanel(panel) {
