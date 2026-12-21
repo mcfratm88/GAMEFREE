@@ -4727,14 +4727,14 @@
             // senza attivare post-processing costoso o ombre dinamiche.
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.12;
+            renderer.toneMappingExposure = 0.92;
             renderer.shadowMap.enabled = false;
             renderer.info.autoReset = true;
 
-            ambientLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.8);
+            ambientLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.5);
             scene.add(ambientLight);
 
-            sunLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
+            sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
             sunLight.position.set(140, 220, 110);
             scene.add(sunLight);
 
