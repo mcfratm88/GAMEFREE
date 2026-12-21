@@ -6119,7 +6119,7 @@
                             soundFX.playStunt();
                             showStuntBanner(
                                 'BARRIERA SFONDATA! +150',
-                                activeCar.takedownPower ? 'DEFENDER 4X4 NESSUN RALLENTAMENTO!' : 'SFONDATA A TUTTO NITRO!'
+                                isNitroActive ? 'SFONDATA A TUTTO NITRO!' : 'DEFENDER 4X4 NESSUN RALLENTAMENTO!'
                             );
                         } else {
                             soundFX.playCrash(true);
