@@ -672,13 +672,16 @@
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                // Migrazione garage: la Shelby è l'unica auto iniziale.
-                // I vecchi salvataggi potevano contenere tutto il catalogo come "posseduto".
-                // Mantieni crediti, XP e stelle, ma richiedi l'acquisto delle altre auto.
-                const ownedCars = ['mustangShelbyGT500'];
-                const ownedTracks = Array.isArray(saved.ownedTracks) ? saved.ownedTracks.map(Number).filter(n => n >= 1 && n <= LEVEL_CONFIGS.length) : [1];
+                // Migrazione una tantum dei vecchi salvataggi: la Shelby resta l'auto iniziale.
+                // Dopo la migrazione, gli acquisti vengono conservati anche ai caricamenti successivi.
+                const garageIsMigrated = Number(saved.garageVersion) >= 2;
+                const ownedCars = garageIsMigrated && Array.isArray(saved.ownedCars)
+                    ? [...new Set(saved.ownedCars.filter(id => !!CAR_CATALOG[id]))]
+                    : ['mustangShelbyGT500'];
+                if (!ownedCars.includes('mustangShelbyGT500')) ownedCars.unshift('mustangShelbyGT500');
+                const ownedTracks = Array.isArray(saved.ownedTracks) ? [...new Set(saved.ownedTracks.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= LEVEL_CONFIGS.length))] : [1];
                 if (!ownedTracks.includes(1)) ownedTracks.push(1);
-                return { unlockedLevel:1, starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks };
+                return { unlockedLevel:1, starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks, garageVersion:2 };
             } catch (e) { return fresh; }
         })();
 
@@ -4242,6 +4245,7 @@
         }
 
         function saveCareerProgress() {
+            careerState.garageVersion = 2;
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); localStorage.setItem('gamefree_asphalt8_car_v2', selectedCarId); } catch (e) {}
             updatePilotBadge();
         }
@@ -4341,7 +4345,7 @@
             selectCar(selectedCarId);
             const loadingToken = ++raceLoadingToken;
             const loadingOverlay = document.getElementById('race-loading-overlay');
-            document.getElementById('race-loading-track').textContent = 'PREPARAZIONE • ' + (LEVEL_CONFIGS.find(l => l.level === levelNum)?.name || 'GARA').toUpperCase();
+            document.getElementById('race-loading-track').textContent = 'PREPARAZIONE • ' + (LEVEL_CONFIGS.find(l => l.level === requestedLevel)?.name || 'GARA').toUpperCase();
             document.getElementById('race-loading-detail').textContent = 'Caricamento pista e modelli delle auto...';
             loadingOverlay.classList.remove('hidden');
             const loadingBar = document.getElementById('race-loading-bar');
@@ -4357,7 +4361,7 @@
             await new Promise(resolve => requestAnimationFrame(resolve));
             if (countdownTimerId) clearInterval(countdownTimerId);
 
-            activeLevel = LEVEL_CONFIGS.find(l => l.level === levelNum) || LEVEL_CONFIGS[0];
+            activeLevel = requestedTrack;
             activeTrack = TRACK_CONFIGS[activeLevel.trackId];
             careerState.selectedLevel = activeLevel.level;
             try { localStorage.setItem(ASPHALT_CAREER_KEY, JSON.stringify(careerState)); } catch (e) {}
@@ -4537,7 +4541,9 @@
             document.getElementById('finish-stars').textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
             const podiumLine = document.getElementById('finish-podium-line');
             podiumLine.textContent = finalRank === 1 ? '🏆 CAMPIONE DELLA GARA' : (finalRank === 2 ? '🥈 SECONDO POSTO' : (finalRank === 3 ? '🥉 TERZO POSTO' : '🏁 GARA CONCLUSA'));
-            document.getElementById('finish-xp').textContent = passed ? `+${250 + earnedStars * 120} XP CARRIERA • +${120 + collectedCoins * 25 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60} CREDITI` : '0 XP • OBIETTIVI DA COMPLETARE';
+            const coinCreditsKept = activeLevel.level === 1 && finalRank !== 1 ? 0 : collectedCoins * 20;
+            const raceCreditsEarned = passed ? 120 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60 : 0;
+            document.getElementById('finish-xp').textContent = `${passed ? '+' + (250 + earnedStars * 120) + ' XP CARRIERA • ' : ''}+${coinCreditsKept + raceCreditsEarned} CREDITI`;
             document.getElementById('finish-rank').textContent = `${finalRank}° / 4`;
             document.getElementById('finish-time').textContent = formatRaceTime(raceTime);
             document.getElementById('finish-score').textContent = String(score);
@@ -4610,6 +4616,7 @@
                 e.preventDefault();
                 if (e.pointerId !== undefined && el.setPointerCapture) {
                     try { el.setPointerCapture(e.pointerId); } catch (err) {}
+                }
                 soundFX.init();
                 setter(true);
             };
@@ -4620,8 +4627,6 @@
             el.addEventListener('pointerup', end);
             el.addEventListener('pointercancel', end);
             el.addEventListener('lostpointercapture', end);
-        }
-
         }
 
         function setupInputListeners() {
