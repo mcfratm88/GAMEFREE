@@ -1708,6 +1708,17 @@
             routeStart: trackFrames[0]?.position?.toArray?.() || null
         });
 
+        // Telemetria di guida per verificare che l'auto percorra davvero White Mountain.
+        window.__getWhiteMountainDrivingStatus = () => ({
+            trackId: activeTrack?.id || null,
+            gameState,
+            progressS: totalProgressS,
+            lateralX,
+            speedKmh: speed,
+            roadHalfWidth: ROAD_HALF_WIDTH,
+            carPosition: playerCarMesh?.position?.toArray?.() || null
+        });
+
         // Proietta una posizione 3D sul segmento più vicino della spline.
         // Restituisce coordinate compatibili con progressione e offset laterale legacy.
         function projectWorldPositionToTrack(worldPosition, referenceS = null) {
