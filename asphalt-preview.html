@@ -2917,6 +2917,11 @@
             synced: false, reason: 'bridge-health-not-sampled', sampledAt: 0
         };
 
+        function rapierSpeedMpsToLegacyKmh(speedMps) {
+            return Number.isFinite(speedMps) ? Math.max(0, speedMps * 3.6) : null;
+        }
+        window.__rapierSpeedMpsToLegacyKmh = rapierSpeedMpsToLegacyKmh;
+
         function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
             if (!rapierDynamicStateBridgeEnabled || !projected || !bodyVelocity ||
                 !Number.isFinite(delta) || delta <= 0) return false;
@@ -2956,7 +2961,7 @@
             lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
             verticalOffset = projected.heightOffset - 0.62;
             // Lo stato legacy resta espresso in km/h; Rapier fornisce m/s.
-            speed = Math.max(0, forwardSpeed * 3.6);
+            speed = rapierSpeedMpsToLegacyKmh(forwardSpeed);
             lateralVelocity = sideSpeed;
             verticalVelocity = upSpeed;
             window.__rapierDynamicBridgeHealth = {
@@ -3069,7 +3074,7 @@
             rapierProjectionReferenceS = projected.progressS;
             lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
             verticalOffset = projected.heightOffset - 0.62;
-            speed = Math.max(0, forwardSpeed * 3.6);
+            speed = rapierSpeedMpsToLegacyKmh(forwardSpeed);
             lateralVelocity = sideSpeed;
             verticalVelocity = upSpeed;
             const groundedWheels = rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0);
