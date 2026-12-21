@@ -3453,14 +3453,21 @@
             }
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
-            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const rawSteerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            // Sterzo progressivo: input filtrato e velocità laterale con inerzia,
+            // così i cambi corsia risultano morbidi ma rapidi e senza scatti.
+            steeringInputSmooth = THREE.MathUtils.lerp(steeringInputSmooth, rawSteerInput, 1 - Math.exp(-delta * 12));
+            const steerInput = steeringInputSmooth;
             // Derapata automatica in curva: basta sterzare a velocità sostenuta,
             // non serve più premere il freno a mano.
-            const automaticDrift = !isAirborne && speed > 30 && steerInput !== 0;
+            const automaticDrift = !isAirborne && speed > 30 && rawSteerInput !== 0;
             const handbrakeDrift = brakeKey && automaticDrift;
             const steerRate = isAirborne ? activeCar.steerSensitivity * 0.62
                 : activeCar.steerSensitivity * (automaticDrift ? (handbrakeDrift ? 1.65 : 1.22) : 1);
-            lateralX += steerInput * steerRate * delta;
+            const lateralAcceleration = steerInput * steerRate * 5.2;
+            lateralVelocity += lateralAcceleration * delta;
+            lateralVelocity *= Math.exp(-delta * (isAirborne ? 1.15 : (handbrakeDrift ? 0.85 : 2.15)));
+            lateralX += lateralVelocity * delta;
             // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
             const driftTarget = automaticDrift
                 ? THREE.MathUtils.clamp((speed - 24) / 48, 0.22, 1) * (handbrakeDrift ? 1.35 : 0.95) : 0;
