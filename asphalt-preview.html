@@ -2899,6 +2899,16 @@
             const brakeForce = THREE.MathUtils.clamp(chassisMass * brakeDeceleration * 0.25, 0, 16000);
             rapierWheelDriveCommands.engineForce = [0, 0, rearDriveForce, rearDriveForce];
             rapierWheelDriveCommands.brakeForce = [brakeForce, brakeForce, brakeForce, brakeForce];
+            // Angolo sterzo fisico derivato dall'input di gara, limitato per evitare
+            // richieste brusche quando il controller verrà attivato sul telaio dinamico.
+            const steeringAuthority = THREE.MathUtils.clamp(speed / 120, 0.35, 1);
+            const maxWheelSteer = THREE.MathUtils.degToRad(27);
+            rapierWheelDriveCommands.steeringAngle = THREE.MathUtils.clamp(
+                steeringInputSmooth * maxWheelSteer * steeringAuthority,
+                -maxWheelSteer, maxWheelSteer
+            );
+            rapierWheelDriveCommands.steeringAuthority = steeringAuthority;
+            rapierWheelDriveCommands.inputTimestamp = performance.now();
             // Non applicare forze al telaio cinematico: in questa fase vengono
             // soltanto calcolate e registrate, pronte per la modalità dinamica.
             if (RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()) {
