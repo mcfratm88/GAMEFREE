@@ -812,6 +812,7 @@
         let score = 0;
         let collectedCoins = 0;
         let coinsThisLap = 0;
+        let obstaclesHitCount = 0;
         let lastRaceRank = 0;
         let lastRankFeedbackAt = 0;
 
@@ -3704,6 +3705,12 @@
                     if (ds < 2.7 && Math.abs(lateralX - obs.lane) < obs.halfWidth + 0.92) {
                         obs.smashed = true;
                         obs.smashedAtProgress = totalProgressS;
+                        obstaclesHitCount++;
+                        if (obstaclesHitCount % 5 === 0 && collectedCoins > 0) {
+                            collectedCoins--;
+                            document.getElementById('hud-coins').textContent = collectedCoins;
+                            showStuntBanner('MONETA PERSA! -1 🪙', 'Hai colpito 5 ostacoli: fai più attenzione!');
+                        }
                         obs.mesh.visible = false;
 
                         const obsFrame = getTrackFrame(obs.s);
@@ -4127,6 +4134,7 @@
             score = 0;
             collectedCoins = 0;
             coinsThisLap = 0;
+            obstaclesHitCount = 0;
             lastRaceRank = 0;
             lastRankFeedbackAt = 0;
 
