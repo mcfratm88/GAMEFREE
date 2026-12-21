@@ -3570,7 +3570,13 @@
             const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 8));
             // Il telaio segue la traiettoria effettiva degli pneumatici senza
             // un secondo angolo artificiale che simulava una derapata continua.
-            const headingYaw = THREE.MathUtils.clamp(headingFromMotion * 0.92, -0.30, 0.30);
+            // Il muso risponde anche al comando del volante, non soltanto
+            // allo spostamento laterale già accumulato: la direzione la decide
+            // il giocatore, mentre la pista fornisce solo quota e inclinazione.
+            const headingYaw = THREE.MathUtils.clamp(
+                headingFromMotion * 0.82 + steerInput * 0.11,
+                -0.36, 0.36
+            );
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
             playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * (landingAlignmentTimer > 0 ? 28 : 11)));
             if (landingAlignmentTimer > 0) landingAlignmentTimer = Math.max(0, landingAlignmentTimer - delta);
@@ -3817,10 +3823,14 @@
             // Aderenza stradale: lo sterzo imposta una velocità laterale obiettivo
             // proporzionale alla velocità, con risposta rapida degli pneumatici.
             // Rilasciando il comando l'auto smette di traslare invece di pattinare.
+            // La traiettoria laterale è scelta dal pilota in ogni momento:
+            // niente corsie predefinite o richiamo automatico verso il centro.
+            // Aumentiamo l'escursione dello sterzo per poter impostare la propria
+            // linea di gara e correggerla liberamente durante curve e sorpassi.
             const targetLateralVelocity = isAirborne
-                ? steerInput * THREE.MathUtils.clamp(speed * 0.10, 0, 3.2)
-                : steerInput * THREE.MathUtils.clamp(speed * 0.17, 0, 5.2);
-            const gripResponse = isAirborne ? 1.8 : 7.2;
+                ? steerInput * THREE.MathUtils.clamp(speed * 0.13, 0, 4.2)
+                : steerInput * THREE.MathUtils.clamp(speed * 0.24, 0, 9.0);
+            const gripResponse = isAirborne ? 2.2 : 5.8;
             lateralVelocity = THREE.MathUtils.lerp(
                 lateralVelocity,
                 targetLateralVelocity,
