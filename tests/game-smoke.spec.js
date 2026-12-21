@@ -372,12 +372,15 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(dynamicDrive.pose?.projection?.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
   // Inserisce un pericolo isolato solo nel test dinamico: il loop gara deve
   // rilevarlo e restituire la proprietà senza invocare il handback manuale.
-  const hazardState = await page.evaluate(() => {
-    const injected = window.__injectRapierTestHazardAhead?.();
-    return { injected, reason: window.__getRapierMotionHandbackReason?.() };
+  // Usa una rampa realmente costruita nella pista; il riposizionamento è solo
+  // una fixture di test per evitare di attendere l'intero rettilineo in headless.
+  const realRampState = await page.evaluate(() => {
+    const positioned = window.__positionRapierTestBeforeRealRamp?.();
+    return { positioned, reason: window.__getRapierMotionHandbackReason?.() };
   });
-  expect(hazardState.injected).toBe(true);
-  expect(hazardState.reason).toBe('ramp-approaching');
+  expect(realRampState.positioned).toBeTruthy();
+  expect(realRampState.positioned.projection.distanceSq).toBeLessThan(4);
+  expect(realRampState.reason).toBe('ramp-approaching');
   const autoHandback = await page.waitForFunction(() => {
     const ownership = window.__getRapierMotionOwnership?.();
     const health = window.__getRapierHandbackHealth?.();
