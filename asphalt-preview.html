@@ -2285,6 +2285,8 @@
         }
 
         function buildTrackEnvironment() {
+            // Fase esposta al gestore errori: identifica il punto esatto di un eventuale crash.
+            window.__trackBuildStage = 'inizializzazione';
             if (showroomGroup) showroomGroup.visible = false;
             if (trackGroup) {
                 scene.remove(trackGroup);
@@ -2305,6 +2307,7 @@
             scene.fog = new THREE.FogExp2(activeTrack.fogColor, activeTrack.fogDensity);
             sunLight.color.setHex(activeTrack.sunColor);
 
+            window.__trackBuildStage = 'calcolo percorso e spline';
             computeTrackSplineFrames(activeTrack);
             // Usa la lunghezza reale della spline (in unità mondo), non il
             // valore fisso 1600: progressione, giri e frame devono restare coerenti
@@ -2325,6 +2328,7 @@
             }
 
             if (true) {
+            window.__trackBuildStage = 'generazione carreggiata';
             // 1. NASTRO D'ASFALTO 3D CONTINUO
             const roadPositions = [];
             const roadUvs = [];
@@ -2401,6 +2405,7 @@
 
             }
 
+            window.__trackBuildStage = 'generazione terreno';
             // Terreno, mare e decorazioni vengono costruiti sugli stessi frame della strada GPS.
             if (true) {
                 const groundPlane = new THREE.Mesh(
@@ -2434,16 +2439,21 @@
                 }
             }
 
+            window.__trackBuildStage = 'portale partenza/arrivo';
             // 3. PORTALE DI PARTENZA / ARRIVO A SCACCHI
             buildStartFinishGantry();
 
             // Elementi interattivi della gara: rampe, monete da raccogliere e ostacoli.
+            window.__trackBuildStage = 'rampe e monete';
             buildTrackRampsAndCoins();
+            window.__trackBuildStage = 'ostacoli';
             buildLevelObstacles();
 
             // 6. AVVERSARI IA
+            window.__trackBuildStage = 'avversari IA';
             buildOpponentCars();
 
+            window.__trackBuildStage = 'inserimento pista nella scena';
             scene.add(trackGroup);
 
             // Carica il modello 3D della pista selezionata come ambiente visivo.
@@ -4482,7 +4492,7 @@
                 if (trackGroup) trackGroup.visible = false;
                 scene.background = new THREE.Color(0x080d18);
                 scene.fog = null;
-                setGarageNotice('Errore costruzione pista ' + (activeTrack?.name || '') + ': ' + (error?.message || 'errore sconosciuto') + '. La gara non è stata avviata.');
+                setGarageNotice('Errore pista ' + (activeTrack?.name || '') + ' • fase: ' + (window.__trackBuildStage || 'non identificata') + ' • ' + (error?.message || 'errore sconosciuto') + '. Gara non avviata.');
                 return;
             }
             setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
