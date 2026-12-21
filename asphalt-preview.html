@@ -736,6 +736,41 @@
         const glbGroundRaycaster = new THREE.Raycaster();
         let showroomGroup = null;
         let playerCarMesh = null;
+        // Fiamme 3D dalle marmitte durante il boost: glow caldo + nucleo luminoso.
+        let nitroExhaustFlames = null;
+        let nitroFlameClock = 0;
+        function createNitroExhaustFlames() {
+            if (!playerCarMesh || nitroExhaustFlames) return;
+            nitroExhaustFlames = new THREE.Group();
+            [-0.62, 0.62].forEach((x, index) => {
+                const outer = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.19, 1.05, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xff4b08, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+                );
+                outer.rotation.x = -Math.PI / 2;
+                outer.position.set(x, 0.24, 2.15);
+                const core = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.095, 0.72, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xfff1a3, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+                );
+                core.rotation.x = -Math.PI / 2;
+                core.position.set(x, 0.24, 2.32);
+                nitroExhaustFlames.add(outer, core);
+            });
+            nitroExhaustFlames.visible = false;
+            playerCarMesh.add(nitroExhaustFlames);
+        }
+        function updateNitroExhaustFlames(delta) {
+            if (!nitroExhaustFlames) return;
+            nitroExhaustFlames.visible = isNitroActive && gameState === 'RACING';
+            if (!nitroExhaustFlames.visible) return;
+            nitroFlameClock += delta * 28;
+            const flicker = 0.78 + Math.sin(nitroFlameClock) * 0.16 + Math.random() * 0.12;
+            nitroExhaustFlames.children.forEach((flame, i) => {
+                flame.scale.set(0.78 + flicker * 0.3, flicker * (i % 2 ? 0.85 : 1.15), 0.78 + Math.random() * 0.45);
+                flame.material.opacity = (i % 2 ? 0.82 : 0.66) * flicker;
+            });
+        }
 
         let selectedCarId = 'ferrari849';
         let activeCar = CAR_CATALOG[selectedCarId];
@@ -3276,6 +3311,7 @@
             });
 
             updateAllParticles(delta);
+            updateNitroExhaustFlames(delta);
             updateTrackAtmosphere(delta);
 
             if (gameState !== 'RACING') {
@@ -4251,6 +4287,7 @@
             // Avvio immediato del garage e della pista di riserva: il menu non aspetta la rete.
             buildTrackEnvironment();
             createShowroomEnvironment();
+            createNitroExhaustFlames();
             if (trackGroup) trackGroup.visible = false;
             scene.background = new THREE.Color(0x080d18);
             scene.fog = null;
