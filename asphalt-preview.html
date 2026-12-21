@@ -2027,6 +2027,46 @@
                 });
             }
 
+            // Nuovi dettagli realistici: banchina ruvida, delineatori riflettenti
+            // e guardrail modulari nei tratti più esposti. Geometrie/materiali condivisi.
+            const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x777b7e, roughness: 0.96 });
+            const postMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+            const reflectorMat = new THREE.MeshBasicMaterial({ color: 0xff5b36 });
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.72, roughness: 0.34 });
+            const postGeo = new THREE.BoxGeometry(0.16, 1.15, 0.16);
+            const reflectorGeo = new THREE.BoxGeometry(0.19, 0.24, 0.08);
+            const railGeo = new THREE.BoxGeometry(0.22, 0.22, 5.2);
+            const shoulderGeo = new THREE.BoxGeometry(1.05, 0.12, 4.8);
+            for (let i = 4; i < sampleCount; i += 13) {
+                const f = trackFrames[i];
+                [-1, 1].forEach(side => {
+                    const edge = f.position.clone().addScaledVector(f.right, side * (ROAD_HALF_WIDTH + 0.95));
+                    const shoulder = new THREE.Mesh(shoulderGeo, shoulderMat);
+                    shoulder.position.copy(edge).addScaledVector(f.normal, 0.04);
+                    shoulder.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                    trackGroup.add(shoulder);
+
+                    const postPos = f.position.clone().addScaledVector(f.right, side * (ROAD_HALF_WIDTH + 3.2));
+                    const post = new THREE.Mesh(postGeo, postMat);
+                    post.position.copy(postPos); post.position.y += 0.58;
+                    post.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                    const reflector = new THREE.Mesh(reflectorGeo, reflectorMat);
+                    reflector.position.copy(postPos).addScaledVector(f.right, side * 0.02);
+                    reflector.position.y += 0.72; reflector.quaternion.copy(post.quaternion);
+                    trackGroup.add(post, reflector);
+
+                    // Guardrail a tratti, lasciando spazio a pit, tribune e ostacoli.
+                    if (i > sampleCount * 0.28 && i < sampleCount * 0.78 && i % 39 < 26) {
+                        const railPos = f.position.clone().addScaledVector(f.right, side * (ROAD_HALF_WIDTH + 5.0));
+                        railPos.y += 1.0;
+                        const rail = new THREE.Mesh(railGeo, railMat);
+                        rail.position.copy(railPos);
+                        rail.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                        trackGroup.add(rail);
+                    }
+                });
+            }
+
             // Scenografia extra: paesaggio lontano, vegetazione e dettagli stradali.
             // Modelli low-poly riutilizzati per mantenere buone prestazioni anche su mobile.
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x59402b, roughness: 0.95 });
