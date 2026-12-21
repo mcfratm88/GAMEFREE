@@ -35,6 +35,22 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(motionOwnership.dynamicBody).toBe(false);
   expect(motionOwnership.conversionImplemented).toBe(false);
   expect(await page.evaluate(() => window.__isRapierMotionOwnerActive?.())).toBe(false);
+  const rapierImpulse = await page.evaluate(() => ({
+    normal: window.__calculateRapierImpulseComponents?.(-36, 2, -1, 1350),
+    clamped: window.__calculateRapierImpulseComponents?.(-500, 20, -9, 3000),
+    invalid: window.__calculateRapierImpulseComponents?.(10, 0, 0, 0),
+    rejectedWhileLegacy: window.__applyRapierVehicleImpulse?.(-10, 2)
+  }));
+  expect(rapierImpulse.normal).toEqual({
+    mass: 1350, longitudinalImpulse: -13500,
+    lateralImpulse: 2700, verticalImpulse: -1350
+  });
+  expect(rapierImpulse.clamped).toEqual({
+    mass: 2200, longitudinalImpulse: -48400,
+    lateralImpulse: 17600, verticalImpulse: -8800
+  });
+  expect(rapierImpulse.invalid).toBeNull();
+  expect(rapierImpulse.rejectedWhileLegacy).toBe(false);
   const bridgeAttempt = await page.evaluate(() => window.__setRapierDynamicStateBridge?.(true));
   expect(bridgeAttempt.enabled).toBe(false);
   expect(bridgeAttempt.bodyDynamic).toBe(false);
