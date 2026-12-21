@@ -74,16 +74,25 @@ test('first career level enters the race HUD', async ({ page }) => {
     speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
   });
   expect(rapierDriveControl.invalid).toBeNull();
-  const speedUnitConversion = await page.evaluate(() => [
-    window.__rapierSpeedMpsToLegacyKmh?.(10),
-    window.__rapierSpeedMpsToLegacyKmh?.(0),
-    window.__rapierSpeedMpsToLegacyKmh?.(-2),
-    window.__rapierSpeedMpsToLegacyKmh?.(NaN)
-  ]);
-  expect(speedUnitConversion[0]).toBe(36);
-  expect(speedUnitConversion[1]).toBe(0);
-  expect(speedUnitConversion[2]).toBe(0);
-  expect(speedUnitConversion[3]).toBeNull();
+  const speedUnitConversion = await page.evaluate(() => ({
+    mpsToKmh: [
+      window.__rapierSpeedMpsToLegacyKmh?.(10),
+      window.__rapierSpeedMpsToLegacyKmh?.(0),
+      window.__rapierSpeedMpsToLegacyKmh?.(-2),
+      window.__rapierSpeedMpsToLegacyKmh?.(NaN)
+    ],
+    kmhToMps: [
+      window.__legacySpeedKmhToRapierMps?.(36),
+      window.__legacySpeedKmhToRapierMps?.(0),
+      window.__legacySpeedKmhToRapierMps?.(-7),
+      window.__legacySpeedKmhToRapierMps?.(NaN)
+    ]
+  }));
+  expect(speedUnitConversion.mpsToKmh).toEqual([36, 0, 0, null]);
+  expect(speedUnitConversion.kmhToMps[0]).toBe(10);
+  expect(speedUnitConversion.kmhToMps[1]).toBe(0);
+  expect(speedUnitConversion.kmhToMps[2]).toBe(0);
+  expect(speedUnitConversion.kmhToMps[3]).toBeNull();
   const rapierDriveSI = await page.evaluate(() => ({
     normal: window.__calculateRapierDriveControlFromKmh?.(72, 252, 25.92, 0.5, 1),
     nearLimit: window.__calculateRapierDriveControlFromKmh?.(246.6, 252, 28.8, 1, 0.45),
@@ -330,6 +339,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     telemetry: window.__rapierVehicleTelemetry || null,
     projectionHealth: window.__rapierProjectionHealth || null,
     legacySpeedMps: window.__rapierHandoffState?.legacyRecovery?.speedMps ?? null,
+    forwardSpeedMps: window.__rapierHandoffState?.forwardSpeed ?? null,
     motionFrame: window.__lastRapierMotionFrame || null,
     handoffControl: window.__rapierHandoffControl || null
   }));
@@ -342,6 +352,10 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   }
   expect(readiness.ownership.dynamicBody).toBe(true);
   expect(readiness.ownership.bridgeEnabled).toBe(true);
+  // Snapshot di handoff: la velocità legacy convertita deve essere coerente
+  // in entrambe le rappresentazioni SI usate dal corpo e dal recovery.
+  expect(readiness.forwardSpeedMps).toBeGreaterThan(0);
+  expect(readiness.legacySpeedMps).toBeCloseTo(readiness.forwardSpeedMps, 8);
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(500);
   const dynamicDrive = await page.evaluate(() => ({
