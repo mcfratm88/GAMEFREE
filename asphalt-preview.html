@@ -2515,7 +2515,25 @@
             if (rapierVehicleBody && trackFrames.length > 1) {
                 const bodyPosition = rapierVehicleBody.translation();
                 const projected = projectWorldPositionToTrack(new THREE.Vector3(bodyPosition.x, bodyPosition.y, bodyPosition.z));
-                if (projected) window.__rapierTrackProjection = projected;
+                if (projected) {
+                    window.__rapierTrackProjection = projected;
+                    // Telemetria nel riferimento locale della pista: prepara il passaggio
+                    // alla dinamica libera senza modificare ancora la guida legacy.
+                    const trackFrame = getTrackFrame(projected.progressS);
+                    const bodyVelocity = rapierVehicleBody.linvel();
+                    const bodyRotation = rapierVehicleBody.rotation();
+                    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(
+                        new THREE.Quaternion(bodyRotation.x, bodyRotation.y, bodyRotation.z, bodyRotation.w)
+                    ).normalize();
+                    window.__rapierVehicleTelemetry = {
+                        ...projected,
+                        longitudinalSpeed: bodyVelocity.x * trackFrame.tangent.x + bodyVelocity.y * trackFrame.tangent.y + bodyVelocity.z * trackFrame.tangent.z,
+                        lateralSpeed: bodyVelocity.x * trackFrame.right.x + bodyVelocity.y * trackFrame.right.y + bodyVelocity.z * trackFrame.right.z,
+                        verticalSpeed: bodyVelocity.x * trackFrame.normal.x + bodyVelocity.y * trackFrame.normal.y + bodyVelocity.z * trackFrame.normal.z,
+                        headingError: Math.atan2(forward.dot(trackFrame.right), forward.dot(trackFrame.tangent)),
+                        wheelContacts: rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0)
+                    };
+                }
             }
             for (let wheel = 0; wheel < 4; wheel++) {
                 rapierWheelContacts[wheel] = rapierVehicleController.wheelIsInContact(wheel);
