@@ -2752,8 +2752,13 @@
                 Math.abs(telemetry.headingError) < 0.6;
             const gameplaySafe = gameState === 'RACING' && !isAirborne && !activeRamp &&
                 stuntType === 'NONE' && barrierSlowTimer <= 0;
-            rapierDynamicStateBridgeEnabled = !!enabled && !!rapierWorld &&
-                !!rapierVehicleBody && rapierVehicleBody.isDynamic() &&
+            // Il bridge non può essere armato finché il loop gara non ha
+            // ceduto esplicitamente la proprietà di velocità e progressione a Rapier.
+            // La sola presenza di un corpo dinamico non basta: updatePhysics contiene
+            // ancora integrazione legacy per rampe, ostacoli, IA e giri.
+            const raceLoopOwnershipReady = RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
+            rapierDynamicStateBridgeEnabled = !!enabled && raceLoopOwnershipReady &&
+                !!rapierWorld && !!rapierVehicleBody && rapierVehicleBody.isDynamic() &&
                 projectionSafe && telemetrySafe && gameplaySafe;
             // Quando il ponte viene disarmato, azzera subito coppia e sterzo
             // memorizzati dal controller: non lasciare comandi residui al telaio.
@@ -2773,10 +2778,12 @@
                 telemetrySafe,
                 gameplaySafe,
                 enabledAt: performance.now(),
+                raceLoopOwnershipReady,
                 reason: rapierDynamicStateBridgeEnabled ? 'dynamic-body-projection-bridge-enabled' :
-                    (!gameplaySafe ? 'unsafe-gameplay-state' :
-                     (!projectionSafe ? 'projection-invalid-or-off-road' :
-                      (!telemetrySafe ? 'heading-unaligned' : 'requires-live-dynamic-rapier-body')))
+                    (!raceLoopOwnershipReady ? 'race-loop-ownership-not-integrated' :
+                     (!gameplaySafe ? 'unsafe-gameplay-state' :
+                      (!projectionSafe ? 'projection-invalid-or-off-road' :
+                       (!telemetrySafe ? 'heading-unaligned' : 'requires-live-dynamic-rapier-body'))))
             };
             return window.__rapierDynamicBridgeStatus;
         }
