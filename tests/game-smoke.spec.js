@@ -90,6 +90,9 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(opponentResponses.rear.takedown).toBe(false);
   expect(opponentResponses.rear.playerSpeed).toBeLessThan(100);
   expect(Math.abs(opponentResponses.rear.lateralVelocityDelta)).toBeGreaterThan(0);
+  expect(opponentResponses.rear.opponentTargetLane).toBeCloseTo(
+    opponentResponses.rear.opponentLane + 1.8, 8
+  );
   expect(opponentResponses.takedown.takedown).toBe(true);
   expect(opponentResponses.takedown.playerSpeed).toBe(96);
   expect(opponentResponses.takedown.opponentSpeed).toBe(29);
