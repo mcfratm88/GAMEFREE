@@ -2683,6 +2683,11 @@
                 legacyAndRapierPositionsAgree: !!window.__rapierTrackProjection &&
                     Number.isFinite(window.__rapierTrackProjection.progressS) &&
                     Math.abs((((window.__rapierTrackProjection.progressS - totalProgressS + trackLength * 0.5) % trackLength) + trackLength) % trackLength - trackLength * 0.5) < 14,
+                projectionSpeedConsistent: !!window.__rapierProjectionHealth &&
+                    Number.isFinite(window.__rapierProjectionHealth.estimatedSpeedKmh) &&
+                    now - window.__rapierProjectionHealth.capturedAt < 150 &&
+                    Math.abs(window.__rapierProjectionHealth.estimatedSpeedKmh - speed) <
+                        Math.max(22, speed * 0.45),
                 recoverySnapshotValid: !!state && !!state.legacyRecovery &&
                     [state.legacyRecovery.progressS, state.legacyRecovery.lateralX,
                      state.legacyRecovery.speedKmh, state.legacyRecovery.lateralVelocity,
