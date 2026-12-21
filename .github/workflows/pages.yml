@@ -63,7 +63,11 @@ jobs:
           const accessors = gltf.accessors || [];
           const bufferViews = gltf.bufferViews || [];
           const materialNames = materials.map((material, index) => material.name || ('material_' + index));
-          const unitGroups = nodes.filter(node => /^unit_\\d{3}$/.test(node.name || '')).length;
+          const unitGroupPattern = /^unit_\d{3}$/;
+          const unitGroups = nodes.filter(node => unitGroupPattern.test(node.name || ''));
+          const namedUnitCandidates = nodes.map((node, index) => ({ index, name: node.name || '', mesh: node.mesh }))
+            .filter(node => /unit|section|road|track|asphalt|surface/i.test(node.name)).slice(0, 100);
+          const targetMaterialCandidates = materialNames.filter(name => /(^|_)002($|_)|(^|_)024($|_)/i.test(name));
           let trianglePrimitives = 0;
           let triangleCount = 0;
           for (const mesh of meshes) {
@@ -100,7 +104,9 @@ jobs:
             throw new Error('White Mountain GLB is missing expected scene geometry or binary data');
           }
           console.log('White Mountain GLB structure: ' + nodes.length + ' nodes, ' + meshes.length + ' meshes, ' + trianglePrimitives + ' triangle primitives, ' + triangleCount + ' triangles, ' + binaryChunkBytes + ' binary bytes.');
-          console.log('White Mountain named unit groups: ' + unitGroups + '; materials: ' + materialNames.join(', '));
+          console.log('White Mountain exact unit groups: ' + unitGroups.length + '; names: ' + unitGroups.map(node => node.name).slice(0, 60).join(', '));
+          console.log('White Mountain node-name candidates: ' + JSON.stringify(namedUnitCandidates));
+          console.log('White Mountain material count: ' + materialNames.length + '; material_002/024 name candidates: ' + targetMaterialCandidates.join(', '));
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
