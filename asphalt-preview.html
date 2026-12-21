@@ -4083,18 +4083,26 @@
             const previewMesh = createCarModel(carId);
             playerCarMesh = previewMesh;
             previewMesh.visible = true;
+            // Mostra subito il modello procedurale: la preview non deve restare
+            // vuota mentre il GLB viene scaricato o se la rete non lo rende disponibile.
+            previewMesh.userData.bodyTiltGroup.visible = true;
+            if (scene) {
+                previewMesh.position.set(0, 0, 0);
+                scene.add(previewMesh);
+            }
             const hasExternalModel = !!car.modelPath;
-            previewMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
-            if (hasExternalModel) (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
-            if (scene) scene.add(previewMesh);
             if (hasExternalModel) {
                 loadExternalCarModel(carId).then(model => {
-                    if (playerCarMesh !== previewMesh) return;
+                    if (playerCarMesh !== previewMesh || gameState !== 'MENU') return;
                     previewMesh.userData.bodyTiltGroup.clear();
                     previewMesh.userData.bodyTiltGroup.add(model);
                     previewMesh.userData.bodyTiltGroup.visible = true;
                     (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
-                }).catch(() => setGarageNotice('Modello 3D non disponibile al momento.'));
+                }).catch(error => {
+                    console.warn('Anteprima GLB non disponibile (' + carId + '):', error);
+                    if (playerCarMesh === previewMesh) previewMesh.userData.bodyTiltGroup.visible = true;
+                    setGarageNotice('Anteprima procedurale visualizzata: modello dettagliato non disponibile.');
+                });
             }
             document.getElementById('stat-car-name').textContent = car.name.toUpperCase();
             document.getElementById('stat-car-class').textContent = car.carClass + (careerState.ownedCars.includes(carId) ? '' : ' • ANTEPRIMA');
