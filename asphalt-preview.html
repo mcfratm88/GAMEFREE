@@ -3966,11 +3966,19 @@
 
             const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
+                const wallSide = Math.sign(lateralX) || 1;
                 lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
                 if (!isAirborne) {
-                    speed = Math.max(35, speed - 34 * delta);
+                    // Annulla la spinta verso l'esterno e restituisce un piccolo
+                    // rimbalzo verso il centro: l'auto non resta incollata al rail.
+                    if (lateralVelocity * wallSide > 0) {
+                        lateralVelocity = -wallSide * THREE.MathUtils.clamp(Math.abs(lateralVelocity) * 0.42, 2.8, 7.0);
+                    }
+                    // La penalità è applicata a impulsi, non ogni frame mentre
+                    // l'auto sfrega: così può riprendere velocità e liberarsi.
                     if (wallScrapeCooldown <= 0) {
-                        wallScrapeCooldown = 0.14;
+                        wallScrapeCooldown = 0.22;
+                        speed = Math.max(42, speed * 0.88);
                         spawnLandingEffects(true);
                         soundFX.beep(160, 0.05, 'sawtooth', 0.04);
                     }
