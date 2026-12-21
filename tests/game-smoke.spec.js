@@ -530,5 +530,47 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(postLandingState.stuntType).toBe('NONE');
   expect(postLandingState.progressS).toBeGreaterThan(landedState.progressS);
   expect(Number.isFinite(postLandingState.speedKmh)).toBe(true);
+
+  // La fixture seleziona una barriera costruita nel circuito; il vero loop
+  // deve registrare il contatto, nascondere l'ostacolo e applicare il rallentamento.
+  const obstacleSetup = await page.evaluate(() => ({
+    positioned: window.__positionLegacyTestBeforeRealObstacle?.(2.2, 55),
+    before: window.__getRapierTestRaceState?.()
+  }));
+  expect(obstacleSetup.positioned).toBeTruthy();
+  const obstacleHit = await page.waitForFunction(() => {
+    const state = window.__getRapierTestRaceState?.();
+    return state?.obstaclesHitCount > 0 &&
+      state.obstacles.some(obstacle => obstacle.smashed);
+  }, undefined, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!obstacleHit) {
+    console.log('[GAMEFREE_REAL_BARRIER_DIAGNOSTICS]', JSON.stringify(
+      await page.evaluate(() => window.__getRapierTestRaceState?.())
+    ));
+    throw new Error('Production race loop did not register a collision with a real barrier');
+  }
+  const afterObstacle = await page.evaluate(() => window.__getRapierTestRaceState?.());
+  expect(afterObstacle.obstaclesHitCount).toBeGreaterThan(obstacleSetup.before.obstaclesHitCount);
+  expect(afterObstacle.barrierSlowTimer).toBeGreaterThan(0);
+  expect(afterObstacle.speedKmh).toBeLessThan(obstacleSetup.positioned.initialSpeedKmh);
+
+  // Prepara l'ultimo tratto, ma lascia al loop reale l'attraversamento della
+  // linea e a completeRace la gestione del risultato.
+  const finishSetup = await page.evaluate(() => window.__positionLegacyTestBeforeFinish?.(55));
+  expect(finishSetup).toBeTruthy();
+  expect(finishSetup.currentLap).toBe(finishSetup.totalLaps);
+  const finished = await page.waitForFunction(() =>
+    window.__getRapierTestRaceState?.()?.gameState === 'FINISHED',
+    undefined, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!finished) {
+    console.log('[GAMEFREE_FINISH_LINE_DIAGNOSTICS]', JSON.stringify(
+      await page.evaluate(() => window.__getRapierTestRaceState?.())
+    ));
+    throw new Error('Production race loop did not complete the race after crossing the finish line');
+  }
+  await expect(page.locator('#finish-modal')).not.toHaveClass(/hidden/);
+  const finalRaceState = await page.evaluate(() => window.__getRapierTestRaceState?.());
+  expect(finalRaceState.gameState).toBe('FINISHED');
+  expect(finalRaceState.progressS).toBeGreaterThan(finishSetup.targetS);
   expect(pageErrors).toEqual([]);
 });
