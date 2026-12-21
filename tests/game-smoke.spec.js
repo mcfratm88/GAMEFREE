@@ -370,6 +370,23 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   // non limitarsi a ricevere un comando motore registrato.
   expect(dynamicDrive.pose?.speedMps).toBeGreaterThan(1);
   expect(dynamicDrive.pose?.projection?.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
+  // Prima del test mirato sulla rampa, percorre un tratto aggiuntivo senza
+  // riposizionamenti: la proprietà Rapier e il bridge devono restare attivi
+  // mentre la posa avanza naturalmente nel loop di gara.
+  await page.waitForTimeout(650);
+  const naturalDynamicSegment = await page.evaluate(() => ({
+    ownership: window.__getRapierMotionOwnership?.() || null,
+    pose: window.__getRapierDynamicPoseSnapshot?.() || null,
+    bridge: window.__getRapierDynamicBridgeHealth?.() || null,
+    diagnostics: window.__getRapierDynamicRaceDiagnostics?.() || null
+  }));
+  expect(naturalDynamicSegment.ownership?.owner).toBe('rapier');
+  expect(naturalDynamicSegment.ownership?.dynamicBody).toBe(true);
+  expect(naturalDynamicSegment.ownership?.bridgeEnabled).toBe(true);
+  expect(naturalDynamicSegment.bridge?.synced).toBe(true);
+  expect(naturalDynamicSegment.pose?.speedMps).toBeGreaterThan(1);
+  expect(naturalDynamicSegment.pose?.projection?.progressS)
+    .toBeGreaterThan(dynamicDrive.pose.projection.progressS + 0.5);
   // Inserisce un pericolo isolato solo nel test dinamico: il loop gara deve
   // rilevarlo e restituire la proprietà senza invocare il handback manuale.
   // Usa una rampa realmente costruita nella pista; il riposizionamento è solo
