@@ -194,7 +194,36 @@ jobs:
             }
             return values;
           };
-          const surfaceStats = {};
+          const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
+          const closestPointOnTriangle = (p, a, b, c) => {
+            const sub = (u, v) => u.map((x, i) => x - v[i]);
+            const dot = (u, v) => u.reduce((sum, x, i) => sum + x * v[i], 0);
+            const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a);
+            const d1 = dot(ab, ap), d2 = dot(ac, ap);
+            if (d1 <= 0 && d2 <= 0) return a;
+            const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp);
+            if (d3 >= 0 && d4 <= d3) return b;
+            const vc = d1 * d4 - d3 * d2;
+            if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+              const v = d1 / (d1 - d3);
+              return a.map((x, i) => x + v * ab[i]);
+            }
+            const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp);
+            if (d6 >= 0 && d5 <= d6) return c;
+            const vb = d5 * d2 - d1 * d6;
+            if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+              const w = d2 / (d2 - d6);
+              return a.map((x, i) => x + w * ac[i]);
+            }
+            const va = d3 * d6 - d5 * d4;
+            if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+              const w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+              return b.map((x, i) => x + w * (c[i] - b[i]));
+            }
+            const denom = 1 / (va + vb + vc);
+            const v = vb * denom, w = vc * denom;
+            return a.map((x, i) => x + ab[i] * v + ac[i] * w);
+          };
           let candidateTriangleCount = 0;
           let upwardTriangleCount = 0;
           for (const node of meshNodes) {
@@ -211,7 +240,8 @@ jobs:
               const groupKey = node.match[1] + ':' + tag + ':' + materialIndex;
               const stats = surfaceStats[groupKey] || (surfaceStats[groupKey] = {
                 section: node.match[1], tag, materialIndex, materialName, triangles: 0,
-                upwardTriangles: 0, upwardArea: 0, weightedCentroid: [0, 0, 0], minY: Infinity, maxY: -Infinity
+                upwardTriangles: 0, upwardArea: 0, weightedCentroid: [0, 0, 0], minY: Infinity, maxY: -Infinity,
+                nearestRouteDistance: Infinity, nearestRoutePoint: null, nearestSurfacePoint: null
               });
               const transform = p => [
                 matrix[0]*p[0] + matrix[4]*p[1] + matrix[8]*p[2] + matrix[12],
@@ -234,6 +264,16 @@ jobs:
                 if (normalY <= 0.8) continue;
                 const area = twiceArea * 0.5;
                 const centroid = a.map((q, k) => (q + b[k] + d[k]) / 3);
+                const routePoint = route.route[node.match[1] ? Number(node.match[1].slice(5)) : -1];
+                if (routePoint) {
+                  const nearest = closestPointOnTriangle([routePoint.x, routePoint.y, routePoint.z], a, b, d);
+                  const distance = Math.hypot(routePoint.x - nearest[0], routePoint.y - nearest[1], routePoint.z - nearest[2]);
+                  if (distance < stats.nearestRouteDistance) {
+                    stats.nearestRouteDistance = distance;
+                    stats.nearestRoutePoint = [routePoint.x, routePoint.y, routePoint.z];
+                    stats.nearestSurfacePoint = nearest;
+                  }
+                }
                 stats.upwardTriangles++;
                 stats.upwardArea += area;
                 stats.minY = Math.min(stats.minY, a[1], b[1], d[1]);
@@ -248,7 +288,9 @@ jobs:
             triangles: s.triangles, upwardTriangles: s.upwardTriangles,
             upwardArea: +s.upwardArea.toFixed(3),
             centroid: s.weightedCentroid.map(v => +(v / s.upwardArea).toFixed(3)),
-            minY: +s.minY.toFixed(3), maxY: +s.maxY.toFixed(3)
+            minY: +s.minY.toFixed(3), maxY: +s.maxY.toFixed(3),
+            nearestRouteDistance: Number.isFinite(s.nearestRouteDistance) ? +s.nearestRouteDistance.toFixed(3) : null,
+            nearestSurfacePoint: s.nearestSurfacePoint?.map(v => +v.toFixed(3)) || null
           }));
           let trianglePrimitives = 0;
           let triangleCount = 0;
@@ -295,7 +337,6 @@ jobs:
           console.log('White Mountain glTF material table entries: ' + materialNames.length);
           console.log('White Mountain candidate triangle inspection: ' + candidateTriangleCount + ' non-degenerate triangles; ' + upwardTriangleCount + ' upward-facing triangles (normal Y > 0.8).');
           console.log('White Mountain per-section upward surface centroids: ' + JSON.stringify(compactSurfaceStats));
-          const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
           }
