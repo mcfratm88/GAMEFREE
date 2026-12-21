@@ -2683,6 +2683,56 @@
         // sincronizzazione completa mondo -> spline/IA/rampe e il recupero del telaio.
         const RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED = false;
 
+        // Ponte di stato per il passaggio bidirezionale: la proiezione Rapier
+        // viene convertita nel sistema di coordinate usato da carriera e circuiti.
+        function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
+            if (!projected || !bodyVelocity || !Number.isFinite(delta) || delta <= 0) return false;
+            const wrappedDelta = ((projected.progressS - totalProgressS + trackLength * 0.5) % trackLength + trackLength) % trackLength - trackLength * 0.5;
+            const nextProgress = totalProgressS + wrappedDelta;
+            const frame = getTrackFrame(nextProgress);
+            const velocity = new THREE.Vector3(bodyVelocity.x, bodyVelocity.y, bodyVelocity.z);
+            const forwardSpeed = velocity.dot(frame.tangent);
+            const sideSpeed = velocity.dot(frame.right);
+            const upSpeed = velocity.dot(frame.normal);
+            if (![nextProgress, projected.lateralX, projected.heightOffset, forwardSpeed, sideSpeed, upSpeed].every(Number.isFinite)) return false;
+            totalProgressS = nextProgress;
+            lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
+            verticalOffset = projected.heightOffset - 0.62;
+            speed = Math.max(0, forwardSpeed * 3.6);
+            lateralVelocity = sideSpeed;
+            verticalVelocity = upSpeed;
+            return true;
+        }
+
+        // Ripristino conservativo in caso di annullamento del passaggio: conserva
+        // anche i dati di carriera e le risorse raccolte durante la gara.
+        function restoreLegacyStateFromRapierRecovery(snapshot) {
+            if (!snapshot) return false;
+            const numericKeys = ['progressS', 'lateralX', 'speedKmh', 'lateralVelocity',
+                'verticalOffset', 'verticalVelocity', 'steeringInput', 'throttleSmooth',
+                'nitro', 'driftAmount', 'currentLap', 'raceTime', 'score',
+                'collectedCoins', 'coinsThisLap', 'obstaclesHitCount'];
+            if (!numericKeys.every(key => Number.isFinite(snapshot[key]))) return false;
+            totalProgressS = snapshot.progressS;
+            lateralX = snapshot.lateralX;
+            speed = Math.max(0, snapshot.speedKmh);
+            lateralVelocity = snapshot.lateralVelocity;
+            verticalOffset = snapshot.verticalOffset;
+            verticalVelocity = snapshot.verticalVelocity;
+            steeringInputSmooth = snapshot.steeringInput;
+            throttleSmooth = THREE.MathUtils.clamp(snapshot.throttleSmooth, 0, 1);
+            nitro = THREE.MathUtils.clamp(snapshot.nitro, 0, 100);
+            driftAmount = THREE.MathUtils.clamp(snapshot.driftAmount, 0, 1);
+            currentLap = Math.max(1, Math.floor(snapshot.currentLap));
+            raceTime = Math.max(0, snapshot.raceTime);
+            score = Math.max(0, Math.floor(snapshot.score));
+            collectedCoins = Math.max(0, Math.floor(snapshot.collectedCoins));
+            coinsThisLap = Math.max(0, Math.floor(snapshot.coinsThisLap));
+            obstaclesHitCount = Math.max(0, Math.floor(snapshot.obstaclesHitCount));
+            isAirborne = !!snapshot.isAirborne;
+            return true;
+        }
+
         function requestRapierDynamicHandoff() {
             const ready = assessRapierHandoffReadiness();
             const plan = window.__rapierDynamicHandoffPlan;
@@ -2700,6 +2750,24 @@
             window.__rapierHandoffControl = control;
             return control;
         }
+
+        // API diagnostiche per collaudo controllato dalla console del browser.
+        // L'attivazione dinamica resta bloccata finché il loop gara non è migrato.
+        window.__assessRapierHandoffReadiness = assessRapierHandoffReadiness;
+        window.__prepareRapierDynamicHandoff = prepareRapierDynamicHandoffPlan;
+        window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
+        window.__restoreLegacyFromRapier = () => {
+            const snapshot = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
+            const restored = restoreLegacyStateFromRapierRecovery(snapshot);
+            window.__rapierHandoffControl = {
+                mode: 'legacy',
+                dynamicEnabled: false,
+                restored,
+                reason: restored ? 'legacy-state-restored' : 'recovery-snapshot-invalid',
+                restoredAt: performance.now()
+            };
+            return window.__rapierHandoffControl;
+        };
 
         function updateRapierWheelDriveCommands() {
             if (!rapierVehicleController || !rapierVehicleBody) return;
