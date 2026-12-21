@@ -3856,16 +3856,25 @@
 
             // Sceglie subito i rivali e avvia in parallelo il caricamento dei loro
             // modelli e di quello del giocatore, prima di costruire la pista.
+            // Carica prima l'auto del giocatore; i rivali vengono scaricati
+            // in background e sostituiscono il modello provvisorio appena pronti.
+            // La gara non resta così bloccata dalla rete per 3-4 GLB consecutivi.
             raceOpponentCarIds = chooseRaceOpponentCars();
-            const raceModelIds = [...new Set([selectedCarId, ...raceOpponentCarIds])].filter(Boolean);
-            const modelResults = await Promise.allSettled(raceModelIds.map(id => loadExternalCarModel(id)));
+            if (selectedCarId && CAR_CATALOG[selectedCarId]?.modelPath) {
+                document.getElementById('race-loading-detail').textContent = 'Caricamento auto selezionata...';
+                await loadExternalCarModel(selectedCarId).catch(error => {
+                    console.warn('Modello giocatore non disponibile, uso il modello di riserva:', error);
+                });
+            }
             if (loadingToken !== raceLoadingToken) return;
-            modelResults.forEach((result, index) => {
-                if (result.status === 'rejected') {
-                    console.warn('Modello 3D non ancora pronto per la gara (' + raceModelIds[index] + '):', result.reason);
+            raceOpponentCarIds.forEach(id => {
+                if (CAR_CATALOG[id]?.modelPath) {
+                    loadExternalCarModel(id).catch(error => {
+                        console.warn('Modello rivale non disponibile (' + id + '):', error);
+                    });
                 }
             });
-            document.getElementById('race-loading-detail').textContent = 'Pista pronta • preparazione avversari...';
+            document.getElementById('race-loading-detail').textContent = 'Preparazione tracciato...';
             buildTrackEnvironment();
 
             // Reset stato gara
