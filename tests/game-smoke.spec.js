@@ -370,21 +370,25 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   // non limitarsi a ricevere un comando motore registrato.
   expect(dynamicDrive.pose?.speedMps).toBeGreaterThan(1);
   expect(dynamicDrive.pose?.projection?.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
-  const dynamicImpulseApplied = await page.evaluate(() =>
-    window.__applyRapierVehicleImpulse?.(0.35, 0.12, 0)
-  );
-  expect(dynamicImpulseApplied).toBe(true);
-  const handedBack = await page.evaluate(() =>
-    window.__requestRapierLegacyHandback?.('playwright-dynamic-smoke')
-  );
-  expect(handedBack).toBe(true);
+  // Continua la guida dinamica fino al primo pericolo reale: il loop deve
+  // cedere automaticamente la proprietà prima che legacy gestisca la rampa.
+  await page.waitForFunction(() => {
+    const ownership = window.__getRapierMotionOwnership?.();
+    const health = window.__getRapierHandbackHealth?.();
+    return ownership?.owner === 'legacy' && health?.success === true &&
+      ['ramp-approaching', 'barrier-approaching'].includes(health.trigger);
+  }, undefined, { timeout: 30000 });
+  await page.keyboard.up('ArrowUp');
   const legacyState = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.(),
-    health: window.__getRapierHandbackHealth?.()
+    health: window.__getRapierHandbackHealth?.(),
+    progressS: window.__getRapierMotionOwnership?.()?.progressS ?? null,
+    speedKmh: window.__getRapierDynamicBridgeHealth?.()?.legacySpeedKmh ?? null
   }));
   expect(legacyState.ownership).toEqual(expect.objectContaining({
     owner: 'legacy', bridgeEnabled: false, dynamicBody: false
   }));
   expect(legacyState.health.success).toBe(true);
+  expect(['ramp-approaching', 'barrier-approaching']).toContain(legacyState.health.trigger);
   expect(pageErrors).toEqual([]);
 });
