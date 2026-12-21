@@ -3558,21 +3558,22 @@
                             }
 
                             // Stacco dal labbro superiore della rampa -> Salto breve e rapido!
-                            if (u >= 0.985 && speed > 38) {
+                            if (u >= 0.90 && speed > 38) {
                                 isAirborne = true;
                                 activeRamp = null;
                                 // Stacco al bordo: conserva la quota della rampa e trasferisce
                                 // la velocità in un arco di volo più naturale.
-                                verticalVelocity = 12.8 + THREE.MathUtils.clamp(speed * 0.055, 0, 7.2);
+                                const launchPitch = Math.max(0.12, surf.pitch);
+                                verticalVelocity = THREE.MathUtils.clamp(speed * Math.sin(launchPitch) * 0.72 + 4.2, 9.5, 19.5);
                                 stuntRotationComplete = false;
                                 soundFX.beep(340, 0.14, 'triangle', 0.08);
 
-                                if (r.isCorkscrew || Math.abs(steerInput) > 0) {
+                                if (r.isCorkscrew) {
                                     stuntType = 'BARREL';
                                     const dir = r.isCorkscrew ? r.twistDir : (steerInput >= 0 ? -1 : 1);
                                     stuntAngle = 0;
                                     stuntTargetAngle = dir * Math.PI * 2;
-                                } else if (isNitroActive || speed > 80) {
+                                } else if (isNitroActive && Math.abs(steerInput) > 0.35) {
                                     stuntType = 'FLATSPIN';
                                     stuntAngle = 0;
                                     stuntTargetAngle = Math.PI * 2;
@@ -3598,10 +3599,10 @@
             } else {
                 // Volo parabolico con gravità reattiva per atterraggio rapido in pista
                 verticalOffset += verticalVelocity * delta;
-                verticalVelocity -= 26 * delta;
+                verticalVelocity -= 22 * delta;
 
                 if (stuntType === 'BARREL' || stuntType === 'FLATSPIN') {
-                    const spinSpeed = 8.2 * activeCar.stuntSpinMult;
+                    const spinSpeed = 5.4 * activeCar.stuntSpinMult;
                     const dir = Math.sign(stuntTargetAngle);
                     stuntAngle += dir * spinSpeed * delta;
                     if (Math.abs(stuntAngle) >= Math.abs(stuntTargetAngle)) {
@@ -3610,11 +3611,11 @@
                     }
                 }
 
-                if (verticalOffset <= 0 && verticalVelocity < 0) {
+                if (verticalOffset <= 0.12 && verticalVelocity < 0) {
                     verticalOffset = 0;
                     verticalVelocity = 0;
                     isAirborne = false;
-                    suspensionVel = -2.8;
+                    suspensionVel = -Math.min(5.5, Math.max(2.2, Math.abs(verticalVelocity) * 0.18));
                     spawnLandingEffects(true);
 
                     if (stuntType === 'BARREL') {
