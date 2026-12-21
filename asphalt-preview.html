@@ -2567,7 +2567,7 @@
             // Segmenti più lunghi ma continui: evita migliaia di draw call per pista.
             for (let i = 0; i < TRACK_SAMPLES; i += 4) {
                 const a = trackFrames[i];
-                const b = trackFrames[(i + 1) % TRACK_SAMPLES];
+                const b = trackFrames[(i + 4) % TRACK_SAMPLES];
                 [-1, 1].forEach(edge => {
                     const offset = edge * (ROAD_HALF_WIDTH + 0.48);
                     const start = a.position.clone().addScaledVector(a.right, offset).addScaledVector(a.normal, 0.72);
@@ -4902,11 +4902,15 @@
         }
 
         window.onload = function () {
-            initGame().catch(function (error) {
+            try {
+                initGame();
+            } catch (error) {
                 console.error('Avvio gioco 3D fallito:', error);
                 const status = document.getElementById('route-load-status');
-                if (status) status.textContent = 'ERRORE AVVIO 3D • RICARICA LA PAGINA';
-            });
+                if (status) status.textContent = 'ERRORE AVVIO 3D • ' + (error?.message || 'RICARICA LA PAGINA');
+                const notice = document.getElementById('garage-notice');
+                if (notice) notice.textContent = 'Errore durante l’avvio: ' + (error?.message || 'errore sconosciuto');
+            }
         };
     </script>
     
