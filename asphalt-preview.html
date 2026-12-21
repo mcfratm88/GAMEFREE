@@ -2504,6 +2504,26 @@
             return window.__rapierVehicleReady;
         }
 
+        // Ricostruisce la velocità mondo dal modello legacy usando la base locale
+        // della pista. È il dato iniziale da trasferire al telaio quando diventerà dinamico.
+        function captureRapierHandoffState(frame = getTrackFrame(totalProgressS)) {
+            const forwardSpeed = speed / 3.6;
+            const worldVelocity = frame.tangent.clone().multiplyScalar(forwardSpeed)
+                .addScaledVector(frame.right, lateralVelocity)
+                .addScaledVector(frame.normal, verticalVelocity);
+            const state = {
+                linearVelocity: { x: worldVelocity.x, y: worldVelocity.y, z: worldVelocity.z },
+                forwardSpeed,
+                lateralSpeed: lateralVelocity,
+                verticalSpeed: verticalVelocity,
+                airborne: !!isAirborne,
+                progressS: totalProgressS,
+                capturedAt: performance.now()
+            };
+            window.__rapierHandoffState = state;
+            return state;
+        }
+
         function updateRapierWheelDriveCommands() {
             if (!rapierVehicleController || !rapierVehicleBody) return;
             const RAPIER = window.__rapierModule;
@@ -2547,6 +2567,7 @@
             const position = frame.position.clone()
                 .addScaledVector(frame.right, lateralX)
                 .addScaledVector(frame.normal, verticalOffset + 0.62);
+            captureRapierHandoffState(frame);
             let steer = steeringInputSmooth;
             const limit = ROAD_HALF_WIDTH - 1.65;
             if (lateralX >= limit - 0.35 && steer > 0) steer = 0;
