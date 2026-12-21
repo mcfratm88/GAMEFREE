@@ -2660,6 +2660,26 @@
             const wheelContacts = rapierWheelContacts.reduce(
                 (count, touching) => count + (touching ? 1 : 0), 0
             );
+            // Il passaggio di proprietà a Rapier è ammesso solo su un tratto
+            // libero: rampe, ostacoli e avversari vicini richiedono ancora le
+            // risposte legacy (salti, schivate e collisioni) non trasferite.
+            const currentModS = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            const hasRampAhead = ramps.some(ramp => {
+                const distanceAhead = signedCircularDiff(ramp.sCenter, currentModS);
+                return distanceAhead >= -2 && distanceAhead < 24 &&
+                    Math.abs(lateralX - ramp.lane) <= ramp.width * 0.5 + 2.2;
+            });
+            const hasObstacleAhead = obstacles.some(obstacle => {
+                if (obstacle.smashed) return false;
+                const distanceAhead = signedCircularDiff(obstacle.s, currentModS);
+                return distanceAhead >= -2 && distanceAhead < 18 &&
+                    Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.0;
+            });
+            const hasNearbyOpponent = aiCars.some(opponent => {
+                const distanceAhead = signedCircularDiff(opponent.s, currentModS);
+                return Math.abs(distanceAhead) < 16 &&
+                    Math.abs(lateralX - opponent.lane) < 5.0;
+            });
             const checks = {
                 racing: gameState === 'RACING',
                 physicsReady: !!rapierWorld && !!rapierVehicleBody && !!rapierVehicleController,
@@ -2671,6 +2691,9 @@
                 lowTransferSpeed: Number.isFinite(speed) && speed <= 90,
                 clearOfGuardrails: Math.abs(lateralX) < ROAD_HALF_WIDTH - 3,
                 noActiveRamp: !activeRamp,
+                noRampInTransferZone: !hasRampAhead,
+                noObstacleInTransferZone: !hasObstacleAhead,
+                noOpponentInTransferZone: !hasNearbyOpponent,
                 noStunt: stuntType === 'NONE',
                 noBarrierPenalty: barrierSlowTimer <= 0,
                 trackProjectionFresh: !!window.__rapierTrackProjection &&
