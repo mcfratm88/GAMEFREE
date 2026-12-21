@@ -832,6 +832,7 @@
         let countdownTimerId = null;
         let raceLoadingToken = 0;
         let stuntBannerTimeout = null;
+        let garageNoticeTimeout = null;
 
         // Stato fisica giocatore
         let totalProgressS = 0;
@@ -4198,6 +4199,11 @@
             }
             notice.textContent = message;
             notice.classList.remove('hidden');
+            if (garageNoticeTimeout) clearTimeout(garageNoticeTimeout);
+            garageNoticeTimeout = setTimeout(() => {
+                notice.classList.add('hidden');
+                garageNoticeTimeout = null;
+            }, 7500);
         }
 
         function selectCar(carId) {
