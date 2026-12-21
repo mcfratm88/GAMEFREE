@@ -392,14 +392,25 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   await page.keyboard.up('ArrowUp');
   const legacyState = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.(),
-    health: window.__getRapierHandbackHealth?.(),
-    progressS: window.__getRapierMotionOwnership?.()?.progressS ?? null,
-    speedKmh: window.__getRapierDynamicBridgeHealth?.()?.legacySpeedKmh ?? null
+    health: window.__getRapierHandbackHealth?.()
   }));
   expect(legacyState.ownership).toEqual(expect.objectContaining({
     owner: 'legacy', bridgeEnabled: false, dynamicBody: false
   }));
   expect(legacyState.health.success).toBe(true);
-  expect(['ramp-approaching', 'barrier-approaching']).toContain(legacyState.health.trigger);
+  expect(legacyState.health.trigger).toBe('ramp-approaching');
+  expect(legacyState.health.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
+  expect(legacyState.health.speed).toBeGreaterThan(0);
+  // Dopo il passaggio, la simulazione legacy deve riprendere ad avanzare senza
+  // un frame congelato né due proprietari della posizione.
+  await page.waitForTimeout(500);
+  const resumedLegacyFrame = await page.evaluate(() => ({
+    frame: window.__lastRapierMotionFrame || null,
+    ownership: window.__getRapierMotionOwnership?.() || null
+  }));
+  expect(resumedLegacyFrame.ownership.owner).toBe('legacy');
+  expect(resumedLegacyFrame.frame.owner).toBe('legacy');
+  expect(resumedLegacyFrame.frame.dynamicBody).toBe(false);
+  expect(resumedLegacyFrame.frame.progressAfter).toBeGreaterThan(resumedLegacyFrame.frame.progressBefore);
   expect(pageErrors).toEqual([]);
 });
