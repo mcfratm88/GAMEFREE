@@ -3016,17 +3016,18 @@
         }
 
         window.__getRapierMotionHandbackReason = () => getRapierMotionHandbackReason();
-        window.__positionRapierTestBeforeRealRamp = () => {
+        window.__positionRapierTestBeforeRealRamp = (distanceBeforeRamp = 34.5) => {
             if (!window.__rapierDynamicTestMode || !rapierVehicleBody ||
-                !rapierVehicleBody.isDynamic() || !Array.isArray(ramps) || !ramps.length) return null;
+                !rapierVehicleBody.isDynamic() || !Array.isArray(ramps) || !ramps.length ||
+                !Number.isFinite(distanceBeforeRamp) || distanceBeforeRamp < 20 || distanceBeforeRamp > 50) return null;
             const current = ((totalProgressS % trackLength) + trackLength) % trackLength;
             const candidates = ramps.map(ramp => ({
                 ramp, ahead: (ramp.sCenter - current + trackLength) % trackLength
-            })).filter(item => item.ahead > 38 && item.ahead < trackLength * 0.75)
+            })).filter(item => item.ahead > distanceBeforeRamp + 18 && item.ahead < trackLength * 0.75)
                 .sort((a, b) => a.ahead - b.ahead);
             if (!candidates.length) return null;
             const ramp = candidates[0].ramp;
-            const targetS = (ramp.sCenter - 20 + trackLength) % trackLength;
+            const targetS = (ramp.sCenter - distanceBeforeRamp + trackLength) % trackLength;
             const frame = getTrackFrame(targetS);
             const position = frame.position.clone()
                 .addScaledVector(frame.right, ramp.lane)
@@ -3049,7 +3050,7 @@
             rapierProjectionReferenceS = targetS;
             const projected = projectWorldPositionToTrack(position, targetS);
             window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
-            return { rampCenterS: ramp.sCenter, targetS, lane: ramp.lane, ahead: 20,
+            return { rampCenterS: ramp.sCenter, targetS, lane: ramp.lane, ahead: distanceBeforeRamp,
                 projection: window.__rapierTrackProjection };
         };
         window.__getRapierDynamicRaceDiagnostics = () => ({
