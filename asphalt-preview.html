@@ -3054,7 +3054,7 @@
             if (!rapierVehicleController || !rapierVehicleBody) return;
             const RAPIER = window.__rapierModule;
             if (!RAPIER) return;
-            const throttle = accelerateKey || isNitroActive ? 1 : 0;
+            const throttle = THREE.MathUtils.clamp(Number.isFinite(throttleSmooth) ? throttleSmooth : 0, 0, 1);
             const braking = brakeKey ? 1 : 0;
             const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1;
             const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
