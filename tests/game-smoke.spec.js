@@ -329,6 +329,10 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(dynamicDrive.ownership.owner).toBe('rapier');
   expect(dynamicDrive.drive.applied).toBe(true);
   expect(dynamicDrive.drive.engineForce[2]).toBeGreaterThan(0);
+  const dynamicImpulseApplied = await page.evaluate(() =>
+    window.__applyRapierVehicleImpulse?.(0.35, 0.12, 0)
+  );
+  expect(dynamicImpulseApplied).toBe(true);
   const handedBack = await page.evaluate(() =>
     window.__requestRapierLegacyHandback?.('playwright-dynamic-smoke')
   );
