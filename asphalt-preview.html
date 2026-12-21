@@ -4319,6 +4319,57 @@
             }
         }
 
+        // Tracciato essenziale di emergenza: un errore nelle decorazioni non deve
+        // riportare il giocatore al garage né bloccare l'avvio della gara.
+        function buildFallbackTrackEnvironment() {
+            if (trackGroup) scene.remove(trackGroup);
+            if (showroomGroup) showroomGroup.visible = false;
+            trackGroup = new THREE.Group();
+            glbCollisionMeshes = [];
+            ramps = [];
+            obstacles = [];
+            coins = [];
+            aiCars = [];
+            animatedBeacons = [];
+            debrisParticles.forEach(p => scene.remove(p.mesh));
+            debrisParticles = [];
+            computeTrackSplineFrames(activeTrack);
+            trackLength = 0;
+            for (let i = 0; i < trackFrames.length; i++) {
+                trackLength += trackFrames[i].position.distanceTo(trackFrames[(i + 1) % trackFrames.length].position);
+            }
+            trackLength = Math.max(1, trackLength);
+            const positions = [], uvs = [], indices = [];
+            for (let i = 0; i <= TRACK_SAMPLES; i++) {
+                const frame = trackFrames[i % TRACK_SAMPLES];
+                const left = frame.position.clone().addScaledVector(frame.right, -ROAD_HALF_WIDTH);
+                const right = frame.position.clone().addScaledVector(frame.right, ROAD_HALF_WIDTH);
+                positions.push(left.x, left.y + 0.025, left.z, right.x, right.y + 0.025, right.z);
+                uvs.push(0, i / TRACK_SAMPLES, 1, i / TRACK_SAMPLES);
+                if (i < TRACK_SAMPLES) {
+                    const base = i * 2;
+                    indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+                }
+            }
+            const roadGeometry = new THREE.BufferGeometry();
+            roadGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            roadGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            roadGeometry.setIndex(indices);
+            roadGeometry.computeVertexNormals();
+            trackGroup.add(new THREE.Mesh(roadGeometry, new THREE.MeshStandardMaterial({
+                color: 0x343a40, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide
+            })));
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400),
+                new THREE.MeshStandardMaterial({ color: activeTrack.groundColor || 0x343b35, roughness: 1 }));
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -6;
+            trackGroup.add(ground);
+            scene.background = new THREE.Color(activeTrack.skyTop || 0x8294a8);
+            scene.fog = new THREE.FogExp2(activeTrack.fogColor || 0x9aa6ad, activeTrack.fogDensity || 0.0007);
+            trackGroup.visible = true;
+            scene.add(trackGroup);
+        }
+
         async function startLevelRace(levelNum) {
             // Le piste a pagamento devono essere possedute anche quando
             // l'avvio arriva da "Prossimo livello", "Riprova" o da altri pulsanti.
@@ -4399,19 +4450,23 @@
             try {
                 buildTrackEnvironment();
             } catch (error) {
-                console.error('Preparazione pista fallita:', error);
-                loadingOverlay.classList.add('hidden');
-                document.getElementById('main-menu').classList.remove('hidden');
-                document.getElementById('race-hud').classList.add('hidden');
-                gameState = 'MENU';
-                // buildTrackEnvironment nasconde lo showroom all'inizio: se fallisce
-                // a metà, ripristina esplicitamente auto e ambiente del garage.
-                if (showroomGroup) showroomGroup.visible = true;
-                if (trackGroup) trackGroup.visible = false;
-                scene.background = new THREE.Color(0x080d18);
-                scene.fog = null;
-                setGarageNotice('Errore durante la preparazione della pista. Garage ripristinato: riprova ad avviare la gara.');
-                return;
+                console.error('Preparazione pista completa fallita; attivo tracciato essenziale:', error);
+                try {
+                    buildFallbackTrackEnvironment();
+                    setGarageNotice('Gara avviata in modalità essenziale: un elemento grafico della pista non è disponibile.');
+                } catch (fallbackError) {
+                    console.error('Preparazione essenziale della pista fallita:', fallbackError);
+                    loadingOverlay.classList.add('hidden');
+                    document.getElementById('main-menu').classList.remove('hidden');
+                    document.getElementById('race-hud').classList.add('hidden');
+                    gameState = 'MENU';
+                    if (showroomGroup) showroomGroup.visible = true;
+                    if (trackGroup) trackGroup.visible = false;
+                    scene.background = new THREE.Color(0x080d18);
+                    scene.fog = null;
+                    setGarageNotice('Errore pista: ' + (fallbackError.message || 'impossibile avviare la gara') + '. Riprova.');
+                    return;
+                }
             }
             setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
 
