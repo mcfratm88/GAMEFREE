@@ -4933,8 +4933,17 @@
         }
         window.__getRaceStartPoseSnapshot = () => window.__raceStartPoseHealth || null;
 
-        // La compressione delle sospensioni in atterraggio deve dipendere
-        // dalla velocità verticale PRIMA che venga azzerata.
+        // Risolve la velocità al contatto con il terreno usando la traiettoria
+        // balistica: il risultato non dipende dal frame in cui viene rilevato
+        // l'attraversamento della quota di atterraggio.
+        function calculateLandingImpactSpeed(height, verticalSpeed, gravity = 22, contactHeight = 0.12) {
+            if (![height, verticalSpeed, gravity, contactHeight].every(Number.isFinite) ||
+                gravity <= 0 || height <= contactHeight) return 0;
+            return Math.sqrt(verticalSpeed * verticalSpeed + 2 * gravity * (height - contactHeight));
+        }
+        window.__calculateLandingImpactSpeed = calculateLandingImpactSpeed;
+
+        // La compressione delle sospensioni usa la velocità effettiva al contatto.
         function calculateLandingSuspensionImpulse(impactSpeed) {
             const safeImpactSpeed = Number.isFinite(impactSpeed) ? Math.abs(impactSpeed) : 0;
             return -Math.min(5.5, Math.max(2.2, safeImpactSpeed * 0.18));
@@ -5180,6 +5189,8 @@
                 }
             } else {
                 // Volo parabolico con gravità reattiva per atterraggio rapido in pista
+                const flightHeightBeforeStep = verticalOffset;
+                const flightVelocityBeforeStep = verticalVelocity;
                 verticalOffset += verticalVelocity * delta;
                 verticalVelocity -= 22 * delta;
 
@@ -5194,7 +5205,9 @@
                 }
 
                 if (verticalOffset <= 0.12 && verticalVelocity < 0) {
-                    const landingImpactSpeed = Math.abs(verticalVelocity);
+                    const landingImpactSpeed = calculateLandingImpactSpeed(
+                        flightHeightBeforeStep, flightVelocityBeforeStep
+                    );
                     verticalOffset = 0;
                     verticalVelocity = 0;
                     isAirborne = false;
