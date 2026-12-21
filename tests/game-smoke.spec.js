@@ -22,6 +22,13 @@ test('first career level enters the race HUD', async ({ page }) => {
   await page.locator('#levels-grid').locator('button', { hasText: 'GAREGGIA' }).first().click();
   await expect(page.locator('#race-loading-overlay')).toBeHidden({ timeout: 120000 });
   await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
+  const landingImpulse = await page.evaluate(() => [
+    window.__calculateLandingSuspensionImpulse?.(0),
+    window.__calculateLandingSuspensionImpulse?.(20),
+    window.__calculateLandingSuspensionImpulse?.(40),
+    window.__calculateLandingSuspensionImpulse?.(NaN)
+  ]);
+  expect(landingImpulse).toEqual([-2.2, -3.5999999999999996, -5.5, -2.2]);
   await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
   const startPose = await page.evaluate(() => window.__getRaceStartPoseSnapshot?.());
   expect(startPose).not.toBeNull();
