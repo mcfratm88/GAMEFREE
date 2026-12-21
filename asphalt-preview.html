@@ -2965,7 +2965,7 @@
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
             const steerInput = steeringInputSmooth;
-            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.72;
+            const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 12)) * 0.46;
             const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 180, 0.04, 0.18);
             const headingYaw = THREE.MathUtils.clamp(headingFromMotion + steeringYaw, -0.42, 0.42);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
@@ -3211,18 +3211,19 @@
             const curveDemand = THREE.MathUtils.clamp(Math.max(curveAngleNear / 10, curveAngleFar / 24 * 0.8) * 5.5, 0, 1);
             // Sterzo ispirato a una vettura: accelerazione laterale graduale,
             // meno angolo utile alle alte velocità e inerzia quando si rilascia.
-            const steerRate = isAirborne ? 0.12 : 0.31 + curveDemand * 0.035;
-            const driftSteerFactor = isPlayerDrifting ? 1.42 : 1.0;
-            const highSpeedSteer = THREE.MathUtils.clamp(1.12 - speed * 0.0018, 0.58, 1.0);
+            const steerRate = isAirborne ? 0.08 : 0.19 + curveDemand * 0.025;
+            const driftSteerFactor = isPlayerDrifting ? 1.28 : 1.0;
+            const highSpeedSteer = THREE.MathUtils.clamp(1.08 - speed * 0.00135, 0.68, 1.0);
             const targetLateralVelocity = steeringControl * steerRate * speed * speedFactor * highSpeedSteer * driftSteerFactor;
-            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 1.65 : 2.35 + curveDemand * 0.25));
+            const steeringResponse = 1 - Math.exp(-delta * (isPlayerDrifting ? 1.9 : 3.7 + curveDemand * 0.25));
             lateralVelocity = THREE.MathUtils.lerp(lateralVelocity, targetLateralVelocity, steeringResponse);
-            const grip = THREE.MathUtils.clamp(0.94 - speed * 0.00105 + curveDemand * 0.025, 0.62, 0.94);
+            // Grip elevato nella guida normale: il pattinamento è riservato
+            // alle frenate in curva, non al semplice sterzo.
+            const grip = THREE.MathUtils.clamp(0.97 - speed * 0.00055 + curveDemand * 0.018, 0.78, 0.97);
             if (!steerInput) {
-                // La velocità laterale si esaurisce con attrito, non con un rientro secco.
-                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 1.55 : 2.35));
+                lateralVelocity *= Math.exp(-delta * (isPlayerDrifting ? 2.0 : 3.8));
             } else if (!isPlayerDrifting) {
-                lateralVelocity *= 1 - (1 - grip) * delta * 1.65;
+                lateralVelocity *= 1 - (1 - grip) * delta * 2.0;
             }
             lateralX += lateralVelocity * delta;
             driftAmount = THREE.MathUtils.lerp(driftAmount, driftTarget, 1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.2 : 3.0)));
