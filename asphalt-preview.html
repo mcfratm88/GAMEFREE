@@ -2915,6 +2915,13 @@
                 ai.mesh.userData.wheels.forEach(w => {
                     w.rotation.x -= ai.speed * Math.max(0, delta) * 0.45;
                 });
+                // Ruote dei modelli GLB CPU: girano in base alla velocità su strada.
+                const aiBody = ai.mesh.userData.bodyTiltGroup;
+                if (aiBody && delta > 0) aiBody.traverse(object => {
+                    if (object.isMesh && /(wheel|tyre|tire|ruota|pneu)/i.test(object.name || '')) {
+                        object.rotation.x -= ai.speed * delta * 0.30;
+                    }
+                });
             });
         }
 
