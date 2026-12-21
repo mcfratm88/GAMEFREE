@@ -644,9 +644,10 @@
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
-                // Conserva i progressi, ma non seleziona auto finché il catalogo è vuoto.
-                const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : ['mustangShelbyGT500'];
-                if (!ownedCars.includes('mustangShelbyGT500')) ownedCars.push('mustangShelbyGT500');
+                // Migrazione garage: la Shelby è l'unica auto iniziale.
+                // I vecchi salvataggi potevano contenere tutto il catalogo come "posseduto".
+                // Mantieni crediti, XP e stelle, ma richiedi l'acquisto delle altre auto.
+                const ownedCars = ['mustangShelbyGT500'];
                 const ownedTracks = Array.isArray(saved.ownedTracks) ? saved.ownedTracks.map(Number).filter(n => n >= 1 && n <= LEVEL_CONFIGS.length) : [1];
                 if (!ownedTracks.includes(1)) ownedTracks.push(1);
                 return { unlockedLevel:1, starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks };
