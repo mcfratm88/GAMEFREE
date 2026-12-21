@@ -2509,9 +2509,12 @@
             for (let i = 0; i < TRACK_SAMPLES; i += 4) {
                 const f = trackFrames[i];
 
-                // Scogliere / rilievi montuosi esterni
-                const side = activeTrack.hasOcean ? 1 : (i % 16 === 0 ? 1 : -1);
-                const dist = ROAD_HALF_WIDTH + 18 + (i % 5) * 7;
+                // Catena montuosa oltre la fascia di sicurezza: il margine tiene conto
+                // anche del raggio dei massi più alti, evitando che invadano carreggiata e guardrail.
+                // Sulle mappe costiere resta sul lato interno; sugli altri circuiti alterna i versanti.
+                const side = activeTrack.hasOcean ? 1 : (Math.floor(i / 32) % 2 === 0 ? -1 : 1);
+                const mountainRadius = 44;
+                const dist = ROAD_HALF_WIDTH + mountainRadius + 9 + (i % 4) * 7;
                 const h = 22 + (i % 7) * 8;
                 const mountainGeo = new THREE.IcosahedronGeometry(1, 1);
                 const mountain = new THREE.Mesh(mountainGeo, rockMat);
