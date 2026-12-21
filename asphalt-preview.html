@@ -2619,7 +2619,15 @@
                 clearOfGuardrails: Math.abs(lateralX) < ROAD_HALF_WIDTH - 3,
                 noActiveRamp: !activeRamp,
                 noStunt: stuntType === 'NONE',
-                noBarrierPenalty: barrierSlowTimer <= 0
+                noBarrierPenalty: barrierSlowTimer <= 0,
+                trackProjectionFresh: !!window.__rapierTrackProjection &&
+                    now - window.__rapierTrackProjection.capturedAt < 150,
+                trackProjectionWithinRoad: !!window.__rapierTrackProjection &&
+                    Number.isFinite(window.__rapierTrackProjection.distanceSq) &&
+                    window.__rapierTrackProjection.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.5, 2),
+                headingAligned: !!window.__rapierVehicleTelemetry &&
+                    Number.isFinite(window.__rapierVehicleTelemetry.headingError) &&
+                    Math.abs(window.__rapierVehicleTelemetry.headingError) < 0.6
             };
             const baseReady = Object.values(checks).every(Boolean);
             if (baseReady) {
@@ -2753,7 +2761,7 @@
                 );
                 if (projected) {
                     rapierProjectionReferenceS = projected.progressS;
-                    window.__rapierTrackProjection = projected;
+                    window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
                     const trackFrame = getTrackFrame(projected.progressS);
