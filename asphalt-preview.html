@@ -4990,6 +4990,31 @@
         }
         window.__calculateLapTransition = calculateLapTransition;
 
+        // Risposta numerica all'urto con un ostacolo, senza effetti collaterali:
+        // il medesimo risultato potrà essere convertito in impulsi sul telaio Rapier.
+        function calculateBarrierImpactResponse(speed, lateralX, obstacleLane, wallLimit, powered) {
+            if (![speed, lateralX, obstacleLane, wallLimit].every(Number.isFinite) || wallLimit <= 0) {
+                return null;
+            }
+            if (powered) {
+                return {
+                    smashedThrough: true, speed: Math.max(0, speed),
+                    barrierSlowTimer: 0, impactShakeTimer: 0.20,
+                    suspensionVelocity: null, lateralX
+                };
+            }
+            const pushDir = lateralX >= obstacleLane ? 1 : -1;
+            return {
+                smashedThrough: false,
+                speed: Math.max(22, speed * 0.45),
+                barrierSlowTimer: 1.25,
+                impactShakeTimer: 0.45,
+                suspensionVelocity: -3.4,
+                lateralX: THREE.MathUtils.clamp(lateralX + pushDir * 1.35, -wallLimit, wallLimit)
+            };
+        }
+        window.__calculateBarrierImpactResponse = calculateBarrierImpactResponse;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5331,9 +5356,21 @@
                         spawnBarrierDebris(obs, obsFrame, speed);
                         spawnLandingEffects(true);
 
-                        if (isNitroActive || activeCar.takedownPower) {
+                        const barrierResponse = calculateBarrierImpactResponse(
+                            speed, lateralX, obs.lane, wallLimit,
+                            isNitroActive || activeCar.takedownPower
+                        );
+                        if (barrierResponse) {
+                            speed = barrierResponse.speed;
+                            barrierSlowTimer = barrierResponse.barrierSlowTimer;
+                            impactShakeTimer = barrierResponse.impactShakeTimer;
+                            lateralX = barrierResponse.lateralX;
+                            if (barrierResponse.suspensionVelocity !== null) {
+                                suspensionVel = barrierResponse.suspensionVelocity;
+                            }
+                        }
+                        if (barrierResponse && barrierResponse.smashedThrough) {
                             score += 150;
-                            impactShakeTimer = 0.20;
                             soundFX.playCrash(false);
                             soundFX.playStunt();
                             showStuntBanner(
@@ -5341,12 +5378,6 @@
                                 activeCar.takedownPower ? 'DEFENDER 4X4 NESSUN RALLENTAMENTO!' : 'SFONDATA A TUTTO NITRO!'
                             );
                         } else {
-                            speed = Math.max(22, speed * 0.45);
-                            barrierSlowTimer = 1.25;
-                            impactShakeTimer = 0.45;
-                            suspensionVel = -3.4;
-                            const pushDir = lateralX >= obs.lane ? 1 : -1;
-                            lateralX = THREE.MathUtils.clamp(lateralX + pushDir * 1.35, -wallLimit, wallLimit);
                             soundFX.playCrash(true);
                             showStuntBanner('IMPATTO BARRIERA! -55% VELOCITÀ', 'SEGUI LE FRECCE O USA IL NITRO!');
                         }
