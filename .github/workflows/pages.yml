@@ -44,6 +44,7 @@ jobs:
           let cursor = 12;
           let gltf = null;
           let binaryChunkBytes = 0;
+          let binaryChunk = null;
           while (cursor + 8 <= glb.length) {
             const chunkLength = glb.readUInt32LE(cursor);
             const chunkType = glb.readUInt32LE(cursor + 4);
@@ -51,7 +52,7 @@ jobs:
             const chunkEnd = chunkStart + chunkLength;
             if (chunkEnd > glb.length) throw new Error('White Mountain GLB contains a truncated chunk');
             if (chunkType === 0x4e4f534a) gltf = JSON.parse(glb.toString('utf8', chunkStart, chunkEnd).replace(/[\\u0000\\s]+$/, ''));
-            if (chunkType === 0x004e4942) binaryChunkBytes += chunkLength;
+            if (chunkType === 0x004e4942) { binaryChunkBytes += chunkLength; binaryChunk = glb.subarray(chunkStart, chunkEnd); }
             cursor = chunkEnd;
           }
           if (!gltf || !gltf.asset || gltf.asset.version !== '2.0') {
@@ -161,6 +162,94 @@ jobs:
                 tag, { min: value.min.map(v => +v.toFixed(3)), max: value.max.map(v => +v.toFixed(3)), primitives: value.primitives }
               ])) }
           ]));
+          if (!binaryChunk) throw new Error('White Mountain GLB has no embedded binary geometry chunk');
+          const componentReaders = {
+            5120: [1, (view, offset) => view.getInt8(offset)],
+            5121: [1, (view, offset) => view.getUint8(offset)],
+            5122: [2, (view, offset) => view.getInt16(offset, true)],
+            5123: [2, (view, offset) => view.getUint16(offset, true)],
+            5125: [4, (view, offset) => view.getUint32(offset, true)],
+            5126: [4, (view, offset) => view.getFloat32(offset, true)]
+          };
+          const readAccessor = accessorIndex => {
+            const accessor = accessors[accessorIndex];
+            if (!accessor || accessor.sparse || !Number.isInteger(accessor.bufferView) || !Number.isInteger(accessor.count))
+              throw new Error('White Mountain candidate uses an unsupported or invalid accessor');
+            const bufferView = bufferViews[accessor.bufferView];
+            const component = componentReaders[accessor.componentType];
+            const dimensions = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[accessor.type];
+            if (!bufferView || !component || !dimensions) throw new Error('White Mountain accessor layout is unsupported');
+            if (bufferView.buffer !== 0) throw new Error('White Mountain accessor references a non-embedded buffer');
+            const [componentBytes, readValue] = component;
+            const elementBytes = componentBytes * dimensions;
+            const stride = bufferView.byteStride || elementBytes;
+            const start = (bufferView.byteOffset || 0) + (accessor.byteOffset || 0);
+            const end = start + Math.max(0, accessor.count - 1) * stride + elementBytes;
+            if (stride < elementBytes || start < 0 || end > binaryChunk.length) throw new Error('White Mountain accessor exceeds its binary buffer bounds');
+            const view = new DataView(binaryChunk.buffer, binaryChunk.byteOffset, binaryChunk.byteLength);
+            const values = new Array(accessor.count);
+            for (let i = 0; i < accessor.count; i++) {
+              const offset = start + i * stride;
+              values[i] = Array.from({ length: dimensions }, (_, k) => readValue(view, offset + k * componentBytes));
+            }
+            return values;
+          };
+          const surfaceStats = {};
+          let candidateTriangleCount = 0;
+          let upwardTriangleCount = 0;
+          for (const node of meshNodes) {
+            const tag = node.match[3];
+            if (tag !== '002' && tag !== '024') continue;
+            const mesh = meshes[node.mesh];
+            const matrix = worldMatrix(node.index);
+            for (const primitive of mesh.primitives || []) {
+              if ((primitive.mode === undefined ? 4 : primitive.mode) !== 4) continue;
+              const materialIndex = primitive.material === undefined ? -1 : primitive.material;
+              const materialName = materialIndex < 0 ? 'default' : (materials[materialIndex]?.name || 'material_' + materialIndex);
+              const positions = readAccessor(primitive.attributes.POSITION);
+              const indices = primitive.indices === undefined ? positions.map((_, i) => i) : readAccessor(primitive.indices).map(v => v[0]);
+              const groupKey = node.match[1] + ':' + tag + ':' + materialIndex;
+              const stats = surfaceStats[groupKey] || (surfaceStats[groupKey] = {
+                section: node.match[1], tag, materialIndex, materialName, triangles: 0,
+                upwardTriangles: 0, upwardArea: 0, weightedCentroid: [0, 0, 0], minY: Infinity, maxY: -Infinity
+              });
+              const transform = p => [
+                matrix[0]*p[0] + matrix[4]*p[1] + matrix[8]*p[2] + matrix[12],
+                matrix[1]*p[0] + matrix[5]*p[1] + matrix[9]*p[2] + matrix[13],
+                matrix[2]*p[0] + matrix[6]*p[1] + matrix[10]*p[2] + matrix[14]
+              ];
+              for (let i = 0; i + 2 < indices.length; i += 3) {
+                const a = transform(positions[indices[i]]);
+                const b = transform(positions[indices[i + 1]]);
+                const d = transform(positions[indices[i + 2]]);
+                if (![...a, ...b, ...d].every(Number.isFinite)) throw new Error('White Mountain triangle contains non-finite vertex data');
+                const u = b.map((v, k) => v - a[k]);
+                const v = d.map((q, k) => q - a[k]);
+                const cross = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+                const twiceArea = Math.hypot(...cross);
+                if (twiceArea < 1e-10) continue;
+                stats.triangles++;
+                candidateTriangleCount++;
+                const normalY = cross[1] / twiceArea;
+                if (normalY <= 0.8) continue;
+                const area = twiceArea * 0.5;
+                const centroid = a.map((q, k) => (q + b[k] + d[k]) / 3);
+                stats.upwardTriangles++;
+                stats.upwardArea += area;
+                stats.minY = Math.min(stats.minY, a[1], b[1], d[1]);
+                stats.maxY = Math.max(stats.maxY, a[1], b[1], d[1]);
+                centroid.forEach((q, k) => stats.weightedCentroid[k] += q * area);
+                upwardTriangleCount++;
+              }
+            }
+          }
+          const compactSurfaceStats = Object.values(surfaceStats).filter(s => s.upwardTriangles).map(s => ({
+            section: s.section, tag: s.tag, materialIndex: s.materialIndex, materialName: s.materialName,
+            triangles: s.triangles, upwardTriangles: s.upwardTriangles,
+            upwardArea: +s.upwardArea.toFixed(3),
+            centroid: s.weightedCentroid.map(v => +(v / s.upwardArea).toFixed(3)),
+            minY: +s.minY.toFixed(3), maxY: +s.maxY.toFixed(3)
+          }));
           let trianglePrimitives = 0;
           let triangleCount = 0;
           for (const mesh of meshes) {
@@ -204,6 +293,8 @@ jobs:
           console.log('White Mountain candidate world-space bounds: ' + candidatePrimitiveCount + ' primitives with POSITION accessor bounds across ' + Object.keys(compactBounds).length + ' sections.');
           console.log('White Mountain per-section candidate bounds: ' + JSON.stringify(compactBounds));
           console.log('White Mountain glTF material table entries: ' + materialNames.length);
+          console.log('White Mountain candidate triangle inspection: ' + candidateTriangleCount + ' non-degenerate triangles; ' + upwardTriangleCount + ' upward-facing triangles (normal Y > 0.8).');
+          console.log('White Mountain per-section upward surface centroids: ' + JSON.stringify(compactSurfaceStats));
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
