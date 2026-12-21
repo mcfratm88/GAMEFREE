@@ -22,6 +22,13 @@ test('first career level enters the race HUD', async ({ page }) => {
   await page.locator('#levels-grid').locator('button', { hasText: 'GAREGGIA' }).first().click();
   await expect(page.locator('#race-loading-overlay')).toBeHidden({ timeout: 120000 });
   await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
+  const ownership = await page.evaluate(() => window.__getRapierChassisOwnershipStatus?.());
+  expect(ownership).toEqual({
+    conversionImplemented: false,
+    bodyDynamic: false,
+    bridgeEnabled: false,
+    mode: 'legacy'
+  });
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
