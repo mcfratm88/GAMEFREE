@@ -2908,13 +2908,35 @@
             const rapierRotation = baseRotation.multiply(
                 new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw + Math.PI)
             );
-            rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
-            rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
+            // In modalità legacy il telaio cinematico segue la spline.
+            // Nel futuro modo dinamico Rapier deve invece integrare la posa:
+            // non imporre setNextKinematic* a un corpo dinamico.
+            if (rapierVehicleBody.isKinematic()) {
+                rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
+                rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
+            }
             captureRapierHandoffState(frame);
             updateRapierWheelDriveCommands();
             const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
             rapierVehicleController.setWheelSteering(0, steeringAngle);
             rapierVehicleController.setWheelSteering(1, steeringAngle);
+            if (rapierVehicleBody.isDynamic() && RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED) {
+                const velocity = rapierVehicleBody.linvel();
+                const lateralSpeed = velocity.x * frame.right.x +
+                    velocity.y * frame.right.y + velocity.z * frame.right.z;
+                const mass = THREE.MathUtils.clamp(rapierVehicleBody.mass(), 700, 2200);
+                // Smorzamento laterale progressivo: evita deriva incontrollata
+                // senza teleportare il telaio o sovrascrivere la velocità.
+                const lateralImpulse = THREE.MathUtils.clamp(
+                    -lateralSpeed * mass * Math.min(delta, 1 / 30) * 2.2,
+                    -mass * 0.8, mass * 0.8
+                );
+                rapierVehicleBody.applyImpulse({
+                    x: frame.right.x * lateralImpulse,
+                    y: frame.right.y * lateralImpulse,
+                    z: frame.right.z * lateralImpulse
+                }, true);
+            }
             // Accumula il tempo reale e simula a 60 Hz: evita variazioni della
             // risposta delle sospensioni quando il frame rate oscilla.
             rapierVehicleAccumulator = Math.min(
