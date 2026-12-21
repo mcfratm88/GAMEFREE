@@ -3258,7 +3258,7 @@
             isNitroActive = false;
             return true;
         };
-        window.__getRapierTestRaceState" = () => window.__rapierDynamicTestMode ? ({
+        window.__getRapierTestRaceState = () => window.__rapierDynamicTestMode ? ({
             gameState, progressS: totalProgressS, speedKmh: speed,
             currentLap, totalLaps, obstaclesHitCount, opponentCollisionsCount, opponentTakedownsCount, barrierSlowTimer,
             aiCars: aiCars.map(ai => ({ progressS: ai.progressS, lane: ai.lane, speed: ai.speed, hitCooldown: ai.hitCooldown })),
