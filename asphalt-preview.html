@@ -814,6 +814,7 @@
         let stuntType = 'NONE'; // 'NONE' | 'BARREL' | 'FLATSPIN' | 'JUMP'
         let stuntAngle = 0;
         let stuntTargetAngle = 0;
+        let stuntRotationComplete = false;
         let suspensionOffset = 0;
         let suspensionVel = 0;
 
@@ -3513,11 +3514,13 @@
                             }
 
                             // Stacco dal labbro superiore della rampa -> Salto breve e rapido!
-                            if (u >= 0.94 && speed > 42) {
+                            if (u >= 0.985 && speed > 38) {
                                 isAirborne = true;
                                 activeRamp = null;
-                                // Impulso verticale calibrato per un salto corto e spettacolare
-                                verticalVelocity = 11.5 + (speed / 120) * 4.8;
+                                // Stacco al bordo: conserva la quota della rampa e trasferisce
+                                // la velocità in un arco di volo più naturale.
+                                verticalVelocity = 12.8 + THREE.MathUtils.clamp(speed * 0.055, 0, 7.2);
+                                stuntRotationComplete = false;
                                 soundFX.beep(340, 0.14, 'triangle', 0.08);
 
                                 if (r.isCorkscrew || Math.abs(steerInput) > 0) {
@@ -3551,14 +3554,15 @@
             } else {
                 // Volo parabolico con gravità reattiva per atterraggio rapido in pista
                 verticalOffset += verticalVelocity * delta;
-                verticalVelocity -= 36 * delta;
+                verticalVelocity -= 26 * delta;
 
                 if (stuntType === 'BARREL' || stuntType === 'FLATSPIN') {
-                    const spinSpeed = 9.4 * activeCar.stuntSpinMult;
+                    const spinSpeed = 8.2 * activeCar.stuntSpinMult;
                     const dir = Math.sign(stuntTargetAngle);
                     stuntAngle += dir * spinSpeed * delta;
                     if (Math.abs(stuntAngle) >= Math.abs(stuntTargetAngle)) {
                         stuntAngle = stuntTargetAngle;
+                        stuntRotationComplete = true;
                     }
                 }
 
@@ -3569,12 +3573,12 @@
                     suspensionVel = -2.8;
                     spawnLandingEffects(true);
 
-                    if (stuntType === 'BARREL') {
+                    if (stuntType === 'BARREL' && stuntRotationComplete) {
                         score += 500;
                         nitro = Math.min(100, nitro + 35);
                         soundFX.playStunt();
                         showStuntBanner('BARREL ROLL! +500', 'ATTERRAGGIO PERFETTO • NITRO +35%');
-                    } else if (stuntType === 'FLATSPIN') {
+                    } else if (stuntType === 'FLATSPIN' && stuntRotationComplete) {
                         score += 450;
                         nitro = Math.min(100, nitro + 30);
                         soundFX.playStunt();
@@ -3587,6 +3591,7 @@
                     }
                     stuntType = 'NONE';
                     stuntAngle = 0;
+                    stuntRotationComplete = false;
                 }
             }
 
