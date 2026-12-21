@@ -3530,6 +3530,7 @@
                         referenceProgressS: rapierProjectionReferenceS
                     };
                     const trackFrame = getTrackFrame(projected.progressS);
+                    const expectedTrackFrame = getTrackFrame(totalProgressS);
                     const bodyVelocity = rapierVehicleBody.linvel();
                     const bodyRotation = rapierVehicleBody.rotation();
                     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(
@@ -3540,7 +3541,10 @@
                         longitudinalSpeed: bodyVelocity.x * trackFrame.tangent.x + bodyVelocity.y * trackFrame.tangent.y + bodyVelocity.z * trackFrame.tangent.z,
                         lateralSpeed: bodyVelocity.x * trackFrame.right.x + bodyVelocity.y * trackFrame.right.y + bodyVelocity.z * trackFrame.right.z,
                         verticalSpeed: bodyVelocity.x * trackFrame.normal.x + bodyVelocity.y * trackFrame.normal.y + bodyVelocity.z * trackFrame.normal.z,
-                        headingError: Math.atan2(forward.dot(trackFrame.right), forward.dot(trackFrame.tangent)),
+                        headingError: Math.atan2(
+                            forward.dot(expectedTrackFrame.right),
+                            forward.dot(expectedTrackFrame.tangent)
+                        ),
                         wheelContacts: rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0)
                     };
                 }
