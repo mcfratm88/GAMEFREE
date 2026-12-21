@@ -2922,7 +2922,11 @@
                 throttle,
                 braking,
                 chassisMass,
-                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()
+                dynamicBody: rapierVehicleBody.isDynamic(),
+                controllerAvailable: !!rapierVehicleController,
+                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic(),
+                forceLimits: { engineMax: 12000, brakeMax: 16000 },
+                steeringFresh: performance.now() - rapierWheelDriveCommands.inputTimestamp < 100
             };
         }
 
