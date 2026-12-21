@@ -2704,7 +2704,7 @@
             if (!opponent || !Number.isFinite(opponent.progressS) ||
                 !Number.isFinite(opponent.lane)) return true;
             const distanceAhead = signedCircularDiff(opponent.progressS, currentModS);
-            return Math.abs(distanceAhead) < 16 &&
+            return Math.abs(distanceAhead) < 25 &&
                 Math.abs(lateralX - opponent.lane) < 5.0;
         }
         window.__isRapierOpponentInTransferZone = isRapierOpponentInTransferZone;
@@ -2726,13 +2726,13 @@
             const currentModS = ((totalProgressS % trackLength) + trackLength) % trackLength;
             const hasRampAhead = ramps.some(ramp => {
                 const distanceAhead = signedCircularDiff(ramp.sCenter, currentModS);
-                return distanceAhead >= -2 && distanceAhead < 24 &&
+                return distanceAhead >= -2 && distanceAhead < 36 &&
                     Math.abs(lateralX - ramp.lane) <= ramp.width * 0.5 + 2.2;
             });
             const hasObstacleAhead = obstacles.some(obstacle => {
                 if (obstacle.smashed) return false;
                 const distanceAhead = signedCircularDiff(obstacle.s, currentModS);
-                return distanceAhead >= -2 && distanceAhead < 18 &&
+                return distanceAhead >= -2 && distanceAhead < 30 &&
                     Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.0;
             });
             const hasNearbyOpponent = aiCars.some(opponent =>
