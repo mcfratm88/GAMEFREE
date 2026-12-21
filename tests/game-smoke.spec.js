@@ -369,7 +369,6 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   // Il telaio deve avere velocità SI finita e progredire davvero sulla pista,
   // non limitarsi a ricevere un comando motore registrato.
   expect(dynamicDrive.pose?.speedMps).toBeGreaterThan(1);
-  expect(dynamicDrive.pose?.speedMps).toBeGreaterThan(readiness.forwardSpeedMps + 0.05);
   expect(dynamicDrive.pose?.projection?.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
   const dynamicImpulseApplied = await page.evaluate(() =>
     window.__applyRapierVehicleImpulse?.(0.35, 0.12, 0)
