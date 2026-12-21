@@ -402,19 +402,27 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   // Usa una rampa realmente costruita nella pista; il riposizionamento è solo
   // una fixture di test per evitare di attendere l'intero rettilineo in headless.
   const realRampState = await page.evaluate(() => {
-    const positioned = window.__positionRapierTestBeforeRealRamp?.();
-    return { positioned, reason: window.__getRapierMotionHandbackReason?.() };
+    const positioned = window.__positionRapierTestBeforeRealRamp?.(34.5);
+    return {
+      positioned,
+      reason: window.__getRapierMotionHandbackReason?.(),
+      ownership: window.__getRapierMotionOwnership?.() || null
+    };
   });
   expect(realRampState.positioned).toBeTruthy();
+  expect(realRampState.positioned.ahead).toBe(34.5);
   expect(realRampState.positioned.projection.distanceSq).toBeLessThan(25);
   expect(realRampState.positioned.projection.lateralX).toBeCloseTo(realRampState.positioned.lane, 1);
-  expect(realRampState.reason).toBe('ramp-approaching');
+  // A 34.5 m dalla rampa non deve ancora scattare il handback: il test
+  // attende che il corpo dinamico percorra naturalmente la soglia dei 34 m.
+  expect(realRampState.reason).toBeNull();
+  expect(realRampState.ownership?.owner).toBe('rapier');
   const autoHandback = await page.waitForFunction(() => {
     const ownership = window.__getRapierMotionOwnership?.();
     const health = window.__getRapierHandbackHealth?.();
     return ownership?.owner === 'legacy' && health?.success === true &&
       health.trigger === 'ramp-approaching';
-  }, undefined, { timeout: 5000 }).then(() => true).catch(() => false);
+  }, undefined, { timeout: 30000 }).then(() => true).catch(() => false);
   if (!autoHandback) {
     const diagnostics = await page.evaluate(() => window.__getRapierDynamicRaceDiagnostics?.());
     console.log('[GAMEFREE_AUTOMATIC_HANDBACK_DIAGNOSTICS]', JSON.stringify(diagnostics));
