@@ -3317,17 +3317,17 @@
             const throttle = THREE.MathUtils.clamp(Number.isFinite(throttleSmooth) ? throttleSmooth : 0, 0, 1);
             const braking = brakeKey ? 1 : 0;
             const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1;
-            // I parametri legacy sono in km/h e km/h/s; il solver Rapier usa SI.
-            const speedMps = Math.max(0, speed) / 3.6;
-            const maxSpeedMps = Math.max(0, maxAllowed) / 3.6;
-            const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
-            const accelerationMps2 = Math.max(0, accelerationKmhPerSecond) / 3.6;
             const frame = getTrackFrame(totalProgressS);
             const slopePenalty = frame.slope > 0
                 ? frame.slope * 52 * activeCar.slopePenaltyMult : frame.slope * 52;
             const slopeBoost = -slopePenalty;
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) +
                 slopeBoost * 0.45) * (barrierSlowTimer > 0 ? 0.55 : 1);
+            // I parametri legacy sono in km/h e km/h/s; il solver Rapier usa SI.
+            const speedMps = Math.max(0, speed) / 3.6;
+            const maxSpeedMps = Math.max(0, maxAllowed) / 3.6;
+            const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
+            const accelerationMps2 = Math.max(0, accelerationKmhPerSecond) / 3.6;
             const driveControl = calculateRapierDriveControl(
                 speedMps, maxSpeedMps, accelerationMps2,
                 throttle, barrierFactor
