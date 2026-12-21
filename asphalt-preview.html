@@ -202,10 +202,12 @@
                         </div>
                     </div>
                 </div>
-                <div id="track-choice-panel" class="hidden"><div class="mb-3 font-racing text-xs font-bold uppercase tracking-wider text-amber-300">Seleziona il livello e il relativo tracciato</div><div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
+                <div id="track-choice-panel" class="hidden"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div class="font-racing text-xs font-bold uppercase tracking-wider text-amber-300">Seleziona il livello e il relativo tracciato</div><div class="flex flex-wrap gap-2 text-[10px] font-bold"><span id="pilot-level-badge" class="rounded-full border border-sky-400/35 bg-sky-500/10 px-2.5 py-1 text-sky-300">PILOTA LV. 1 • 0 ★</span><span id="career-credits-badge" class="rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 text-amber-300">🪙 0 CR</span></div></div><div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
             </div>
         </div>
     </div>
+
+    <div id="route-load-status" class="hidden" aria-live="polite"></div>
 
     <!-- ========================================== -->
     <!-- CARICAMENTO PRE-GARA -->
