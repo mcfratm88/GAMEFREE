@@ -44,7 +44,7 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(motionOwnership.conversionImplemented).toBe(false);
   expect(await page.evaluate(() => window.__isRapierMotionOwnerActive?.())).toBe(false);
   const rapierImpulse = await page.evaluate(() => ({
-    normal: window.__calculateRapierImpulseComponents?.(-36, 2, -1, 1350),
+    normal: window.__calculateRapierImpulseComponents?.(-10, 2, -1, 1350),
     clamped: window.__calculateRapierImpulseComponents?.(-500, 20, -9, 3000),
     invalid: window.__calculateRapierImpulseComponents?.(10, 0, 0, 0),
     rejectedWhileLegacy: window.__applyRapierVehicleImpulse?.(-10, 2)
@@ -60,16 +60,16 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(rapierImpulse.invalid).toBeNull();
   expect(rapierImpulse.rejectedWhileLegacy).toBe(false);
   const rapierDriveControl = await page.evaluate(() => ({
-    normal: window.__calculateRapierDriveControl?.(100, 250, 72, 0.5, 1),
-    nearLimit: window.__calculateRapierDriveControl?.(245, 250, 72, 1, 0.45),
-    overLimit: window.__calculateRapierDriveControl?.(260, 250, 72, 1, 1),
+    normal: window.__calculateRapierDriveControl?.(20, 70, 7.2, 0.5, 1),
+    nearLimit: window.__calculateRapierDriveControl?.(68.5, 70, 8, 1, 0.45),
+    overLimit: window.__calculateRapierDriveControl?.(72, 70, 8, 1, 1),
     invalid: window.__calculateRapierDriveControl?.(100, 0, 72, 1, 1)
   }));
   expect(rapierDriveControl.normal).toEqual({
-    speedLimiter: 1, effectiveThrottle: 0.5, driveAcceleration: 10
+    speedLimiter: 1, effectiveThrottle: 0.5, driveAcceleration: 3.6
   });
-  expect(rapierDriveControl.nearLimit.speedLimiter).toBeCloseTo(5 / 18, 10);
-  expect(rapierDriveControl.nearLimit.driveAcceleration).toBeCloseTo(2.5, 10);
+  expect(rapierDriveControl.nearLimit.speedLimiter).toBeCloseTo(0.3, 10);
+  expect(rapierDriveControl.nearLimit.driveAcceleration).toBeCloseTo(1.08, 10);
   expect(rapierDriveControl.overLimit).toEqual({
     speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
   });
