@@ -195,6 +195,7 @@ jobs:
           };
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           const surfaceStats = {};
+          const crossSectionStats = route.route.map(() => ({}));
           const closestPointOnTriangle = (p, a, b, c) => {
             const sub = (u, v) => u.map((x, i) => x - v[i]);
             const dot = (u, v) => u.reduce((sum, x, i) => sum + x * v[i], 0);
@@ -262,6 +263,21 @@ jobs:
                 candidateTriangleCount++;
                 const normalY = cross[1] / twiceArea;
                 if (normalY <= 0.8) continue;
+                route.route.forEach((point, routeIndex) => {
+                  const nearest = closestPointOnTriangle([point.x, point.y, point.z], a, b, d);
+                  const distance = Math.hypot(point.x - nearest[0], point.y - nearest[1], point.z - nearest[2]);
+                  const groups = crossSectionStats[routeIndex];
+                  const record = groups[groupKey] || (groups[groupKey] = {
+                    section: node.match[1], tag, materialName, distance: Infinity,
+                    upwardTriangles: 0, upwardArea: 0, surfacePoint: null
+                  });
+                  record.upwardTriangles++;
+                  record.upwardArea += twiceArea * 0.5;
+                  if (distance < record.distance) {
+                    record.distance = distance;
+                    record.surfacePoint = nearest;
+                  }
+                });
                 const area = twiceArea * 0.5;
                 const centroid = a.map((q, k) => (q + b[k] + d[k]) / 3);
                 const routePoint = route.route[node.match[1] ? Number(node.match[1].slice(5)) : -1];
@@ -343,6 +359,17 @@ jobs:
             routePoint: [point.x, point.y, point.z],
             candidates: rankedSurfaceStats.filter(s => s.section === 'unit_' + String(index).padStart(3, '0')).slice(0, 4)
           }));
+          const nearestSurfaceAcrossSections = crossSectionStats.map((groups, index) => ({
+            routeSection: 'unit_' + String(index).padStart(3, '0'),
+            routePoint: [route.route[index].x, route.route[index].y, route.route[index].z],
+            candidates: Object.values(groups).sort((a, b) => a.distance - b.distance).slice(0, 5).map(s => ({
+              sourceSection: s.section, tag: s.tag, materialName: s.materialName,
+              distance: +s.distance.toFixed(3), upwardTriangles: s.upwardTriangles,
+              upwardArea: +s.upwardArea.toFixed(3),
+              surfacePoint: s.surfacePoint?.map(v => +v.toFixed(3)) || null
+            }))
+          }));
+          console.log('White Mountain cross-section nearest upward surfaces: ' + JSON.stringify(nearestSurfaceAcrossSections));
           console.log('White Mountain nearest upward surfaces across all named materials: ' + JSON.stringify({
             namedMeshGroups: compactSurfaceStats.length,
             sections: nearestSurfacesBySection
