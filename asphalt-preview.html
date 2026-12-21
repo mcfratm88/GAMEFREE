@@ -458,35 +458,173 @@
         CAR_CATALOG.terzoMillennio.modelRotationY = 0;
 
         const TRACK_CONFIGS = {
-            whiteMountain: {
-                id:'whiteMountain', name:'White Mountain', skyTop:0x9bbbd0, fogColor:0x9bbbd0, fogDensity:0.0017,
-                sunColor:0xfff1d6, groundColor:0x52665c, cliffColor:0x64748b, treeType:'alpine', hasOcean:false,
-                // Nuovo tracciato originale: circuito alpino lungo, con rettilineo principale,
-                // tornanti alternati e una sezione veloce in quota. Coordinate generate da zero.
-                sampleCurve: theta => {
-                    const r = 1 + 0.16*Math.sin(3*theta) + 0.09*Math.cos(5*theta);
-                    const x = Math.cos(theta)*220*r + 38*Math.sin(2*theta);
-                    const z = Math.sin(theta)*165*r + 24*Math.sin(4*theta);
-                    const y = 2.5 + 5*Math.sin(2*theta) + 2.2*Math.sin(5*theta);
-                    return new THREE.Vector3(x,y,z);
+            amalfi: {
+                id: 'amalfi',
+                name: 'Costiera Amalfitana',
+                skyTop: 0x38bdf8,
+                fogColor: 0x93c5fd,
+                fogDensity: 0.0015,
+                sunColor: 0xfffbeb,
+                groundColor: 0x3f6212,
+                cliffColor: 0x78716c,
+                hasOcean: true,
+                oceanColor: 0x0284c7,
+                treeType: 'pine',
+                sampleCurve(theta) {
+                    const r = 245 + 42 * Math.sin(2 * theta) + 24 * Math.cos(3 * theta) + 14 * Math.sin(5 * theta);
+                    const x = Math.cos(theta) * r;
+                    const z = Math.sin(theta) * r * 0.92;
+                    const y = 18 + 13 * Math.sin(2 * theta - 0.4) + 7.5 * Math.cos(3 * theta) + 3.5 * Math.sin(6 * theta);
+                    return new THREE.Vector3(x, y, z);
                 }
             },
-            paris: {
-                id:'paris', name:'Paris', skyTop:0x8db7d2, fogColor:0x8db7d2, fogDensity:0.0012,
-                sunColor:0xffe6c2, groundColor:0x64748b, cliffColor:0x475569, treeType:'deciduous', hasOcean:false,
-                // Circuito urbano originale: anello asimmetrico, chicane e rettilinei più lunghi.
-                sampleCurve: theta => {
-                    const r = 1 + 0.12*Math.cos(2*theta) - 0.08*Math.sin(4*theta);
-                    const x = Math.cos(theta)*205*r + 32*Math.sin(3*theta);
-                    const z = Math.sin(theta)*150*r + 20*Math.cos(2*theta);
-                    const y = 1.2 + 1.8*Math.sin(3*theta) + 0.7*Math.cos(5*theta);
-                    return new THREE.Vector3(x,y,z);
+            stelvio: {
+                id: 'stelvio',
+                name: 'Passo dello Stelvio',
+                skyTop: 0x60a5fa,
+                fogColor: 0xcbd5e1,
+                fogDensity: 0.0018,
+                sunColor: 0xf8fafc,
+                groundColor: 0x334155,
+                cliffColor: 0x64748b,
+                hasOcean: false,
+                oceanColor: 0x0f172a,
+                treeType: 'alpine',
+                sampleCurve(theta) {
+                    const r = 238 + 54 * Math.sin(3 * theta) + 26 * Math.cos(5 * theta) + 14 * Math.sin(7 * theta);
+                    const x = Math.cos(theta) * r;
+                    const z = Math.sin(theta) * r * 0.9;
+                    const y = 30 + 22 * Math.sin(2 * theta) + 13 * Math.cos(4 * theta - 0.6) + 5.5 * Math.sin(6 * theta);
+                    return new THREE.Vector3(x, y, z);
+                }
+            },
+            neon: {
+                id:'neon', name:'Circuito Neon', skyTop:0x312e81, fogColor:0x7c3aed, fogDensity:0.0017,
+                sunColor:0xc4b5fd, groundColor:0x1e1b4b, cliffColor:0x4338ca, hasOcean:false,
+                oceanColor:0x312e81, treeType:'alpine',
+                sampleCurve(theta) {
+                    const r=246+48*Math.sin(3*theta+0.4)+22*Math.cos(5*theta);
+                    return new THREE.Vector3(Math.cos(theta)*r,24+16*Math.sin(2*theta)+9*Math.cos(4*theta),Math.sin(theta)*r*0.93);
+                }
+            },
+            canyon: {
+                id: 'canyon',
+                name: 'Canyon Rosso',
+                skyTop: 0xf97316,
+                fogColor: 0xfdba74,
+                fogDensity: 0.0016,
+                sunColor: 0xfef08a,
+                groundColor: 0x9a3412,
+                cliffColor: 0xb45309,
+                hasOcean: false,
+                oceanColor: 0x7c2d12,
+                treeType: 'cactus',
+                sampleCurve(theta) {
+                    const r = 252 + 46 * Math.cos(2 * theta) + 30 * Math.sin(4 * theta) + 15 * Math.cos(6 * theta);
+                    const x = Math.cos(theta) * r;
+                    const z = Math.sin(theta) * r * 0.94;
+                    const y = 22 + 18 * Math.cos(2 * theta + 0.5) + 11 * Math.sin(3 * theta) + 6 * Math.cos(5 * theta);
+                    return new THREE.Vector3(x, y, z);
                 }
             }
         };
+
+        // =========================================================================
+        // 3. MODALITÀ CARRIERA: 6 LIVELLI PROGRESSIVI
+        // =========================================================================
         const LEVEL_CONFIGS = [
-            { level:1, name:'White Mountain Run', trackId:'whiteMountain', trackBadge:'WHITE MOUNTAIN', laps:2, obstacleCount:5, rampCount:0, difficulty:'FACILE', objectiveText:'Arriva almeno 3°', reqRank:3, reqScore:0, reqCoins:0, aiSpeedMult:0.82 },
-            { level:2, name:'Paris Night Rush', trackId:'paris', trackBadge:'PARIS', laps:2, obstacleCount:7, rampCount:0, difficulty:'MEDIA', objectiveText:'Arriva almeno 2°', reqRank:2, reqScore:0, reqCoins:0, aiSpeedMult:0.94 }
+            {
+                level: 1,
+                name: 'Debutto Costiero',
+                trackId: 'amalfi',
+                trackBadge: '🌊 Costiera',
+                difficulty: 'Esordiente',
+                laps: 2,
+                rampCount: 6,
+                obstacleCount: 6,
+                aiSpeedMult: 0.86,
+                reqRank: 3,
+                reqScore: 0,
+                reqCoins: 0,
+                objectiveText: 'Arriva almeno 3° evitando le barriere'
+            },
+            {
+                level: 2,
+                name: 'Acrobazie sul Golfo',
+                trackId: 'amalfi',
+                trackBadge: '🌊 Costiera',
+                difficulty: 'Dilettante',
+                laps: 2,
+                rampCount: 8,
+                obstacleCount: 9,
+                aiSpeedMult: 0.92,
+                reqRank: 2,
+                reqScore: 750,
+                reqCoins: 0,
+                objectiveText: 'Arriva almeno 2° + 750 Punti Stunt'
+            },
+            {
+                level: 3,
+                name: 'Scalata Alpina',
+                trackId: 'stelvio',
+                trackBadge: '🏔️ Stelvio',
+                difficulty: 'Pilota',
+                laps: 2,
+                rampCount: 7,
+                obstacleCount: 11,
+                aiSpeedMult: 0.97,
+                reqRank: 2,
+                reqScore: 1000,
+                reqCoins: 0,
+                objectiveText: 'Arriva almeno 2° + 1.000 Punti Stunt'
+            },
+            {
+                level: 4,
+                name: 'Sfida tra i Tornanti',
+                trackId: 'stelvio',
+                trackBadge: '🏔️ Stelvio',
+                difficulty: 'Esperto',
+                laps: 3,
+                rampCount: 8,
+                obstacleCount: 14,
+                aiSpeedMult: 1.01,
+                reqRank: 1,
+                reqScore: 1400,
+                reqCoins: 0,
+                objectiveText: 'Vittoria (1°) + 1.400 Punti Stunt'
+            },
+            {
+                level: 5,
+                name: 'Tempesta nel Canyon',
+                trackId: 'canyon',
+                trackBadge: '🏜️ Canyon',
+                difficulty: 'Maestro',
+                laps: 3,
+                rampCount: 8,
+                obstacleCount: 16,
+                aiSpeedMult: 1.05,
+                reqRank: 1,
+                reqScore: 0,
+                reqCoins: 10,
+                objectiveText: 'Vittoria (1°) + almeno 10 Monete'
+            },
+            {
+                level: 6,
+                name: 'Leggenda Airborne',
+                trackId: 'canyon',
+                trackBadge: '🏜️ Finale',
+                difficulty: 'Leggenda',
+                laps: 3,
+                rampCount: 9,
+                obstacleCount: 19,
+                aiSpeedMult: 1.09,
+                reqRank: 1,
+                reqScore: 2000,
+                reqCoins: 12,
+                objectiveText: '1° Posto + 2.000 Punti + 12 Monete'
+            },
+            { level:7, name:'Notte al Neon', trackId:'neon', trackBadge:'🌌 Neon', difficulty:'Elite', laps:3, rampCount:9, obstacleCount:17, aiSpeedMult:1.10, reqRank:2, reqScore:1800, reqCoins:8, objectiveText:'Arriva almeno 2° + 1.800 Punti + 8 Monete' },
+            { level:8, name:'Ultima Frontiera', trackId:'neon', trackBadge:'🌌 Finale', difficulty:'Leggenda+', laps:3, rampCount:11, obstacleCount:21, aiSpeedMult:1.14, reqRank:1, reqScore:2400, reqCoins:14, objectiveText:'Vittoria + 2.400 Punti + 14 Monete' }
         ];
 
         // Stato Carriera in memoria (sessione corrente)
