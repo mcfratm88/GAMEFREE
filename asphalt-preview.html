@@ -3777,6 +3777,23 @@
                 camera.lookAt(carWorldPos.clone().add(new THREE.Vector3(0, 0.82, 0)));
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
+            } else if (gameState === 'COUNTDOWN') {
+                // Inquadratura dedicata alla partenza: mostra l'auto, la griglia
+                // e un tratto ampio di pista davanti, senza oscillazioni da inseguimento.
+                const worldUp = new THREE.Vector3(0, 1, 0);
+                const startForward = new THREE.Vector3(0, 0, -1).applyQuaternion(playerCarMesh.quaternion);
+                startForward.y = 0;
+                if (startForward.lengthSq() < 0.0001) startForward.set(0, 0, -1);
+                startForward.normalize();
+                camera.position.copy(carWorldPos)
+                    .addScaledVector(startForward, -17.5)
+                    .addScaledVector(worldUp, 7.2);
+                camera.up.copy(worldUp);
+                camera.lookAt(carWorldPos.clone()
+                    .addScaledVector(startForward, 14)
+                    .addScaledVector(worldUp, 0.8));
+                camera.fov = THREE.MathUtils.lerp(camera.fov, 66, delta * 5);
+                camera.updateProjectionMatrix();
             } else {
                 // Camera gara adattiva: tiene conto della carreggiata allargata
                 // e della dimensione dell'auto, così si vede meglio la pista.
@@ -3922,15 +3939,15 @@
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             // +lateralX corrisponde al lato destro della carreggiata (+frame.right).
             // Mantiene quindi la corrispondenza corretta: destra = positivo, sinistra = negativo.
-            const rawSteerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            const rawSteerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
             // Sterzo progressivo con risposta continua, senza corsie o posizioni prefissate.
             steeringInputSmooth = THREE.MathUtils.lerp(steeringInputSmooth, rawSteerInput, 1 - Math.exp(-delta * 24));
             const wallLimit = ROAD_HALF_WIDTH - 1.65;
             let steerInput = steeringInputSmooth;
             // Vicino al bordo ignora solo il comando che spinge ancora verso il rail.
             // Il comando opposto resta subito disponibile per rientrare in pista.
-            if (lateralX >= wallLimit - 0.35 && steerInput > 0) steerInput = 0;
-            if (lateralX <= -wallLimit + 0.35 && steerInput < 0) steerInput = 0;
+            if (lateralX >= wallLimit - 0.35 && steerInput < 0) steerInput = 0;
+            if (lateralX <= -wallLimit + 0.35 && steerInput > 0) steerInput = 0;
             // Derapata automatica in curva: basta sterzare a velocità sostenuta,
             // non serve più premere il freno a mano.
             const automaticDrift = false;
