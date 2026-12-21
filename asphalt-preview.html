@@ -828,6 +828,7 @@
         let stuntAngle = 0;
         let stuntTargetAngle = 0;
         let stuntRotationComplete = false;
+        let landingAlignmentTimer = 0;
         let suspensionOffset = 0;
         let suspensionVel = 0;
 
@@ -3354,7 +3355,8 @@
             // un secondo angolo artificiale che simulava una derapata continua.
             const headingYaw = THREE.MathUtils.clamp(headingFromMotion * 0.92, -0.30, 0.30);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
-            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 11));
+            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * (landingAlignmentTimer > 0 ? 28 : 11)));
+            if (landingAlignmentTimer > 0) landingAlignmentTimer = Math.max(0, landingAlignmentTimer - delta);
 
             const ud = playerCarMesh.userData;
             const visualSteer = THREE.MathUtils.clamp(steerInput + lateralVelocity * 0.10, -1, 1);
@@ -3376,6 +3378,10 @@
                         -steerInput * 0.08
                     );
                 }
+            } else if (landingAlignmentTimer > 0) {
+                // Dopo il barrel roll riallinea il telaio al piano stradale locale:
+                // niente rollio residuo o sospensioni inclinate durante il riaggancio.
+                ud.bodyTiltGroup.rotation.set(0, 0, 0);
             } else if (activeRamp) {
                 ud.bodyTiltGroup.rotation.set(onRampPitch, -steerInput * 0.08, onRampRoll);
             } else {
@@ -3701,6 +3707,11 @@
                     verticalOffset = 0;
                     verticalVelocity = 0;
                     isAirborne = false;
+                    // Recupero rapido dell'assetto: l'auto torna aderente alla superficie
+                    // locale della pista appena termina il volo/acrobazia.
+                    landingAlignmentTimer = 0.48;
+                    suspensionOffset = 0;
+                    suspensionVel = 0;
                     suspensionVel = -Math.min(5.5, Math.max(2.2, Math.abs(verticalVelocity) * 0.18));
                     spawnLandingEffects(true);
 
