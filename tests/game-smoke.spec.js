@@ -200,6 +200,12 @@ test('first career level enters the race HUD', async ({ page }) => {
     ready: !!window.__rapierVehicleReady,
     drive: window.__rapierWheelDrive || null
   }));
+  console.log('[GAMEFREE_RAPIER_RUNTIME]', JSON.stringify(await page.evaluate(() => ({
+    physicsReady: !!window.__rapierPhysicsReady,
+    vehicleReady: !!window.__rapierVehicleReady,
+    ownership: window.__getRapierMotionOwnership?.() || null,
+    driveApplied: window.__rapierWheelDrive?.applied ?? null
+  }))));
   if (rapierDriveState.ready) {
     expect(rapierDriveState.drive).not.toBeNull();
     expect(rapierDriveState.drive.throttle).toBeGreaterThan(0);
