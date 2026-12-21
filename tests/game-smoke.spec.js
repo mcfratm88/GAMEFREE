@@ -52,6 +52,21 @@ test('first career level enters the race HUD', async ({ page }) => {
   });
   expect(rapierImpulse.invalid).toBeNull();
   expect(rapierImpulse.rejectedWhileLegacy).toBe(false);
+  const rapierDriveControl = await page.evaluate(() => ({
+    normal: window.__calculateRapierDriveControl?.(100, 250, 72, 0.5, 1),
+    nearLimit: window.__calculateRapierDriveControl?.(245, 250, 72, 1, 0.45),
+    overLimit: window.__calculateRapierDriveControl?.(260, 250, 72, 1, 1),
+    invalid: window.__calculateRapierDriveControl?.(100, 0, 72, 1, 1)
+  }));
+  expect(rapierDriveControl.normal).toEqual({
+    speedLimiter: 1, effectiveThrottle: 0.5, driveAcceleration: 10
+  });
+  expect(rapierDriveControl.nearLimit.speedLimiter).toBeCloseTo(5 / 18, 10);
+  expect(rapierDriveControl.nearLimit.driveAcceleration).toBeCloseTo(2.5, 10);
+  expect(rapierDriveControl.overLimit).toEqual({
+    speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
+  });
+  expect(rapierDriveControl.invalid).toBeNull();
   const bridgeAttempt = await page.evaluate(() => window.__setRapierDynamicStateBridge?.(true));
   expect(bridgeAttempt.enabled).toBe(false);
   expect(bridgeAttempt.bodyDynamic).toBe(false);
