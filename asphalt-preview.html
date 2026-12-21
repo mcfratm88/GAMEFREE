@@ -5094,6 +5094,39 @@
         }
         window.__isRapierMotionOwnerActive = isRapierMotionOwnerActive;
 
+        function calculateRapierImpulseComponents(speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, massKg) {
+            if (![speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, massKg].every(Number.isFinite) || massKg <= 0) {
+                return null;
+            }
+            const mass = THREE.MathUtils.clamp(massKg, 700, 2200);
+            const longitudinalDelta = THREE.MathUtils.clamp(speedDeltaKmh / 3.6, -22, 12);
+            const lateralDelta = THREE.MathUtils.clamp(lateralDeltaMps, -8, 8);
+            const verticalDelta = THREE.MathUtils.clamp(verticalDeltaMps, -4, 4);
+            return {
+                mass,
+                longitudinalImpulse: mass * longitudinalDelta,
+                lateralImpulse: mass * lateralDelta,
+                verticalImpulse: mass * verticalDelta
+            };
+        }
+        function applyRapierVehicleImpulse(speedDeltaKmh, lateralDeltaMps = 0, verticalDeltaMps = 0) {
+            if (!isRapierMotionOwnerActive()) return false;
+            const frame = getTrackFrame(totalProgressS);
+            const components = calculateRapierImpulseComponents(
+                speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, rapierVehicleBody.mass()
+            );
+            if (!components) return false;
+            const impulse = frame.tangent.clone().multiplyScalar(components.longitudinalImpulse)
+                .addScaledVector(frame.right, components.lateralImpulse)
+                .addScaledVector(frame.normal, components.verticalImpulse);
+            if (![impulse.x, impulse.y, impulse.z].every(Number.isFinite)) return false;
+            rapierVehicleBody.applyImpulse({ x: impulse.x, y: impulse.y, z: impulse.z }, true);
+            window.__rapierLastGameplayImpulse = { ...components, appliedAt: performance.now() };
+            return true;
+        }
+        window.__calculateRapierImpulseComponents = calculateRapierImpulseComponents;
+        window.__applyRapierVehicleImpulse = applyRapierVehicleImpulse;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5442,10 +5475,20 @@
                             isNitroActive || activeCar.takedownPower
                         );
                         if (barrierResponse) {
-                            speed = barrierResponse.speed;
-                            barrierSlowTimer = barrierResponse.barrierSlowTimer;
-                            impactShakeTimer = barrierResponse.impactShakeTimer;
-                            lateralX = barrierResponse.lateralX;
+                            if (rapierOwnsVehicleMotion) {
+                                const lateralImpulse = barrierResponse.smashedThrough
+                                    ? 0 : Math.sign(barrierResponse.lateralX - lateralX) * 2.8;
+                                applyRapierVehicleImpulse(
+                                    barrierResponse.speed - speed, lateralImpulse
+                                );
+                                barrierSlowTimer = barrierResponse.barrierSlowTimer;
+                                impactShakeTimer = barrierResponse.impactShakeTimer;
+                            } else {
+                                speed = barrierResponse.speed;
+                                barrierSlowTimer = barrierResponse.barrierSlowTimer;
+                                impactShakeTimer = barrierResponse.impactShakeTimer;
+                                lateralX = barrierResponse.lateralX;
+                            }
                             if (barrierResponse.suspensionVelocity !== null) {
                                 suspensionVel = barrierResponse.suspensionVelocity;
                             }
@@ -5485,7 +5528,11 @@
                         ai.targetLane = response.opponentTargetLane;
                         ai.lane = response.opponentLane;
                         ai.speed = response.opponentSpeed;
-                        speed = response.playerSpeed;
+                        if (rapierOwnsVehicleMotion) {
+                            applyRapierVehicleImpulse(response.playerSpeed - speed, push * 2.4);
+                        } else {
+                            speed = response.playerSpeed;
+                        }
                         score += 200;
                         suspensionVel = Math.min(suspensionVel, -2.0);
                         impactShakeTimer = Math.max(impactShakeTimer, 0.28);
@@ -5493,12 +5540,18 @@
                         showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         return;
                     }
-                    totalProgressS = response.playerProgress;
-                    speed = response.playerSpeed;
+                    if (rapierOwnsVehicleMotion) {
+                        applyRapierVehicleImpulse(
+                            response.playerSpeed - speed, response.lateralVelocityDelta
+                        );
+                    } else {
+                        totalProgressS = response.playerProgress;
+                        speed = response.playerSpeed;
+                        lateralVelocity += response.lateralVelocityDelta;
+                        lateralX = response.playerLane;
+                    }
                     ai.progressS = response.opponentProgress;
                     ai.speed = response.opponentSpeed;
-                    lateralVelocity += response.lateralVelocityDelta;
-                    lateralX = response.playerLane;
                     ai.lane = response.opponentLane;
                     ai.targetLane = response.opponentTargetLane;
                     // Beccheggio, rimbalzo delle sospensioni e vibrazione proporzionali.
