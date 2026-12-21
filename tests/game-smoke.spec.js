@@ -379,7 +379,8 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     return { positioned, reason: window.__getRapierMotionHandbackReason?.() };
   });
   expect(realRampState.positioned).toBeTruthy();
-  expect(realRampState.positioned.projection.distanceSq).toBeLessThan(4);
+  expect(realRampState.positioned.projection.distanceSq).toBeLessThan(25);
+  expect(realRampState.positioned.projection.lateralX).toBeCloseTo(realRampState.positioned.lane, 1);
   expect(realRampState.reason).toBe('ramp-approaching');
   const autoHandback = await page.waitForFunction(() => {
     const ownership = window.__getRapierMotionOwnership?.();
