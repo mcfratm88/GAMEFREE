@@ -2565,7 +2565,7 @@
         // Ricostruisce la velocità mondo dal modello legacy usando la base locale
         // della pista. È il dato iniziale da trasferire al telaio quando diventerà dinamico.
         function captureRapierHandoffState(frame = getTrackFrame(totalProgressS)) {
-            const forwardSpeed = speed / 3.6;
+            const forwardSpeed = speed;
             const worldVelocity = frame.tangent.clone().multiplyScalar(forwardSpeed)
                 .addScaledVector(frame.right, lateralVelocity)
                 .addScaledVector(frame.normal, verticalVelocity);
@@ -2607,7 +2607,7 @@
                 legacyRecovery: {
                     progressS: totalProgressS,
                     lateralX,
-                    speedKmh: speed,
+                    speedMps: speed,
                     lateralVelocity,
                     verticalOffset,
                     verticalVelocity,
@@ -2771,7 +2771,7 @@
                         Math.max(22, speed * 0.45),
                 recoverySnapshotValid: !!state && !!state.legacyRecovery &&
                     [state.legacyRecovery.progressS, state.legacyRecovery.lateralX,
-                     state.legacyRecovery.speedKmh, state.legacyRecovery.lateralVelocity,
+                     state.legacyRecovery.speedMps, state.legacyRecovery.lateralVelocity,
                      state.legacyRecovery.verticalOffset, state.legacyRecovery.verticalVelocity,
                      state.legacyRecovery.steeringInput, state.legacyRecovery.throttleSmooth,
                      state.legacyRecovery.nitro, state.legacyRecovery.driftAmount,
@@ -2947,7 +2947,7 @@
             totalProgressS = nextProgress;
             lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
             verticalOffset = projected.heightOffset - 0.62;
-            speed = Math.max(0, forwardSpeed * 3.6);
+            speed = Math.max(0, forwardSpeed);
             lateralVelocity = sideSpeed;
             verticalVelocity = upSpeed;
             window.__rapierDynamicBridgeHealth = {
@@ -3093,7 +3093,7 @@
         // anche i dati di carriera e le risorse raccolte durante la gara.
         function restoreLegacyStateFromRapierRecovery(snapshot) {
             if (!snapshot) return false;
-            const numericKeys = ['progressS', 'lateralX', 'speedKmh', 'lateralVelocity',
+            const numericKeys = ['progressS', 'lateralX', 'speedMps', 'lateralVelocity',
                 'verticalOffset', 'verticalVelocity', 'steeringInput', 'throttleSmooth',
                 'nitro', 'driftAmount', 'currentLap', 'raceTime', 'score',
                 'collectedCoins', 'coinsThisLap', 'obstaclesHitCount', 'barrierSlowTimer',
@@ -3106,7 +3106,7 @@
                 snapshot.activeRampIndex < -1 || snapshot.activeRampIndex >= ramps.length) return false;
             totalProgressS = snapshot.progressS;
             lateralX = snapshot.lateralX;
-            speed = Math.max(0, snapshot.speedKmh);
+            speed = Math.max(0, snapshot.speedMps);
             lateralVelocity = snapshot.lateralVelocity;
             verticalOffset = snapshot.verticalOffset;
             verticalVelocity = snapshot.verticalVelocity;
@@ -3284,17 +3284,17 @@
             return window.__rapierHandoffControl;
         };
 
-        function calculateRapierDriveControl(speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor = 1, slopeBoostKmhPerSecond = 0) {
-            if (![speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor,
-                slopeBoostKmhPerSecond].every(Number.isFinite) ||
-                maxSpeedKmh <= 0 || accelerationKmhPerSecond < 0) return null;
-            const speedLimiter = THREE.MathUtils.clamp((maxSpeedKmh - speedKmh) / 18, 0, 1);
+        function calculateRapierDriveControl(speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor = 1, slopeBoostMps2 = 0) {
+            if (![speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor,
+                slopeBoostMps2].every(Number.isFinite) ||
+                maxSpeedMps <= 0 || accelerationMps2 < 0) return null;
+            const speedLimiter = THREE.MathUtils.clamp((maxSpeedMps - speedMps) / 5, 0, 1);
             const normalizedThrottle = THREE.MathUtils.clamp(throttle, 0, 1);
             const normalizedBarrierFactor = THREE.MathUtils.clamp(barrierFactor, 0, 1);
             const effectiveThrottle = normalizedThrottle * speedLimiter;
-            const requestedAcceleration = accelerationKmhPerSecond * normalizedThrottle *
-                normalizedBarrierFactor + slopeBoostKmhPerSecond * 0.35;
-            const driveAcceleration = Math.max(0, requestedAcceleration) / 3.6 * speedLimiter;
+            const requestedAcceleration = accelerationMps2 * normalizedThrottle *
+                normalizedBarrierFactor + slopeBoostMps2 * 0.35;
+            const driveAcceleration = Math.max(0, requestedAcceleration) * speedLimiter;
             return { speedLimiter, effectiveThrottle, driveAcceleration };
         }
         window.__calculateRapierDriveControl = calculateRapierDriveControl;
@@ -3306,7 +3306,7 @@
             const throttle = THREE.MathUtils.clamp(Number.isFinite(throttleSmooth) ? throttleSmooth : 0, 0, 1);
             const braking = brakeKey ? 1 : 0;
             const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1;
-            const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
+            const accelerationMps2 = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
             const frame = getTrackFrame(totalProgressS);
             const slopePenalty = frame.slope > 0
                 ? frame.slope * 52 * activeCar.slopePenaltyMult : frame.slope * 52;
@@ -3314,12 +3314,12 @@
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) +
                 slopeBoost * 0.45) * (barrierSlowTimer > 0 ? 0.55 : 1);
             const driveControl = calculateRapierDriveControl(
-                speed, maxAllowed, Math.max(0, accelerationKmhPerSecond),
+                speed, maxAllowed, Math.max(0, accelerationMps2),
                 throttle, barrierFactor, slopeBoost
             );
             // Il limite di velocità è applicato alla coppia fisica, non solo all'HUD.
             const driveAcceleration = driveControl ? driveControl.driveAcceleration : 0;
-            const brakeDeceleration = 48 / 3.6 * braking;
+            const brakeDeceleration = 48 * braking;
             const configuredMass = Number(activeCar && activeCar.massKg);
             const chassisMass = THREE.MathUtils.clamp(
                 Number.isFinite(configuredMass) && configuredMass > 500 ? configuredMass : RAPIER_DEFAULT_CHASSIS_MASS_KG,
@@ -3358,7 +3358,7 @@
                 }
                 const engineDrag = 0.22 + Math.max(0, speed) * 0.022;
                 const uphillDrag = Math.max(0, -slopeBoost * 0.35);
-                const dragDelta = (engineDrag + uphillDrag) / 3.6 *
+                const dragDelta = (engineDrag + uphillDrag) *
                     Math.min(Math.max(Number.isFinite(delta) ? delta : rapierVehicleFixedStep, 0), 0.05);
                 const dragImpulse = -dragDelta * chassisMass;
                 if (Number.isFinite(dragImpulse) && dragImpulse !== 0) {
@@ -5361,12 +5361,12 @@
         }
         window.__isRapierMotionOwnerActive = isRapierMotionOwnerActive;
 
-        function calculateRapierImpulseComponents(speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, massKg) {
-            if (![speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, massKg].every(Number.isFinite) || massKg <= 0) {
+        function calculateRapierImpulseComponents(speedDeltaMps, lateralDeltaMps, verticalDeltaMps, massKg) {
+            if (![speedDeltaMps, lateralDeltaMps, verticalDeltaMps, massKg].every(Number.isFinite) || massKg <= 0) {
                 return null;
             }
             const mass = THREE.MathUtils.clamp(massKg, 700, 2200);
-            const longitudinalDelta = THREE.MathUtils.clamp(speedDeltaKmh / 3.6, -22, 12);
+            const longitudinalDelta = THREE.MathUtils.clamp(speedDeltaMps, -22, 12);
             const lateralDelta = THREE.MathUtils.clamp(lateralDeltaMps, -8, 8);
             const verticalDelta = THREE.MathUtils.clamp(verticalDeltaMps, -4, 4);
             return {
@@ -5376,11 +5376,11 @@
                 verticalImpulse: mass * verticalDelta
             };
         }
-        function applyRapierVehicleImpulse(speedDeltaKmh, lateralDeltaMps = 0, verticalDeltaMps = 0) {
+        function applyRapierVehicleImpulse(speedDeltaMps, lateralDeltaMps = 0, verticalDeltaMps = 0) {
             if (!isRapierMotionOwnerActive()) return false;
             const frame = getTrackFrame(totalProgressS);
             const components = calculateRapierImpulseComponents(
-                speedDeltaKmh, lateralDeltaMps, verticalDeltaMps, rapierVehicleBody.mass()
+                speedDeltaMps, lateralDeltaMps, verticalDeltaMps, rapierVehicleBody.mass()
             );
             if (!components) return false;
             const impulse = frame.tangent.clone().multiplyScalar(components.longitudinalImpulse)
