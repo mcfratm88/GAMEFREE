@@ -3145,7 +3145,11 @@
                         capturedAt: projectionCapturedAt
                     };
                     if (rapierDynamicStateBridgeEnabled) {
-                        const synced = applyRapierStateToLegacy(projected, rapierVehicleBody.linvel(), delta);
+                        // Passa anche il timestamp del campione pubblicato: il bridge
+                        // rifiuta proiezioni vecchie per evitare sincronizzazioni tardive.
+                        const synced = applyRapierStateToLegacy(
+                            window.__rapierTrackProjection, rapierVehicleBody.linvel(), delta
+                        );
                         // Monitor di divergenza: se la proiezione non può più essere
                         // sincronizzata, disarma il bridge prima che la legacy riceva
                         // coordinate non valide o fuori pista.
