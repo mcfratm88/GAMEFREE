@@ -635,3 +635,41 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(finalRaceState.progressS).toBeGreaterThan(finishSetup.targetS);
   expect(pageErrors).toEqual([]);
 });
+
+test('White Mountain GLB career track loads and enters a playable race', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('gamefree_asphalt8_career_v2', JSON.stringify({
+      unlockedLevel: 9,
+      starsByLevel: {},
+      xp: 0,
+      credits: 50000,
+      ownedCars: ['mustangShelbyGT500'],
+      ownedTracks: [1, 9]
+    }));
+  });
+  await page.goto('http://127.0.0.1:4173/asphalt-preview.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#route-load-status')).toContainText('GARAGE 3D PRONTO', { timeout: 60000 });
+  await page.locator('#open-track-choice').click();
+  const whiteMountainCard = page.locator('#levels-grid > div').filter({ hasText: 'White Mountain' });
+  await expect(whiteMountainCard).toContainText('3 Giri');
+  await whiteMountainCard.locator('button').click();
+  await expect(page.locator('#race-loading-overlay')).toBeHidden({ timeout: 120000 });
+  await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
+  await page.waitForFunction(() => {
+    const state = window.__getWhiteMountainTrackStatus?.();
+    return state?.trackId === 'white_mountain' && state.glbMeshCount > 0;
+  }, undefined, { timeout: 90000 });
+  const track = await page.evaluate(() => window.__getWhiteMountainTrackStatus?.());
+  expect(track.trackId).toBe('white_mountain');
+  expect(track.routePointCount).toBe(44);
+  expect(track.trackFrameCount).toBe(720);
+  expect(track.trackLength).toBeGreaterThan(400);
+  expect(track.trackLength).toBeLessThan(700);
+  expect(track.roadHalfWidth).toBe(14.5);
+  expect(track.glbMeshCount).toBeGreaterThan(0);
+  expect(track.routeStart).toHaveLength(3);
+  expect(pageErrors).toEqual([]);
+});
