@@ -3574,8 +3574,8 @@
             // allo spostamento laterale già accumulato: la direzione la decide
             // il giocatore, mentre la pista fornisce solo quota e inclinazione.
             const headingYaw = THREE.MathUtils.clamp(
-                headingFromMotion * 0.82 + steerInput * 0.11,
-                -0.36, 0.36
+                headingFromMotion * 0.30 + steerInput * 0.055,
+                -0.18, 0.18
             );
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
             playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * (landingAlignmentTimer > 0 ? 28 : 11)));
@@ -3611,8 +3611,8 @@
                 const impactPitch = impactShakeTimer > 0 ? -0.085 * Math.sin(performance.now() * 0.055) : 0;
                 ud.bodyTiltGroup.rotation.x = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.x, brakeKey ? -0.04 + impactPitch : (isNitroActive ? 0.03 : impactPitch), delta * (impactShakeTimer > 0 ? 18 : 10));
                 // In derapata la carrozzeria ruota leggermente verso l'esterno della curva.
-                const driftYaw = -visualSteer * 0.11;
-                const driftRoll = visualSteer * 0.06;
+                const driftYaw = -visualSteer * 0.035;
+                const driftRoll = visualSteer * 0.025;
                 ud.bodyTiltGroup.rotation.y = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.y, driftYaw, delta * (driftAmount > 0.12 ? 5.5 : 10));
                 ud.bodyTiltGroup.rotation.z = THREE.MathUtils.lerp(ud.bodyTiltGroup.rotation.z, driftRoll, delta * 8);
             }
@@ -3830,13 +3830,13 @@
                 lateralVelocity *= Math.exp(-0.75 * delta);
                 lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -6.5, 6.5);
             } else {
-                const lateralAcceleration = steerInput * (4.2 + speed * 0.075) * speedAuthority;
+                // Assetto stradale: lo sterzo cambia la traiettoria con presa elevata,
+                // senza accumulare velocità laterale come in una derapata continua.
+                const lateralAcceleration = steerInput * (3.0 + speed * 0.048) * speedAuthority;
                 lateralVelocity += lateralAcceleration * delta;
-                // Più grip con sterzo neutro; meno grip a volante girato,
-                // così una manovra rapida produce una derapata controllabile.
-                const tireGrip = Math.abs(steerInput) > 0.08 ? 1.75 : 3.15;
+                const tireGrip = Math.abs(steerInput) > 0.08 ? 5.8 : 7.2;
                 lateralVelocity *= Math.exp(-tireGrip * delta);
-                const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.16, 5.5, 13.5);
+                const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.085, 2.8, 7.2);
                 lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -maxLateralSpeed, maxLateralSpeed);
             }
             lateralX += lateralVelocity * delta;
@@ -3844,7 +3844,7 @@
             // La deriva visiva nasce dallo scorrimento reale degli pneumatici,
             // non da un effetto sempre attivo o da una corsia automatica.
             const driftTarget = isAirborne ? 0 : THREE.MathUtils.clamp(
-                Math.abs(lateralVelocity) / Math.max(8, speed * 0.13), 0, 1.15
+                Math.abs(lateralVelocity) / Math.max(10, speed * 0.23), 0, 0.62
             );
             driftAmount = THREE.MathUtils.lerp(
                 driftAmount, driftTarget,
