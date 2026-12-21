@@ -4924,6 +4924,8 @@
                 progressS: totalProgressS, lateralX, speed,
                 playerPosition: playerCarMesh.position.toArray(),
                 expectedPosition: worldPosition.toArray(),
+                cameraPosition: camera.position.toArray(),
+                cameraDistance: camera.position.distanceTo(playerCarMesh.position),
                 positionError: playerCarMesh.position.distanceTo(worldPosition),
                 sampledAt: performance.now()
             };
