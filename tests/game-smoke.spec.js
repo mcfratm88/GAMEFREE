@@ -67,6 +67,33 @@ test('first career level enters the race HUD', async ({ page }) => {
     impactShakeTimer: 0.20, suspensionVelocity: null, lateralX: 2
   });
   expect(barrierResponses.invalid).toBeNull();
+  const opponentResponses = await page.evaluate(() => ({
+    rear: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: true, powered: false },
+      { progressS: 103, lane: 0.5, speed: 50, hitCooldown: 0 }
+    ),
+    takedown: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: true, powered: true },
+      { progressS: 103, lane: 0.5, speed: 50, hitCooldown: 0 }
+    ),
+    airborne: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: false, powered: false },
+      { progressS: 103, lane: 0.5, speed: 50, hitCooldown: 0 }
+    ),
+    distant: window.__calculateOpponentImpactResponse?.(
+      { progressS: 100, lane: 0, speed: 100, wallLimit: 8, grounded: true, powered: false },
+      { progressS: 120, lane: 0.5, speed: 50, hitCooldown: 0 }
+    )
+  }));
+  expect(opponentResponses.rear.touching).toBe(true);
+  expect(opponentResponses.rear.takedown).toBe(false);
+  expect(opponentResponses.rear.playerSpeed).toBeLessThan(100);
+  expect(opponentResponses.rear.lateralVelocityDelta).toBeGreaterThan(0);
+  expect(opponentResponses.takedown.takedown).toBe(true);
+  expect(opponentResponses.takedown.playerSpeed).toBe(96);
+  expect(opponentResponses.takedown.opponentSpeed).toBe(29);
+  expect(opponentResponses.airborne.touching).toBe(false);
+  expect(opponentResponses.distant.touching).toBe(false);
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
