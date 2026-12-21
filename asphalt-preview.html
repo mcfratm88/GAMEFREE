@@ -3104,6 +3104,73 @@
             landingAlignmentTimer,
             score
         }) : null;
+        // Fixture test-only: colloca il veicolo davanti a una barriera reale.
+        // La collisione viene poi rilevata dal normale updatePhysics, non invocata qui.
+        window.__positionLegacyTestBeforeRealObstacle = (distance = 2.2, speedKmh = 55) => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody ||
+                rapierVehicleBody.isDynamic() || !Array.isArray(obstacles) || !obstacles.length ||
+                !Number.isFinite(distance) || distance < 1.5 || distance > 2.6 ||
+                !Number.isFinite(speedKmh) || speedKmh < 40 || speedKmh > 100) return null;
+            const current = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            const candidates = obstacles.map(obstacle => ({
+                obstacle, ahead: (obstacle.s - current + trackLength) % trackLength
+            })).filter(item => item.ahead > distance + 8 && item.ahead < trackLength * 0.75 &&
+                !item.obstacle.smashed);
+            if (!candidates.length) return null;
+            const obstacle = candidates[0].obstacle;
+            const targetS = (obstacle.s - distance + trackLength) % trackLength;
+            const frame = getTrackFrame(targetS);
+            totalProgressS = targetS;
+            lateralX = obstacle.lane;
+            lateralVelocity = 0;
+            speed = speedKmh;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            const position = frame.position.clone()
+                .addScaledVector(frame.right, lateralX)
+                .addScaledVector(frame.normal, 0.62);
+            const rotation = new THREE.Quaternion()
+                .setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+            if (rapierVehicleBody.isKinematic()) {
+                rapierVehicleBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+                rapierVehicleBody.setRotation({ x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, true);
+            }
+            return { obstacleS: obstacle.s, targetS, lane: obstacle.lane, ahead: distance,
+                initialSpeedKmh: speedKmh };
+        };
+        window.__positionLegacyTestBeforeFinish = (speedKmh = 55) => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody ||
+                rapierVehicleBody.isDynamic() || !Number.isFinite(speedKmh) ||
+                speedKmh < 40 || speedKmh > 100 || !Number.isFinite(trackLength) || trackLength <= 0) return null;
+            const targetS = totalLaps * trackLength - 2;
+            const frame = getTrackFrame(targetS);
+            totalProgressS = targetS;
+            currentLap = totalLaps;
+            lateralX = 0;
+            lateralVelocity = 0;
+            speed = speedKmh;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            const position = frame.position.clone().addScaledVector(frame.normal, 0.62);
+            const rotation = new THREE.Quaternion()
+                .setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+            if (rapierVehicleBody.isKinematic()) {
+                rapierVehicleBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+                rapierVehicleBody.setRotation({ x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, true);
+            }
+            return { targetS, currentLap, totalLaps, speedKmh };
+        };
+        window.__getRapierTestRaceState = () => window.__rapierDynamicTestMode ? ({
+            gameState, progressS: totalProgressS, speedKmh: speed,
+            currentLap, totalLaps, obstaclesHitCount, barrierSlowTimer,
+            obstacles: obstacles.map(obstacle => ({ s: obstacle.s, lane: obstacle.lane, smashed: obstacle.smashed }))
+        }) : null;
         window.__getRapierDynamicRaceDiagnostics = () => ({
             progressS: totalProgressS, speedKmh: speed, throttle: throttleSmooth,
             handbackReason: getRapierMotionHandbackReason(),
