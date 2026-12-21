@@ -1770,6 +1770,118 @@
         // =========================================================================
         // 11. COSTRUZIONE COMPLETA DEL CIRCUITO, SCENARIO, RAMPE, MONETE, BARRIERE E IA
         // =========================================================================
+        // Dettagli da circuito professionale: pit lane, box, cordoli, tribune e torre.
+        // Tutto è generato in Three.js usando gli stessi trackFrames della pista giocabile.
+        function buildProceduralCircuitDetails() {
+            if (!trackFrames || trackFrames.length < 20) return;
+            const sampleCount = TRACK_SAMPLES;
+            const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x252b33, roughness: 0.88, metalness: 0.04 });
+            const concreteMat = new THREE.MeshStandardMaterial({ color: 0x737b86, roughness: 0.9 });
+            const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.72 });
+            const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.42, roughness: 0.22, emissive: 0x082f49 });
+            const garageMats = [0x334155, 0x475569, 0x1e293b, 0x374151].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.78 }));
+            const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const pitStart = Math.floor(sampleCount * 0.025);
+            const pitEnd = Math.floor(sampleCount * 0.19);
+            const pitPositions = [], pitIndices = [];
+            for (let i = pitStart; i <= pitEnd; i++) {
+                const f = trackFrames[i % sampleCount];
+                const center = f.position.clone().addScaledVector(f.right, ROAD_HALF_WIDTH + 7.5);
+                const l = center.clone().addScaledVector(f.right, -4.4);
+                const r = center.clone().addScaledVector(f.right, 4.4);
+                pitPositions.push(l.x, l.y + 0.025, l.z, r.x, r.y + 0.025, r.z);
+                if (i < pitEnd) { const b = (i - pitStart) * 2; pitIndices.push(b,b+1,b+2,b+1,b+3,b+2); }
+            }
+            const pitGeo = new THREE.BufferGeometry();
+            pitGeo.setAttribute('position', new THREE.Float32BufferAttribute(pitPositions, 3));
+            pitGeo.setIndex(pitIndices); pitGeo.computeVertexNormals();
+            const pitLane = new THREE.Mesh(pitGeo, asphaltMat); pitLane.material.side = THREE.DoubleSide; trackGroup.add(pitLane);
+
+            // Linea bianca di separazione pit lane e delimitazione box
+            for (let i = pitStart + 3; i < pitEnd; i += 5) {
+                const f = trackFrames[i % sampleCount];
+                const line = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 3.2), whiteLineMat);
+                line.position.copy(f.position).addScaledVector(f.right, ROAD_HALF_WIDTH + 3.0).addScaledVector(f.normal, 0.06);
+                line.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                trackGroup.add(line);
+            }
+
+            // Cordoli rosso/bianco segmentati su entrambi i lati della carreggiata
+            for (let i = 0; i < sampleCount; i += 4) {
+                const f = trackFrames[i], next = trackFrames[(i + 2) % sampleCount];
+                [-1, 1].forEach(side => {
+                    const offset = side * (ROAD_HALF_WIDTH + 0.22);
+                    const a = f.position.clone().addScaledVector(f.right, offset).addScaledVector(f.normal, 0.09);
+                    const b = next.position.clone().addScaledVector(next.right, offset).addScaledVector(next.normal, 0.09);
+                    const d = b.clone().sub(a), len = d.length();
+                    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.18, Math.max(0.2, len)), (Math.floor(i / 4) % 2) ? redMat : whiteMat);
+                    curb.position.copy(a).add(b).multiplyScalar(0.5);
+                    curb.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), d.normalize());
+                    curb.castShadow = true; trackGroup.add(curb);
+                });
+            }
+
+            // Box modulari affacciati sul rettilineo iniziale, con portoni e fascia vetrata
+            for (let i = 18; i < 72; i += 7) {
+                const f = trackFrames[i % sampleCount];
+                const p = f.position.clone().addScaledVector(f.right, ROAD_HALF_WIDTH + 17);
+                const box = new THREE.Mesh(new THREE.BoxGeometry(12, 5.8, 8), garageMats[Math.floor(i/7)%garageMats.length]);
+                box.position.copy(p).addScaledVector(f.normal, 2.9);
+                box.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                box.castShadow = true; box.receiveShadow = true; trackGroup.add(box);
+                const door = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.3, 0.12), darkMat);
+                door.position.copy(box.position).addScaledVector(f.normal, 3.0).addScaledVector(f.right, -0.5);
+                door.position.y += 0.05; door.quaternion.copy(box.quaternion); trackGroup.add(door);
+                const windowBand = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.75, 0.14), glassMat);
+                windowBand.position.copy(box.position); windowBand.position.y += 2.25;
+                windowBand.add; windowBand.quaternion.copy(box.quaternion); trackGroup.add(windowBand);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(13, 0.35, 9), concreteMat);
+                roof.position.copy(box.position); roof.position.y += 3.05; roof.quaternion.copy(box.quaternion); trackGroup.add(roof);
+            }
+
+            // Tribuna a gradoni con sedute colorate, lato opposto ai box
+            const standStart = Math.floor(sampleCount * 0.22);
+            for (let i = standStart; i < standStart + 45; i += 9) {
+                const f = trackFrames[i % sampleCount];
+                const base = f.position.clone().addScaledVector(f.right, -(ROAD_HALF_WIDTH + 20));
+                for (let tier = 0; tier < 4; tier++) {
+                    const step = new THREE.Mesh(new THREE.BoxGeometry(11, 0.85, 3.0), tier % 2 ? redMat : whiteMat);
+                    step.position.copy(base).addScaledVector(f.right, -tier * 1.15);
+                    step.position.y += 0.55 + tier * 0.72;
+                    step.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent);
+                    trackGroup.add(step);
+                }
+                const canopy = new THREE.Mesh(new THREE.BoxGeometry(13, 0.35, 5), darkMat);
+                canopy.position.copy(base).addScaledVector(f.right, -2.0); canopy.position.y += 4.0;
+                canopy.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), f.tangent); trackGroup.add(canopy);
+            }
+
+            // Torre controllo gara, alta e riconoscibile vicino alla zona pit
+            const tf = trackFrames[Math.floor(sampleCount * 0.11) % sampleCount];
+            const towerPos = tf.position.clone().addScaledVector(tf.right, -(ROAD_HALF_WIDTH + 32));
+            const tower = new THREE.Mesh(new THREE.BoxGeometry(9, 15, 8), garageMats[2]);
+            tower.position.copy(towerPos); tower.position.y += 7.5; trackGroup.add(tower);
+            const towerGlass = new THREE.Mesh(new THREE.BoxGeometry(9.2, 2.3, 8.2), glassMat);
+            towerGlass.position.copy(tower.position); towerGlass.position.y += 4.5; trackGroup.add(towerGlass);
+            const roofSign = new THREE.Mesh(new THREE.BoxGeometry(10, 0.5, 9), redMat);
+            roofSign.position.copy(tower.position); roofSign.position.y += 8.0; trackGroup.add(roofSign);
+
+            // Barriere pneumatici colorate in gruppi nelle aree esterne
+            for (let i = 0; i < sampleCount; i += 31) {
+                const f = trackFrames[i];
+                [-1, 1].forEach(side => {
+                    const stackPos = f.position.clone().addScaledVector(f.right, side * (ROAD_HALF_WIDTH + 8)).addScaledVector(f.tangent, 2);
+                    for (let row = 0; row < 3; row++) {
+                        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.19, 8, 14), row % 2 ? darkMat : redMat);
+                        tire.rotation.x = Math.PI / 2; tire.position.copy(stackPos); tire.position.y += 0.48 + row * 0.78;
+                        trackGroup.add(tire);
+                    }
+                });
+            }
+        }
+
         function buildTrackEnvironment() {
             if (showroomGroup) showroomGroup.visible = false;
             if (trackGroup) {
@@ -1900,6 +2012,7 @@
                 groundPlane.position.y = -6;
                 trackGroup.add(groundPlane);
                 buildTrackAtmosphere();
+                buildProceduralCircuitDetails();
             }
 
             // 3. PORTALE DI PARTENZA / ARRIVO A SCACCHI
