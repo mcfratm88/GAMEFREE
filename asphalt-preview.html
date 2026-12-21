@@ -4202,13 +4202,19 @@
             // strada, checkpoint, rampe e gameplay finché l'asset non ha una route
             // e collider verificati in coordinate compatibili.
             const registeredTrackAsset = TRACK_GLB_ASSETS[activeTrack.id];
-            const trackGlbConfig = activeLevel.glbPath
+            // White Mountain: il GLB disponibile è un ambiente scenico non
+            // allineato alla spline GPS. Renderizzarlo sopra la pista fisica
+            // produce villaggio/pareti fuori asse e collisioni visive ingannevoli.
+            // Finché non esiste una route estratta e verificata sul GLB, usa
+            // esclusivamente l'ambiente procedurale costruito sulla traiettoria.
+            const useTrackGlb = activeTrack.id !== 'white_mountain';
+            const trackGlbConfig = !useTrackGlb ? null : (activeLevel.glbPath
                 ? { path: activeLevel.glbPath, ...(activeLevel.glbTransform || {}) }
                 : (activeTrack.glbPath
                     ? { path: activeTrack.glbPath, ...(activeTrack.glbTransform || {}) }
                     : (registeredTrackAsset
                         ? { path: registeredTrackAsset.path, ...(registeredTrackAsset.transform || {}) }
-                        : null));
+                        : null)));
             const trackGlbPath = typeof trackGlbConfig?.path === 'string' ? trackGlbConfig.path.trim() : '';
             const isValidTrackGlbPath = /^https?:/i.test(trackGlbPath) || trackGlbPath.split('?')[0].toLowerCase().endsWith('.glb');
             if (trackGlbConfig && !isValidTrackGlbPath) {
