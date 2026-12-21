@@ -2893,17 +2893,65 @@
             return true;
         }
 
+        function validateRapierDynamicHandoffPlan(plan) {
+            if (!plan || !rapierVehicleBody || !rapierVehicleController || !rapierWorld) {
+                return { valid: false, reason: 'missing-physics-or-plan' };
+            }
+            const now = performance.now();
+            const p = rapierVehicleBody.translation();
+            const q = rapierVehicleBody.rotation();
+            const vectorFinite = value => value && [value.x, value.y, value.z].every(Number.isFinite);
+            const quaternionFinite = value => value &&
+                [value.x, value.y, value.z, value.w].every(Number.isFinite);
+            const positionDelta = Math.hypot(
+                p.x - plan.translation.x, p.y - plan.translation.y, p.z - plan.translation.z
+            );
+            const rotationDot = Math.abs(
+                q.x * plan.rotation.x + q.y * plan.rotation.y +
+                q.z * plan.rotation.z + q.w * plan.rotation.w
+            );
+            const checks = {
+                bodyStillKinematic: rapierVehicleBody.isKinematic(),
+                planFresh: Number.isFinite(plan.preparedAt) && now - plan.preparedAt < 200,
+                recoveryFresh: !!plan.legacyRecovery &&
+                    Number.isFinite(plan.legacyRecovery.capturedAt) &&
+                    now - plan.legacyRecovery.capturedAt < 250,
+                poseFinite: vectorFinite(plan.translation) && quaternionFinite(plan.rotation),
+                velocityFinite: vectorFinite(plan.linearVelocity) && vectorFinite(plan.angularVelocity),
+                bodyPoseUnchanged: Number.isFinite(positionDelta) && positionDelta < 0.35 &&
+                    Number.isFinite(rotationDot) && rotationDot > 0.995,
+                fourWheelsConfigured: rapierVehicleController.numWheels() === 4,
+                atLeastThreeGrounded: Array.isArray(plan.wheelContacts) &&
+                    plan.wheelContacts.filter(Boolean).length >= 3,
+                wheelCommandsFinite: plan.wheelDrive &&
+                    [...plan.wheelDrive.engineForce, ...plan.wheelDrive.brakeForce]
+                        .every(Number.isFinite)
+            };
+            return {
+                valid: Object.values(checks).every(Boolean),
+                checks,
+                failedChecks: Object.keys(checks).filter(key => !checks[key]),
+                positionDelta,
+                rotationDot,
+                checkedAt: now
+            };
+        }
+
         function requestRapierDynamicHandoff() {
             const ready = assessRapierHandoffReadiness();
             const plan = window.__rapierDynamicHandoffPlan;
-            const canActivate = ready && !!plan && RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
+            const validation = ready ? validateRapierDynamicHandoffPlan(plan) : null;
+            const canActivate = ready && !!validation?.valid &&
+                RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
             const control = {
                 mode: 'legacy',
                 dynamicEnabled: false,
                 activationAllowed: canActivate,
                 requested: true,
                 reason: canActivate ? 'activation-ready' :
-                    (!ready ? 'vehicle-not-stable' : 'dynamic-world-sync-not-implemented'),
+                    (!ready ? 'vehicle-not-stable' :
+                     (!validation?.valid ? 'handoff-plan-validation-failed' : 'dynamic-world-sync-not-implemented')),
+                validation,
                 recoverySnapshotAvailable: !!(window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery),
                 requestedAt: performance.now()
             };
@@ -2917,6 +2965,7 @@
         window.__assessRapierHandoffReadiness = assessRapierHandoffReadiness;
         window.__prepareRapierDynamicHandoff = prepareRapierDynamicHandoffPlan;
         window.__requestRapierDynamicHandoff = requestRapierDynamicHandoff;
+        window.__validateRapierDynamicHandoffPlan = validateRapierDynamicHandoffPlan;
         window.__setRapierDynamicStateBridge = setRapierDynamicStateBridge;
         window.__restoreLegacyFromRapier = () => {
             const snapshot = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
