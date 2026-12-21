@@ -4416,13 +4416,13 @@
                 const treeSide = activeTrack.hasOcean
                     ? (Math.floor(i / 24) % 3 === 0 ? -1 : 1)
                     : (Math.floor(i / 32) % 2 === 0 ? -1 : 1);
-                // White Mountain include già una foresta nel GLB: la vegetazione
-                // procedurale viene diradata e spostata più lontano per lasciare
-                // libera la visuale e impedire che gli alberi sembrino sulla strada.
+                // White Mountain ha già vegetazione nel modello GLB: non aggiungere
+                // alberi procedurali lungo la spline, perché il passo del loop è 4
+                // campioni e un controllo i % 12 li avrebbe comunque generati ogni 3 iterazioni.
                 const isWhiteMountain = activeTrack.id === 'white_mountain';
-                const addProceduralTree = !isWhiteMountain || i % 12 === 0;
+                const addProceduralTree = !isWhiteMountain;
                 if (addProceduralTree) {
-                    const treeOffset = ROAD_HALF_WIDTH + (isWhiteMountain ? 17 : 6.5) + (i % 5) * 1.8;
+                    const treeOffset = ROAD_HALF_WIDTH + 6.5 + (i % 5) * 1.8;
                     const tPos = f.position.clone().addScaledVector(f.right, treeSide * treeOffset);
                     const treeGroup = new THREE.Group();
                     treeGroup.position.copy(tPos);
