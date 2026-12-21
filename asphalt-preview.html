@@ -1820,6 +1820,8 @@
             const railFootMat = new THREE.MeshStandardMaterial({
                 color: 0x334155, metalness: 0.72, roughness: 0.38
             });
+            // Materiale dichiarato prima del primo utilizzo nelle piastre dei montanti.
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.3 });
             [-1, 1].forEach(side => {
                 const railPoints = [];
                 for (let sample = 0; sample <= 18; sample++) {
@@ -1848,7 +1850,6 @@
             });
 
             // Sottostruttura travi I-beam in acciaio, zavorre in cemento e cordoli
-            const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.3 });
             const ballastMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
             const hazardMat = new THREE.MeshStandardMaterial({
                 color: ramp.isCorkscrew ? 0xf97316 : 0xfacc15,
