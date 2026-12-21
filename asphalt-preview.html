@@ -3210,7 +3210,8 @@
                 const bridge = setRapierDynamicStateBridge(true);
                 if (!bridge.enabled) throw new Error(bridge.reason || 'bridge-rejected');
                 rapierVehicleMotionOwner = 'rapier';
-                updateRapierWheelDriveCommands(delta);
+                // Il passaggio non riceve un delta di frame: il comando usa il fixed step Rapier.
+                updateRapierWheelDriveCommands(rapierVehicleFixedStep);
                 window.__rapierHandoffControl = {
                     mode: 'rapier', dynamicEnabled: true, reason: 'dynamic-handoff-applied',
                     validation, bridge, activatedAt: performance.now()
