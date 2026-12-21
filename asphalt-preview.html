@@ -4492,8 +4492,11 @@
             const ud = playerCarMesh.userData;
             const visualSteer = THREE.MathUtils.clamp(steerInput + lateralVelocity * 0.10, -1, 1);
 
-            // Rollio/beccheggio locale carrozzeria + acrobazie aeree
-            if (isAirborne) {
+            // Il corpo dinamico include già rollio e beccheggio fisici: non sommare
+            // gli effetti legacy, altrimenti la mesh diverge dalla posa del collider.
+            if (dynamicPoseForVisual) {
+                ud.bodyTiltGroup.rotation.set(0, 0, 0);
+            } else if (isAirborne) {
                 if (stuntType === 'BARREL') {
                     ud.bodyTiltGroup.rotation.set(
                         THREE.MathUtils.clamp(verticalVelocity * 0.018, -0.32, 0.36),
