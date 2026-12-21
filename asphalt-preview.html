@@ -681,7 +681,7 @@
                 if (!ownedCars.includes('mustangShelbyGT500')) ownedCars.unshift('mustangShelbyGT500');
                 const ownedTracks = Array.isArray(saved.ownedTracks) ? [...new Set(saved.ownedTracks.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= LEVEL_CONFIGS.length))] : [1];
                 if (!ownedTracks.includes(1)) ownedTracks.push(1);
-                return { unlockedLevel:1, starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks, garageVersion:2 };
+                return { unlockedLevel:Math.max(1, Math.min(LEVEL_CONFIGS.length, Number(saved.unlockedLevel) || 1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks, garageVersion:2 };
             } catch (e) { return fresh; }
         })();
 
@@ -4308,7 +4308,7 @@
                         <div class="text-[10px] text-slate-400 mt-0.5">${lvl.laps} Giri • ${lvl.obstacleCount} Barriere • ${lvl.difficulty}</div>
                         <div class="text-[10px] text-amber-300/95 font-medium mt-1 leading-tight">🎯 ${lvl.objectiveText}</div>
                     </div>
-                    <button type="button" ${unlocked ? '' : 'disabled'} class="arcade-btn mt-2 w-full py-1.5 rounded-lg font-racing text-[11px] font-black italic ${
+                    <button type="button" class="arcade-btn mt-2 w-full py-1.5 rounded-lg font-racing text-[11px] font-black italic ${
                         unlocked
                             ? 'bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow'
                             : 'bg-slate-800 text-slate-500'
@@ -4791,6 +4791,13 @@
             document.getElementById('btn-retry-level').addEventListener('click', () => startLevelRace(activeLevel.level));
             document.getElementById('btn-next-level').addEventListener('click', () => {
                 const nextLvl = Math.min(LEVEL_CONFIGS.length, activeLevel.level + 1);
+                if (!(careerState.ownedTracks || [1]).includes(nextLvl)) {
+                    returnToGarage();
+                    openChoicePanel('track');
+                    const nextTrack = LEVEL_CONFIGS.find(level => level.level === nextLvl);
+                    if (nextTrack) setGarageNotice('Livello successivo: acquista ' + nextTrack.trackBadge + ' per continuare la carriera.');
+                    return;
+                }
                 startLevelRace(nextLvl);
             });
 
