@@ -108,11 +108,31 @@ test('first career level enters the race HUD', async ({ page }) => {
   await page.keyboard.up('ArrowUp');
   await page.keyboard.down('ArrowDown');
   await page.waitForTimeout(900);
+  const brakeDriveState = await page.evaluate(() => ({
+    ready: !!window.__rapierVehicleReady,
+    drive: window.__rapierWheelDrive || null
+  }));
+  if (brakeDriveState.ready) {
+    expect(brakeDriveState.drive.braking).toBe(1);
+    expect(brakeDriveState.drive.brakeForce).toHaveLength(4);
+    expect(brakeDriveState.drive.brakeForce.every(force => force > 0)).toBe(true);
+    expect(brakeDriveState.drive.applied).toBe(false);
+  }
   await page.keyboard.up('ArrowDown');
   const speedAfterBrake = Number(await page.locator('#hud-speed').innerText());
   expect(speedAfterBrake).toBeLessThan(speedBeforeBrake);
   await page.keyboard.down('ArrowLeft');
   await page.waitForTimeout(500);
+  const steeringDriveState = await page.evaluate(() => ({
+    ready: !!window.__rapierVehicleReady,
+    drive: window.__rapierWheelDrive || null
+  }));
+  if (steeringDriveState.ready) {
+    expect(Number.isFinite(steeringDriveState.drive.steeringAngle)).toBe(true);
+    expect(Math.abs(steeringDriveState.drive.steeringAngle)).toBeGreaterThan(0);
+    expect(Math.abs(steeringDriveState.drive.steeringAngle)).toBeLessThanOrEqual(27 * Math.PI / 180);
+    expect(steeringDriveState.drive.applied).toBe(false);
+  }
   await page.keyboard.up('ArrowLeft');
   await expect(page.locator('#hud-speed')).toBeVisible();
   expect(pageErrors).toEqual([]);
