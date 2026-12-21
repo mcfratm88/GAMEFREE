@@ -3041,12 +3041,29 @@
             rapierWheelDriveCommands.inputTimestamp = performance.now();
             // Non applicare forze al telaio cinematico: in questa fase vengono
             // soltanto calcolate e registrate, pronte per la modalità dinamica.
-            if (RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
-                rapierDynamicStateBridgeEnabled && rapierVehicleBody.isDynamic()) {
+            const commandFresh = Number.isFinite(rapierWheelDriveCommands.inputTimestamp) &&
+                performance.now() - rapierWheelDriveCommands.inputTimestamp <= 100;
+            const canApplyDynamicCommands = RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
+                rapierDynamicStateBridgeEnabled && rapierVehicleBody.isDynamic() && commandFresh;
+            if (canApplyDynamicCommands) {
                 for (let wheel = 0; wheel < 4; wheel++) {
-                    rapierVehicleController.setWheelEngineForce(wheel, rapierWheelDriveCommands.engineForce[wheel]);
-                    rapierVehicleController.setWheelBrake(wheel, rapierWheelDriveCommands.brakeForce[wheel]);
+                    const engineForce = THREE.MathUtils.clamp(
+                        Number(rapierWheelDriveCommands.engineForce[wheel]) || 0, 0, 12000
+                    );
+                    const brakeForce = THREE.MathUtils.clamp(
+                        Number(rapierWheelDriveCommands.brakeForce[wheel]) || 0, 0, 16000
+                    );
+                    rapierVehicleController.setWheelEngineForce(wheel, engineForce);
+                    rapierVehicleController.setWheelBrake(wheel, brakeForce);
                 }
+            } else if (rapierVehicleBody.isDynamic()) {
+                // Dead-man switch: nessuna coppia residua se l'input non arriva.
+                for (let wheel = 0; wheel < 4; wheel++) {
+                    rapierVehicleController.setWheelEngineForce(wheel, 0);
+                    rapierVehicleController.setWheelBrake(wheel, 0);
+                }
+                rapierVehicleController.setWheelSteering(0, 0);
+                rapierVehicleController.setWheelSteering(1, 0);
             }
             window.__rapierWheelDrive = {
                 ...rapierWheelDriveCommands,
@@ -3055,8 +3072,8 @@
                 chassisMass,
                 dynamicBody: rapierVehicleBody.isDynamic(),
                 controllerAvailable: !!rapierVehicleController,
-                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED &&
-                    rapierDynamicStateBridgeEnabled && rapierVehicleBody.isDynamic(),
+                applied: canApplyDynamicCommands,
+                commandFresh,
                 forceLimits: { engineMax: 12000, brakeMax: 16000 },
                 steeringFresh: performance.now() - rapierWheelDriveCommands.inputTimestamp < 100
             };
