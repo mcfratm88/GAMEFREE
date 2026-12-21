@@ -5015,6 +5015,56 @@
         }
         window.__calculateBarrierImpactResponse = calculateBarrierImpactResponse;
 
+        // Piano numerico del contatto con un avversario. La simulazione di gara
+        // applica il piano; il calcolo resta riutilizzabile da un solver a impulsi.
+        function calculateOpponentImpactResponse(player, opponent) {
+            if (!player || !opponent ||
+                ![player.progressS, player.lane, player.speed, player.wallLimit,
+                  opponent.progressS, opponent.lane, opponent.speed].every(Number.isFinite)) return null;
+            const longitudinalGap = opponent.progressS - player.progressS;
+            const lateralGap = player.lane - opponent.lane;
+            const absLongitudinal = Math.abs(longitudinalGap);
+            const absLateral = Math.abs(lateralGap);
+            if (!(absLongitudinal < 4.35 && absLateral < 2.05 && player.grounded)) {
+                return { touching: false };
+            }
+            const push = lateralGap === 0 ? (longitudinalGap >= 0 ? -1 : 1) : Math.sign(lateralGap);
+            const relativeSpeed = player.speed - opponent.speed;
+            const impactStrength = THREE.MathUtils.clamp(
+                (Math.abs(relativeSpeed) / 95) + (1 - absLongitudinal / 4.35) * 0.22, 0.12, 0.88
+            );
+            const takedown = player.powered && relativeSpeed > 12 && opponent.hitCooldown <= 0;
+            if (takedown) {
+                return {
+                    touching: true, takedown: true, push, relativeSpeed, impactStrength,
+                    opponentTargetLane: THREE.MathUtils.clamp(opponent.lane - push * 5.8, -6.2, 6.2),
+                    opponentLane: THREE.MathUtils.clamp(opponent.lane - push * 1.25, -6.2, 6.2),
+                    opponentSpeed: opponent.speed * 0.58,
+                    playerSpeed: player.speed * 0.96
+                };
+            }
+            const playerSpeed = longitudinalGap > 0 && longitudinalGap < 4.35
+                ? Math.max(18, player.speed - Math.max(5, Math.max(0, player.speed - opponent.speed) * impactStrength * 0.72))
+                : player.speed;
+            const playerProgress = longitudinalGap > 0 ? Math.min(player.progressS, opponent.progressS - 4.35) : player.progressS;
+            const opponentProgress = longitudinalGap <= 0
+                ? Math.min(opponent.progressS, player.progressS - 4.35) : opponent.progressS;
+            const opponentSpeed = longitudinalGap <= 0
+                ? Math.max(18, opponent.speed - Math.abs(relativeSpeed) * impactStrength * 0.28)
+                : (longitudinalGap > 0 ? Math.max(18, opponent.speed - Math.max(0, player.speed - opponent.speed) * impactStrength * 0.10) : opponent.speed);
+            const sideImpact = THREE.MathUtils.clamp((2.05 - absLateral) / 2.05, 0.08, 1);
+            return {
+                touching: true, takedown: false, push, relativeSpeed, impactStrength,
+                playerProgress, playerSpeed,
+                opponentProgress, opponentSpeed,
+                lateralVelocityDelta: push * (1.0 + impactStrength * 3.2) * sideImpact,
+                playerLane: THREE.MathUtils.clamp(player.lane + push * 0.10, -player.wallLimit, player.wallLimit),
+                opponentLane: THREE.MathUtils.clamp(opponent.lane - push * (0.25 + impactStrength * 0.65), -6.2, 6.2),
+                opponentTargetLane: THREE.MathUtils.clamp(opponent.lane - push * 1.8, -6.2, 6.2)
+            };
+        }
+        window.__calculateOpponentImpactResponse = calculateOpponentImpactResponse;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5392,26 +5442,19 @@
             // perdita di velocità, deviazione laterale e risposta delle sospensioni.
             if (verticalOffset < 1.2 && !isAirborne) {
                 aiCars.forEach(ai => {
-                    const longitudinalGap = ai.progressS - totalProgressS;
-                    const lateralGap = lateralX - ai.lane;
-                    const absLongitudinal = Math.abs(longitudinalGap);
-                    const absLateral = Math.abs(lateralGap);
-                    const touching = absLongitudinal < 4.35 && absLateral < 2.05;
-                    if (!touching) return;
-
-                    const push = lateralGap === 0 ? (longitudinalGap >= 0 ? -1 : 1) : Math.sign(lateralGap);
-                    const relativeSpeed = speed - ai.speed;
-                    const impactStrength = THREE.MathUtils.clamp(
-                        (Math.abs(relativeSpeed) / 95) + (1 - absLongitudinal / 4.35) * 0.22,
-                        0.12, 0.88
-                    );
-
-                    if ((isNitroActive || activeCar.takedownPower) && relativeSpeed > 12 && ai.hitCooldown <= 0) {
+                    const response = calculateOpponentImpactResponse({
+                        progressS: totalProgressS, lane: lateralX, speed, wallLimit,
+                        grounded: verticalOffset < 1.2 && !isAirborne,
+                        powered: isNitroActive || activeCar.takedownPower
+                    }, ai);
+                    if (!response || !response.touching) return;
+                    const { push, impactStrength } = response;
+                    if (response.takedown) {
                         ai.hitCooldown = 1.15;
-                        ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 5.8, -6.2, 6.2);
-                        ai.lane = THREE.MathUtils.clamp(ai.lane - push * 1.25, -6.2, 6.2);
-                        ai.speed *= 0.58;
-                        speed *= 0.96;
+                        ai.targetLane = response.opponentTargetLane;
+                        ai.lane = response.opponentLane;
+                        ai.speed = response.opponentSpeed;
+                        speed = response.playerSpeed;
                         score += 200;
                         suspensionVel = Math.min(suspensionVel, -2.0);
                         impactShakeTimer = Math.max(impactShakeTimer, 0.28);
@@ -5419,27 +5462,14 @@
                         showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         return;
                     }
-
-                    // L'auto che arriva da dietro non può attraversare quella davanti.
-                    if (longitudinalGap > 0) {
-                        if (longitudinalGap < 4.35) {
-                            totalProgressS = Math.min(totalProgressS, ai.progressS - 4.35);
-                            const closing = Math.max(0, speed - ai.speed);
-                            speed = Math.max(18, speed - Math.max(5, closing * impactStrength * 0.72));
-                            ai.speed = Math.max(18, ai.speed - closing * impactStrength * 0.10);
-                        }
-                    } else {
-                        ai.progressS = Math.min(ai.progressS, totalProgressS - 4.35);
-                        ai.speed = Math.max(18, ai.speed - Math.abs(relativeSpeed) * impactStrength * 0.28);
-                    }
-
-                    // Urto laterale: entrambe le auto ricevono una spinta opposta.
-                    const sideImpact = THREE.MathUtils.clamp((2.05 - absLateral) / 2.05, 0.08, 1);
-                    lateralVelocity += push * (1.0 + impactStrength * 3.2) * sideImpact;
-                    lateralX = THREE.MathUtils.clamp(lateralX + push * 0.10, -wallLimit, wallLimit);
-                    ai.lane = THREE.MathUtils.clamp(ai.lane - push * (0.25 + impactStrength * 0.65), -6.2, 6.2);
-                    ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 1.8, -6.2, 6.2);
-
+                    totalProgressS = response.playerProgress;
+                    speed = response.playerSpeed;
+                    ai.progressS = response.opponentProgress;
+                    ai.speed = response.opponentSpeed;
+                    lateralVelocity += response.lateralVelocityDelta;
+                    lateralX = response.playerLane;
+                    ai.lane = response.opponentLane;
+                    ai.targetLane = response.opponentTargetLane;
                     // Beccheggio, rimbalzo delle sospensioni e vibrazione proporzionali.
                     suspensionVel = Math.min(suspensionVel, -(1.8 + impactStrength * 4.2));
                     impactShakeTimer = Math.max(impactShakeTimer, 0.18 + impactStrength * 0.32);
