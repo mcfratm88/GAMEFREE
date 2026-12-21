@@ -3251,7 +3251,7 @@
                 const carId = availableIds[idx];
                 const def = CAR_CATALOG[carId];
                 // La CPU usa la stessa velocità massima reale del modello, con un margine per la difficoltà.
-                const baseSpeed = (def.normalMaxSpeed || (240 / 3.25)) * 0.90;
+                const baseSpeed = (def.normalMaxSpeed || (240 / 3.25)) * 0.96;
                 const lane = lanes[idx];
                 const mesh = createCarModel(carId);
                 // Non mostrare carrozzeria e ruote procedurali: la CPU usa il GLB del garage.
@@ -3508,8 +3508,9 @@
             aiCars.forEach((ai, index) => {
                 if (delta > 0 && gameState === 'RACING') {
                     const diffFromPlayer = totalProgressS - ai.progressS;
-                    // Recupero leggero se resta dietro; se è davanti lascia spazio al giocatore per riprenderlo.
-                    const rubber = THREE.MathUtils.clamp(1 + diffFromPlayer * 0.00055, 0.945, 1.06);
+                    // Difficoltà costante: niente rallentamento artificiale quando la CPU è in testa.
+                    // Se il giocatore passa, i rivali aumentano leggermente il ritmo per reagire.
+                    const rubber = THREE.MathUtils.clamp(1 + Math.max(0, diffFromPlayer) * 0.00045, 1.0, 1.10);
                     const frame = getTrackFrame(ai.progressS);
                     // Anticipa la curva su una distanza più ampia, così gli avversari
                     // frenano prima dell'ingresso e accelerano gradualmente in uscita.
@@ -3518,10 +3519,10 @@
                     const nearAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(nearFrame.tangent), -1, 1));
                     const farAngle = Math.acos(THREE.MathUtils.clamp(frame.tangent.dot(lookAheadFrame.tangent), -1, 1));
                     const curvature = Math.max(nearAngle / 12, farAngle / 28 * 0.82);
-                    const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(11.6 / curvature) : ai.baseSpeed * 1.08;
+                    const cornerSpeedLimit = curvature > 0.001 ? Math.sqrt(14.2 / curvature) : ai.baseSpeed * 1.12;
                     const slopeEffect = -frame.slope * 22;
-                    const targetSpeed = Math.min(ai.baseSpeed * rubber * (ai.isPassing ? 1.105 : 1.045), cornerSpeedLimit) + slopeEffect;
-                    const speedResponse = 1 - Math.exp(-delta * (targetSpeed < ai.speed ? 4.0 : 2.2));
+                    const targetSpeed = Math.min(ai.baseSpeed * rubber * (ai.isPassing ? 1.14 : 1.10), cornerSpeedLimit) + slopeEffect;
+                    const speedResponse = 1 - Math.exp(-delta * (targetSpeed < ai.speed ? 4.8 : 2.8));
                     ai.speed = THREE.MathUtils.lerp(ai.speed, targetSpeed, speedResponse);
                     ai.progressS += ai.speed * delta;
 
