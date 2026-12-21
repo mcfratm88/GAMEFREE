@@ -4933,6 +4933,14 @@
         }
         window.__getRaceStartPoseSnapshot = () => window.__raceStartPoseHealth || null;
 
+        // La compressione delle sospensioni in atterraggio deve dipendere
+        // dalla velocità verticale PRIMA che venga azzerata.
+        function calculateLandingSuspensionImpulse(impactSpeed) {
+            const safeImpactSpeed = Number.isFinite(impactSpeed) ? Math.abs(impactSpeed) : 0;
+            return -Math.min(5.5, Math.max(2.2, safeImpactSpeed * 0.18));
+        }
+        window.__calculateLandingSuspensionImpulse = calculateLandingSuspensionImpulse;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5186,6 +5194,7 @@
                 }
 
                 if (verticalOffset <= 0.12 && verticalVelocity < 0) {
+                    const landingImpactSpeed = Math.abs(verticalVelocity);
                     verticalOffset = 0;
                     verticalVelocity = 0;
                     isAirborne = false;
@@ -5193,8 +5202,7 @@
                     // locale della pista appena termina il volo/acrobazia.
                     landingAlignmentTimer = 0.48;
                     suspensionOffset = 0;
-                    suspensionVel = 0;
-                    suspensionVel = -Math.min(5.5, Math.max(2.2, Math.abs(verticalVelocity) * 0.18));
+                    suspensionVel = calculateLandingSuspensionImpulse(landingImpactSpeed);
                     spawnLandingEffects(true);
 
                     if (stuntType === 'BARREL') {
