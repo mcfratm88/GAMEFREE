@@ -821,7 +821,10 @@
         let rapierTireContactConfidence = 1;
         let rapierProjectionReferenceS = null;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
-        const RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
+        const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
+        // Massa di riferimento per i calcoli delle forze: il corpo cinematico
+        // restituisce massa nulla, quindi non va usato body.mass() in questa fase.
+        const RAPIER_DEFAULT_CHASSIS_MASS_KG = 1350;
         const rapierWheelDriveCommands = { engineForce: [0, 0, 0, 0], brakeForce: [0, 0, 0, 0] };
         const TRACK_SAMPLES = 720;
 
@@ -2500,14 +2503,18 @@
             // Conversione km/h/s -> m/s²; la massa Rapier determina la forza richiesta.
             const driveAcceleration = Math.max(0, accelerationKmhPerSecond) / 3.6 * throttle * barrierFactor;
             const brakeDeceleration = 48 / 3.6 * braking;
-            const chassisMass = Math.max(1, rapierVehicleBody.mass());
+            const configuredMass = Number(activeCar && activeCar.massKg);
+            const chassisMass = THREE.MathUtils.clamp(
+                Number.isFinite(configuredMass) && configuredMass > 500 ? configuredMass : RAPIER_DEFAULT_CHASSIS_MASS_KG,
+                700, 2200
+            );
             const rearDriveForce = THREE.MathUtils.clamp(chassisMass * driveAcceleration * 0.5, 0, 12000);
             const brakeForce = THREE.MathUtils.clamp(chassisMass * brakeDeceleration * 0.25, 0, 16000);
             rapierWheelDriveCommands.engineForce = [0, 0, rearDriveForce, rearDriveForce];
             rapierWheelDriveCommands.brakeForce = [brakeForce, brakeForce, brakeForce, brakeForce];
             // Non applicare forze al telaio cinematico: in questa fase vengono
             // soltanto calcolate e registrate, pronte per la modalità dinamica.
-            if (RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()) {
+            if (RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()) {
                 for (let wheel = 0; wheel < 4; wheel++) {
                     rapierVehicleController.setWheelEngineForce(wheel, rapierWheelDriveCommands.engineForce[wheel]);
                     rapierVehicleController.setWheelBrake(wheel, rapierWheelDriveCommands.brakeForce[wheel]);
@@ -2518,7 +2525,7 @@
                 throttle,
                 braking,
                 chassisMass,
-                applied: RAPier_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()
+                applied: RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED && rapierVehicleBody.isDynamic()
             };
         }
 
