@@ -3106,26 +3106,50 @@
         function spawnLandingEffects(withSparks = false) {
             const f = getTrackFrame(totalProgressS);
             const basePos = f.position.clone().addScaledVector(f.right, lateralX);
-
-            for (let i = 0; i < 6; i++) {
+            // Polvere più ampia e stratificata: nuvole basse che si aprono ai lati delle ruote.
+            const puffCount = withSparks ? 12 : 8;
+            for (let i = 0; i < puffCount && dustParticles.length < 105; i++) {
+                const radius = 0.24 + Math.random() * 0.24;
                 const puff = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.28, 7, 7),
-                    new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 })
+                    new THREE.SphereGeometry(1, 7, 6),
+                    new THREE.MeshBasicMaterial({
+                        color: [0xd6d3d1, 0xb8b1a7, 0x9ca3af][i % 3],
+                        transparent: true, opacity: 0.48 + Math.random() * 0.12,
+                        depthWrite: false
+                    })
                 );
+                puff.scale.set(radius * 1.8, radius * 0.72, radius * 1.35);
                 puff.position.copy(basePos)
-                    .addScaledVector(f.right, (Math.random() - 0.5) * 2.2)
-                    .addScaledVector(f.normal, 0.25);
+                    .addScaledVector(f.right, (Math.random() - 0.5) * 2.8)
+                    .addScaledVector(f.tangent, (Math.random() - 0.5) * 1.4)
+                    .addScaledVector(f.normal, 0.22 + Math.random() * 0.22);
                 scene.add(puff);
                 dustParticles.push({
                     mesh: puff,
-                    vel: f.right.clone().multiplyScalar((Math.random() - 0.5) * 7).addScaledVector(f.normal, 1.5 + Math.random() * 2.5),
-                    life: 0.38
+                    vel: f.right.clone().multiplyScalar((Math.random() - 0.5) * 8)
+                        .addScaledVector(f.tangent, -1.5 - Math.random() * 2.5)
+                        .addScaledVector(f.normal, 1.0 + Math.random() * 2.2),
+                    life: 0.58 + Math.random() * 0.22
                 });
             }
 
             if (withSparks) {
-                for (let s = 0; s < 8; s++) {
-                    spawnNitroSpark(basePos.clone().addScaledVector(f.normal, 0.3), f.tangent.clone().negate());
+                // Scintille calde da contatto col suolo, distinte dalle scintille blu del Nitro.
+                for (let i = 0; i < 7 && sparkParticles.length < 45; i++) {
+                    const spark = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.075, 0.075, 0.24),
+                        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfff1a6 : 0xff8a24 })
+                    );
+                    spark.position.copy(basePos).addScaledVector(f.normal, 0.35)
+                        .addScaledVector(f.right, (Math.random() - 0.5) * 1.8);
+                    scene.add(spark);
+                    sparkParticles.push({
+                        mesh: spark,
+                        vel: f.tangent.clone().negate().multiplyScalar(9 + Math.random() * 12)
+                            .addScaledVector(f.right, (Math.random() - 0.5) * 10)
+                            .addScaledVector(f.normal, 1.5 + Math.random() * 3.5),
+                        life: 0.22 + Math.random() * 0.12
+                    });
                 }
             }
         }
@@ -3184,8 +3208,8 @@
                 const d = dustParticles[i];
                 d.life -= delta;
                 d.mesh.position.addScaledVector(d.vel, delta);
-                d.mesh.scale.addScalar(delta * 2.2);
-                d.mesh.material.opacity = Math.max(0, d.life * 1.3);
+                d.mesh.scale.multiplyScalar(1 + delta * 1.9);
+                d.mesh.material.opacity = Math.max(0, Math.min(0.62, d.life * 0.88));
                 if (d.life <= 0) {
                     scene.remove(d.mesh);
                     d.mesh.geometry.dispose();
