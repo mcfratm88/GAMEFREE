@@ -6395,6 +6395,7 @@
                 window.__rapierInitError = {
                     name: physicsError && physicsError.name || 'Error',
                     message: String(physicsError && physicsError.message || physicsError),
+                    attempts: physicsError && physicsError.attempts || null,
                     stack: String(physicsError && physicsError.stack || '').slice(0, 1200),
                     sampledAt: performance.now()
                 };
