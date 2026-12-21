@@ -810,6 +810,10 @@
         let rapierVehicleBody = null;
         let rapierVehicleController = null;
         const rapierWheelRestLength = 0.24;
+        // Il controller veicolo Rapier è più stabile con un passo fisso.
+        let rapierVehicleAccumulator = 0;
+        const rapierVehicleFixedStep = 1 / 60;
+        const rapierVehicleMaxSubSteps = 4;
         const rapierWheelLengths = [rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength];
         const rapierWheelContacts = [false, false, false, false];
         const TRACK_SAMPLES = 720;
@@ -2379,6 +2383,7 @@
             if (!rapierWorld || !window.__rapierPhysicsReady) return false;
             const RAPIER = window.__rapierModule;
             if (!RAPIER) return false;
+            rapierVehicleAccumulator = 0;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2460,10 +2465,20 @@
             const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
             rapierVehicleController.setWheelSteering(0, steeringAngle);
             rapierVehicleController.setWheelSteering(1, steeringAngle);
-            const step = THREE.MathUtils.clamp(delta, 1 / 120, 1 / 30);
-            rapierWorld.timestep = step;
-            rapierVehicleController.updateVehicle(step);
-            rapierWorld.step();
+            // Accumula il tempo reale e simula a 60 Hz: evita variazioni della
+            // risposta delle sospensioni quando il frame rate oscilla.
+            rapierVehicleAccumulator = Math.min(
+                rapierVehicleAccumulator + Math.min(delta, 0.1),
+                rapierVehicleFixedStep * rapierVehicleMaxSubSteps
+            );
+            rapierWorld.timestep = rapierVehicleFixedStep;
+            let subSteps = 0;
+            while (rapierVehicleAccumulator >= rapierVehicleFixedStep && subSteps < rapierVehicleMaxSubSteps) {
+                rapierVehicleController.updateVehicle(rapierVehicleFixedStep);
+                rapierWorld.step();
+                rapierVehicleAccumulator -= rapierVehicleFixedStep;
+                subSteps++;
+            }
             for (let wheel = 0; wheel < 4; wheel++) {
                 rapierWheelContacts[wheel] = rapierVehicleController.wheelIsInContact(wheel);
                 if (rapierWheelContacts[wheel]) {
