@@ -3482,6 +3482,10 @@
                     collectedCoins++;
                     score += 100;
                     nitro = Math.min(100, nitro + 10);
+                    // Ogni moneta raccolta diventa subito valuta spendibile nel garage.
+                    careerState.credits += 20;
+                    saveCareerProgress();
+                    updateHUD(0);
                     soundFX.playCoin();
                 }
             }
@@ -3984,7 +3988,7 @@
 
                 careerState.starsByLevel[activeLevel.level] = Math.max(careerState.starsByLevel[activeLevel.level] || 0, earnedStars);
                 careerState.xp += 250 + earnedStars * 120;
-                const creditReward = 120 + collectedCoins * 25 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60;
+                const creditReward = 120 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60; // Monete già convertite in crediti durante la gara.
                 careerState.credits += creditReward;
                 if (activeLevel.level < LEVEL_CONFIGS.length) {
                     careerState.unlockedLevel = Math.max(careerState.unlockedLevel, activeLevel.level + 1);
