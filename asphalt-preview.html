@@ -818,6 +818,7 @@
         const rapierWheelContacts = [false, false, false, false];
         let rapierSuspensionRoll = 0;
         let rapierSuspensionPitch = 0;
+        let rapierTireContactConfidence = 1;
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -2388,6 +2389,7 @@
             rapierVehicleAccumulator = 0;
             rapierSuspensionRoll = 0;
             rapierSuspensionPitch = 0;
+            rapierTireContactConfidence = 1;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2493,6 +2495,13 @@
                     rapierWheelLengths[wheel] = rapierWheelRestLength + 0.06;
                 }
             }
+            const groundedWheels = rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0);
+            const targetContactConfidence = groundedWheels / 4;
+            rapierTireContactConfidence = THREE.MathUtils.lerp(
+                rapierTireContactConfidence,
+                targetContactConfidence,
+                1 - Math.exp(-Math.min(delta, 0.05) * 12)
+            );
             // Il differenziale di corsa tra i quattro ammortizzatori alimenta
             // un piccolo rollio/beccheggio della carrozzeria, senza alterare
             // la traiettoria legacy né interferire con rampe e salti.
@@ -4135,7 +4144,11 @@
                 const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
                 const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1.0;
                 const engineDrag = 0.22 + speed * 0.022;
-                const driveForce = rawAcc * throttleSmooth * barrierFactor;
+                // Il contatto reale delle ruote Rapier modula leggermente la coppia
+                // trasferibile a terra: perdita di aderenza se il telaio è sollevato.
+                const contactTraction = window.__rapierVehicleReady
+                    ? THREE.MathUtils.lerp(0.82, 1, rapierTireContactConfidence) : 1;
+                const driveForce = rawAcc * throttleSmooth * barrierFactor * contactTraction;
                 const netAcceleration = driveForce - engineDrag + slopeBoost * 0.35;
                 if (speed < maxAllowed || netAcceleration < 0) {
                     speed = THREE.MathUtils.clamp(speed + netAcceleration * delta, 0, maxAllowed);
@@ -4174,7 +4187,11 @@
                 // senza accumulare velocità laterale come in una derapata continua.
                 // Risposta sterzo più diretta: consente di attraversare la carreggiata
                 // fino ai guardrail senza una corsia o un richiamo verso il centro.
-                const lateralAcceleration = steerInput * (13.5 + speed * 0.12) * speedAuthority;
+                // Le ruote scariche generano meno forza laterale; in assenza del
+                // controller Rapier resta invariato il comportamento precedente.
+                const contactGrip = window.__rapierVehicleReady
+                    ? THREE.MathUtils.lerp(0.84, 1, rapierTireContactConfidence) : 1;
+                const lateralAcceleration = steerInput * (13.5 + speed * 0.12) * speedAuthority * contactGrip;
                 lateralVelocity += lateralAcceleration * delta;
                 const tireGrip = Math.abs(steerInput) > 0.08 ? 2.35 : 4.0;
                 lateralVelocity *= Math.exp(-tireGrip * delta);
