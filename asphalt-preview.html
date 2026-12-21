@@ -2709,15 +2709,32 @@
         // Ponte di stato per il passaggio bidirezionale: la proiezione Rapier
         // viene convertita nel sistema di coordinate usato da carriera e circuiti.
         function setRapierDynamicStateBridge(enabled) {
-            rapierDynamicStateBridgeEnabled = !!enabled &&
-                !!rapierWorld && !!rapierVehicleBody && rapierVehicleBody.isDynamic();
+            const projection = window.__rapierTrackProjection;
+            const telemetry = window.__rapierVehicleTelemetry;
+            const projectionSafe = !!projection &&
+                performance.now() - projection.capturedAt < 150 &&
+                Number.isFinite(projection.progressS) && Number.isFinite(projection.lateralX) &&
+                Math.abs(projection.lateralX) < ROAD_HALF_WIDTH - 1.5 &&
+                projection.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.5, 2);
+            const telemetrySafe = !!telemetry && Number.isFinite(telemetry.headingError) &&
+                Math.abs(telemetry.headingError) < 0.6;
+            const gameplaySafe = gameState === 'RACING' && !isAirborne && !activeRamp &&
+                stuntType === 'NONE' && barrierSlowTimer <= 0;
+            rapierDynamicStateBridgeEnabled = !!enabled && !!rapierWorld &&
+                !!rapierVehicleBody && rapierVehicleBody.isDynamic() &&
+                projectionSafe && telemetrySafe && gameplaySafe;
             window.__rapierDynamicBridgeStatus = {
                 enabled: rapierDynamicStateBridgeEnabled,
                 bodyDynamic: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
-                projectionAvailable: !!window.__rapierTrackProjection,
+                projectionAvailable: !!projection,
+                projectionSafe,
+                telemetrySafe,
+                gameplaySafe,
                 enabledAt: performance.now(),
                 reason: rapierDynamicStateBridgeEnabled ? 'dynamic-body-projection-bridge-enabled' :
-                    'requires-live-dynamic-rapier-body'
+                    (!gameplaySafe ? 'unsafe-gameplay-state' :
+                     (!projectionSafe ? 'projection-invalid-or-off-road' :
+                      (!telemetrySafe ? 'heading-unaligned' : 'requires-live-dynamic-rapier-body')))
             };
             return window.__rapierDynamicBridgeStatus;
         }
@@ -2725,6 +2742,13 @@
         function applyRapierStateToLegacy(projected, bodyVelocity, delta) {
             if (!rapierDynamicStateBridgeEnabled || !projected || !bodyVelocity ||
                 !Number.isFinite(delta) || delta <= 0) return false;
+            if (gameState !== 'RACING' || isAirborne || activeRamp || stuntType !== 'NONE' ||
+                barrierSlowTimer > 0 || !Number.isFinite(projected.lateralX) ||
+                Math.abs(projected.lateralX) >= ROAD_HALF_WIDTH - 1.5 ||
+                projected.distanceSq >= Math.pow(ROAD_HALF_WIDTH * 1.5, 2)) {
+                setRapierDynamicStateBridge(false);
+                return false;
+            }
             const wrappedDelta = ((projected.progressS - totalProgressS + trackLength * 0.5) % trackLength + trackLength) % trackLength - trackLength * 0.5;
             const nextProgress = totalProgressS + wrappedDelta;
             const frame = getTrackFrame(nextProgress);
