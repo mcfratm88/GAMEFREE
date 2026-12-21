@@ -3048,7 +3048,7 @@
             conversionImplemented: RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED,
             bodyDynamic: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
             bridgeEnabled: !!rapierDynamicStateBridgeEnabled,
-            mode: rapierDynamicStateBridgeEnabled ? 'rapier' : 'legacy'
+            mode: rapierVehicleMotionOwner
         });
         window.__restoreLegacyFromRapier = () => {
             const snapshot = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
