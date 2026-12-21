@@ -2455,10 +2455,22 @@
                 .setTranslation(position.x, position.y, position.z)
                 .setRotation(rotation);
             rapierVehicleBody = rapierWorld.createRigidBody(bodyDesc);
-            rapierWorld.createCollider(
-                RAPIER.ColliderDesc.cuboid(0.82, 0.28, 1.68).setFriction(0.65),
-                rapierVehicleBody
-            );
+            // Il volume del collider è 8 * hx * hy * hz. La densità calibrata
+            // produce una massa fisica di riferimento di circa 1.350 kg quando
+            // il telaio passerà alla modalità dinamica.
+            const chassisHalfExtents = { x: 0.82, y: 0.28, z: 1.68 };
+            const chassisVolume = 8 * chassisHalfExtents.x * chassisHalfExtents.y * chassisHalfExtents.z;
+            const chassisDensity = RAPIER_DEFAULT_CHASSIS_MASS_KG / chassisVolume;
+            const chassisColliderDesc = RAPIER.ColliderDesc.cuboid(
+                chassisHalfExtents.x, chassisHalfExtents.y, chassisHalfExtents.z
+            ).setFriction(0.65).setDensity(chassisDensity);
+            const rapierChassisCollider = rapierWorld.createCollider(chassisColliderDesc, rapierVehicleBody);
+            window.__rapierChassisSetup = {
+                targetMassKg: RAPIER_DEFAULT_CHASSIS_MASS_KG,
+                colliderVolumeM3: chassisVolume,
+                densityKgM3: chassisDensity,
+                dynamicModeReady: false
+            };
             rapierVehicleController = rapierWorld.createVehicleController(rapierVehicleBody);
             rapierVehicleController.indexForwardAxis = 2;
             rapierVehicleController.indexUpAxis = 1;
