@@ -123,7 +123,6 @@ jobs:
           let candidatePrimitiveCount = 0;
           for (const node of meshNodes) {
             const tag = node.match[3];
-            if (tag !== '002' && tag !== '024') continue;
             const mesh = meshes[node.mesh];
             if (!mesh) throw new Error('White Mountain named submesh references a missing mesh');
             const matrix = worldMatrix(node.index);
@@ -337,7 +336,17 @@ jobs:
           console.log('White Mountain per-section candidate bounds: ' + JSON.stringify(compactBounds));
           console.log('White Mountain glTF material table entries: ' + materialNames.length);
           console.log('White Mountain candidate triangle inspection: ' + candidateTriangleCount + ' non-degenerate triangles; ' + upwardTriangleCount + ' upward-facing triangles (normal Y > 0.8).');
-          console.log('White Mountain per-section upward surface centroids: ' + JSON.stringify(compactSurfaceStats));
+          const rankedSurfaceStats = compactSurfaceStats.filter(s => s.upwardTriangles > 0)
+            .sort((a, b) => a.nearestRouteDistance - b.nearestRouteDistance);
+          const nearestSurfacesBySection = route.route.map((point, index) => ({
+            section: 'unit_' + String(index).padStart(3, '0'),
+            routePoint: [point.x, point.y, point.z],
+            candidates: rankedSurfaceStats.filter(s => s.section === 'unit_' + String(index).padStart(3, '0')).slice(0, 4)
+          }));
+          console.log('White Mountain nearest upward surfaces across all named materials: ' + JSON.stringify({
+            namedMeshGroups: compactSurfaceStats.length,
+            sections: nearestSurfacesBySection
+          }));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
           }
