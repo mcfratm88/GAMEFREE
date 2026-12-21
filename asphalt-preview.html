@@ -2676,7 +2676,7 @@
                     Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.0;
             });
             const hasNearbyOpponent = aiCars.some(opponent => {
-                const distanceAhead = signedCircularDiff(opponent.s, currentModS);
+                const distanceAhead = signedCircularDiff(opponent.progressS, currentModS);
                 return Math.abs(distanceAhead) < 16 &&
                     Math.abs(lateralX - opponent.lane) < 5.0;
             });
