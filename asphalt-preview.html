@@ -3476,7 +3476,11 @@
             }
             const groundedWheels = rapierWheelContacts.reduce((count, touching) => count + (touching ? 1 : 0), 0);
             const targetContactConfidence = groundedWheels / 4;
-            assessRapierHandoffReadiness();
+            const handoffReady = assessRapierHandoffReadiness();
+            if (handoffReady && RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED &&
+                rapierVehicleMotionOwner === 'legacy') {
+                requestRapierDynamicHandoff();
+            }
             rapierTireContactConfidence = THREE.MathUtils.lerp(
                 rapierTireContactConfidence,
                 targetContactConfidence,
