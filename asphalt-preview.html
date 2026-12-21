@@ -4402,7 +4402,13 @@
                 document.getElementById('main-menu').classList.remove('hidden');
                 document.getElementById('race-hud').classList.add('hidden');
                 gameState = 'MENU';
-                setGarageNotice('Errore durante la preparazione della pista. Riprova ad avviare la gara.');
+                // buildTrackEnvironment nasconde lo showroom all'inizio: se fallisce
+                // a metà, ripristina esplicitamente auto e ambiente del garage.
+                if (showroomGroup) showroomGroup.visible = true;
+                if (trackGroup) trackGroup.visible = false;
+                scene.background = new THREE.Color(0x080d18);
+                scene.fog = null;
+                setGarageNotice('Errore durante la preparazione della pista. Garage ripristinato: riprova ad avviare la gara.');
                 return;
             }
             setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
@@ -4815,6 +4821,11 @@
                 if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
             } catch (error) {
                 console.error('Preparazione iniziale pista fallita:', error);
+                // Un errore a metà costruzione non deve lasciare lo showroom nascosto.
+                if (showroomGroup) showroomGroup.visible = true;
+                if (trackGroup) trackGroup.visible = false;
+                scene.background = new THREE.Color(0x080d18);
+                scene.fog = null;
                 if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • PISTA DA RICARICARE';
                 setGarageNotice('Auto disponibili. La pista verrà preparata quando avvii la gara.');
             }
