@@ -41,15 +41,28 @@ jobs:
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
           }
-          for (const point of route.route) {
-            if (![point.x, point.y, point.z].every(Number.isFinite)) {
-              throw new Error('White Mountain route candidate contains invalid coordinates');
+          for (const [index, point] of route.route.entries()) {
+            if (point.section !== index || ![point.x, point.y, point.z].every(Number.isFinite)) {
+              throw new Error('White Mountain route candidate has invalid coordinates or section order');
             }
           }
-          if (route.status !== 'road_surface_sample_candidate_not_gameplay_validated') {
+          if (!Array.isArray(route.surfaceSamples) || route.surfaceSamples.length !== 44) {
+            throw new Error('White Mountain surface sample set must contain all 44 sections');
+          }
+          const offsets = route.route.map((point, index) => {
+            const sample = route.surfaceSamples[index];
+            if (sample.section !== index || ![sample.x, sample.y, sample.z].every(Number.isFinite)) {
+              throw new Error('White Mountain surface samples have invalid coordinates or section order');
+            }
+            return Math.hypot(point.x - sample.x, point.y - sample.y, point.z - sample.z);
+          }).sort((a, b) => a - b);
+          const medianOffset = offsets[Math.floor(offsets.length / 2)];
+          const maxOffset = offsets[offsets.length - 1];
+          if (route.status !== 'road_surface_sample_candidate_not_gameplay_validated' || route.closedLoop !== true) {
             throw new Error('White Mountain route validation status changed; review before enabling gameplay');
           }
-          console.log('White Mountain GLB hydrated and route candidate validated (44 points; not yet approved for gameplay).');
+          console.log('White Mountain GLB hydrated; 44 route and surface samples validated.');
+          console.log('Route-vs-surface centroid offset: median ' + medianOffset.toFixed(2) + ', max ' + maxOffset.toFixed(2) + ' GLB units. This is diagnostic only; route remains unapproved for gameplay.');
           NODE
 
       - name: Configure GitHub Pages
