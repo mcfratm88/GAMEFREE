@@ -310,6 +310,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     legacySpeedMps: window.__rapierHandoffState?.legacyRecovery?.speedMps ?? null,
     handoffControl: window.__rapierHandoffControl || null
   }));
+  console.log('[GAMEFREE_DYNAMIC_HANDOFF_READINESS]', JSON.stringify(readiness));
   if (readiness.ownership?.owner !== 'rapier') {
     const blockedByNearbyHazard = ['noRampInTransferZone', 'noObstacleInTransferZone', 'noOpponentInTransferZone']
       .some(key => readiness.status?.failedChecks?.includes(key));
