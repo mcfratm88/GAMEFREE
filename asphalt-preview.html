@@ -1424,22 +1424,52 @@
 
             const worldUp = new THREE.Vector3(0, 1, 0);
             trackFrames = [];
+            let previousRight = null;
             for (let k = 0; k < TRACK_SAMPLES; k++) {
                 const prev = uniformPts[(k - 1 + TRACK_SAMPLES) % TRACK_SAMPLES];
                 const curr = uniformPts[k];
                 const next = uniformPts[(k + 1) % TRACK_SAMPLES];
-
                 const tangent = new THREE.Vector3().subVectors(next, prev).normalize();
-                const right = new THREE.Vector3().crossVectors(tangent, worldUp).normalize();
-                const normal = new THREE.Vector3().crossVectors(right, tangent).normalize();
 
-                trackFrames.push({
-                    position: curr,
-                    tangent,
-                    right,
-                    normal,
-                    slope: tangent.y
-                });
+                // Frame di Frenet stabile tramite trasporto parallelo: non ricrea
+                // il vettore laterale dall'alto globale ad ogni campione. In questo
+                // modo rampe verticali, avvitamenti e loop non fanno capovolgere
+                // la carreggiata né trascinano l'auto dentro la superficie.
+                let right;
+                if (!previousRight) {
+                    right = new THREE.Vector3().crossVectors(tangent, worldUp);
+                    if (right.lengthSq() < 1e-5) right.set(1, 0, 0);
+                    right.addScaledVector(tangent, -right.dot(tangent)).normalize();
+                } else {
+                    right = previousRight.clone().addScaledVector(tangent, -previousRight.dot(tangent));
+                    if (right.lengthSq() < 1e-5) {
+                        right = new THREE.Vector3().crossVectors(tangent, worldUp);
+                        if (right.lengthSq() < 1e-5) right.set(1, 0, 0);
+                    }
+                    right.normalize();
+                }
+                const normal = new THREE.Vector3().crossVectors(right, tangent).normalize();
+                previousRight = right.clone();
+                trackFrames.push({ position: curr, tangent, right, normal, slope: tangent.y });
+            }
+
+            // Chiude dolcemente il frame sull'anello: distribuisce l'eventuale
+            // torsione residua lungo il giro invece di concentrarla nel punto di giunzione.
+            if (trackFrames.length > 2) {
+                const first = trackFrames[0];
+                const last = trackFrames[trackFrames.length - 1];
+                const lastRightAtStart = last.right.clone()
+                    .addScaledVector(first.tangent, -last.right.dot(first.tangent)).normalize();
+                const seamAngle = Math.atan2(
+                    new THREE.Vector3().crossVectors(lastRightAtStart, first.right).dot(first.tangent),
+                    THREE.MathUtils.clamp(lastRightAtStart.dot(first.right), -1, 1)
+                );
+                for (let k = 1; k < trackFrames.length; k++) {
+                    const frame = trackFrames[k];
+                    const correction = new THREE.Quaternion().setFromAxisAngle(frame.tangent, seamAngle * (k / trackFrames.length));
+                    frame.right.applyQuaternion(correction).normalize();
+                    frame.normal.crossVectors(frame.right, frame.tangent).normalize();
+                }
             }
         }
 
@@ -3254,34 +3284,10 @@
                 .addScaledVector(frame.right, lateralX)
                 .addScaledVector(frame.normal, verticalOffset + suspensionOffset);
 
-            // Contatto a quattro punti sul GLB: campiona sotto gli angoli del
-            // telaio, scarta superfici troppo lontane e media le quote valide.
-            // Così il modello reale sostiene la vettura anche su pendenze/ondulazioni.
-            if (glbCollisionMeshes.length && gameState === 'RACING') {
-                const contactOffsets = [
-                    [-1.15, -2.05], [1.15, -2.05],
-                    [-1.15, 2.05], [1.15, 2.05]
-                ];
-                const contactHeights = [];
-                glbGroundRaycaster.far = 260;
-                for (const [ox, oz] of contactOffsets) {
-                    const contactX = carWorldPos.x + ox * Math.cos(playerCarMesh.rotation.y) + oz * Math.sin(playerCarMesh.rotation.y);
-                    const contactZ = carWorldPos.z - ox * Math.sin(playerCarMesh.rotation.y) + oz * Math.cos(playerCarMesh.rotation.y);
-                    glbGroundRaycaster.set(new THREE.Vector3(contactX, carWorldPos.y + 120, contactZ), new THREE.Vector3(0, -1, 0));
-                    const groundHits = glbGroundRaycaster.intersectObjects(glbCollisionMeshes, false);
-                    if (groundHits.length && Math.abs(groundHits[0].point.y - carWorldPos.y) < 95) {
-                        contactHeights.push(groundHits[0].point.y);
-                    }
-                }
-                if (contactHeights.length >= 2) {
-                    contactHeights.sort((a, b) => a - b);
-                    const mid = Math.floor(contactHeights.length / 2);
-                    const glbGroundY = contactHeights.length % 2
-                        ? contactHeights[mid]
-                        : (contactHeights[mid - 1] + contactHeights[mid]) * 0.5;
-                    carWorldPos.y = glbGroundY + 0.72 + suspensionOffset;
-                }
-            }
+            // La spline della pista è il riferimento di quota e inclinazione.
+            // Evita raycast verticali sul GLB: negli avvitamenti colpivano il
+            // lato sbagliato della strada e spingevano il telaio dentro l'asfalto.
+            carWorldPos.addScaledVector(frame.normal, 0.62);
 
             playerCarMesh.position.copy(carWorldPos);
 
@@ -3293,8 +3299,9 @@
             // L'auto punta nella direzione reale del moto laterale: un solo
             // orientamento evita il doppio yaw che faceva "scivolare" il modello.
             const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 8));
-            const steeringYaw = steerInput * THREE.MathUtils.clamp(speed / 34, 0.08, 0.28) * 0.32;
-            const headingYaw = THREE.MathUtils.clamp(headingFromMotion * 0.72 + steeringYaw, -0.38, 0.38);
+            // Il telaio segue la traiettoria effettiva degli pneumatici senza
+            // un secondo angolo artificiale che simulava una derapata continua.
+            const headingYaw = THREE.MathUtils.clamp(headingFromMotion * 0.92, -0.30, 0.30);
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
             playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 11));
 
@@ -3524,14 +3531,18 @@
             // non serve più premere il freno a mano.
             const automaticDrift = false;
             const handbrakeDrift = false;
-            const steerRate = isAirborne ? activeCar.steerSensitivity * 0.38 : activeCar.steerSensitivity;
-            // Modello laterale più credibile: la forza di sterzo cresce con la
-            // velocità, mentre l'aderenza riallinea progressivamente l'auto.
-            const speedForGrip = THREE.MathUtils.clamp(speed, 8, 34);
-            const lateralAcceleration = steerInput * steerRate * speedForGrip * (isAirborne ? 0.16 : 0.30);
-            lateralVelocity += lateralAcceleration * delta;
-            lateralVelocity *= Math.exp(-delta * (isAirborne ? 0.8 : 3.15));
-            lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -7.5, 7.5);
+            // Aderenza stradale: lo sterzo imposta una velocità laterale obiettivo
+            // proporzionale alla velocità, con risposta rapida degli pneumatici.
+            // Rilasciando il comando l'auto smette di traslare invece di pattinare.
+            const targetLateralVelocity = isAirborne
+                ? steerInput * THREE.MathUtils.clamp(speed * 0.10, 0, 3.2)
+                : steerInput * THREE.MathUtils.clamp(speed * 0.17, 0, 5.2);
+            const gripResponse = isAirborne ? 1.8 : 7.2;
+            lateralVelocity = THREE.MathUtils.lerp(
+                lateralVelocity,
+                targetLateralVelocity,
+                1 - Math.exp(-gripResponse * delta)
+            );
             lateralX += lateralVelocity * delta;
             // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
             const driftTarget = 0;
