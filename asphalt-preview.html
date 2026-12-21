@@ -3621,14 +3621,23 @@
             const spinSpeed = isShowroomMode ? 1.8 : 0;
             ud.wheels.forEach(w => { w.rotation.x -= spinSpeed * delta; });
             ud.frontHubs.forEach(h => { h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, -visualSteer * 0.35, 1 - Math.exp(-delta * 8)); });
-            // Ruote GLB: niente rotazione in marcia; mantieni solo lo sterzo anteriore.
+            // Modelli GLB: sterza esclusivamente le ruote fisicamente sull'asse anteriore.
+            // La posizione locale evita falsi positivi dovuti a nomi GLB ambigui (es. "fr").
             const carModel = ud.bodyTiltGroup;
-            if (carModel && !isShowroomMode) carModel.traverse(object => {
-                if (!object.isMesh || !/(wheel|tyre|tire|ruota|pneu)/i.test(object.name || '')) return;
-                if (/(front|steer|f\d|fl|fr)/i.test(object.name || '')) {
-                    object.rotation.y = THREE.MathUtils.lerp(object.rotation.y, -visualSteer * 0.28, 1 - Math.exp(-delta * 7));
-                }
-            });
+            if (carModel && !isShowroomMode) {
+                carModel.updateWorldMatrix(true, true);
+                const wheelWorldPos = new THREE.Vector3();
+                carModel.traverse(object => {
+                    if (!object.isMesh || !/(wheel|tyre|tire|ruota|pneu)/i.test(object.name || '')) return;
+                    object.getWorldPosition(wheelWorldPos);
+                    const localWheelPos = carModel.worldToLocal(wheelWorldPos.clone());
+                    if (localWheelPos.z < -0.15) {
+                        object.rotation.y = THREE.MathUtils.lerp(
+                            object.rotation.y, -visualSteer * 0.28, 1 - Math.exp(-delta * 7)
+                        );
+                    }
+                });
+            }
 
             // Sospensioni indipendenti: le ruote seguono il terreno mentre il telaio oscilla.
             const roadVibration = Math.min(0.032, speed * 0.00020);
