@@ -4052,48 +4052,64 @@
             // 7. AGGIORNAMENTO E COLLISIONE SPALLA-A-SPALLA CON AVVERSARI IA
             updateAICars(delta);
 
-            // Collisione longitudinale: un rivale davanti è un ostacolo fisico.
-            // Impedisce di attraversarlo quando il giocatore arriva nella stessa corsia.
+            // Collisione fisica unificata con le auto IA: contatto, impulso,
+            // perdita di velocità, deviazione laterale e risposta delle sospensioni.
             if (verticalOffset < 1.2 && !isAirborne) {
-                const safeGap = 4.48;
                 aiCars.forEach(ai => {
                     const longitudinalGap = ai.progressS - totalProgressS;
-                    const lateralOverlap = Math.abs(lateralX - ai.lane) < 1.82;
-                    if (lateralOverlap && longitudinalGap < safeGap && longitudinalGap > -safeGap) {
-                        totalProgressS = Math.min(totalProgressS, ai.progressS - safeGap);
-                        speed = Math.min(speed, Math.max(20, ai.speed * 0.96));
-                        lateralVelocity *= 0.35;
-                        if (impactShakeTimer < 0.12) impactShakeTimer = 0.12;
-                        if (ai.hitCooldown <= 0) {
-                            ai.hitCooldown = 0.42;
-                            soundFX.playCrash(true);
-                        }
-                    }
-                });
-            }
+                    const lateralGap = lateralX - ai.lane;
+                    const absLongitudinal = Math.abs(longitudinalGap);
+                    const absLateral = Math.abs(lateralGap);
+                    const touching = absLongitudinal < 4.35 && absLateral < 2.05;
+                    if (!touching) return;
 
-            if (verticalOffset < 1.2) {
-                aiCars.forEach(ai => {
-                    const ds = Math.abs(totalProgressS - ai.progressS);
-                    if (ai.hitCooldown <= 0 && ds < 3.8 && Math.abs(lateralX - ai.lane) < 1.95) {
+                    const push = lateralGap === 0 ? (longitudinalGap >= 0 ? -1 : 1) : Math.sign(lateralGap);
+                    const relativeSpeed = speed - ai.speed;
+                    const impactStrength = THREE.MathUtils.clamp(
+                        (Math.abs(relativeSpeed) / 95) + (1 - absLongitudinal / 4.35) * 0.22,
+                        0.12, 0.88
+                    );
+
+                    if ((isNitroActive || activeCar.takedownPower) && relativeSpeed > 12 && ai.hitCooldown <= 0) {
                         ai.hitCooldown = 1.15;
-                        const push = lateralX >= ai.lane ? 1 : -1;
-                        if (isNitroActive || activeCar.takedownPower) {
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 5.8, -6.2, 6.2);
-                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 1.25, -6.2, 6.2);
-                            ai.speed *= 0.58;
-                            score += 200;
-                            soundFX.playCrash(false);
-                            showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
-                        } else {
-                            lateralX = THREE.MathUtils.clamp(lateralX + push * 1.45, -wallLimit, wallLimit);
-                            speed = Math.max(24, speed * 0.78);
-                            ai.speed *= 0.72;
-                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.85, -6.2, 6.2);
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.8, -6.2, 6.2);
-                            impactShakeTimer = Math.max(impactShakeTimer, 0.18);
-                            soundFX.playCrash(true);
+                        ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 5.8, -6.2, 6.2);
+                        ai.lane = THREE.MathUtils.clamp(ai.lane - push * 1.25, -6.2, 6.2);
+                        ai.speed *= 0.58;
+                        speed *= 0.96;
+                        score += 200;
+                        suspensionVel = Math.min(suspensionVel, -2.0);
+                        impactShakeTimer = Math.max(impactShakeTimer, 0.28);
+                        soundFX.playCrash(false);
+                        showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
+                        return;
+                    }
+
+                    // L'auto che arriva da dietro non può attraversare quella davanti.
+                    if (longitudinalGap > 0) {
+                        if (longitudinalGap < 4.35) {
+                            totalProgressS = Math.min(totalProgressS, ai.progressS - 4.35);
+                            const closing = Math.max(0, speed - ai.speed);
+                            speed = Math.max(18, speed - Math.max(5, closing * impactStrength * 0.72));
+                            ai.speed = Math.max(18, ai.speed - closing * impactStrength * 0.10);
                         }
+                    } else {
+                        ai.progressS = Math.min(ai.progressS, totalProgressS - 4.35);
+                        ai.speed = Math.max(18, ai.speed - Math.abs(relativeSpeed) * impactStrength * 0.28);
+                    }
+
+                    // Urto laterale: entrambe le auto ricevono una spinta opposta.
+                    const sideImpact = THREE.MathUtils.clamp((2.05 - absLateral) / 2.05, 0.08, 1);
+                    lateralVelocity += push * (1.0 + impactStrength * 3.2) * sideImpact;
+                    lateralX = THREE.MathUtils.clamp(lateralX + push * 0.10, -wallLimit, wallLimit);
+                    ai.lane = THREE.MathUtils.clamp(ai.lane - push * (0.25 + impactStrength * 0.65), -6.2, 6.2);
+                    ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 1.8, -6.2, 6.2);
+
+                    // Beccheggio, rimbalzo delle sospensioni e vibrazione proporzionali.
+                    suspensionVel = Math.min(suspensionVel, -(1.8 + impactStrength * 4.2));
+                    impactShakeTimer = Math.max(impactShakeTimer, 0.18 + impactStrength * 0.32);
+                    if (ai.hitCooldown <= 0) {
+                        ai.hitCooldown = 0.48;
+                        soundFX.playCrash(true);
                     }
                 });
             }
