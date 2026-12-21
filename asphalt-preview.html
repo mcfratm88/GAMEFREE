@@ -4088,10 +4088,7 @@
                     collectedCoins++;
                     coinsThisLap++;
                     score += 100;
-                    // Le monete assegnano crediti e punti, ma non ricaricano il Nitro.
-                    // Ogni moneta raccolta diventa subito valuta spendibile nel garage.
-                    careerState.credits += 20;
-                    saveCareerProgress();
+                    // Le monete contribuiscono al punteggio e agli obiettivi, non assegnano crediti.
                     updateHUD(0);
                     soundFX.playCoin();
                 }
@@ -4887,12 +4884,6 @@
             const coinsOk = collectedCoins >= activeLevel.reqCoins;
             const passed = rankOk && scoreOk && coinsOk;
 
-            // Nel livello iniziale le monete raccolte sono accreditate solo se vinci.
-            if (activeLevel.level === 1 && finalRank !== 1 && collectedCoins > 0) {
-                careerState.credits = Math.max(0, careerState.credits - collectedCoins * 20);
-                saveCareerProgress();
-            }
-
             let earnedStars = 0;
             if (passed) {
                 earnedStars = 1;
@@ -4904,7 +4895,7 @@
 
                 careerState.starsByLevel[activeLevel.level] = Math.max(careerState.starsByLevel[activeLevel.level] || 0, earnedStars);
                 careerState.xp += 250 + earnedStars * 120;
-                const creditReward = 120 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60; // Monete già convertite in crediti durante la gara.
+                const creditReward = 25; // Ricompensa fissa per ogni pista superata.
                 careerState.credits += creditReward;
                 if (activeLevel.level < LEVEL_CONFIGS.length) {
                     careerState.unlockedLevel = Math.max(careerState.unlockedLevel, activeLevel.level + 1);
@@ -4927,9 +4918,8 @@
             document.getElementById('finish-stars').textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
             const podiumLine = document.getElementById('finish-podium-line');
             podiumLine.textContent = finalRank === 1 ? '🏆 CAMPIONE DELLA GARA' : (finalRank === 2 ? '🥈 SECONDO POSTO' : (finalRank === 3 ? '🥉 TERZO POSTO' : '🏁 GARA CONCLUSA'));
-            const coinCreditsKept = activeLevel.level === 1 && finalRank !== 1 ? 0 : collectedCoins * 20;
-            const raceCreditsEarned = passed ? 120 + (finalRank === 1 ? 180 : finalRank === 2 ? 90 : 0) + earnedStars * 60 : 0;
-            document.getElementById('finish-xp').textContent = `${passed ? '+' + (250 + earnedStars * 120) + ' XP CARRIERA • ' : ''}+${coinCreditsKept + raceCreditsEarned} CREDITI`;
+            const raceCreditsEarned = passed ? 25 : 0;
+            document.getElementById('finish-xp').textContent = `${passed ? '+' + (250 + earnedStars * 120) + ' XP CARRIERA • ' : ''}+${raceCreditsEarned} CREDITI`;
             document.getElementById('finish-rank').textContent = `${finalRank}° / 4`;
             document.getElementById('finish-time').textContent = formatRaceTime(raceTime);
             document.getElementById('finish-score').textContent = String(score);
