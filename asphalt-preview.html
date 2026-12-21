@@ -2817,7 +2817,9 @@
 
         // Il passaggio dinamico resta bloccato finché non è implementata la
         // sincronizzazione completa mondo -> spline/IA/rampe e il recupero del telaio.
-        const RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED = false;
+        const RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED =
+            new URLSearchParams(window.location.search).get('rapier-dynamic-test') === '1';
+        window.__rapierDynamicTestMode = RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
 
         // Ponte di stato per il passaggio bidirezionale: la proiezione Rapier
         // viene convertita nel sistema di coordinate usato da carriera e circuiti.
@@ -3088,6 +3090,8 @@
         }
 
         window.__getRapierHandbackHealth = () => window.__rapierHandbackHealth || null;
+        window.__requestRapierLegacyHandback = reason =>
+            handoffRapierMotionToLegacy(reason || 'manual-request', 1 / 60);
 
         // Ripristino conservativo in caso di annullamento del passaggio: conserva
         // anche i dati di carriera e le risorse raccolte durante la gara.
