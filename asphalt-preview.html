@@ -4575,7 +4575,7 @@
             setRaceLoading(8, 'Preparazione gara e selezione auto...');
             // Lascia al browser un frame per mostrare l'overlay prima dei calcoli 3D.
             await new Promise(resolve => requestAnimationFrame(resolve));
-            if (countdownTimerId) clearInterval(countdownTimerId);
+            if (countdownTimerId) clearTimeout(countdownTimerId);
 
             activeLevel = requestedTrack;
             activeTrack = TRACK_CONFIGS[activeLevel.trackId];
@@ -4672,49 +4672,65 @@
             if (loadingToken !== raceLoadingToken) return;
             loadingOverlay.classList.add('hidden');
 
-            // Conto alla rovescia 3, 2, 1, VIA!
+            // Countdown robusto a scatti temporizzati: ogni fase pianifica la
+            // successiva, evitando che un intervallo rimanga sospeso tra 2 e 1.
             gameState = 'COUNTDOWN';
             positionPlayerAndCamera(0.016, false);
 
             const cdOverlay = document.getElementById('countdown-overlay');
             const cdNum = document.getElementById('countdown-number');
-            document.getElementById('countdown-level-title').textContent = `LIVELLO ${activeLevel.level} • ${activeLevel.name.toUpperCase()} (${activeTrack.name})`;
-            document.getElementById('countdown-objective').textContent = `Obiettivo: ${activeLevel.objectiveText}`;
+            const cdTitle = document.getElementById('countdown-level-title');
+            const cdObjective = document.getElementById('countdown-objective');
+            if (!cdOverlay || !cdNum) throw new Error('Elementi del conto alla rovescia mancanti');
+            if (cdTitle) cdTitle.textContent = `LIVELLO ${activeLevel.level} • ${activeLevel.name.toUpperCase()} (${activeTrack.name})`;
+            if (cdObjective) cdObjective.textContent = `Obiettivo: ${activeLevel.objectiveText}`;
             cdOverlay.classList.remove('hidden');
 
             const startLights = document.getElementById('countdown-start-lights');
             const animateCountdown = (value, stage) => {
                 cdNum.classList.remove('countdown-refresh');
-                void cdNum.offsetWidth;
-                cdNum.textContent = value;
-                cdNum.classList.add('countdown-refresh');
                 cdNum.style.animation = 'none';
+                cdNum.textContent = value;
+                if (startLights) startLights.dataset.stage = stage;
+                // Forza il riavvio dell'animazione una sola volta per fase.
                 void cdNum.offsetWidth;
                 cdNum.style.animation = '';
-                if (startLights) startLights.dataset.stage = stage;
+                cdNum.classList.add('countdown-refresh');
             };
-            let count = 3;
-            animateCountdown('3', '3');
-            soundFX.beep(440, 0.14, 'sine', 0.09);
+            const playCountdownBeep = (frequency, duration, type, volume) => {
+                try { soundFX.beep(frequency, duration, type, volume); }
+                catch (audioError) { console.warn('Audio countdown non disponibile:', audioError); }
+            };
 
-            countdownTimerId = setInterval(() => {
+            let count = 3;
+            const countdownToken = raceLoadingToken;
+            animateCountdown('3', '3');
+            playCountdownBeep(440, 0.14, 'sine', 0.09);
+
+            const advanceCountdown = () => {
+                if (countdownToken !== raceLoadingToken || gameState !== 'COUNTDOWN') {
+                    countdownTimerId = null;
+                    return;
+                }
                 count--;
                 if (count > 0) {
                     animateCountdown(String(count), String(count));
-                    soundFX.beep(440, 0.14, 'sine', 0.09);
+                    playCountdownBeep(440, 0.14, 'sine', 0.09);
+                    countdownTimerId = setTimeout(advanceCountdown, 1000);
                 } else if (count === 0) {
                     animateCountdown('VIA!', 'go');
                     if (startLights) startLights.setAttribute('aria-label', 'Semaforo verde: partenza');
-                    soundFX.beep(880, 0.25, 'triangle', 0.11);
+                    playCountdownBeep(880, 0.25, 'triangle', 0.11);
                     gameState = 'RACING';
                     speed = 36;
+                    countdownTimerId = setTimeout(advanceCountdown, 1000);
                 } else {
-                    clearInterval(countdownTimerId);
                     countdownTimerId = null;
                     cdOverlay.classList.add('hidden');
                     if (startLights) startLights.dataset.stage = 'off';
                 }
-            }, 1000);
+            };
+            countdownTimerId = setTimeout(advanceCountdown, 1000);
         }
 
         // Protegge l'intero flusso di avvio, inclusi reset, HUD e countdown.
@@ -4726,7 +4742,7 @@
             } catch (error) {
                 console.error('Errore non gestito durante l’avvio della gara:', error);
                 raceLoadingToken++;
-                if (countdownTimerId) clearInterval(countdownTimerId);
+                if (countdownTimerId) clearTimeout(countdownTimerId);
                 countdownTimerId = null;
                 gameState = 'MENU';
                 isNitroActive = false;
@@ -4855,7 +4871,7 @@
 
         function returnToGarage() {
             if (countdownTimerId) {
-                clearInterval(countdownTimerId);
+                clearTimeout(countdownTimerId);
                 countdownTimerId = null;
             }
             gameState = 'MENU';
