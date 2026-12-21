@@ -29,6 +29,11 @@ test('first career level enters the race HUD', async ({ page }) => {
     bridgeEnabled: false,
     mode: 'legacy'
   });
+  const bridgeAttempt = await page.evaluate(() => window.__setRapierDynamicStateBridge?.(true));
+  expect(bridgeAttempt.enabled).toBe(false);
+  expect(bridgeAttempt.bodyDynamic).toBe(false);
+  expect(bridgeAttempt.raceLoopOwnershipReady).toBe(false);
+  expect(bridgeAttempt.reason).toBe('race-loop-ownership-not-integrated');
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
