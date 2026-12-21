@@ -1568,6 +1568,32 @@
             }
         }
 
+        // Proietta una posizione 3D sul segmento più vicino della spline.
+        // Restituisce coordinate compatibili con progressione e offset laterale legacy.
+        function projectWorldPositionToTrack(worldPosition) {
+            if (!trackFrames || trackFrames.length < 2 || trackLength <= 0) return null;
+            let bestDistanceSq = Infinity, bestIndex = 0, bestT = 0;
+            const segment = new THREE.Vector3(), relative = new THREE.Vector3();
+            for (let i = 0; i < trackFrames.length; i++) {
+                const a = trackFrames[i].position;
+                const b = trackFrames[(i + 1) % trackFrames.length].position;
+                segment.subVectors(b, a);
+                const lengthSq = segment.lengthSq();
+                if (lengthSq < 1e-8) continue;
+                relative.subVectors(worldPosition, a);
+                const t = THREE.MathUtils.clamp(relative.dot(segment) / lengthSq, 0, 1);
+                const distanceSq = relative.addScaledVector(segment, -t).lengthSq();
+                if (distanceSq < bestDistanceSq) {
+                    bestDistanceSq = distanceSq; bestIndex = i; bestT = t;
+                }
+            }
+            const progressS = ((bestIndex + bestT) / trackFrames.length) * trackLength;
+            const frame = getTrackFrame(progressS);
+            const offset = new THREE.Vector3().subVectors(worldPosition, frame.position);
+            return { progressS, lateralX: offset.dot(frame.right),
+                heightOffset: offset.dot(frame.normal), distanceSq: bestDistanceSq };
+        }
+
         function getTrackFrame(s) {
             let modS = s % trackLength;
             if (modS < 0) modS += trackLength;
@@ -2484,6 +2510,12 @@
                 rapierWorld.step();
                 rapierVehicleAccumulator -= rapierVehicleFixedStep;
                 subSteps++;
+            }
+            // Misura la posa del telaio rispetto alla spline senza alterare la guida legacy.
+            if (rapierVehicleBody && trackFrames.length > 1) {
+                const bodyPosition = rapierVehicleBody.translation();
+                const projected = projectWorldPositionToTrack(new THREE.Vector3(bodyPosition.x, bodyPosition.y, bodyPosition.z));
+                if (projected) window.__rapierTrackProjection = projected;
             }
             for (let wheel = 0; wheel < 4; wheel++) {
                 rapierWheelContacts[wheel] = rapierVehicleController.wheelIsInContact(wheel);
