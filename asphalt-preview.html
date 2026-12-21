@@ -2447,6 +2447,11 @@
                     .setFriction(0.9)
             );
             window.__rapierPhysicsReady = !!rapierRoadCollider;
+            window.__rapierInitError = window.__rapierPhysicsReady ? null : {
+                reason: 'road-collider-not-created',
+                roadGeometryAvailable: !!rapierRoadGeometry,
+                sampledAt: performance.now()
+            };
             return window.__rapierPhysicsReady;
         }
 
@@ -6363,6 +6368,12 @@
                 // La gara resta avviabile anche se il CDN/WASM non è raggiungibile:
                 // in questa fase la fisica esistente rimane il fallback sicuro.
                 window.__rapierPhysicsReady = false;
+                window.__rapierInitError = {
+                    name: physicsError && physicsError.name || 'Error',
+                    message: String(physicsError && physicsError.message || physicsError),
+                    stack: String(physicsError && physicsError.stack || '').slice(0, 1200),
+                    sampledAt: performance.now()
+                };
                 console.warn('Rapier non disponibile, uso temporaneamente la fisica attuale:', physicsError);
                 setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
             }
