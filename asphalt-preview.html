@@ -5999,7 +5999,7 @@
 
                         const barrierResponse = calculateBarrierImpactResponse(
                             speed, lateralX, obs.lane, wallLimit,
-                            isNitroActive || activeCar.takedownPower
+                            isNitroActive
                         );
                         if (barrierResponse) {
                             if (rapierOwnsVehicleMotion) {
@@ -6046,7 +6046,7 @@
                     const response = calculateOpponentImpactResponse({
                         progressS: totalProgressS, lane: lateralX, speed, wallLimit,
                         grounded: verticalOffset < 1.2 && !isAirborne,
-                        powered: isNitroActive || activeCar.takedownPower
+                        powered: isNitroActive
                     }, ai);
                     if (!response || !response.touching) return;
                     const { push, impactStrength } = response;
