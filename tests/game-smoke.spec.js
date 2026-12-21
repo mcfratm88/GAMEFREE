@@ -288,6 +288,14 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(rapierReady.dynamicTestMode).toBe(true);
   await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('#countdown-overlay')).toBeHidden({ timeout: 10000 });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('ArrowDown');
+  await page.waitForFunction(() =>
+    window.__rapierHandoffReadiness?.checks?.lowTransferSpeed === true,
+    { timeout: 5000 }
+  ).catch(() => null);
+  await page.keyboard.up('ArrowDown');
   await page.waitForFunction(() => {
     const owner = window.__getRapierMotionOwnership?.()?.owner;
     const failed = window.__rapierHandoffReadiness?.failedChecks || [];
@@ -296,7 +304,11 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   }, { timeout: 15000 }).catch(() => null);
   const readiness = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.() || null,
-    status: window.__rapierHandoffReadiness || null
+    status: window.__rapierHandoffReadiness || null,
+    telemetry: window.__rapierVehicleTelemetry || null,
+    projectionHealth: window.__rapierProjectionHealth || null,
+    legacySpeedMps: window.__rapierHandoffState?.legacyRecovery?.speedMps ?? null,
+    handoffControl: window.__rapierHandoffControl || null
   }));
   if (readiness.ownership?.owner !== 'rapier') {
     const blockedByNearbyHazard = ['noRampInTransferZone', 'noObstacleInTransferZone', 'noOpponentInTransferZone']
