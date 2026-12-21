@@ -4575,11 +4575,18 @@
                 const loading = document.getElementById('race-loading-overlay');
                 const countdown = document.getElementById('countdown-overlay');
                 const hud = document.getElementById('race-hud');
+                const finish = document.getElementById('finish-modal');
                 const menu = document.getElementById('main-menu');
                 if (loading) loading.classList.add('hidden');
                 if (countdown) countdown.classList.add('hidden');
                 if (hud) hud.classList.add('hidden');
+                if (finish) finish.classList.add('hidden');
                 if (menu) menu.classList.remove('hidden');
+                const speedLines = document.getElementById('speed-lines');
+                const impactFlash = document.getElementById('impact-flash');
+                if (speedLines) speedLines.style.opacity = '0';
+                if (impactFlash) impactFlash.style.opacity = '0';
+                try { soundFX.updateEngine(0, false, false); } catch (audioError) {}
                 if (showroomGroup) showroomGroup.visible = true;
                 if (trackGroup) trackGroup.visible = false;
                 if (scene) {
@@ -4953,8 +4960,9 @@
                 console.error('Avvio gioco 3D fallito:', error);
                 const status = document.getElementById('route-load-status');
                 if (status) status.textContent = 'ERRORE AVVIO 3D • ' + (error?.message || 'RICARICA LA PAGINA');
-                const notice = document.getElementById('garage-notice');
-                if (notice) notice.textContent = 'Errore durante l’avvio: ' + (error?.message || 'errore sconosciuto');
+                if (typeof setGarageNotice === 'function') {
+                    setGarageNotice('Errore durante l’avvio: ' + (error?.message || 'errore sconosciuto'));
+                }
             }
         };
     </script>
