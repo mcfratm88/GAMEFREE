@@ -1469,46 +1469,58 @@
         function getRoadTexture() {
             if (cachedRoadTexture) return cachedRoadTexture;
             const c = document.createElement('canvas');
-            c.width = 512;
-            c.height = 512;
+            c.width = 1024;
+            c.height = 1024;
             const ctx = c.getContext('2d');
 
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, 0, 512, 512);
+            // Base grigio grafite: asfalto da circuito, non una superficie blu/cartoon.
+            ctx.fillStyle = '#292b2d';
+            ctx.fillRect(0, 0, c.width, c.height);
 
-            // Granulosità asfalto realistica
-            for (let i = 0; i < 4500; i++) {
-                const g = 24 + Math.floor(Math.random() * 28);
-                ctx.fillStyle = `rgb(${g},${g + 4},${g + 10})`;
-                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            // Macchie di usura e variazioni di tono molto morbide.
+            for (let i = 0; i < 95; i++) {
+                const x = Math.random() * c.width;
+                const y = Math.random() * c.height;
+                const radius = 18 + Math.random() * 105;
+                const shade = 32 + Math.floor(Math.random() * 18);
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+                gradient.addColorStop(0, `rgba(${shade},${shade},${shade},0.22)`);
+                gradient.addColorStop(1, 'rgba(20,20,20,0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
             }
 
-            // Cordoli laterali bianco/rossi e linee continue bordo carreggiata
-            for (let y = 0; y < 512; y += 64) {
-                ctx.fillStyle = (y / 64) % 2 === 0 ? '#ef4444' : '#f8fafc';
-                ctx.fillRect(4, y, 16, 64);
-                ctx.fillRect(492, y, 16, 64);
-            }
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(24, 0, 6, 512);
-            ctx.fillRect(482, 0, 6, 512);
-
-            // Doppia linea tratteggiata corsie
-            ctx.fillStyle = '#facc15';
-            for (let y = 16; y < 512; y += 85) {
-                ctx.fillRect(172, y, 7, 46);
-                ctx.fillRect(333, y, 7, 46);
+            // Grana fine: piccoli aggregati chiari/scuri e puntinatura da bitume.
+            for (let i = 0; i < 26000; i++) {
+                const g = 25 + Math.floor(Math.random() * 42);
+                const alpha = 0.18 + Math.random() * 0.48;
+                ctx.fillStyle = `rgba(${g},${g + 1},${g + 2},${alpha})`;
+                const size = Math.random() < 0.86 ? 1 : 2;
+                ctx.fillRect(Math.random() * c.width, Math.random() * c.height, size, size);
             }
 
+            // Leggeri segni longitudinali di pneumatici e frenata, sfumati e non invasivi.
+            for (let i = 0; i < 12; i++) {
+                const x = 250 + Math.random() * 520;
+                const width = 8 + Math.random() * 24;
+                const gradient = ctx.createLinearGradient(x - width, 0, x + width, 0);
+                gradient.addColorStop(0, 'rgba(8,8,8,0)');
+                gradient.addColorStop(0.5, 'rgba(8,8,8,0.12)');
+                gradient.addColorStop(1, 'rgba(8,8,8,0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x - width, 0, width * 2, c.height);
+            }
+
+            // La segnaletica e i cordoli sono mesh separate, così restano nitidi e realistici.
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(1, 95);
-            tex.anisotropy = 4;
+            tex.repeat.set(1, 115);
+            tex.anisotropy = 8;
+            tex.colorSpace = THREE.SRGBColorSpace || tex.colorSpace;
             cachedRoadTexture = tex;
             return tex;
         }
-
         function getRampTextures() {
             if (cachedRampTextures) return cachedRampTextures;
 
