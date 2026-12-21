@@ -5065,6 +5065,24 @@
         }
         window.__calculateOpponentImpactResponse = calculateOpponentImpactResponse;
 
+        // Integrazione balistica a passo variabile con rilevamento del contatto.
+        // Il solver Rapier potrà sostituire questa integrazione senza duplicare
+        // la regola di atterraggio usata dal gameplay.
+        function calculateFlightStep(height, verticalSpeed, delta, gravity = 22, contactHeight = 0.12) {
+            if (![height, verticalSpeed, delta, gravity, contactHeight].every(Number.isFinite) ||
+                delta < 0 || gravity < 0) return { height: 0, verticalSpeed: 0, landed: false, impactSpeed: 0 };
+            const nextHeight = height + verticalSpeed * delta;
+            const nextSpeed = verticalSpeed - gravity * delta;
+            const landed = nextHeight <= contactHeight && nextSpeed < 0;
+            return {
+                height: landed ? 0 : nextHeight,
+                verticalSpeed: landed ? 0 : nextSpeed,
+                landed,
+                impactSpeed: landed ? calculateLandingImpactSpeed(height, verticalSpeed, gravity, contactHeight) : 0
+            };
+        }
+        window.__calculateFlightStep = calculateFlightStep;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5304,10 +5322,9 @@
                 }
             } else {
                 // Volo parabolico con gravità reattiva per atterraggio rapido in pista
-                const flightHeightBeforeStep = verticalOffset;
-                const flightVelocityBeforeStep = verticalVelocity;
-                verticalOffset += verticalVelocity * delta;
-                verticalVelocity -= 22 * delta;
+                const flightStep = calculateFlightStep(verticalOffset, verticalVelocity, delta);
+                verticalOffset = flightStep.height;
+                verticalVelocity = flightStep.verticalSpeed;
 
                 if (stuntType === 'BARREL' || stuntType === 'FLATSPIN') {
                     const spinSpeed = 5.4 * activeCar.stuntSpinMult;
@@ -5319,12 +5336,8 @@
                     }
                 }
 
-                if (verticalOffset <= 0.12 && verticalVelocity < 0) {
-                    const landingImpactSpeed = calculateLandingImpactSpeed(
-                        flightHeightBeforeStep, flightVelocityBeforeStep
-                    );
-                    verticalOffset = 0;
-                    verticalVelocity = 0;
+                if (flightStep.landed) {
+                    const landingImpactSpeed = flightStep.impactSpeed;
                     isAirborne = false;
                     // Recupero rapido dell'assetto: l'auto torna aderente alla superficie
                     // locale della pista appena termina il volo/acrobazia.
