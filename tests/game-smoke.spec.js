@@ -23,6 +23,11 @@ test('first career level enters the race HUD', async ({ page }) => {
   await expect(page.locator('#race-loading-overlay')).toBeHidden({ timeout: 120000 });
   await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
+  const rapierPhysicsStatus = await page.evaluate(() => ({
+    ready: !!window.__rapierPhysicsReady,
+    initError: window.__rapierInitError || null
+  }));
+  expect(rapierPhysicsStatus.initError?.reason).not.toBe('road-collider-not-created');
   const ownership = await page.evaluate(() => window.__getRapierChassisOwnershipStatus?.());
   expect(ownership).toEqual({
     conversionImplemented: false,
