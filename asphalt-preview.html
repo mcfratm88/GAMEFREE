@@ -800,6 +800,13 @@
         // 5. VARIABILI GLOBALI SCENA 3D, TRACCIATO E FISICA
         // =========================================================================
         const ROAD_HALF_WIDTH = 16.8;
+        // Rapier viene preparato in parallelo alla fisica legacy: la migrazione del telaio
+        // avverrà per fasi, mantenendo intatti progressione spline, rampe e avversari.
+        let rapierModulePromise = null;
+        let rapierWorld = null;
+        let rapierRoadCollider = null;
+        let rapierGroundCollider = null;
+        let rapierRoadGeometry = null;
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -2314,6 +2321,50 @@
                     }
                 });
             }
+        }
+
+        async function prepareRapierTrackPhysics() {
+            // Carica Rapier solo quando serve una gara: il garage resta leggero.
+            if (!rapierModulePromise) {
+                rapierModulePromise = import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/+esm')
+                    .then(async module => {
+                        const RAPIER = module.default || module;
+                        await RAPIER.init();
+                        return RAPIER;
+                    });
+            }
+            const RAPIER = await rapierModulePromise;
+            if (rapierWorld) {
+                rapierWorld.free();
+                rapierWorld = null;
+                rapierRoadCollider = null;
+                rapierGroundCollider = null;
+            }
+            rapierWorld = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+            rapierWorld.integrationParameters.dt = 1 / 60;
+
+            // Collisione statica della superficie reale della pista generata da Three.js.
+            // I vertici sono già in coordinate mondo e seguono salite e discese del tracciato.
+            if (rapierRoadGeometry) {
+                const position = rapierRoadGeometry.getAttribute('position');
+                const index = rapierRoadGeometry.getIndex();
+                if (position && index && position.count >= 3 && index.count >= 3) {
+                    const vertices = new Float32Array(position.array);
+                    const indices = new Uint32Array(index.array);
+                    const roadDesc = RAPIER.ColliderDesc.trimesh(vertices, indices)
+                        .setFriction(1.15)
+                        .setRestitution(0.02);
+                    rapierRoadCollider = rapierWorld.createCollider(roadDesc);
+                }
+            }
+            // Piano di sicurezza sotto lo scenario: evita cadute infinite fuori pista.
+            rapierGroundCollider = rapierWorld.createCollider(
+                RAPIER.ColliderDesc.cuboid(1200, 0.2, 1200)
+                    .setTranslation(0, -6.2, 0)
+                    .setFriction(0.9)
+            );
+            window.__rapierPhysicsReady = !!rapierRoadCollider;
+            return window.__rapierPhysicsReady;
         }
 
         function buildTrackEnvironment() {
@@ -4655,6 +4706,7 @@
             roadGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
             roadGeometry.setIndex(indices);
             roadGeometry.computeVertexNormals();
+            rapierRoadGeometry = roadGeometry;
             trackGroup.add(new THREE.Mesh(roadGeometry, new THREE.MeshStandardMaterial({
                 color: 0x343a40, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide
             })));
@@ -4761,7 +4813,17 @@
                 setGarageNotice('Errore pista ' + (activeTrack?.name || '') + ' • fase: ' + (window.__trackBuildStage || 'non identificata') + ' • ' + (error?.message || 'errore sconosciuto') + '. Gara non avviata.');
                 return;
             }
-            setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
+            setRaceLoading(76, 'Preparazione collisioni fisiche della pista...');
+            try {
+                await prepareRapierTrackPhysics();
+                setRaceLoading(92, 'Pista e collisioni Rapier pronte! Preparazione griglia...');
+            } catch (physicsError) {
+                // La gara resta avviabile anche se il CDN/WASM non è raggiungibile:
+                // in questa fase la fisica esistente rimane il fallback sicuro.
+                window.__rapierPhysicsReady = false;
+                console.warn('Rapier non disponibile, uso temporaneamente la fisica attuale:', physicsError);
+                setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
+            }
 
             // Reset stato gara
             totalProgressS = 6;
