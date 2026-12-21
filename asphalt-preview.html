@@ -806,7 +806,7 @@
         let lateralX = 0;
         let lateralVelocity = 0;
         let speed = 0;
-        let nitro = 72;
+        let nitro = 0;
         let isNitroActive = false;
         let driftAmount = 0;
         let driftSmokeTimer = 0;
@@ -3398,13 +3398,13 @@
                     if (longitudinalGap < 3.9 && Math.abs(lateralGap) < 2.35 &&
                         a.hitCooldown <= 0 && b.hitCooldown <= 0) {
                         const side = lateralGap === 0 ? (i % 2 ? 1 : -1) : Math.sign(lateralGap);
-                        a.targetLane = THREE.MathUtils.clamp(a.lane + side * 2.0, -5.2, 5.2);
-                        b.targetLane = THREE.MathUtils.clamp(b.lane - side * 2.0, -5.2, 5.2);
-                        a.speed *= 0.84;
-                        b.speed *= 0.84;
+                        a.targetLane = THREE.MathUtils.clamp(a.lane + side * 3.0, -6.2, 6.2);
+                        b.targetLane = THREE.MathUtils.clamp(b.lane - side * 3.0, -6.2, 6.2);
+                        a.speed *= 0.74;
+                        b.speed *= 0.74;
                         a.hitCooldown = b.hitCooldown = 0.9;
-                        a.lane = THREE.MathUtils.clamp(a.lane + side * 0.55, -5.2, 5.2);
-                        b.lane = THREE.MathUtils.clamp(b.lane - side * 0.55, -5.2, 5.2);
+                        a.lane = THREE.MathUtils.clamp(a.lane + side * 0.9, -6.2, 6.2);
+                        b.lane = THREE.MathUtils.clamp(b.lane - side * 0.9, -6.2, 6.2);
                         soundFX.playCrash(false);
                     }
                 }
@@ -3645,7 +3645,7 @@
                 nitro = Math.max(0, nitro - activeCar.nitroDrainRate * delta);
             } else {
                 isNitroActive = false;
-                nitro = Math.min(100, nitro + 4.2 * delta);
+                // La barra Nitro si ricarica esclusivamente con acrobazie completate.
             }
             document.getElementById('speed-lines').style.opacity = isNitroActive ? '0.92' : '0';
 
@@ -3697,7 +3697,6 @@
             driftAmount = THREE.MathUtils.lerp(driftAmount, Math.min(1.25, driftTarget), delta * (driftTarget > driftAmount ? 7.0 : 2.6));
             if (handbrakeDrift) {
                 speed = Math.max(48, speed - 22 * delta);
-                nitro = Math.min(100, nitro + 7.5 * delta);
             }
             driftSmokeTimer -= delta;
             driftSmokeTimer = 0;
@@ -3826,9 +3825,8 @@
                         }
                     } else {
                         score += 200;
-                        nitro = Math.min(100, nitro + 18);
                         soundFX.beep(520, 0.12, 'sine', 0.07);
-                        showStuntBanner('SALTO AIRBORNE! +200', 'ATTERRAGGIO • RICARICA NITRO +18%');
+                        showStuntBanner('SALTO AIRBORNE! +200', 'ATTERRAGGIO • ACROBAZIA SEMPLICE');
                     }
                     stuntType = 'NONE';
                     stuntAngle = 0;
@@ -3847,7 +3845,7 @@
                     collectedCoins++;
                     coinsThisLap++;
                     score += 100;
-                    nitro = Math.min(100, nitro + 10);
+                    // Le monete assegnano crediti e punti, ma non ricaricano il Nitro.
                     // Ogni moneta raccolta diventa subito valuta spendibile nel garage.
                     careerState.credits += 20;
                     saveCareerProgress();
@@ -3915,16 +3913,18 @@
                         ai.hitCooldown = 1.15;
                         const push = lateralX >= ai.lane ? 1 : -1;
                         if (isNitroActive || activeCar.takedownPower) {
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.4, -5.5, 5.5);
-                            ai.speed *= 0.78;
+                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 5.8, -6.2, 6.2);
+                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 1.25, -6.2, 6.2);
+                            ai.speed *= 0.58;
                             score += 200;
                             soundFX.playCrash(false);
                             showStuntBanner('TAKEDOWN RIVALE! +200', 'AVVERSARIO SPINTO FUORI TRAIETTORIA!');
                         } else {
-                            lateralX = THREE.MathUtils.clamp(lateralX + push * 1.15, -wallLimit, wallLimit);
-                            speed = Math.max(24, speed * 0.82);
-                            ai.speed *= 0.88;
-                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 1.45, -5.2, 5.2);
+                            lateralX = THREE.MathUtils.clamp(lateralX + push * 1.45, -wallLimit, wallLimit);
+                            speed = Math.max(24, speed * 0.78);
+                            ai.speed *= 0.72;
+                            ai.lane = THREE.MathUtils.clamp(ai.lane - push * 0.85, -6.2, 6.2);
+                            ai.targetLane = THREE.MathUtils.clamp(ai.lane - push * 3.8, -6.2, 6.2);
                             impactShakeTimer = Math.max(impactShakeTimer, 0.18);
                             soundFX.playCrash(true);
                         }
@@ -4359,7 +4359,7 @@
             lateralX = 0;
             lateralVelocity = 0;
             speed = 0;
-            nitro = 75;
+            nitro = 0;
             isNitroActive = false;
             currentLap = 1;
             totalLaps = activeLevel.laps;
