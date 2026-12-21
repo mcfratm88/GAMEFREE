@@ -3537,7 +3537,7 @@
                     const expectedTrackFrame = getTrackFrame(totalProgressS);
                     const bodyVelocity = rapierVehicleBody.linvel();
                     const bodyRotation = rapierVehicleBody.rotation();
-                    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(
+                    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(
                         new THREE.Quaternion(bodyRotation.x, bodyRotation.y, bodyRotation.z, bodyRotation.w)
                     ).normalize();
                     window.__rapierVehicleTelemetry = {
