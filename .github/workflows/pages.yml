@@ -471,10 +471,10 @@ jobs:
           if (!html.includes("path: 'assets/assets/tracks/burnout_revenge_white_mountain.glb'") ||
               !html.includes("level: 9,") || !html.includes("trackId: 'white_mountain'"))
             throw new Error('White Mountain GLB or career level registration is missing');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const entry of scripts) {
-            if (/\\bsrc\\s*=/.test(entry[1]) || /application\\/(?:ld\\+)?json/i.test(entry[1])) continue;
+            if (/\bsrc\s*=/.test(entry[1]) || /application\/(?:ld\+)?json/i.test(entry[1])) continue;
             const source = entry[2].trim();
             if (!source) continue;
             const file = '/tmp/gamefree-inline-' + checked + '.mjs';
