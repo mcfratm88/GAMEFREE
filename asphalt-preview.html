@@ -3162,7 +3162,7 @@
                 const bridge = setRapierDynamicStateBridge(true);
                 if (!bridge.enabled) throw new Error(bridge.reason || 'bridge-rejected');
                 rapierVehicleMotionOwner = 'rapier';
-                updateRapierWheelDriveCommands();
+                updateRapierWheelDriveCommands(delta);
                 window.__rapierHandoffControl = {
                     mode: 'rapier', dynamicEnabled: true, reason: 'dynamic-handoff-applied',
                     validation, bridge, activatedAt: performance.now()
@@ -3246,7 +3246,18 @@
             return window.__rapierHandoffControl;
         };
 
-        function updateRapierWheelDriveCommands() {
+        function calculateRapierDriveControl(speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor = 1) {
+            if (![speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor].every(Number.isFinite) ||
+                maxSpeedKmh <= 0 || accelerationKmhPerSecond < 0) return null;
+            const speedLimiter = THREE.MathUtils.clamp((maxSpeedKmh - speedKmh) / 18, 0, 1);
+            const effectiveThrottle = THREE.MathUtils.clamp(throttle, 0, 1) * speedLimiter;
+            const driveAcceleration = accelerationKmhPerSecond / 3.6 *
+                effectiveThrottle * THREE.MathUtils.clamp(barrierFactor, 0, 1);
+            return { speedLimiter, effectiveThrottle, driveAcceleration };
+        }
+        window.__calculateRapierDriveControl = calculateRapierDriveControl;
+
+        function updateRapierWheelDriveCommands(delta = rapierVehicleFixedStep) {
             if (!rapierVehicleController || !rapierVehicleBody) return;
             const RAPIER = window.__rapierModule;
             if (!RAPIER) return;
@@ -3254,8 +3265,18 @@
             const braking = brakeKey ? 1 : 0;
             const barrierFactor = barrierSlowTimer > 0 ? 0.45 : 1;
             const accelerationKmhPerSecond = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
-            // Conversione km/h/s -> m/s²; la massa Rapier determina la forza richiesta.
-            const driveAcceleration = Math.max(0, accelerationKmhPerSecond) / 3.6 * throttle * barrierFactor;
+            const frame = getTrackFrame(totalProgressS);
+            const slopePenalty = frame.slope > 0
+                ? frame.slope * 52 * activeCar.slopePenaltyMult : frame.slope * 52;
+            const slopeBoost = -slopePenalty;
+            const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) +
+                slopeBoost * 0.45) * (barrierSlowTimer > 0 ? 0.55 : 1);
+            const driveControl = calculateRapierDriveControl(
+                speed, maxAllowed, Math.max(0, accelerationKmhPerSecond + slopeBoost * 0.35),
+                throttle, barrierFactor
+            );
+            // Il limite di velocità è applicato alla coppia fisica, non solo all'HUD.
+            const driveAcceleration = driveControl ? driveControl.driveAcceleration : 0;
             const brakeDeceleration = 48 / 3.6 * braking;
             const configuredMass = Number(activeCar && activeCar.massKg);
             const chassisMass = THREE.MathUtils.clamp(
@@ -3292,6 +3313,17 @@
                     );
                     rapierVehicleController.setWheelEngineForce(wheel, engineForce);
                     rapierVehicleController.setWheelBrake(wheel, brakeForce);
+                }
+                const dragDelta = (0.22 + Math.max(0, speed) * 0.022) / 3.6 *
+                    Math.min(Math.max(Number.isFinite(delta) ? delta : rapierVehicleFixedStep, 0), 0.05);
+                const dragImpulse = -dragDelta * chassisMass;
+                if (Number.isFinite(dragImpulse) && dragImpulse !== 0) {
+                    const trackFrame = getTrackFrame(totalProgressS);
+                    rapierVehicleBody.applyImpulse({
+                        x: trackFrame.tangent.x * dragImpulse,
+                        y: trackFrame.tangent.y * dragImpulse,
+                        z: trackFrame.tangent.z * dragImpulse
+                    }, true);
                 }
             } else if (rapierVehicleBody.isDynamic()) {
                 // Dead-man switch: nessuna coppia residua se l'input non arriva.
