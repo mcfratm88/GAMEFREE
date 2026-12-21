@@ -3318,7 +3318,9 @@
                     rapierVehicleController.setWheelEngineForce(wheel, engineForce);
                     rapierVehicleController.setWheelBrake(wheel, brakeForce);
                 }
-                const dragDelta = (0.22 + Math.max(0, speed) * 0.022) / 3.6 *
+                const engineDrag = 0.22 + Math.max(0, speed) * 0.022;
+                const uphillDrag = Math.max(0, -slopeBoost * 0.35);
+                const dragDelta = (engineDrag + uphillDrag) / 3.6 *
                     Math.min(Math.max(Number.isFinite(delta) ? delta : rapierVehicleFixedStep, 0), 0.05);
                 const dragImpulse = -dragDelta * chassisMass;
                 if (Number.isFinite(dragImpulse) && dragImpulse !== 0) {
