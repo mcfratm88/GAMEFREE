@@ -819,6 +819,7 @@
         let rapierSuspensionRoll = 0;
         let rapierSuspensionPitch = 0;
         let rapierTireContactConfidence = 1;
+        let rapierProjectionReferenceS = null;
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -1570,13 +1571,24 @@
 
         // Proietta una posizione 3D sul segmento più vicino della spline.
         // Restituisce coordinate compatibili con progressione e offset laterale legacy.
-        function projectWorldPositionToTrack(worldPosition) {
+        function projectWorldPositionToTrack(worldPosition, referenceS = null) {
             if (!trackFrames || trackFrames.length < 2 || trackLength <= 0) return null;
             let bestDistanceSq = Infinity, bestIndex = 0, bestT = 0;
             const segment = new THREE.Vector3(), relative = new THREE.Vector3();
-            for (let i = 0; i < trackFrames.length; i++) {
+            const sampleCount = trackFrames.length;
+            // Durante la marcia cerca prima vicino all'ultima progressione nota:
+            // evita salti fra tratti geometricamente vicini (incroci, ponti e tornanti).
+            const hasReference = Number.isFinite(referenceS);
+            const centerIndex = hasReference
+                ? Math.floor((((referenceS % trackLength) + trackLength) % trackLength) / trackLength * sampleCount)
+                : 0;
+            const searchRadius = 36;
+            const candidates = hasReference
+                ? Array.from({ length: searchRadius * 2 + 1 }, (_, k) => (centerIndex + k - searchRadius + sampleCount) % sampleCount)
+                : Array.from({ length: sampleCount }, (_, k) => k);
+            for (const i of candidates) {
                 const a = trackFrames[i].position;
-                const b = trackFrames[(i + 1) % trackFrames.length].position;
+                const b = trackFrames[(i + 1) % sampleCount].position;
                 segment.subVectors(b, a);
                 const lengthSq = segment.lengthSq();
                 if (lengthSq < 1e-8) continue;
@@ -2416,6 +2428,7 @@
             rapierSuspensionRoll = 0;
             rapierSuspensionPitch = 0;
             rapierTireContactConfidence = 1;
+            rapierProjectionReferenceS = null;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2514,8 +2527,12 @@
             // Misura la posa del telaio rispetto alla spline senza alterare la guida legacy.
             if (rapierVehicleBody && trackFrames.length > 1) {
                 const bodyPosition = rapierVehicleBody.translation();
-                const projected = projectWorldPositionToTrack(new THREE.Vector3(bodyPosition.x, bodyPosition.y, bodyPosition.z));
+                const projected = projectWorldPositionToTrack(
+                    new THREE.Vector3(bodyPosition.x, bodyPosition.y, bodyPosition.z),
+                    rapierProjectionReferenceS
+                );
                 if (projected) {
+                    rapierProjectionReferenceS = projected.progressS;
                     window.__rapierTrackProjection = projected;
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
