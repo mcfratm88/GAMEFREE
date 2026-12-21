@@ -722,7 +722,12 @@
                         model.position.y -= scaledBounds.min.y;
                         model.position.y += Number.isFinite(def.modelGroundOffset) ? def.modelGroundOffset : 0.12;
                         let meshCount = 0;
+                        model.userData.animatedWheelMeshes = [];
                         model.traverse(object => {
+                            const objectName = (object.name || '').toLowerCase();
+                            if (object.isMesh && /(wheel|tyre|tire|ruota|pneu)/i.test(objectName)) {
+                                model.userData.animatedWheelMeshes.push(object);
+                            }
                             if (object.isMesh) {
                                 meshCount++;
                                 object.visible = true;
@@ -2974,6 +2979,10 @@
 
             const ud = playerCarMesh.userData;
             const visualSteer = THREE.MathUtils.clamp(lateralVelocity / Math.max(activeCar.steerSensitivity * 0.48, 0.01), -1, 1);
+            // Il muso inclina la direzione come le auto CPU, con angolo più leggibile.
+            const arcadeYaw = THREE.MathUtils.clamp(visualSteer * (0.16 + speed * 0.0012), -0.34, 0.34);
+            baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), arcadeYaw));
+            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * 9));
 
             // Rollio/beccheggio locale carrozzeria + acrobazie aeree
             if (isAirborne) {
@@ -3008,6 +3017,15 @@
             const spinSpeed = isShowroomMode ? 1.8 : speed * 0.45;
             ud.wheels.forEach(w => { w.rotation.x -= spinSpeed * delta; });
             ud.frontHubs.forEach(h => { h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, -visualSteer * 0.35, 1 - Math.exp(-delta * 8)); });
+            // Anima le ruote reali del modello GLB: rotazione in marcia e sterzo anteriore.
+            const carModel = ud.bodyTiltGroup;
+            if (carModel) carModel.traverse(object => {
+                if (!object.isMesh || !/(wheel|tyre|tire|ruota|pneu)/i.test(object.name || '')) return;
+                object.rotation.x -= spinSpeed * delta * 0.65;
+                if (/(front|steer|f\d|fl|fr)/i.test(object.name || '')) {
+                    object.rotation.y = THREE.MathUtils.lerp(object.rotation.y, -visualSteer * 0.28, 1 - Math.exp(-delta * 7));
+                }
+            });
 
             // Sospensioni indipendenti: le ruote seguono il terreno mentre il telaio oscilla.
             const roadVibration = Math.min(0.032, speed * 0.00020);
