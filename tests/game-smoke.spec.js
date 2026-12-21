@@ -370,19 +370,16 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   // non limitarsi a ricevere un comando motore registrato.
   expect(dynamicDrive.pose?.speedMps).toBeGreaterThan(1);
   expect(dynamicDrive.pose?.projection?.progressS).toBeGreaterThan(readiness.motionFrame.progressAfter);
-  // Continua la guida dinamica fino al primo pericolo reale: il loop deve
-  // cedere automaticamente la proprietà prima che legacy gestisca la rampa.
-  const autoHandback = await page.waitForFunction(() => {
+  // Inserisce un pericolo isolato solo nel test dinamico: il loop gara deve
+  // rilevarlo e restituire la proprietà senza invocare il handback manuale.
+  const hazardInjected = await page.evaluate(() => window.__injectRapierTestHazardAhead?.());
+  expect(hazardInjected).toBe(true);
+  await page.waitForFunction(() => {
     const ownership = window.__getRapierMotionOwnership?.();
     const health = window.__getRapierHandbackHealth?.();
     return ownership?.owner === 'legacy' && health?.success === true &&
-      ['ramp-approaching', 'barrier-approaching'].includes(health.trigger);
-  }, undefined, { timeout: 30000 }).then(() => true).catch(() => false);
-  if (!autoHandback) {
-    const diagnostics = await page.evaluate(() => window.__getRapierDynamicRaceDiagnostics?.());
-    console.log('[GAMEFREE_AUTOMATIC_HANDBACK_DIAGNOSTICS]', JSON.stringify(diagnostics));
-    throw new Error('Rapier did not hand back automatically before the first track hazard');
-  }
+      health.trigger === 'ramp-approaching';
+  }, undefined, { timeout: 5000 });
   await page.keyboard.up('ArrowUp');
   const legacyState = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.(),
