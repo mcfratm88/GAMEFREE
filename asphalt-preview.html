@@ -3190,7 +3190,7 @@
 
             // 3. GUIDA ARCADE AD ALTA ADERENZA: la vettura resta composta nelle
             // curve normali; il drift entra solo frenando e sterzando insieme.
-            const steerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
+            const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
             // Ammorbidisce l'ingresso digitale: l'auto prende la curva senza scatti.
             steeringInputSmooth = THREE.MathUtils.lerp(
                 steeringInputSmooth,
