@@ -3288,17 +3288,17 @@
             return window.__rapierHandoffControl;
         };
 
-        function calculateRapierDriveControl(speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor = 1, slopeBoostMps2 = 0) {
-            if (![speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor,
-                slopeBoostMps2].every(Number.isFinite) ||
+        function calculateRapierDriveControl(speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor = 1) {
+            if (![speedMps, maxSpeedMps, accelerationMps2, throttle, barrierFactor].every(Number.isFinite) ||
                 maxSpeedMps <= 0 || accelerationMps2 < 0) return null;
             const speedLimiter = THREE.MathUtils.clamp((maxSpeedMps - speedMps) / 5, 0, 1);
             const normalizedThrottle = THREE.MathUtils.clamp(throttle, 0, 1);
             const normalizedBarrierFactor = THREE.MathUtils.clamp(barrierFactor, 0, 1);
             const effectiveThrottle = normalizedThrottle * speedLimiter;
-            const requestedAcceleration = accelerationMps2 * normalizedThrottle *
-                normalizedBarrierFactor + slopeBoostMps2 * 0.35;
-            const driveAcceleration = Math.max(0, requestedAcceleration) * speedLimiter;
+            // La gravità Rapier gestisce già la pendenza del tracciato: qui si
+            // applicano soltanto coppia motore, barriera e limitatore di velocità.
+            const driveAcceleration = accelerationMps2 * normalizedThrottle *
+                normalizedBarrierFactor * speedLimiter;
             return { speedLimiter, effectiveThrottle, driveAcceleration };
         }
         window.__calculateRapierDriveControl = calculateRapierDriveControl;
@@ -3319,7 +3319,7 @@
                 slopeBoost * 0.45) * (barrierSlowTimer > 0 ? 0.55 : 1);
             const driveControl = calculateRapierDriveControl(
                 speed, maxAllowed, Math.max(0, accelerationMps2),
-                throttle, barrierFactor, slopeBoost
+                throttle, barrierFactor
             );
             // Il limite di velocità è applicato alla coppia fisica, non solo all'HUD.
             const driveAcceleration = driveControl ? driveControl.driveAcceleration : 0;
@@ -3361,8 +3361,7 @@
                     rapierVehicleController.setWheelBrake(wheel, brakeForce);
                 }
                 const engineDrag = 0.22 + Math.max(0, speed) * 0.022;
-                const uphillDrag = Math.max(0, -slopeBoost * 0.35);
-                const dragDelta = (engineDrag + uphillDrag) *
+                const dragDelta = engineDrag *
                     Math.min(Math.max(Number.isFinite(delta) ? delta : rapierVehicleFixedStep, 0), 0.05);
                 const dragImpulse = -dragDelta * chassisMass;
                 if (Number.isFinite(dragImpulse) && dragImpulse !== 0) {
