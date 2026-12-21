@@ -37,6 +37,70 @@ jobs:
           if (header.toString('ascii') !== 'glTF') {
             throw new Error('White Mountain asset is not a hydrated GLB; Git LFS pointer may have been deployed');
           }
+          const glb = fs.readFileSync(glbPath);
+          if (glb.readUInt32LE(4) !== 2 || glb.readUInt32LE(8) !== glb.length) {
+            throw new Error('White Mountain GLB header version or declared length is invalid');
+          }
+          let cursor = 12;
+          let gltf = null;
+          let binaryChunkBytes = 0;
+          while (cursor + 8 <= glb.length) {
+            const chunkLength = glb.readUInt32LE(cursor);
+            const chunkType = glb.readUInt32LE(cursor + 4);
+            const chunkStart = cursor + 8;
+            const chunkEnd = chunkStart + chunkLength;
+            if (chunkEnd > glb.length) throw new Error('White Mountain GLB contains a truncated chunk');
+            if (chunkType === 0x4e4f534a) gltf = JSON.parse(glb.toString('utf8', chunkStart, chunkEnd).replace(/[\\u0000\\s]+$/, ''));
+            if (chunkType === 0x004e4942) binaryChunkBytes += chunkLength;
+            cursor = chunkEnd;
+          }
+          if (!gltf || !gltf.asset || gltf.asset.version !== '2.0') {
+            throw new Error('White Mountain GLB has no valid glTF 2.0 JSON chunk');
+          }
+          const materials = gltf.materials || [];
+          const meshes = gltf.meshes || [];
+          const nodes = gltf.nodes || [];
+          const accessors = gltf.accessors || [];
+          const bufferViews = gltf.bufferViews || [];
+          const materialNames = materials.map((material, index) => material.name || ('material_' + index));
+          const unitGroups = nodes.filter(node => /^unit_\\d{3}$/.test(node.name || '')).length;
+          let trianglePrimitives = 0;
+          let triangleCount = 0;
+          for (const mesh of meshes) {
+            for (const primitive of mesh.primitives || []) {
+              const mode = primitive.mode === undefined ? 4 : primitive.mode;
+              if (mode !== 4) continue;
+              const positionIndex = primitive.attributes && primitive.attributes.POSITION;
+              if (!Number.isInteger(positionIndex) || !accessors[positionIndex]) {
+                throw new Error('White Mountain triangle primitive is missing a valid POSITION accessor');
+              }
+              const positionAccessor = accessors[positionIndex];
+              if (!Number.isInteger(positionAccessor.count) || positionAccessor.count < 3) {
+                throw new Error('White Mountain triangle primitive has an invalid POSITION accessor count');
+              }
+              const elementCount = primitive.indices === undefined
+                ? positionAccessor.count
+                : (accessors[primitive.indices] && accessors[primitive.indices].count);
+              if (!Number.isInteger(elementCount) || elementCount < 3 || elementCount % 3 !== 0) {
+                throw new Error('White Mountain triangle primitive has invalid index/vertex element count');
+              }
+              if (primitive.material !== undefined && !materials[primitive.material]) {
+                throw new Error('White Mountain primitive references a missing material');
+              }
+              trianglePrimitives++;
+              triangleCount += elementCount / 3;
+            }
+          }
+          for (const accessor of accessors) {
+            if (accessor.bufferView !== undefined && !bufferViews[accessor.bufferView]) {
+              throw new Error('White Mountain accessor references a missing bufferView');
+            }
+          }
+          if (!trianglePrimitives || !triangleCount || !nodes.length || !meshes.length || !binaryChunkBytes) {
+            throw new Error('White Mountain GLB is missing expected scene geometry or binary data');
+          }
+          console.log('White Mountain GLB structure: ' + nodes.length + ' nodes, ' + meshes.length + ' meshes, ' + trianglePrimitives + ' triangle primitives, ' + triangleCount + ' triangles, ' + binaryChunkBytes + ' binary bytes.');
+          console.log('White Mountain named unit groups: ' + unitGroups + '; materials: ' + materialNames.join(', '));
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
