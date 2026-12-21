@@ -2414,11 +2414,23 @@
                 groundPlane.rotation.x = -Math.PI / 2;
                 groundPlane.position.y = -6;
                 trackGroup.add(groundPlane);
-                buildTrackAtmosphere();
-                buildProceduralCircuitDetails();
-                // Attiva la scenografia 3D lungo il tracciato: alberi, rocce,
-                // guardrail, pali luce e cartelli contestuali alla pista.
-                buildRoadsideScenery();
+                // Le fasi scenografiche sono isolate: un dettaglio decorativo
+                // difettoso non deve annullare strada, rampe, ostacoli e avversari.
+                const visualBuildErrors = [];
+                [
+                    ['atmosfera', buildTrackAtmosphere],
+                    ['dettagli circuito', buildProceduralCircuitDetails],
+                    ['scenografia laterale', buildRoadsideScenery]
+                ].forEach(([label, build]) => {
+                    try { build(); }
+                    catch (error) {
+                        visualBuildErrors.push(label + ': ' + (error?.message || error));
+                        console.error('Errore fase ' + label + ' della pista ' + activeTrack.id, error);
+                    }
+                });
+                if (visualBuildErrors.length) {
+                    setGarageNotice('Pista ' + activeTrack.name + ': alcuni dettagli visivi non sono stati caricati. ' + visualBuildErrors.join(' | '));
+                }
             }
 
             // 3. PORTALE DI PARTENZA / ARRIVO A SCACCHI
@@ -2552,7 +2564,8 @@
             const guardRailPostMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.4 });
             const railTubeGeometry = new THREE.CylinderGeometry(0.19, 0.19, 1, 10);
             const stripeTubeGeometry = new THREE.CylinderGeometry(0.075, 0.075, 1, 8);
-            for (let i = 0; i < TRACK_SAMPLES; i += 1) {
+            // Segmenti più lunghi ma continui: evita migliaia di draw call per pista.
+            for (let i = 0; i < TRACK_SAMPLES; i += 4) {
                 const a = trackFrames[i];
                 const b = trackFrames[(i + 1) % TRACK_SAMPLES];
                 [-1, 1].forEach(edge => {
@@ -4450,23 +4463,17 @@
             try {
                 buildTrackEnvironment();
             } catch (error) {
-                console.error('Preparazione pista completa fallita; attivo tracciato essenziale:', error);
-                try {
-                    buildFallbackTrackEnvironment();
-                    setGarageNotice('Gara avviata in modalità essenziale: un elemento grafico della pista non è disponibile.');
-                } catch (fallbackError) {
-                    console.error('Preparazione essenziale della pista fallita:', fallbackError);
-                    loadingOverlay.classList.add('hidden');
-                    document.getElementById('main-menu').classList.remove('hidden');
-                    document.getElementById('race-hud').classList.add('hidden');
-                    gameState = 'MENU';
-                    if (showroomGroup) showroomGroup.visible = true;
-                    if (trackGroup) trackGroup.visible = false;
-                    scene.background = new THREE.Color(0x080d18);
-                    scene.fog = null;
-                    setGarageNotice('Errore pista: ' + (fallbackError.message || 'impossibile avviare la gara') + '. Riprova.');
-                    return;
-                }
+                console.error('Costruzione completa della pista fallita:', error);
+                loadingOverlay.classList.add('hidden');
+                document.getElementById('main-menu').classList.remove('hidden');
+                document.getElementById('race-hud').classList.add('hidden');
+                gameState = 'MENU';
+                if (showroomGroup) showroomGroup.visible = true;
+                if (trackGroup) trackGroup.visible = false;
+                scene.background = new THREE.Color(0x080d18);
+                scene.fog = null;
+                setGarageNotice('Errore costruzione pista ' + (activeTrack?.name || '') + ': ' + (error?.message || 'errore sconosciuto') + '. La gara non è stata avviata.');
+                return;
             }
             setRaceLoading(92, 'Pista pronta! Preparazione griglia di partenza...');
 
