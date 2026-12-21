@@ -5290,6 +5290,22 @@
                 return;
             }
 
+            // Mai integrare il loop legacy mentre un corpo Rapier dinamico è
+            // rimasto senza bridge: prima si completa il handback, altrimenti
+            // si congela il frame per evitare due proprietari della stessa auto.
+            if (rapierVehicleBody && rapierVehicleBody.isDynamic() && !isRapierMotionOwnerActive()) {
+                const handedBack = handoffRapierMotionToLegacy('pre-frame-ownership-recovery', delta);
+                if (!handedBack) {
+                    window.__rapierHandbackHealth = {
+                        ...(window.__rapierHandbackHealth || {}),
+                        success: false, reason: 'waiting-for-safe-legacy-handoff',
+                        sampledAt: performance.now()
+                    };
+                    soundFX.updateEngine(speed, false, true, 0);
+                    return;
+                }
+            }
+
             raceTime += delta;
 
             // Gestione timer rallentamento post-impatto barriera
