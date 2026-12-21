@@ -56,6 +56,10 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(bridgeAttempt.bodyDynamic).toBe(false);
   expect(bridgeAttempt.raceLoopOwnershipReady).toBe(false);
   expect(bridgeAttempt.reason).toBe('race-loop-ownership-not-integrated');
+  const activationAttempt = await page.evaluate(() => window.__activateRapierDynamicHandoff?.(null));
+  expect(activationAttempt).toEqual({
+    enabled: false, reason: 'dynamic-conversion-not-enabled'
+  });
   const rejectedOwnership = await page.evaluate(() => window.__getRapierMotionOwnership?.());
   expect(rejectedOwnership.owner).toBe('legacy');
   expect(rejectedOwnership.bridgeEnabled).toBe(false);
