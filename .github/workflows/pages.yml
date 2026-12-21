@@ -63,11 +63,23 @@ jobs:
           const accessors = gltf.accessors || [];
           const bufferViews = gltf.bufferViews || [];
           const materialNames = materials.map((material, index) => material.name || ('material_' + index));
-          const unitGroupPattern = /^unit_\d{3}$/;
-          const unitGroups = nodes.filter(node => unitGroupPattern.test(node.name || ''));
-          const namedUnitCandidates = nodes.map((node, index) => ({ index, name: node.name || '', mesh: node.mesh }))
-            .filter(node => /unit|section|road|track|asphalt|surface/i.test(node.name)).slice(0, 100);
-          const targetMaterialCandidates = materialNames.filter(name => /(^|_)002($|_)|(^|_)024($|_)/i.test(name));
+          const sectionNodePattern = /^(unit_\d{3})_sub_(\d{3})$/;
+          const meshNodePattern = /^(unit_\d{3})_sub_(\d{3})_material_(\d{3})_0$/;
+          const sectionNodes = nodes.map((node, index) => ({ index, name: node.name || '', mesh: node.mesh }))
+            .map(node => ({ ...node, match: node.name.match(sectionNodePattern) }))
+            .filter(node => node.match);
+          const meshNodes = nodes.map((node, index) => ({ index, name: node.name || '', mesh: node.mesh }))
+            .map(node => ({ ...node, match: node.name.match(meshNodePattern) }))
+            .filter(node => node.match && Number.isInteger(node.mesh));
+          const unitIds = [...new Set(sectionNodes.map(node => node.match[1]))].sort();
+          const sectionCounts = Object.fromEntries(unitIds.map(id => [id, sectionNodes.filter(node => node.match[1] === id).length]));
+          const materialTagCounts = meshNodes.reduce((counts, node) => {
+            const tag = node.match[3];
+            counts[tag] = (counts[tag] || 0) + 1;
+            return counts;
+          }, {});
+          const targetMaterialCandidates = Object.entries(materialTagCounts)
+            .filter(([tag]) => tag === '002' || tag === '024');
           let trianglePrimitives = 0;
           let triangleCount = 0;
           for (const mesh of meshes) {
@@ -104,9 +116,11 @@ jobs:
             throw new Error('White Mountain GLB is missing expected scene geometry or binary data');
           }
           console.log('White Mountain GLB structure: ' + nodes.length + ' nodes, ' + meshes.length + ' meshes, ' + trianglePrimitives + ' triangle primitives, ' + triangleCount + ' triangles, ' + binaryChunkBytes + ' binary bytes.');
-          console.log('White Mountain exact unit groups: ' + unitGroups.length + '; names: ' + unitGroups.map(node => node.name).slice(0, 60).join(', '));
-          console.log('White Mountain node-name candidates: ' + JSON.stringify(namedUnitCandidates));
-          console.log('White Mountain material count: ' + materialNames.length + '; material_002/024 name candidates: ' + targetMaterialCandidates.join(', '));
+          console.log('White Mountain section groups: ' + unitIds.length + '; ids: ' + unitIds.join(', '));
+          console.log('White Mountain submesh node counts by unit: ' + JSON.stringify(sectionCounts));
+          console.log('White Mountain named mesh nodes: ' + meshNodes.length + '; material tags: ' + JSON.stringify(materialTagCounts));
+          console.log('White Mountain candidate material_002/024 mesh-node counts: ' + JSON.stringify(targetMaterialCandidates));
+          console.log('White Mountain glTF material table entries: ' + materialNames.length);
           const route = JSON.parse(fs.readFileSync(routePath, 'utf8'));
           if (route.sectionCount !== 44 || !Array.isArray(route.route) || route.route.length !== 44) {
             throw new Error('White Mountain route candidate has an unexpected structure');
