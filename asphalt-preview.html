@@ -5943,7 +5943,9 @@
             // Countdown robusto a scatti temporizzati: ogni fase pianifica la
             // successiva, evitando che un intervallo rimanga sospeso tra 2 e 1.
             gameState = 'COUNTDOWN';
-            positionPlayerAndCamera(0.016, false);
+            // Allinea subito mesh, telaio cinematico, stato di gara e camera
+            // prima di mostrare il primo numero: non attendere il frame loop.
+            lockPlayerToStartingGrid(0.016);
 
             const cdOverlay = document.getElementById('countdown-overlay');
             const cdNum = document.getElementById('countdown-number');
