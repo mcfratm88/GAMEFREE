@@ -3202,7 +3202,24 @@
                     if (!aiCars.includes(rival) || !trackGroup) return;
                     const bodyGroup = mesh.userData.bodyTiltGroup;
                     bodyGroup.clear();
-                    bodyGroup.add(model.clone(true));
+                    const rivalModel = model.clone(true);
+                    // Le auto rivali restano visivamente piene, senza carrozzerie ghost.
+                    rivalModel.traverse(part => {
+                        if (!part.isMesh) return;
+                        part.visible = true;
+                        const materials = Array.isArray(part.material) ? part.material : [part.material];
+                        materials.forEach(material => {
+                            if (!material) return;
+                            material.opacity = 1;
+                            material.transparent = false;
+                            material.depthWrite = true;
+                            material.depthTest = true;
+                            material.needsUpdate = true;
+                        });
+                        part.castShadow = true;
+                        part.receiveShadow = true;
+                    });
+                    bodyGroup.add(rivalModel);
                     bodyGroup.visible = true;
                 }).catch(error => {
                     console.error('Modello avversario non caricato (' + carId + '):', error);
@@ -4024,6 +4041,27 @@
 
             // 7. AGGIORNAMENTO E COLLISIONE SPALLA-A-SPALLA CON AVVERSARI IA
             updateAICars(delta);
+
+            // Collisione longitudinale: un rivale davanti è un ostacolo fisico.
+            // Impedisce di attraversarlo quando il giocatore arriva nella stessa corsia.
+            if (verticalOffset < 1.2 && !isAirborne) {
+                const safeGap = 4.48;
+                aiCars.forEach(ai => {
+                    const longitudinalGap = ai.progressS - totalProgressS;
+                    const lateralOverlap = Math.abs(lateralX - ai.lane) < 1.82;
+                    if (lateralOverlap && longitudinalGap < safeGap && longitudinalGap > -safeGap) {
+                        totalProgressS = Math.min(totalProgressS, ai.progressS - safeGap);
+                        speed = Math.min(speed, Math.max(20, ai.speed * 0.96));
+                        lateralVelocity *= 0.35;
+                        if (impactShakeTimer < 0.12) impactShakeTimer = 0.12;
+                        if (ai.hitCooldown <= 0) {
+                            ai.hitCooldown = 0.42;
+                            soundFX.playCrash(true);
+                        }
+                    }
+                });
+            }
+
             if (verticalOffset < 1.2) {
                 aiCars.forEach(ai => {
                     const ds = Math.abs(totalProgressS - ai.progressS);
