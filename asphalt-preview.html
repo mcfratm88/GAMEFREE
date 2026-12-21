@@ -3230,24 +3230,13 @@
                 driftSmokeTimer = 0.075;
             }
 
-            // Bordo pista: impedisce di salire sui guard rail, ma permette sempre
-            // di rientrare. Se il giocatore sterza verso l'interno mentre è al bordo,
-            // applichiamo una spinta laterale minima per liberarlo subito.
-            const wallLimit = ROAD_HALF_WIDTH - 3.0;
-            if (!isAirborne && Math.abs(lateralX) >= wallLimit) {
-                const edge = Math.sign(lateralX);
-                lateralX = edge * wallLimit;
-                if (lateralVelocity * edge > 0) lateralVelocity = 0;
-                if (steerInput * edge < 0) {
-                    lateralVelocity = -edge * Math.max(Math.abs(lateralVelocity), 3.6);
-                }
-                speed = Math.max(24, speed - 3 * delta);
-                barrierSlowTimer = Math.max(barrierSlowTimer, 0.04);
-                impactShakeTimer = Math.max(impactShakeTimer, 0.03);
-                if (wallScrapeCooldown <= 0) {
-                    soundFX.beep(125, 0.06, 'sawtooth', 0.025);
-                    wallScrapeCooldown = 0.38;
-                }
+            // Sterzata libera: niente clamp laterale invisibile né correzione
+            // automatica che possa incollare l'auto alla barriera.
+            const wallLimit = ROAD_HALF_WIDTH + 14;
+            if (!isAirborne && Math.abs(lateralX) > ROAD_HALF_WIDTH - 1.5 && wallScrapeCooldown <= 0) {
+                soundFX.beep(125, 0.045, 'sawtooth', 0.018);
+                wallScrapeCooldown = 0.55;
+                impactShakeTimer = Math.max(impactShakeTimer, 0.025);
             }
 
             // Avanzamento lungo il tracciato
@@ -3399,12 +3388,13 @@
                                 activeCar.takedownPower ? 'DEFENDER 4X4 NESSUN RALLENTAMENTO!' : 'SFONDATA A TUTTO NITRO!'
                             );
                         } else {
-                            speed = Math.max(22, speed * 0.45);
-                            barrierSlowTimer = 1.25;
-                            impactShakeTimer = 0.45;
-                            suspensionVel = -3.4;
+                            speed = Math.max(30, speed * 0.72);
+                            barrierSlowTimer = 0.28;
+                            impactShakeTimer = 0.18;
+                            suspensionVel = -2.0;
                             const pushDir = lateralX >= obs.lane ? 1 : -1;
-                            lateralX = THREE.MathUtils.clamp(lateralX + pushDir * 1.35, -wallLimit, wallLimit);
+                            lateralVelocity += pushDir * 1.8;
+                            lateralX += pushDir * 0.45;
                             soundFX.playCrash(true);
                             showStuntBanner('IMPATTO BARRIERA! -55% VELOCITÀ', 'SEGUI LE FRECCE O USA IL NITRO!');
                         }
@@ -3424,7 +3414,7 @@
                         // Entrambe le auto perdono velocità: non possono attraversarsi.
                         speed = Math.max(8, speed * (isNitroActive ? 0.90 : 0.70));
                         ai.speed = Math.max(8, ai.speed * (isNitroActive ? 0.58 : 0.72));
-                        lateralX = THREE.MathUtils.clamp(lateralX + push * 0.72, -wallLimit, wallLimit);
+                        lateralX += push * 0.72;
                         lateralVelocity += push * (isNitroActive ? 2.8 : 4.2);
 
                         if (isNitroActive || activeCar.takedownPower > 1.25) {
