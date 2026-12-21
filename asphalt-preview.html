@@ -2616,6 +2616,33 @@
                 legacyRecovery: { ...state.legacyRecovery },
                 wheelContacts: rapierWheelContacts.map(Boolean),
                 wheelSuspensionLengths: rapierWheelLengths.slice(),
+                wheelDrive: {
+                    engineForce: rapierWheelDriveCommands.engineForce.slice(),
+                    brakeForce: rapierWheelDriveCommands.brakeForce.slice()
+                },
+                wheelSteering: [
+                    rapierVehicleController.wheelSteering(0),
+                    rapierVehicleController.wheelSteering(1)
+                ],
+                simulation: {
+                    fixedStep: rapierVehicleFixedStep,
+                    accumulator: rapierVehicleAccumulator,
+                    maxSubSteps: rapierVehicleMaxSubSteps
+                },
+                projection: window.__rapierTrackProjection
+                    ? { ...window.__rapierTrackProjection } : null,
+                telemetry: window.__rapierVehicleTelemetry
+                    ? { ...window.__rapierVehicleTelemetry } : null,
+                transferValidation: {
+                    finitePose: [position.x, position.y, position.z,
+                        rotation.x, rotation.y, rotation.z, rotation.w].every(Number.isFinite),
+                    finiteVelocities: [state.linearVelocity.x, state.linearVelocity.y,
+                        state.linearVelocity.z, state.angularVelocity.x,
+                        state.angularVelocity.y, state.angularVelocity.z].every(Number.isFinite),
+                    groundedWheels: rapierWheelContacts.filter(Boolean).length,
+                    recentProjection: !!window.__rapierTrackProjection &&
+                        performance.now() - window.__rapierTrackProjection.capturedAt < 150
+                },
                 preparedAt: performance.now()
             };
             window.__rapierDynamicHandoffPlan = plan;
