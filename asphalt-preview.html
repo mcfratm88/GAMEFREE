@@ -1698,6 +1698,16 @@
             }
         }
 
+        window.__getWhiteMountainTrackStatus = () => ({
+            trackId: activeTrack?.id || null,
+            routePointCount: activeTrack?.gpsPoints?.length || 0,
+            trackFrameCount: trackFrames.length,
+            trackLength,
+            roadHalfWidth: ROAD_HALF_WIDTH,
+            glbMeshCount: glbCollisionMeshes.length,
+            routeStart: trackFrames[0]?.position?.toArray?.() || null
+        });
+
         // Proietta una posizione 3D sul segmento più vicino della spline.
         // Restituisce coordinate compatibili con progressione e offset laterale legacy.
         function projectWorldPositionToTrack(worldPosition, referenceS = null) {
