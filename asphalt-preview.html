@@ -4442,7 +4442,14 @@
             // lato sbagliato della strada e spingevano il telaio dentro l'asfalto.
             carWorldPos.addScaledVector(frame.normal, 0.62);
 
-            playerCarMesh.position.copy(carWorldPos);
+            const dynamicPoseForVisual = rapierDynamicStateBridgeEnabled
+                ? readRapierDynamicPoseSnapshot()
+                : null;
+            if (dynamicPoseForVisual) {
+                playerCarMesh.position.fromArray(dynamicPoseForVisual.position);
+            } else {
+                playerCarMesh.position.copy(carWorldPos);
+            }
 
             // Orientamento base lungo la pendenza e curva della pista
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
@@ -4470,7 +4477,16 @@
                 -0.40, 0.40
             );
             baseQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headingYaw));
-            playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * (landingAlignmentTimer > 0 ? 28 : 11)));
+            if (dynamicPoseForVisual) {
+                playerCarMesh.quaternion.set(
+                    dynamicPoseForVisual.rotation[0],
+                    dynamicPoseForVisual.rotation[1],
+                    dynamicPoseForVisual.rotation[2],
+                    dynamicPoseForVisual.rotation[3]
+                );
+            } else {
+                playerCarMesh.quaternion.slerp(baseQuat, 1 - Math.exp(-delta * (landingAlignmentTimer > 0 ? 28 : 11)));
+            }
             if (landingAlignmentTimer > 0) landingAlignmentTimer = Math.max(0, landingAlignmentTimer - delta);
 
             const ud = playerCarMesh.userData;
