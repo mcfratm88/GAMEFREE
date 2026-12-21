@@ -547,14 +547,14 @@
                 trackId: 'amalfi',
                 trackBadge: '🌊 Costiera',
                 difficulty: 'Esordiente',
-                laps: 2,
+                laps: 10,
                 rampCount: 6,
                 obstacleCount: 6,
                 aiSpeedMult: 0.86,
-                reqRank: 3,
+                reqRank: 1,
                 reqScore: 0,
                 reqCoins: 0,
-                objectiveText: 'Arriva almeno 3° evitando le barriere'
+                objectiveText: 'Completa 10 giri e arriva 1° per vincere e guadagnare crediti'
             },
             {
                 level: 2,
@@ -4202,6 +4202,12 @@
             const scoreOk = score >= activeLevel.reqScore;
             const coinsOk = collectedCoins >= activeLevel.reqCoins;
             const passed = rankOk && scoreOk && coinsOk;
+
+            // Nel livello iniziale le monete raccolte sono accreditate solo se vinci.
+            if (activeLevel.level === 1 && finalRank !== 1 && collectedCoins > 0) {
+                careerState.credits = Math.max(0, careerState.credits - collectedCoins * 20);
+                saveCareerProgress();
+            }
 
             let earnedStars = 0;
             if (passed) {
