@@ -4469,6 +4469,15 @@
             } else {
                 playerCarMesh.position.copy(carWorldPos);
             }
+            // La telecamera deve inseguire la stessa posa mostrata a schermo:
+            // in modalità dinamica non deve restare agganciata alla spline legacy.
+            const cameraCarWorldPos = dynamicPoseForVisual
+                ? new THREE.Vector3(
+                    dynamicPoseForVisual.position[0],
+                    dynamicPoseForVisual.position[1],
+                    dynamicPoseForVisual.position[2]
+                )
+                : carWorldPos;
 
             // Orientamento base lungo la pendenza e curva della pista
             const baseQuat = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
@@ -4625,8 +4634,8 @@
                 showroomAngle += delta * 0.55;
                 const radius = 8.1;
                 const camOffset = new THREE.Vector3(Math.cos(showroomAngle) * radius, 2.85, Math.sin(showroomAngle) * radius);
-                camera.position.copy(carWorldPos).add(camOffset);
-                camera.lookAt(carWorldPos.clone().add(new THREE.Vector3(0, 0.82, 0)));
+                camera.position.copy(cameraCarWorldPos).add(camOffset);
+                camera.lookAt(cameraCarWorldPos.clone().add(new THREE.Vector3(0, 0.82, 0)));
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 43, delta * 4);
                 camera.updateProjectionMatrix();
             } else if (gameState === 'COUNTDOWN') {
@@ -4637,11 +4646,11 @@
                 startForward.y = 0;
                 if (startForward.lengthSq() < 0.0001) startForward.set(0, 0, -1);
                 startForward.normalize();
-                camera.position.copy(carWorldPos)
+                camera.position.copy(cameraCarWorldPos)
                     .addScaledVector(startForward, -17.5)
                     .addScaledVector(worldUp, 7.2);
                 camera.up.copy(worldUp);
-                camera.lookAt(carWorldPos.clone()
+                camera.lookAt(cameraCarWorldPos.clone()
                     .addScaledVector(startForward, 14)
                     .addScaledVector(worldUp, 0.8));
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 66, delta * 5);
@@ -4665,12 +4674,12 @@
                 forward.y = 0;
                 if (forward.lengthSq() < 0.0001) forward.set(0, 0, -1);
                 forward.normalize();
-                const desiredCamPos = carWorldPos.clone()
+                const desiredCamPos = cameraCarWorldPos.clone()
                     .addScaledVector(forward, -camDist)
                     .addScaledVector(worldUp, camHeight);
                 const cameraFollow = 1 - Math.exp(-delta * (isNitroActive ? 9 : 7.5));
                 camera.position.lerp(desiredCamPos, cameraFollow);
-                const lookTarget = carWorldPos.clone()
+                const lookTarget = cameraCarWorldPos.clone()
                     .addScaledVector(forward, 5.2 + viewScale * 0.55)
                     .addScaledVector(worldUp, 1.0 + viewScale * 0.12);
                 camera.up.copy(worldUp);
