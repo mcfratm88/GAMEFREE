@@ -4811,7 +4811,17 @@
                     playCountdownBeep(880, 0.25, 'triangle', 0.11);
                     gameState = 'RACING';
                     speed = 36;
-                    countdownTimerId = setTimeout(advanceCountdown, 1000);
+                    // La gara è già partita: non richiamare advanceCountdown,
+                    // che correttamente accetta solo lo stato COUNTDOWN.
+                    // Nascondi quindi l'overlay con un timeout indipendente.
+                    countdownTimerId = setTimeout(() => {
+                        if (countdownToken === raceLoadingToken) {
+                            cdOverlay.classList.add('hidden');
+                            if (startLights) startLights.dataset.stage = 'off';
+                        }
+                        countdownTimerId = null;
+                    }, 850);
+                    return;
                 } else {
                     countdownTimerId = null;
                     cdOverlay.classList.add('hidden');
