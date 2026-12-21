@@ -391,7 +391,12 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(naturalDynamicSegment.ownership?.bridgeEnabled).toBe(true);
   expect(naturalDynamicSegment.bridge?.synced).toBe(true);
   expect(naturalDynamicSegment.pose?.speedMps).toBeGreaterThan(1);
+  // In Chromium headless il fixed-step accumulator può scartare tempo quando
+  // requestAnimationFrame è rallentato: misuriamo direzione fisica e assenza
+  // di arretramento significativo, non una distanza basata sul wall-clock.
   expect(naturalDynamicSegment.telemetry?.longitudinalSpeed).toBeGreaterThan(0.5);
+  expect(naturalDynamicSegment.pose?.projection?.progressS)
+    .toBeGreaterThan(dynamicDrive.pose.projection.progressS - 0.5);
   // Inserisce un pericolo isolato solo nel test dinamico: il loop gara deve
   // rilevarlo e restituire la proprietà senza invocare il handback manuale.
   // Usa una rampa realmente costruita nella pista; il riposizionamento è solo
