@@ -119,6 +119,37 @@ jobs:
             worldMatrices[index] = world;
             return world;
           };
+          const modelBounds = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], primitives: 0 };
+          for (const node of nodes.map((value, index) => ({ value, index })).filter(entry => Number.isInteger(entry.value.mesh))) {
+            const mesh = meshes[node.value.mesh];
+            if (!mesh) continue;
+            const matrix = worldMatrix(node.index);
+            for (const primitive of mesh.primitives || []) {
+              const accessor = accessors[primitive.attributes && primitive.attributes.POSITION];
+              if (!accessor || !Array.isArray(accessor.min) || !Array.isArray(accessor.max) ||
+                  accessor.min.length !== 3 || accessor.max.length !== 3) continue;
+              for (let mask = 0; mask < 8; mask++) {
+                const p = [0, 1, 2].map(axis => (mask & (1 << axis)) ? accessor.max[axis] : accessor.min[axis]);
+                const q = [
+                  matrix[0]*p[0] + matrix[4]*p[1] + matrix[8]*p[2] + matrix[12],
+                  matrix[1]*p[0] + matrix[5]*p[1] + matrix[9]*p[2] + matrix[13],
+                  matrix[2]*p[0] + matrix[6]*p[1] + matrix[10]*p[2] + matrix[14]
+                ];
+                for (let axis = 0; axis < 3; axis++) {
+                  modelBounds.min[axis] = Math.min(modelBounds.min[axis], q[axis]);
+                  modelBounds.max[axis] = Math.max(modelBounds.max[axis], q[axis]);
+                }
+              }
+              modelBounds.primitives++;
+            }
+          }
+          if (!Number.isFinite(modelBounds.min[0]) || modelBounds.primitives < 1)
+            throw new Error('White Mountain whole-model bounds could not be calculated');
+          console.log('White Mountain whole-model world bounds: ' + JSON.stringify({
+            ...modelBounds,
+            size: modelBounds.max.map((v, i) => +(v - modelBounds.min[i]).toFixed(4)),
+            center: modelBounds.max.map((v, i) => +((v + modelBounds.min[i]) * 0.5).toFixed(4))
+          }));
           const unitBounds = {};
           let candidatePrimitiveCount = 0;
           for (const node of meshNodes) {
