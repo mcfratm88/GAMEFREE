@@ -3016,6 +3016,16 @@
         }
 
         window.__getRapierMotionHandbackReason = () => getRapierMotionHandbackReason();
+        window.__injectRapierTestHazardAhead = () => {
+            if (!window.__rapierDynamicTestMode || !Array.isArray(ramps)) return false;
+            const progress = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            ramps.push({
+                sCenter: (progress + 12) % trackLength,
+                lane: lateralX, width: 4.2, length: 12.5,
+                height: 1.72, isCorkscrew: false, testOnly: true
+            });
+            return true;
+        };
         window.__getRapierDynamicRaceDiagnostics = () => ({
             progressS: totalProgressS, speedKmh: speed, throttle: throttleSmooth,
             handbackReason: getRapierMotionHandbackReason(),
