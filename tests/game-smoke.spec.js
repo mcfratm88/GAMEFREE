@@ -42,6 +42,17 @@ test('first career level enters the race HUD', async ({ page }) => {
   const rejectedOwnership = await page.evaluate(() => window.__getRapierMotionOwnership?.());
   expect(rejectedOwnership.owner).toBe('legacy');
   expect(rejectedOwnership.bridgeEnabled).toBe(false);
+  const lapTransitions = await page.evaluate(() => ({
+    noCrossing: window.__calculateLapTransition?.(400, 450, 450, 1, 3, 1000),
+    nextLap: window.__calculateLapTransition?.(900, 10, 1010, 1, 3, 1000),
+    finish: window.__calculateLapTransition?.(900, 10, 1010, 1, 1, 1000),
+    invalid: window.__calculateLapTransition?.(900, 10, 1010, 1, 3, 0)
+  }));
+  expect(lapTransitions.noCrossing.crossed).toBe(false);
+  expect(lapTransitions.noCrossing.nextLap).toBe(1);
+  expect(lapTransitions.nextLap).toEqual({ crossed: true, finished: false, nextLap: 2, completedLaps: 1 });
+  expect(lapTransitions.finish).toEqual({ crossed: true, finished: true, nextLap: 2, completedLaps: 1 });
+  expect(lapTransitions.invalid.crossed).toBe(false);
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
