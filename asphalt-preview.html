@@ -148,6 +148,34 @@
 #main-menu>div:nth-child(2)>button span:nth-child(2){font-size:clamp(17px,2vw,23px)!important;letter-spacing:.04em}
 @media(max-width:700px){#main-menu{padding:12px!important;background:linear-gradient(0deg,rgba(2,6,18,.9),rgba(2,6,18,.28) 55%,rgba(2,6,18,.5))!important}#main-menu>div:first-child{align-items:center!important;text-align:center!important;margin:0 auto!important;transform:translateY(-1vh)!important;max-width:100%}#main-menu>div:first-child .asphalt-garage-title{text-align:center!important;font-size:clamp(34px,10vw,55px)!important}#main-menu>div:first-child .asphalt-garage-subtitle{text-align:center!important;max-width:320px}#main-menu>div:nth-child(2){margin:0 auto!important;max-width:100%!important;transform:translateY(0)!important}#main-menu>div:nth-child(2)>button{min-height:72px;padding:12px 14px!important}}
 
+        /* La selezione auto deve lasciare libera la visuale 3D dello showroom. */
+        #garage-choice-overlay {
+            justify-content: flex-start !important;
+            align-items: center !important;
+            background: rgba(1, 5, 15, 0.22) !important;
+            backdrop-filter: none !important;
+        }
+        #garage-choice-overlay > div {
+            width: min(52vw, 760px) !important;
+            max-width: 760px !important;
+            margin-left: clamp(8px, 2vw, 28px) !important;
+            background: rgba(2, 8, 23, 0.88) !important;
+            backdrop-filter: blur(10px) !important;
+        }
+        @media (max-width: 719px) {
+            #garage-choice-overlay {
+                align-items: flex-end !important;
+                justify-content: center !important;
+                padding: 8px !important;
+            }
+            #garage-choice-overlay > div {
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: 57vh !important;
+                margin: 0 !important;
+                background: rgba(2, 8, 23, 0.90) !important;
+            }
+        }
 </style>
 </head>
 <body>
@@ -3413,11 +3441,14 @@
 
         function positionPlayerAndCamera(delta, isShowroomMode) {
             if (gameState === 'MENU') {
-                playerCarMesh.position.set(0, 0, 0);
+                // In garage sposta l'auto a destra: resta visibile accanto
+                // al pannello di selezione, anche mentre il pannello è aperto.
+                const showroomOffsetX = window.innerWidth < 720 ? 0 : 3.35;
+                playerCarMesh.position.set(showroomOffsetX, 0, 0);
                 playerCarMesh.rotation.set(0, playerCarMesh.rotation.y + delta * 0.62, 0);
                 playerCarMesh.userData.bodyTiltGroup.rotation.set(0, 0, 0);
-                camera.position.set(0, 3.05, 7.6);
-                camera.lookAt(0, 0.95, 0);
+                camera.position.set(showroomOffsetX, 3.05, 7.6);
+                camera.lookAt(showroomOffsetX, 0.95, 0);
                 camera.fov = THREE.MathUtils.lerp(camera.fov, 49, delta * 4);
                 camera.updateProjectionMatrix();
                 return;
@@ -4087,7 +4118,7 @@
             // vuota mentre il GLB viene scaricato o se la rete non lo rende disponibile.
             previewMesh.userData.bodyTiltGroup.visible = true;
             if (scene) {
-                previewMesh.position.set(0, 0, 0);
+                previewMesh.position.set(window.innerWidth < 720 ? 0 : 3.35, 0, 0);
                 scene.add(previewMesh);
             }
             const hasExternalModel = !!car.modelPath;
