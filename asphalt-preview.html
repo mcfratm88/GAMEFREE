@@ -3016,15 +3016,41 @@
         }
 
         window.__getRapierMotionHandbackReason = () => getRapierMotionHandbackReason();
-        window.__injectRapierTestHazardAhead = () => {
-            if (!window.__rapierDynamicTestMode || !Array.isArray(ramps)) return false;
-            const progress = ((totalProgressS % trackLength) + trackLength) % trackLength;
-            ramps.push({
-                sCenter: (progress + 12) % trackLength,
-                lane: lateralX, width: 4.2, length: 12.5,
-                height: 1.72, isCorkscrew: false, testOnly: true
-            });
-            return true;
+        window.__positionRapierTestBeforeRealRamp = () => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody ||
+                !rapierVehicleBody.isDynamic() || !Array.isArray(ramps) || !ramps.length) return null;
+            const current = ((totalProgressS % trackLength) + trackLength) % trackLength;
+            const candidates = ramps.map(ramp => ({
+                ramp, ahead: (ramp.sCenter - current + trackLength) % trackLength
+            })).filter(item => item.ahead > 38 && item.ahead < trackLength * 0.75)
+                .sort((a, b) => a.ahead - b.ahead);
+            if (!candidates.length) return null;
+            const ramp = candidates[0].ramp;
+            const targetS = (ramp.sCenter - 20 + trackLength) % trackLength;
+            const frame = getTrackFrame(targetS);
+            const position = frame.position.clone()
+                .addScaledVector(frame.right, ramp.lane)
+                .addScaledVector(frame.normal, 0.62);
+            const rotation = new THREE.Quaternion()
+                .setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+            const velocity = frame.tangent.clone().multiplyScalar(5);
+            rapierVehicleBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+            rapierVehicleBody.setRotation({ x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, true);
+            rapierVehicleBody.setLinvel({ x: velocity.x, y: velocity.y, z: velocity.z }, true);
+            rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+            totalProgressS = targetS;
+            lateralX = ramp.lane;
+            speed = rapierSpeedMpsToLegacyKmh(5);
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            rapierProjectionReferenceS = targetS;
+            const projected = projectWorldPositionToTrack(position, targetS);
+            window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
+            return { rampCenterS: ramp.sCenter, targetS, lane: ramp.lane, ahead: 20,
+                projection: window.__rapierTrackProjection };
         };
         window.__getRapierDynamicRaceDiagnostics = () => ({
             progressS: totalProgressS, speedKmh: speed, throttle: throttleSmooth,
