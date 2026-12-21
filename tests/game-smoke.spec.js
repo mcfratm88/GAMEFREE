@@ -74,6 +74,16 @@ test('first career level enters the race HUD', async ({ page }) => {
     speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
   });
   expect(rapierDriveControl.invalid).toBeNull();
+  const speedUnitConversion = await page.evaluate(() => [
+    window.__rapierSpeedMpsToLegacyKmh?.(10),
+    window.__rapierSpeedMpsToLegacyKmh?.(0),
+    window.__rapierSpeedMpsToLegacyKmh?.(-2),
+    window.__rapierSpeedMpsToLegacyKmh?.(NaN)
+  ]);
+  expect(speedUnitConversion[0]).toBe(36);
+  expect(speedUnitConversion[1]).toBe(0);
+  expect(speedUnitConversion[2]).toBe(0);
+  expect(speedUnitConversion[3]).toBeNull();
   const rapierDriveSI = await page.evaluate(() => ({
     normal: window.__calculateRapierDriveControlFromKmh?.(72, 252, 25.92, 0.5, 1),
     nearLimit: window.__calculateRapierDriveControlFromKmh?.(246.6, 252, 28.8, 1, 0.45),
