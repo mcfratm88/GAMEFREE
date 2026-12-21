@@ -593,6 +593,28 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(afterAICollision.speedKmh).toBeLessThan(aiCollisionSetup.playerSpeedKmh);
   expect(afterAICollision.aiCars[0].lane).not.toBe(aiCollisionSetup.lane);
 
+  // Nitro e takedown devono attraversare il normale loop AI, non solo il solver puro.
+  const takedownSetup = await page.evaluate(() => window.__positionLegacyTestBeforeAITakedown?.());
+  expect(takedownSetup).toBeTruthy();
+  expect(takedownSetup.nitro).toBeGreaterThan(0);
+  const aiTakedownRegistered = await page.waitForFunction(() => {
+    const state = window.__getRapierTestRaceState?.();
+    return state?.opponentTakedownsCount > 0;
+  }, undefined, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!aiTakedownRegistered) {
+    console.log('[GAMEFREE_AI_TAKEDOWN_DIAGNOSTICS]', JSON.stringify(
+      await page.evaluate(() => window.__getRapierTestRaceState?.())
+    ));
+    throw new Error('Production race loop did not register a nitro takedown against an AI car');
+  }
+  const afterAITakedown = await page.evaluate(() => window.__getRapierTestRaceState?.());
+  expect(afterAITakedown.opponentCollisionsCount).toBeGreaterThan(0);
+  expect(afterAITakedown.opponentTakedownsCount).toBeGreaterThan(0);
+  expect(afterAITakedown.aiCars[0].hitCooldown).toBeGreaterThan(0);
+  expect(afterAITakedown.aiCars[0].speed).toBeLessThan(takedownSetup.opponentSpeedKmh);
+  expect(afterAITakedown.aiCars[0].lane).not.toBe(takedownSetup.lane);
+  await page.evaluate(() => window.__releaseLegacyTestNitro?.());
+
   // Prepara l'ultimo tratto, ma lascia al loop reale l'attraversamento della
   // linea e a completeRace la gestione del risultato.
   const finishSetup = await page.evaluate(() => window.__positionLegacyTestBeforeFinish?.(55));
