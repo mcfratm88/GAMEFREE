@@ -3917,11 +3917,17 @@
             }
 
             // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
-            const rawSteerInput = (moveLeft ? 1 : 0) - (moveRight ? 1 : 0);
-            // Sterzo progressivo: input filtrato e velocità laterale con inerzia,
-            // così i cambi corsia risultano morbidi ma rapidi e senza scatti.
+            // +lateralX corrisponde al lato destro della carreggiata (+frame.right).
+            // Mantiene quindi la corrispondenza corretta: destra = positivo, sinistra = negativo.
+            const rawSteerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+            // Sterzo progressivo con risposta continua, senza corsie o posizioni prefissate.
             steeringInputSmooth = THREE.MathUtils.lerp(steeringInputSmooth, rawSteerInput, 1 - Math.exp(-delta * 24));
-            const steerInput = steeringInputSmooth;
+            const wallLimit = ROAD_HALF_WIDTH - 1.65;
+            let steerInput = steeringInputSmooth;
+            // Vicino al bordo ignora solo il comando che spinge ancora verso il rail.
+            // Il comando opposto resta subito disponibile per rientrare in pista.
+            if (lateralX >= wallLimit - 0.35 && steerInput > 0) steerInput = 0;
+            if (lateralX <= -wallLimit + 0.35 && steerInput < 0) steerInput = 0;
             // Derapata automatica in curva: basta sterzare a velocità sostenuta,
             // non serve più premere il freno a mano.
             const automaticDrift = false;
@@ -3964,23 +3970,18 @@
             driftSmokeTimer -= delta;
             driftSmokeTimer = 0;
 
-            const wallLimit = ROAD_HALF_WIDTH - 1.42;
             if (Math.abs(lateralX) >= wallLimit) {
                 const wallSide = Math.sign(lateralX) || 1;
                 lateralX = THREE.MathUtils.clamp(lateralX, -wallLimit, wallLimit);
                 if (!isAirborne) {
-                    // Annulla la spinta verso l'esterno e restituisce un piccolo
-                    // rimbalzo verso il centro: l'auto non resta incollata al rail.
-                    if (lateralVelocity * wallSide > 0) {
-                        lateralVelocity = -wallSide * THREE.MathUtils.clamp(Math.abs(lateralVelocity) * 0.42, 2.8, 7.0);
-                    }
-                    // La penalità è applicata a impulsi, non ogni frame mentre
-                    // l'auto sfrega: così può riprendere velocità e liberarsi.
+                    // Elimina la sola velocità diretta contro il guardrail:
+                    // niente rimbalzi ripetuti che tengono l'auto incollata al bordo.
+                    if (lateralVelocity * wallSide > 0) lateralVelocity = -wallSide * Math.min(1.8, lateralVelocity * wallSide * 0.18);
                     if (wallScrapeCooldown <= 0) {
-                        wallScrapeCooldown = 0.22;
-                        speed = Math.max(42, speed * 0.88);
+                        wallScrapeCooldown = 0.30;
+                        speed = Math.max(48, speed * 0.94);
                         spawnLandingEffects(true);
-                        soundFX.beep(160, 0.05, 'sawtooth', 0.04);
+                        soundFX.beep(160, 0.05, 'sawtooth', 0.035);
                     }
                 }
             }
