@@ -28,7 +28,11 @@ test('first career level enters the race HUD', async ({ page }) => {
     window.__calculateLandingSuspensionImpulse?.(40),
     window.__calculateLandingSuspensionImpulse?.(NaN)
   ]);
-  expect(landingImpulse).toEqual([-2.2, -3.5999999999999996, -5.5, -2.2]);
+  expect(landingImpulse).toHaveLength(4);
+  expect(landingImpulse[0]).toBeCloseTo(-2.2, 6);
+  expect(landingImpulse[1]).toBeCloseTo(-3.6, 6);
+  expect(landingImpulse[2]).toBeCloseTo(-5.5, 6);
+  expect(landingImpulse[3]).toBeCloseTo(-2.2, 6);
   await expect(page.locator('#countdown-overlay')).toBeVisible({ timeout: 10000 });
   const startPose = await page.evaluate(() => window.__getRaceStartPoseSnapshot?.());
   expect(startPose).not.toBeNull();
