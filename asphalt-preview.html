@@ -2553,6 +2553,17 @@
                 verticalSpeed: verticalVelocity,
                 airborne: !!isAirborne,
                 progressS: totalProgressS,
+                legacyRecovery: {
+                    progressS: totalProgressS,
+                    lateralX,
+                    speedKmh: speed,
+                    lateralVelocity,
+                    verticalOffset,
+                    verticalVelocity,
+                    isAirborne: !!isAirborne,
+                    steeringInput: steeringInputSmooth,
+                    capturedAt: now
+                },
                 capturedAt: now
             };
             window.__rapierHandoffState = state;
@@ -2632,6 +2643,28 @@
                 assessedAt: now
             };
             return ready;
+        }
+
+        // Il passaggio dinamico resta bloccato finché non è implementata la
+        // sincronizzazione completa mondo -> spline/IA/rampe e il recupero del telaio.
+        const RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED = false;
+
+        function requestRapierDynamicHandoff() {
+            const ready = assessRapierHandoffReadiness();
+            const plan = window.__rapierDynamicHandoffPlan;
+            const canActivate = ready && !!plan && RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
+            const control = {
+                mode: 'legacy',
+                dynamicEnabled: false,
+                activationAllowed: canActivate,
+                requested: true,
+                reason: canActivate ? 'activation-ready' :
+                    (!ready ? 'vehicle-not-stable' : 'dynamic-world-sync-not-implemented'),
+                recoverySnapshotAvailable: !!(window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery),
+                requestedAt: performance.now()
+            };
+            window.__rapierHandoffControl = control;
+            return control;
         }
 
         function updateRapierWheelDriveCommands() {
