@@ -4294,7 +4294,7 @@
                 card.className = `rounded-xl p-2.5 border flex flex-col justify-between transition-all ${
                     unlocked
                         ? 'bg-slate-900/85 border-sky-500/50 hover:border-sky-300 cursor-pointer shadow-lg'
-                        : 'bg-slate-900/45 border-slate-800 opacity-60 cursor-not-allowed'
+                        : 'bg-slate-900/65 border-slate-700 opacity-85 cursor-pointer hover:border-amber-400/60'
                 }`;
 
                 card.innerHTML = `
@@ -4676,6 +4676,9 @@
 
             const nextBtn = document.getElementById('btn-next-level');
             if (passed && activeLevel.level < LEVEL_CONFIGS.length) {
+                const nextLevel = activeLevel.level + 1;
+                const nextIsOwned = (careerState.ownedTracks || [1]).includes(nextLevel);
+                nextBtn.textContent = nextIsOwned ? 'PROSSIMO LIVELLO ▶' : 'ACQUISTA PROSSIMA PISTA ▶';
                 nextBtn.classList.remove('hidden');
             } else {
                 nextBtn.classList.add('hidden');
@@ -4925,22 +4928,21 @@
             lastFrameTime = performance.now();
             animateLoop(lastFrameTime);
 
-            // Prepara la pista in un blocco isolato dopo che l'auto è già visibile.
-            // Se la generazione ambientale fallisce, il garage resta comunque attivo
-            // e l'errore viene riportato senza bloccare il loop 3D.
+            // Nel garage basta calcolare i frame del circuito: creare tutta la
+            // scenografia e le auto IA qui raddoppiava il lavoro, perché la pista
+            // viene ricostruita integralmente all'avvio della gara.
             try {
-                buildTrackEnvironment();
-                if (trackGroup) trackGroup.visible = false;
-                if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
+                computeTrackSplineFrames(activeTrack);
+                trackLength = 0;
+                for (let i = 0; i < trackFrames.length; i++) {
+                    trackLength += trackFrames[i].position.distanceTo(trackFrames[(i + 1) % trackFrames.length].position);
+                }
+                trackLength = Math.max(1, trackLength);
+                if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • PISTA PRONTA';
             } catch (error) {
-                console.error('Preparazione iniziale pista fallita:', error);
-                // Un errore a metà costruzione non deve lasciare lo showroom nascosto.
-                if (showroomGroup) showroomGroup.visible = true;
-                if (trackGroup) trackGroup.visible = false;
-                scene.background = new THREE.Color(0x080d18);
-                scene.fog = null;
+                console.error('Preparazione spline iniziale fallita:', error);
                 if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • PISTA DA RICARICARE';
-                setGarageNotice('Auto disponibili. La pista verrà preparata quando avvii la gara.');
+                setGarageNotice('Garage pronto. La pista verrà ricalcolata all’avvio della gara.');
             }
         }
 
