@@ -452,6 +452,10 @@
         });
 
 
+        // Prezzi garage: la Shelby GT500 è l'auto iniziale, tutte le altre si acquistano coi crediti.
+        const CAR_UNLOCK_PRICES = [1200, 1800, 2400, 3000, 3600, 4200, 4800, 5400, 6000, 6600, 7200, 7800];
+        Object.keys(CAR_CATALOG).forEach((id, index) => { CAR_CATALOG[id].unlockCost = id === 'mustangShelbyGT500' ? 0 : CAR_UNLOCK_PRICES[index] || 8000 + index * 600; });
+
         // Ferrari 849 e Pagani Huayra hanno il muso rivolto nel verso opposto
         // rispetto alla convenzione del gioco: ruotale di 180° per allinearle alla pista.
         CAR_CATALOG.ferrari849.modelRotationY = 0;
@@ -634,16 +638,18 @@
         // Stato Carriera in memoria (sessione corrente)
         const ASPHALT_CAREER_KEY = 'gamefree_asphalt8_career_v2';
         const careerState = (() => {
-            const fresh = { unlockedLevel:1, starsByLevel:{}, xp:0, credits:0, ownedCars:Object.keys(CAR_CATALOG) };
+            const fresh = { unlockedLevel:1, starsByLevel:{}, xp:0, credits:0, ownedCars:['mustangShelbyGT500'], ownedTracks:[1] };
             try {
                 const saved = JSON.parse(localStorage.getItem(ASPHALT_CAREER_KEY) || 'null');
                 if (!saved || typeof saved !== 'object') return fresh;
                 const stars = { ...fresh.starsByLevel };
                 for (let i = 1; i <= 8; i++) stars[i] = Math.max(0, Math.min(3, Number(saved.starsByLevel?.[i]) || 0));
                 // Conserva i progressi, ma non seleziona auto finché il catalogo è vuoto.
-                const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : [];
-                Object.keys(CAR_CATALOG).forEach(id => { if (!ownedCars.includes(id)) ownedCars.push(id); });
-                return { unlockedLevel:Math.max(1,Math.min(8,Number(saved.unlockedLevel)||1)), starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars };
+                const ownedCars = Array.isArray(saved.ownedCars) ? saved.ownedCars.filter(id => CAR_CATALOG[id]) : ['mustangShelbyGT500'];
+                if (!ownedCars.includes('mustangShelbyGT500')) ownedCars.push('mustangShelbyGT500');
+                const ownedTracks = Array.isArray(saved.ownedTracks) ? saved.ownedTracks.map(Number).filter(n => n >= 1 && n <= LEVEL_CONFIGS.length) : [1];
+                if (!ownedTracks.includes(1)) ownedTracks.push(1);
+                return { unlockedLevel:1, starsByLevel:stars, xp:Math.max(0,Number(saved.xp)||0), credits:Math.max(0,Number(saved.credits)||0), ownedCars, ownedTracks };
             } catch (e) { return fresh; }
         })();
 
@@ -3998,7 +4004,8 @@
 
             if (!LEVEL_CONFIGS.length) { grid.innerHTML = '<div class="col-span-full rounded-xl border border-slate-700 p-5 text-center text-slate-400">Piste e livelli rimossi — verranno progettati e inseriti da zero.</div>'; document.getElementById('menu-selected-track').textContent = 'Nessuna pista inserita'; return; }
             LEVEL_CONFIGS.forEach(lvl => {
-                const unlocked = lvl.level <= careerState.unlockedLevel;
+                const unlocked = (careerState.ownedTracks || [1]).includes(lvl.level);
+                const trackCost = lvl.level === 1 ? 0 : 900 + (lvl.level - 2) * 650;
                 const stars = careerState.starsByLevel[lvl.level] || 0;
                 const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
@@ -4014,7 +4021,7 @@
                         <div class="flex items-center justify-between gap-1 mb-1">
                             <span class="font-racing text-[11px] font-black text-sky-300">LV.${lvl.level}</span>
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">${lvl.trackBadge}</span>
-                            <span class="text-xs text-amber-400 tracking-tight">${unlocked ? starStr : '🔒'}</span>
+                            <span class="text-xs text-amber-400 tracking-tight">${unlocked ? starStr : `🔒 ${trackCost.toLocaleString('it-IT')} CR`}</span>
                         </div>
                         <div class="font-racing text-xs font-bold text-white truncate">${lvl.name}</div>
                         <div class="text-[10px] text-slate-400 mt-0.5">${lvl.laps} Giri • ${lvl.obstacleCount} Barriere • ${lvl.difficulty}</div>
@@ -4025,13 +4032,20 @@
                             ? 'bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow'
                             : 'bg-slate-800 text-slate-500'
                     }">
-                        ${unlocked ? 'GAREGGIA ▶' : 'BLOCCATO'}
+                        ${unlocked ? 'GAREGGIA ▶' : `ACQUISTA • ${trackCost.toLocaleString('it-IT')} CR`}
                     </button>
                 `;
 
-                if (unlocked) {
-                    card.addEventListener('click', () => startLevelRace(lvl.level));
-                }
+                card.addEventListener('click', () => {
+                    if (unlocked) { startLevelRace(lvl.level); return; }
+                    if (careerState.credits < trackCost) { setGarageNotice(`Servono ${trackCost.toLocaleString('it-IT')} crediti per questa pista.`); return; }
+                    careerState.credits -= trackCost;
+                    if (!careerState.ownedTracks) careerState.ownedTracks = [1];
+                    careerState.ownedTracks.push(lvl.level);
+                    saveCareerProgress();
+                    renderLevelsGrid();
+                    setGarageNotice(`${lvl.trackBadge} acquistata! Ora puoi gareggiare.`);
+                });
                 grid.appendChild(card);
             });
             const trackLabel = document.getElementById('menu-selected-track');
