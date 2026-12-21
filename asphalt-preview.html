@@ -3573,21 +3573,29 @@
                     suspensionVel = -2.8;
                     spawnLandingEffects(true);
 
-                    if (stuntType === 'BARREL' && stuntRotationComplete) {
-                        score += 500;
-                        nitro = Math.min(100, nitro + 35);
-                        soundFX.playStunt();
-                        showStuntBanner('BARREL ROLL! +500', 'ATTERRAGGIO PERFETTO • NITRO +35%');
-                    } else if (stuntType === 'FLATSPIN' && stuntRotationComplete) {
-                        score += 450;
-                        nitro = Math.min(100, nitro + 30);
-                        soundFX.playStunt();
-                        showStuntBanner('FLAT SPIN 360°! +450', 'ACROBAZIA AEREA • NITRO +30%');
+                    if (stuntType === 'BARREL') {
+                        if (stuntRotationComplete) {
+                            score += 500;
+                            nitro = Math.min(100, nitro + 35);
+                            soundFX.playStunt();
+                            showStuntBanner('BARREL ROLL! +500', 'ROTAZIONE COMPLETA • ATTERRAGGIO');
+                        } else {
+                            showStuntBanner('BARREL INCOMPLETO', 'MANTIENI IL VOLO PER COMPLETARE LA ROTAZIONE');
+                        }
+                    } else if (stuntType === 'FLATSPIN') {
+                        if (stuntRotationComplete) {
+                            score += 450;
+                            nitro = Math.min(100, nitro + 30);
+                            soundFX.playStunt();
+                            showStuntBanner('FLAT SPIN 360°! +450', 'ROTAZIONE COMPLETA • ATTERRAGGIO');
+                        } else {
+                            showStuntBanner('FLAT SPIN INCOMPLETO', 'ROTAZIONE NON COMPLETATA');
+                        }
                     } else {
                         score += 200;
                         nitro = Math.min(100, nitro + 18);
                         soundFX.beep(520, 0.12, 'sine', 0.07);
-                        showStuntBanner('SALTO AIRBORNE! +200', 'RICARICA NITRO +18%');
+                        showStuntBanner('SALTO AIRBORNE! +200', 'ATTERRAGGIO • RICARICA NITRO +18%');
                     }
                     stuntType = 'NONE';
                     stuntAngle = 0;
