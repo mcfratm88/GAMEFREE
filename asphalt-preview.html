@@ -3166,6 +3166,34 @@
             }
             return { targetS, currentLap, totalLaps, speedKmh };
         };
+        // Fixture test-only: prepara il primo attraversamento della linea
+        // dopo il via. L'incremento del giro resta responsabilità del loop gara.
+        window.__positionLegacyTestBeforeLapBoundary = (speedKmh = 55) => {
+            if (!window.__rapierDynamicTestMode || !rapierVehicleBody ||
+                rapierVehicleBody.isDynamic() || totalLaps < 2 ||
+                !Number.isFinite(speedKmh) || speedKmh < 40 || speedKmh > 100 ||
+                !Number.isFinite(trackLength) || trackLength <= 0) return null;
+            const targetS = trackLength - 2;
+            const frame = getTrackFrame(targetS);
+            totalProgressS = targetS;
+            currentLap = 1;
+            lateralX = 0;
+            lateralVelocity = 0;
+            speed = speedKmh;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            isAirborne = false;
+            activeRamp = null;
+            const position = frame.position.clone().addScaledVector(frame.normal, 0.62);
+            const rotation = new THREE.Quaternion()
+                .setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+            if (rapierVehicleBody.isKinematic()) {
+                rapierVehicleBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+                rapierVehicleBody.setRotation({ x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, true);
+            }
+            return { targetS, currentLap, totalLaps, speedKmh };
+        };
         window.__getRapierTestRaceState = () => window.__rapierDynamicTestMode ? ({
             gameState, progressS: totalProgressS, speedKmh: speed,
             currentLap, totalLaps, obstaclesHitCount, barrierSlowTimer,
