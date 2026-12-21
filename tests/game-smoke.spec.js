@@ -95,7 +95,7 @@ test('first career level enters the race HUD', async ({ page }) => {
   );
   expect(opponentResponses.takedown.takedown).toBe(true);
   expect(opponentResponses.takedown.playerSpeed).toBe(96);
-  expect(opponentResponses.takedown.opponentSpeed).toBe(29);
+  expect(opponentResponses.takedown.opponentSpeed).toBeCloseTo(29, 10);
   expect(opponentResponses.airborne.touching).toBe(false);
   expect(opponentResponses.distant.touching).toBe(false);
   const flightSteps = await page.evaluate(() => ({
