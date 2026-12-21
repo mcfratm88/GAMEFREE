@@ -2537,8 +2537,13 @@
                 }
 
                 // Vegetazione più varia, con chiome stratificate e dimensioni naturali.
-                const treeSide = activeTrack.hasOcean ? (i % 3 === 0 ? -1 : 1) : (i % 16 === 0 ? -1 : 1);
-                const tPos = f.position.clone().addScaledVector(f.right, treeSide * (ROAD_HALF_WIDTH + 5.5 + (i % 5) * 2.1));
+                // Alterna i gruppi di vegetazione per evitare che quasi tutti gli alberi
+                // finiscano sullo stesso lato; sulle coste lascia aperture panoramiche regolari.
+                const treeSide = activeTrack.hasOcean
+                    ? (Math.floor(i / 24) % 3 === 0 ? -1 : 1)
+                    : (Math.floor(i / 32) % 2 === 0 ? -1 : 1);
+                const treeOffset = ROAD_HALF_WIDTH + 6.5 + (i % 5) * 1.8;
+                const tPos = f.position.clone().addScaledVector(f.right, treeSide * treeOffset);
                 const treeGroup = new THREE.Group();
                 treeGroup.position.copy(tPos);
                 const scale = 0.72 + (i % 7) * 0.095;
