@@ -671,5 +671,26 @@ test('White Mountain GLB career track loads and enters a playable race', async (
   expect(track.roadHalfWidth).toBe(14.5);
   expect(track.glbMeshCount).toBeGreaterThan(0);
   expect(track.routeStart).toHaveLength(3);
+
+  // La verifica non si ferma al caricamento: l'auto deve avanzare davvero
+  // sulla traiettoria White Mountain e restare entro la carreggiata.
+  await expect(page.locator('#countdown-overlay')).toBeHidden({ timeout: 15000 });
+  const drivingStart = await page.evaluate(() => window.__getWhiteMountainDrivingStatus?.());
+  expect(drivingStart.trackId).toBe('white_mountain');
+  expect(drivingStart.gameState).toBe('RACING');
+  await page.keyboard.down('ArrowUp');
+  const moved = await page.waitForFunction(() => {
+    const state = window.__getWhiteMountainDrivingStatus?.();
+    return state?.trackId === 'white_mountain' &&
+      state.speedKmh > 10 && state.progressS > 18;
+  }, undefined, { timeout: 20000 }).then(() => true).catch(() => false);
+  await page.keyboard.up('ArrowUp');
+  const drivingEnd = await page.evaluate(() => window.__getWhiteMountainDrivingStatus?.());
+  expect(moved, 'the car should accelerate and advance along White Mountain').toBe(true);
+  expect(drivingEnd.progressS).toBeGreaterThan(drivingStart.progressS + 10);
+  expect(drivingEnd.speedKmh).toBeGreaterThan(10);
+  expect(Math.abs(drivingEnd.lateralX)).toBeLessThan(drivingEnd.roadHalfWidth);
+  expect(drivingEnd.carPosition).toHaveLength(3);
+  expect(drivingEnd.carPosition.every(Number.isFinite)).toBe(true);
   expect(pageErrors).toEqual([]);
 });
