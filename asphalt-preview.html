@@ -4050,9 +4050,10 @@
             // in background e sostituiscono il modello provvisorio appena pronti.
             // La gara non resta così bloccata dalla rete per 3-4 GLB consecutivi.
             raceOpponentCarIds = chooseRaceOpponentCars();
+            // La gara parte subito con il modello già disponibile: il download GLB
+            // non deve bloccare l'avvio. Se arriva dopo, aggiorna l'auto in background.
             if (selectedCarId && CAR_CATALOG[selectedCarId]?.modelPath) {
-                document.getElementById('race-loading-detail').textContent = 'Caricamento auto selezionata...';
-                await loadExternalCarModel(selectedCarId).catch(error => {
+                loadExternalCarModel(selectedCarId).catch(error => {
                     console.warn('Modello giocatore non disponibile, uso il modello di riserva:', error);
                 });
             }
