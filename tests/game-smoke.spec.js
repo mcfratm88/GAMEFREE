@@ -84,9 +84,15 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(opponentGate).toEqual({ nearby: true, distant: false, invalid: true });
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(120);
-  const rapierThrottle = await page.evaluate(() => window.__rapierWheelDrive?.throttle);
-  expect(rapierThrottle).toBeGreaterThan(0);
-  expect(rapierThrottle).toBeLessThan(0.5);
+  const rapierDrive = await page.evaluate(() => window.__rapierWheelDrive);
+  expect(rapierDrive.throttle).toBeGreaterThan(0);
+  expect(rapierDrive.throttle).toBeLessThan(0.5);
+  expect(rapierDrive.engineForce[0]).toBe(0);
+  expect(rapierDrive.engineForce[1]).toBe(0);
+  expect(rapierDrive.engineForce[2]).toBeGreaterThan(0);
+  expect(rapierDrive.engineForce[3]).toBeGreaterThan(0);
+  expect(rapierDrive.commandFresh).toBe(true);
+  expect(rapierDrive.applied).toBe(false);
   await expect(page.locator('#hud-speed')).not.toHaveText('0', { timeout: 10000 });
   await page.waitForTimeout(1200);
   const speedBeforeBrake = Number(await page.locator('#hud-speed').innerText());
