@@ -5241,10 +5241,23 @@
                 });
             }
 
+            // Proprietà del moto: finché il loop gara legacy aggiorna progressione,
+            // velocità, rampe e collisioni, il telaio Rapier deve restare cinematico.
+            // Un corpo dinamico non ancora integrato non deve poter vagare libero
+            // mentre la gara continua a leggere coordinate legacy.
+            const legacyOwnsVehicleMotion = !rapierDynamicStateBridgeEnabled;
+            if (legacyOwnsVehicleMotion && rapierVehicleBody && rapierVehicleBody.isDynamic()) {
+                setRapierDynamicStateBridge(false);
+                window.__rapierDynamicBridgeHealth = {
+                    synced: false,
+                    reason: 'unexpected-dynamic-body-while-legacy-owns-motion',
+                    sampledAt: performance.now()
+                };
+            }
+
             // Le quattro ruote Rapier eseguono i raycast sulle collisioni della pista.
-            // Per ora la traiettoria principale resta gestita dalla fisica esistente:
-            // questa fase introduce contatto ruota/sospensione senza rischiare di
-            // alterare progressione, rampe e checkpoint durante la migrazione.
+            // La traiettoria principale resta legacy finché tutti i sistemi di gara
+            // non leggono lo stato proiettato dal telaio dinamico.
             stepRapierWheelPhysics(delta);
 
             // 8. CONTROLLO PASSAGGIO TRAGUARDO E COMPLETAMENTO GIRI
