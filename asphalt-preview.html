@@ -4076,9 +4076,18 @@
             // Carica il modello 3D della pista selezionata come ambiente visivo.
             // La spline procedurale resta la superficie fisica di guida, mentre
             // il GLB viene centrato e scalato per essere visibile nel mondo gara.
-            if (activeLevel.glbPath && typeof THREE.GLTFLoader === 'function') {
+            // Configurazione asset pista: un GLB può essere assegnato al livello
+            // oppure condiviso dalla track config. La spline continua a governare
+            // strada, checkpoint, rampe e gameplay finché l'asset non ha una route
+            // e collider verificati in coordinate compatibili.
+            const trackGlbConfig = activeLevel.glbPath
+                ? { path: activeLevel.glbPath, ...(activeLevel.glbTransform || {}) }
+                : (activeTrack.glbPath
+                    ? { path: activeTrack.glbPath, ...(activeTrack.glbTransform || {}) }
+                    : null);
+            if (trackGlbConfig && typeof THREE.GLTFLoader === 'function') {
                 const raceTrackGroup = trackGroup;
-                const trackModelPath = activeLevel.glbPath;
+                const trackModelPath = trackGlbConfig.path;
                 const trackModelLoader = new THREE.GLTFLoader();
                 trackModelLoader.load(
                     new URL(trackModelPath, document.baseURI).href,
@@ -4104,12 +4113,17 @@
                             console.warn('Modello pista GLB vuoto o con dimensioni non valide:', trackModelPath);
                             return;
                         }
-                        const targetSpan = 1050;
-                        const modelScale = targetSpan / horizontalSpan;
+                        const targetSpan = Number(trackGlbConfig.targetSpan) > 0
+                            ? Number(trackGlbConfig.targetSpan) : 1050;
+                        const modelScale = Number(trackGlbConfig.scale) > 0
+                            ? Number(trackGlbConfig.scale) : targetSpan / horizontalSpan;
                         mapModel.scale.setScalar(modelScale);
-                        mapModel.position.x = -modelCenter.x * modelScale;
-                        mapModel.position.z = -modelCenter.z * modelScale;
-                        mapModel.position.y = -modelBounds.min.y * modelScale - 6;
+                        mapModel.position.x = -modelCenter.x * modelScale + (Number(trackGlbConfig.offsetX) || 0);
+                        mapModel.position.z = -modelCenter.z * modelScale + (Number(trackGlbConfig.offsetZ) || 0);
+                        mapModel.position.y = -modelBounds.min.y * modelScale - 6 + (Number(trackGlbConfig.offsetY) || 0);
+                        if (Number.isFinite(Number(trackGlbConfig.rotationY))) {
+                            mapModel.rotation.y = Number(trackGlbConfig.rotationY);
+                        }
                         mapModel.traverse(obj => {
                             if (obj.isMesh) {
                                 obj.castShadow = true;
@@ -4136,8 +4150,8 @@
                         console.error('Errore caricamento modello GLB pista:', trackModelPath, error);
                     }
                 );
-            } else if (activeLevel.glbPath) {
-                console.error('GLTFLoader non disponibile: impossibile mostrare il modello pista.');
+            } else if (trackGlbConfig) {
+                console.error('GLTFLoader non disponibile: impossibile mostrare il modello pista:', trackGlbConfig.path);
             }
 
             // Modello Blender della Costiera: caricato come ambiente 3D aggiuntivo
