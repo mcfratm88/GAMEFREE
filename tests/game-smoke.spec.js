@@ -574,6 +574,25 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
   expect(advancedLapState.currentLap).toBe(2);
   expect(advancedLapState.progressS).toBeGreaterThan(lapSetup.targetS);
 
+  // La fixture mette un avversario a contatto; il loop AI e la risposta
+  // d'impatto devono eseguire il contatto, senza chiamare il solver dal test.
+  const aiCollisionSetup = await page.evaluate(() => window.__positionLegacyTestBeforeAICollision?.());
+  expect(aiCollisionSetup).toBeTruthy();
+  const aiCollisionRegistered = await page.waitForFunction(() => {
+    const state = window.__getRapierTestRaceState?.();
+    return state?.opponentCollisionsCount > 0;
+  }, undefined, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!aiCollisionRegistered) {
+    console.log('[GAMEFREE_AI_COLLISION_DIAGNOSTICS]', JSON.stringify(
+      await page.evaluate(() => window.__getRapierTestRaceState?.())
+    ));
+    throw new Error('Production race loop did not register a collision with an AI car');
+  }
+  const afterAICollision = await page.evaluate(() => window.__getRapierTestRaceState?.());
+  expect(afterAICollision.opponentCollisionsCount).toBeGreaterThan(0);
+  expect(afterAICollision.speedKmh).toBeLessThan(aiCollisionSetup.playerSpeedKmh);
+  expect(afterAICollision.aiCars[0].lane).not.toBe(aiCollisionSetup.lane);
+
   // Prepara l'ultimo tratto, ma lascia al loop reale l'attraversamento della
   // linea e a completeRace la gestione del risultato.
   const finishSetup = await page.evaluate(() => window.__positionLegacyTestBeforeFinish?.(55));
