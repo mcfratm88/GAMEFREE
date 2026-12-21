@@ -3163,7 +3163,7 @@
                 q.z * plan.rotation.z + q.w * plan.rotation.w
             );
             const checks = {
-                bodyStillKinematic: rapierVehicleBody.isKinematic(),
+                bodyStillKinematic: !rapierVehicleBody.isDynamic(),
                 planFresh: Number.isFinite(plan.preparedAt) && now - plan.preparedAt < 200,
                 recoveryFresh: !!plan.legacyRecovery &&
                     Number.isFinite(plan.legacyRecovery.capturedAt) &&
@@ -3421,7 +3421,7 @@
             // In modalità legacy il telaio cinematico segue la spline.
             // Nel futuro modo dinamico Rapier deve invece integrare la posa:
             // non imporre setNextKinematic* a un corpo dinamico.
-            if (rapierVehicleBody.isKinematic()) {
+            if (!rapierVehicleBody.isDynamic()) {
                 rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
                 rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
             }
