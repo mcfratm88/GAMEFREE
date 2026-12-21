@@ -4110,8 +4110,8 @@
                 if (gameState === 'RACING' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
                     e.preventDefault();
                 }
-                if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveRight = true;
-                if (e.code === 'ArrowRight' || e.code === 'KeyD') moveLeft = true;
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft = true;
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight = true;
                 if (e.code === 'ArrowUp' || e.code === 'KeyW') accelerateKey = true;
                 if (e.code === 'ArrowDown' || e.code === 'KeyS') brakeKey = true;
                 if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
@@ -4121,15 +4121,15 @@
             });
 
             window.addEventListener('keyup', (e) => {
-                if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveRight = false;
-                if (e.code === 'ArrowRight' || e.code === 'KeyD') moveLeft = false;
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft = false;
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight = false;
                 if (e.code === 'ArrowUp' || e.code === 'KeyW') accelerateKey = false;
                 if (e.code === 'ArrowDown' || e.code === 'KeyS') brakeKey = false;
                 if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') nitroKey = false;
             });
 
-            bindHoldButton('btn-left', v => { moveRight = v; });
-            bindHoldButton('btn-right', v => { moveLeft = v; });
+            bindHoldButton('btn-left', v => { moveLeft = v; });
+            bindHoldButton('btn-right', v => { moveRight = v; });
             bindHoldButton('btn-brake', v => { brakeKey = v; });
             bindHoldButton('btn-accelerate', v => { accelerateKey = v; });
             bindHoldButton('btn-nitro', v => { nitroKey = v; });
