@@ -3646,6 +3646,7 @@
             // Il muso segue la direzione impartita dal pilota, non resta parallelo
             // alla spline mentre l'auto si sposta lateralmente.
             const steerInput = steeringInputSmooth;
+            const speedAuthority = THREE.MathUtils.clamp(speed / 145, 0.38, 1);
             // L'auto punta nella direzione reale del moto laterale: un solo
             // orientamento evita il doppio yaw che faceva "scivolare" il modello.
             const headingFromMotion = Math.atan2(lateralVelocity, Math.max(speed, 8));
