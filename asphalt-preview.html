@@ -972,15 +972,20 @@
 
             const paintMat = new THREE.MeshPhysicalMaterial({
                 color: bodyColor,
-                metalness: carId === 'ktm' ? 0.32 : 0.58,
-                roughness: carId === 'ktm' ? 0.48 : 0.25,
-                clearcoat: carId === 'ktm' ? 0.18 : 0.82,
-                clearcoatRoughness: 0.2
+                metalness: carId === 'ktm' ? 0.28 : 0.62,
+                roughness: carId === 'ktm' ? 0.42 : 0.21,
+                clearcoat: carId === 'ktm' ? 0.28 : 0.96,
+                clearcoatRoughness: 0.12
             });
-            const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.4, roughness: 0.65 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.12 });
-            const headlightMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-            const taillightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x101318, metalness: 0.52, roughness: 0.48 });
+            // Vetri fumé con riflesso lucido, ma ancora leggibili come superfici vetrate.
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0x263b52, metalness: 0.38, roughness: 0.13,
+                clearcoat: 1, clearcoatRoughness: 0.08,
+                transparent: true, opacity: 0.9
+            });
+            const headlightMat = new THREE.MeshBasicMaterial({ color: 0xeaf6ff });
+            const taillightMat = new THREE.MeshBasicMaterial({ color: 0xff263f });
 
             // Ombra morbida sotto il telaio
             const shadowPlane = new THREE.Mesh(
