@@ -301,7 +301,7 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     const failed = window.__rapierHandoffReadiness?.failedChecks || [];
     return owner === 'rapier' ||
       ['noRampInTransferZone', 'noObstacleInTransferZone', 'noOpponentInTransferZone'].some(key => failed.includes(key));
-  }, { timeout: 15000 }).catch(() => null);
+  }, undefined, { timeout: 15000 }).catch(() => null);
   const readiness = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.() || null,
     status: window.__rapierHandoffReadiness || null,
