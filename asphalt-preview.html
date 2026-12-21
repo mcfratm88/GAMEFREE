@@ -2649,6 +2649,18 @@
             return plan;
         }
 
+        // Fail-safe: gli avversari usano progressS (non "s"). Se un dato
+        // IA è corrotto/non disponibile, il passaggio dinamico resta bloccato.
+        function isRapierOpponentInTransferZone(opponent, currentModS =
+            ((totalProgressS % trackLength) + trackLength) % trackLength) {
+            if (!opponent || !Number.isFinite(opponent.progressS) ||
+                !Number.isFinite(opponent.lane)) return true;
+            const distanceAhead = signedCircularDiff(opponent.progressS, currentModS);
+            return Math.abs(distanceAhead) < 16 &&
+                Math.abs(lateralX - opponent.lane) < 5.0;
+        }
+        window.__isRapierOpponentInTransferZone = isRapierOpponentInTransferZone;
+
         function assessRapierHandoffReadiness() {
             const state = window.__rapierHandoffState;
             const now = performance.now();
@@ -2675,11 +2687,9 @@
                 return distanceAhead >= -2 && distanceAhead < 18 &&
                     Math.abs(lateralX - obstacle.lane) <= obstacle.halfWidth + 2.0;
             });
-            const hasNearbyOpponent = aiCars.some(opponent => {
-                const distanceAhead = signedCircularDiff(opponent.progressS, currentModS);
-                return Math.abs(distanceAhead) < 16 &&
-                    Math.abs(lateralX - opponent.lane) < 5.0;
-            });
+            const hasNearbyOpponent = aiCars.some(opponent =>
+                isRapierOpponentInTransferZone(opponent, currentModS)
+            );
             const checks = {
                 racing: gameState === 'RACING',
                 physicsReady: !!rapierWorld && !!rapierVehicleBody && !!rapierVehicleController,
