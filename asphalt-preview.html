@@ -2955,13 +2955,14 @@
             totalProgressS = nextProgress;
             lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
             verticalOffset = projected.heightOffset - 0.62;
-            speed = Math.max(0, forwardSpeed);
+            // Lo stato legacy resta espresso in km/h; Rapier fornisce m/s.
+            speed = Math.max(0, forwardSpeed * 3.6);
             lateralVelocity = sideSpeed;
             verticalVelocity = upSpeed;
             window.__rapierDynamicBridgeHealth = {
                 synced: true, reason: 'dynamic-state-projected-to-race',
-                progressS: totalProgressS, lateralX, speedMps: speed,
-                wrappedDelta, sampledAt: performance.now()
+                progressS: totalProgressS, lateralX, speedMps: forwardSpeed,
+                legacySpeedKmh: speed, wrappedDelta, sampledAt: performance.now()
             };
             return true;
         }
