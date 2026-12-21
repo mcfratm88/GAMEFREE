@@ -3148,8 +3148,10 @@
                     bodyGroup.visible = true;
                 }).catch(error => {
                     console.error('Modello avversario non caricato (' + carId + '):', error);
-                    // In caso di errore non mostrare auto fittizie.
-                    mesh.visible = false;
+                    // Mantieni visibile l'avversario anche se il GLB non è disponibile.
+                    mesh.userData.bodyTiltGroup.visible = true;
+                    (mesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
+                    mesh.visible = true;
                 });
             }
             updateAICars(0);
@@ -4150,10 +4152,11 @@
                 }).catch(error => {
                     console.warn('Anteprima GLB non disponibile (' + carId + '):', error);
                     if (playerCarMesh === previewMesh) {
-                        previewMesh.userData.bodyTiltGroup.visible = false;
-                        (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+                        previewMesh.userData.bodyTiltGroup.visible = true;
+                        (previewMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
+                        previewMesh.visible = true;
                     }
-                    setGarageNotice('Modello 3D non disponibile per questa auto.');
+                    setGarageNotice('Modello 3D originale non disponibile: anteprima mostrata con il modello integrato.');
                 });
             }
             document.getElementById('stat-car-name').textContent = car.name.toUpperCase();
@@ -4227,11 +4230,12 @@
                     targetCar.visible = true;
                 }).catch(error => {
                     console.error('Impossibile caricare il modello 3D ' + carId + ':', error);
-                    // Se il GLB non è disponibile, non sostituirlo con una sagoma fittizia.
-                    targetCar.userData.bodyTiltGroup.visible = false;
-                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = false; });
+                    // Se il GLB (ad esempio un puntatore Git LFS) non è raggiungibile,
+                    // riattiva il modello integrato: l'auto resta visibile e giocabile.
+                    targetCar.userData.bodyTiltGroup.visible = true;
+                    (targetCar.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
                     targetCar.visible = true;
-                    setGarageNotice('Modello 3D non disponibile per questa auto. Riprova il caricamento.');
+                    setGarageNotice('Modello 3D originale non disponibile: uso il modello integrato per mantenere l’auto giocabile.');
                 });
             }
 
@@ -4383,7 +4387,7 @@
             scene.add(trackGroup);
         }
 
-        async function startLevelRace(levelNum) {
+        async function startLevelRaceInternal(levelNum) {
             // Le piste a pagamento devono essere possedute anche quando
             // l'avvio arriva da "Prossimo livello", "Riprova" o da altri pulsanti.
             const requestedLevel = Number(levelNum);
@@ -4552,6 +4556,38 @@
                     cdOverlay.classList.add('hidden');
                 }
             }, 750);
+        }
+
+        // Protegge l'intero flusso di avvio, inclusi reset, HUD e countdown.
+        // Un errore in qualunque fase deve riportare al garage senza lasciare
+        // overlay o intervalli attivi e senza bloccare gli avvii successivi.
+        async function startLevelRace(levelNum) {
+            try {
+                await startLevelRaceInternal(levelNum);
+            } catch (error) {
+                console.error('Errore non gestito durante l’avvio della gara:', error);
+                raceLoadingToken++;
+                if (countdownTimerId) clearInterval(countdownTimerId);
+                countdownTimerId = null;
+                gameState = 'MENU';
+                isNitroActive = false;
+                moveLeft = moveRight = accelerateKey = brakeKey = nitroKey = false;
+                const loading = document.getElementById('race-loading-overlay');
+                const countdown = document.getElementById('countdown-overlay');
+                const hud = document.getElementById('race-hud');
+                const menu = document.getElementById('main-menu');
+                if (loading) loading.classList.add('hidden');
+                if (countdown) countdown.classList.add('hidden');
+                if (hud) hud.classList.add('hidden');
+                if (menu) menu.classList.remove('hidden');
+                if (showroomGroup) showroomGroup.visible = true;
+                if (trackGroup) trackGroup.visible = false;
+                if (scene) {
+                    scene.background = new THREE.Color(0x080d18);
+                    scene.fog = null;
+                }
+                setGarageNotice('Avvio gara interrotto: ' + (error?.message || 'errore imprevisto') + '. Riprova.');
+            }
         }
 
         // Espone il launcher al pannello piste aggiunto nello script UI separato.
