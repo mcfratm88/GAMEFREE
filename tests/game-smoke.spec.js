@@ -203,6 +203,8 @@ test('first career level enters the race HUD', async ({ page }) => {
   console.log('[GAMEFREE_RAPIER_RUNTIME]', JSON.stringify(await page.evaluate(() => ({
     physicsReady: !!window.__rapierPhysicsReady,
     initError: window.__rapierInitError || null,
+    initSource: window.__rapierInitSource || null,
+    initAttempts: window.__rapierInitAttempts || null,
     vehicleReady: !!window.__rapierVehicleReady,
     ownership: window.__getRapierMotionOwnership?.() || null,
     driveApplied: window.__rapierWheelDrive?.applied ?? null
