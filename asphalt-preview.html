@@ -2571,6 +2571,19 @@
                     collectedCoins,
                     coinsThisLap,
                     obstaclesHitCount,
+                    barrierSlowTimer,
+                    impactShakeTimer,
+                    wallScrapeCooldown,
+                    landingAlignmentTimer,
+                    suspensionOffset,
+                    suspensionVel,
+                    onRampPitch,
+                    onRampRoll,
+                    stuntType,
+                    stuntAngle,
+                    stuntTargetAngle,
+                    stuntRotationComplete,
+                    activeRampIndex: activeRamp ? ramps.indexOf(activeRamp) : -1,
                     capturedAt: now
                 },
                 capturedAt: now
@@ -2648,8 +2661,15 @@
                      state.legacyRecovery.nitro, state.legacyRecovery.driftAmount,
                      state.legacyRecovery.currentLap, state.legacyRecovery.raceTime,
                      state.legacyRecovery.score, state.legacyRecovery.collectedCoins,
-                     state.legacyRecovery.coinsThisLap, state.legacyRecovery.obstaclesHitCount]
-                        .every(Number.isFinite),
+                     state.legacyRecovery.coinsThisLap, state.legacyRecovery.obstaclesHitCount,
+                     state.legacyRecovery.barrierSlowTimer, state.legacyRecovery.impactShakeTimer,
+                     state.legacyRecovery.wallScrapeCooldown, state.legacyRecovery.landingAlignmentTimer,
+                     state.legacyRecovery.suspensionOffset, state.legacyRecovery.suspensionVel,
+                     state.legacyRecovery.onRampPitch, state.legacyRecovery.onRampRoll,
+                     state.legacyRecovery.stuntAngle, state.legacyRecovery.stuntTargetAngle]
+                        .every(Number.isFinite) &&
+                    typeof state.legacyRecovery.stuntType === 'string' &&
+                    Number.isInteger(state.legacyRecovery.activeRampIndex),
                 headingAligned: !!window.__rapierVehicleTelemetry &&
                     Number.isFinite(window.__rapierVehicleTelemetry.headingError) &&
                     Math.abs(window.__rapierVehicleTelemetry.headingError) < 0.6
@@ -2711,8 +2731,14 @@
             const numericKeys = ['progressS', 'lateralX', 'speedKmh', 'lateralVelocity',
                 'verticalOffset', 'verticalVelocity', 'steeringInput', 'throttleSmooth',
                 'nitro', 'driftAmount', 'currentLap', 'raceTime', 'score',
-                'collectedCoins', 'coinsThisLap', 'obstaclesHitCount'];
-            if (!numericKeys.every(key => Number.isFinite(snapshot[key]))) return false;
+                'collectedCoins', 'coinsThisLap', 'obstaclesHitCount', 'barrierSlowTimer',
+                'impactShakeTimer', 'wallScrapeCooldown', 'landingAlignmentTimer',
+                'suspensionOffset', 'suspensionVel', 'onRampPitch', 'onRampRoll',
+                'stuntAngle', 'stuntTargetAngle'];
+            if (!numericKeys.every(key => Number.isFinite(snapshot[key])) ||
+                typeof snapshot.stuntType !== 'string' ||
+                !Number.isInteger(snapshot.activeRampIndex) ||
+                snapshot.activeRampIndex < -1 || snapshot.activeRampIndex >= ramps.length) return false;
             totalProgressS = snapshot.progressS;
             lateralX = snapshot.lateralX;
             speed = Math.max(0, snapshot.speedKmh);
@@ -2729,6 +2755,19 @@
             collectedCoins = Math.max(0, Math.floor(snapshot.collectedCoins));
             coinsThisLap = Math.max(0, Math.floor(snapshot.coinsThisLap));
             obstaclesHitCount = Math.max(0, Math.floor(snapshot.obstaclesHitCount));
+            barrierSlowTimer = Math.max(0, snapshot.barrierSlowTimer);
+            impactShakeTimer = Math.max(0, snapshot.impactShakeTimer);
+            wallScrapeCooldown = Math.max(0, snapshot.wallScrapeCooldown);
+            landingAlignmentTimer = Math.max(0, snapshot.landingAlignmentTimer);
+            suspensionOffset = snapshot.suspensionOffset;
+            suspensionVel = snapshot.suspensionVel;
+            onRampPitch = snapshot.onRampPitch;
+            onRampRoll = snapshot.onRampRoll;
+            stuntType = snapshot.stuntType;
+            stuntAngle = snapshot.stuntAngle;
+            stuntTargetAngle = snapshot.stuntTargetAngle;
+            stuntRotationComplete = !!snapshot.stuntRotationComplete;
+            activeRamp = snapshot.activeRampIndex >= 0 ? ramps[snapshot.activeRampIndex] : null;
             isAirborne = !!snapshot.isAirborne;
             return true;
         }
