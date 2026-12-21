@@ -3015,6 +3015,16 @@
             return null;
         }
 
+        window.__getRapierMotionHandbackReason = () => getRapierMotionHandbackReason();
+        window.__getRapierDynamicRaceDiagnostics = () => ({
+            progressS: totalProgressS, speedKmh: speed, throttle: throttleSmooth,
+            handbackReason: getRapierMotionHandbackReason(),
+            ownership: window.__getRapierMotionOwnership?.() || null,
+            bridge: window.__rapierDynamicBridgeHealth || null,
+            projection: window.__rapierTrackProjection || null,
+            pose: readRapierDynamicPoseSnapshot(), drive: window.__rapierWheelDrive || null
+        });
+
         function handoffRapierMotionToLegacy(reason = 'requested', delta = 1 / 60) {
             if (!rapierVehicleBody || !rapierVehicleBody.isDynamic() || !window.__rapierModule) return false;
             const RAPIER = window.__rapierModule;
