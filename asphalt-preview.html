@@ -3595,6 +3595,7 @@
             debrisParticles = [];
 
             trackGroup = new THREE.Group();
+            rapierRoadGeometry = null;
             glbCollisionMeshes = [];
             ramps = [];
             obstacles = [];
@@ -3657,7 +3658,10 @@
             roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(roadUvs, 2));
             roadGeo.setIndex(roadIndices);
             roadGeo.computeVertexNormals();
+            // La stessa geometria della carreggiata visibile alimenta il collider
+            // statico Rapier: prima veniva assegnata solo al tracciato di fallback.
 
+            rapierRoadGeometry = roadGeo;
             const roadMesh = new THREE.Mesh(
                 roadGeo,
                 new THREE.MeshStandardMaterial({
