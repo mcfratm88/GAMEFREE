@@ -4858,13 +4858,78 @@
             }
         }
 
+        // Mantiene auto, telaio Rapier e camera sulla stessa casella della
+        // griglia per TUTTO il countdown. Prima veniva posizionata una sola volta:
+        // aggiornamenti asincroni del modello potevano lasciarla fuori inquadratura
+        // o con una posa diversa da quella del collider.
+        const PLAYER_START_PROGRESS_S = 6;
+        function lockPlayerToStartingGrid(delta = 0.016) {
+            if (gameState !== 'COUNTDOWN') return false;
+            totalProgressS = PLAYER_START_PROGRESS_S;
+            lateralX = 0;
+            lateralVelocity = 0;
+            speed = 0;
+            verticalOffset = 0;
+            verticalVelocity = 0;
+            suspensionOffset = 0;
+            suspensionVel = 0;
+            steeringInputSmooth = 0;
+            throttleSmooth = 0;
+            isNitroActive = false;
+            isAirborne = false;
+            activeRamp = null;
+            stuntType = 'NONE';
+            const frame = getTrackFrame(totalProgressS);
+            const worldPosition = frame.position.clone()
+                .addScaledVector(frame.right, lateralX)
+                .addScaledVector(frame.normal, 0.62);
+            const orientation = new THREE.Quaternion()
+                .setFromRotationMatrix(makeTrackOrientationMatrix(frame));
+            if (playerCarMesh) {
+                playerCarMesh.position.copy(worldPosition);
+                playerCarMesh.quaternion.copy(orientation);
+                playerCarMesh.userData.bodyTiltGroup.rotation.set(0, 0, 0);
+            }
+            // Il corpo resta kinematic durante il countdown: lo riallineiamo
+            // esplicitamente senza introdurre velocità o forze residue.
+            if (rapierVehicleBody && !rapierDynamicStateBridgeEnabled) {
+                rapierVehicleBody.setTranslation({
+                    x: worldPosition.x, y: worldPosition.y, z: worldPosition.z
+                }, true);
+                rapierVehicleBody.setRotation({
+                    x: orientation.x, y: orientation.y, z: orientation.z, w: orientation.w
+                }, true);
+                rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+                rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+                if (rapierVehicleController) {
+                    for (let i = 0; i < rapierVehicleController.numWheels(); i++) {
+                        rapierVehicleController.setWheelEngineForce(i, 0);
+                        rapierVehicleController.setWheelBrake(i, 0);
+                        rapierVehicleController.setWheelSteering(i, 0);
+                    }
+                }
+            }
+            positionPlayerAndCamera(Math.max(0.001, delta), false);
+            window.__raceStartPoseHealth = {
+                progressS: totalProgressS, lateralX, speed,
+                playerPosition: playerCarMesh.position.toArray(),
+                expectedPosition: worldPosition.toArray(),
+                positionError: playerCarMesh.position.distanceTo(worldPosition),
+                sampledAt: performance.now()
+            };
+            return true;
+        }
+        window.__getRaceStartPoseSnapshot = () => window.__raceStartPoseHealth || null;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
             // La camera resta aggiornata così la griglia è già pronta al VIA.
             if (gameState === 'COUNTDOWN') {
-                // Posizione e camera sono già state impostate prima del countdown:
-                // durante i secondi di attesa evitiamo calcoli 3D inutili a ogni frame.
+                // Riblocca ogni frame la posizione della vettura sulla griglia:
+                // nessun input, residuo di sospensione o aggiornamento del GLB
+                // può spostare auto/camera prima del semaforo verde.
+                lockPlayerToStartingGrid(delta);
                 soundFX.updateEngine(0, false, false);
                 return;
             }
@@ -5815,7 +5880,7 @@
             }
 
             // Reset stato gara
-            totalProgressS = 6;
+            totalProgressS = PLAYER_START_PROGRESS_S;
             lateralX = 0;
             lateralVelocity = 0;
             speed = 0;
