@@ -4787,11 +4787,10 @@
             sunLight.position.set(140, 220, 110);
             scene.add(sunLight);
 
-            // Avvio immediato del garage e della pista di riserva: il menu non aspetta la rete.
-            buildTrackEnvironment();
+            // Inizializza prima showroom, auto e rendering: la generazione della
+            // pista è separata e non deve impedire al garage di mostrare le vetture.
             createShowroomEnvironment();
             createNitroExhaustFlames();
-            if (trackGroup) trackGroup.visible = false;
             scene.background = new THREE.Color(0x080d18);
             scene.fog = null;
             if (Object.keys(CAR_CATALOG).length) selectCar(selectedCarId);
@@ -4802,7 +4801,18 @@
             lastFrameTime = performance.now();
             animateLoop(lastFrameTime);
 
-            if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
+            // Prepara la pista in un blocco isolato dopo che l'auto è già visibile.
+            // Se la generazione ambientale fallisce, il garage resta comunque attivo
+            // e l'errore viene riportato senza bloccare il loop 3D.
+            try {
+                buildTrackEnvironment();
+                if (trackGroup) trackGroup.visible = false;
+                if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • TRACCIATO DA PROGETTARE';
+            } catch (error) {
+                console.error('Preparazione iniziale pista fallita:', error);
+                if (routeStatus) routeStatus.textContent = 'GARAGE 3D PRONTO • PISTA DA RICARICARE';
+                setGarageNotice('Auto disponibili. La pista verrà preparata quando avvii la gara.');
+            }
         }
 
         window.onload = function () {
