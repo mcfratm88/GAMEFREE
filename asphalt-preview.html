@@ -2958,6 +2958,38 @@
 
         function handoffRapierMotionToLegacy(reason = 'requested', delta = 1 / 60) {
             if (!rapierVehicleBody || !rapierVehicleBody.isDynamic() || !window.__rapierModule) return false;
+            const RAPIER = window.__rapierModule;
+            const recoverFromLastSafeSnapshot = failureReason => {
+                const recovery = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
+                if (!restoreLegacyStateFromRapierRecovery(recovery)) return false;
+                const frame = getTrackFrame(totalProgressS);
+                const safePosition = frame.position.clone()
+                    .addScaledVector(frame.right, lateralX)
+                    .addScaledVector(frame.normal, verticalOffset + 0.62);
+                const safeRotation = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame))
+                    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+                rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
+                rapierVehicleBody.setTranslation({ x: safePosition.x, y: safePosition.y, z: safePosition.z }, true);
+                rapierVehicleBody.setRotation({
+                    x: safeRotation.x, y: safeRotation.y, z: safeRotation.z, w: safeRotation.w
+                }, true);
+                rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+                rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+                rapierVehicleBody.setNextKinematicTranslation({
+                    x: safePosition.x, y: safePosition.y, z: safePosition.z
+                });
+                rapierVehicleBody.setNextKinematicRotation({
+                    x: safeRotation.x, y: safeRotation.y, z: safeRotation.z, w: safeRotation.w
+                });
+                setRapierDynamicStateBridge(false);
+                rapierVehicleMotionOwner = 'legacy';
+                window.__rapierHandbackHealth = {
+                    success: true, reason: 'last-safe-snapshot-restored',
+                    trigger: reason, failureReason, progressS: totalProgressS,
+                    sampledAt: performance.now()
+                };
+                return true;
+            };
             const position = rapierVehicleBody.translation();
             const rotation = rapierVehicleBody.rotation();
             const projected = projectWorldPositionToTrack(
@@ -2967,8 +2999,7 @@
             const velocity = rapierVehicleBody.linvel();
             if (!projected || ![position.x, position.y, position.z, velocity.x, velocity.y, velocity.z,
                 projected.progressS, projected.lateralX, projected.heightOffset, projected.distanceSq].every(Number.isFinite)) {
-                window.__rapierHandbackHealth = { success: false, reason: 'projection-invalid', trigger: reason, sampledAt: performance.now() };
-                return false;
+                return recoverFromLastSafeSnapshot('projection-invalid');
             }
             const frame = getTrackFrame(projected.progressS);
             const worldVelocity = new THREE.Vector3(velocity.x, velocity.y, velocity.z);
@@ -2982,14 +3013,7 @@
                 projected.distanceSq < Math.pow(ROAD_HALF_WIDTH * 1.8, 2) &&
                 forwardSpeed >= -5 && Math.abs(progressDelta) <= maxSafeProgressDelta &&
                 [forwardSpeed, sideSpeed, upSpeed, progressDelta, maxSafeProgressDelta].every(Number.isFinite);
-            if (!safe) {
-                window.__rapierHandbackHealth = {
-                    success: false, reason: 'projection-motion-out-of-bounds', trigger: reason,
-                    progressDelta, maxSafeProgressDelta, lateralX: projected.lateralX,
-                    distanceSq: projected.distanceSq, sampledAt: performance.now()
-                };
-                return false;
-            }
+            if (!safe) return recoverFromLastSafeSnapshot('projection-motion-out-of-bounds');
 
             // Proietta la posa corrente prima di cambiare tipo: il telaio non viene
             // teletrasportato e il loop legacy riparte dalla posizione appena simulata.
@@ -3006,7 +3030,6 @@
                 if (stuntType === 'NONE') stuntType = 'JUMP';
             }
 
-            const RAPIER = window.__rapierModule;
             rapierVehicleBody.setBodyType(RAPIER.RigidBodyType.KinematicVelocityBased, true);
             rapierVehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
             rapierVehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
