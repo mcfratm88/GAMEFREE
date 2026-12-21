@@ -2755,6 +2755,16 @@
             rapierDynamicStateBridgeEnabled = !!enabled && !!rapierWorld &&
                 !!rapierVehicleBody && rapierVehicleBody.isDynamic() &&
                 projectionSafe && telemetrySafe && gameplaySafe;
+            // Quando il ponte viene disarmato, azzera subito coppia e sterzo
+            // memorizzati dal controller: non lasciare comandi residui al telaio.
+            if (!rapierDynamicStateBridgeEnabled && rapierVehicleController) {
+                for (let wheel = 0; wheel < 4; wheel++) {
+                    rapierVehicleController.setWheelEngineForce(wheel, 0);
+                    rapierVehicleController.setWheelBrake(wheel, 0);
+                }
+                rapierVehicleController.setWheelSteering(0, 0);
+                rapierVehicleController.setWheelSteering(1, 0);
+            }
             window.__rapierDynamicBridgeStatus = {
                 enabled: rapierDynamicStateBridgeEnabled,
                 bodyDynamic: !!(rapierVehicleBody && rapierVehicleBody.isDynamic()),
