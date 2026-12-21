@@ -2459,6 +2459,7 @@
                     ['atmosfera', buildTrackAtmosphere],
                     ['dettagli circuito', buildProceduralCircuitDetails],
                     ['scenografia laterale', buildRoadsideScenery],
+                    ['rilievi e vegetazione del terreno', buildTerrainSurfaceDetails],
                     ['architettura costiera', () => {
                         if (activeTrack.id === 'amalfi') buildAmalfiCoastDetails();
                     }]
@@ -2768,6 +2769,84 @@
                     sign.quaternion.setFromRotationMatrix(makeTrackOrientationMatrix(f)); trackGroup.add(sign);
                 }
             }
+        }
+
+        function buildTerrainSurfaceDetails() {
+            // Rilievi e vegetazione distribuiti con InstancedMesh: più varietà
+            // visiva senza creare centinaia di draw call aggiuntive.
+            const moundGeo = new THREE.IcosahedronGeometry(1, 1);
+            const moundMat = new THREE.MeshStandardMaterial({
+                color: activeTrack.id === 'canyon' ? 0x9a5b32 :
+                    (activeTrack.id === 'neon' ? 0x29245b :
+                    (activeTrack.id === 'stelvio' ? 0x64748b : 0x66805a)),
+                roughness: 1, flatShading: true
+            });
+            const scrubGeo = activeTrack.treeType === 'cactus'
+                ? new THREE.DodecahedronGeometry(1, 0)
+                : new THREE.IcosahedronGeometry(1, 1);
+            const scrubMat = new THREE.MeshStandardMaterial({
+                color: activeTrack.treeType === 'cactus' ? 0x788044 :
+                    (activeTrack.id === 'neon' ? 0x3c3470 :
+                    (activeTrack.id === 'stelvio' ? 0x42634d : 0x477b43)),
+                roughness: 0.96, flatShading: true
+            });
+            const moundCount = Math.ceil(TRACK_SAMPLES / 10) * 2;
+            const scrubCount = Math.ceil(TRACK_SAMPLES / 8) * 4;
+            const mounds = new THREE.InstancedMesh(moundGeo, moundMat, moundCount);
+            const scrub = new THREE.InstancedMesh(scrubGeo, scrubMat, scrubCount);
+            const dummy = new THREE.Object3D();
+            let moundIndex = 0;
+            let scrubIndex = 0;
+
+            for (let i = 0; i < TRACK_SAMPLES; i += 10) {
+                const frame = trackFrames[i];
+                [-1, 1].forEach((side, sideIndex) => {
+                    const seed = i * 0.173 + sideIndex * 2.41;
+                    const distance = ROAD_HALF_WIDTH + 48 + ((i * 7 + sideIndex * 13) % 30);
+                    const pos = frame.position.clone().addScaledVector(frame.right, side * distance);
+                    dummy.position.set(pos.x, -3.2 + Math.sin(seed) * 1.4, pos.z);
+                    dummy.rotation.set(0, seed, Math.cos(seed) * 0.08);
+                    dummy.scale.set(18 + (i % 5) * 3, 5 + (i % 4) * 1.8, 13 + (i % 6) * 2);
+                    dummy.updateMatrix();
+                    mounds.setMatrixAt(moundIndex, dummy.matrix);
+                    if (mounds.setColorAt) {
+                        const tint = 0.82 + ((i * 3 + sideIndex * 5) % 7) * 0.035;
+                        mounds.setColorAt(moundIndex, new THREE.Color(tint, tint, tint));
+                    }
+                    moundIndex++;
+                });
+            }
+
+            for (let i = 4; i < TRACK_SAMPLES; i += 8) {
+                const frame = trackFrames[i];
+                [-1, 1].forEach((side, sideIndex) => {
+                    for (let j = 0; j < 2; j++) {
+                        const seed = i * 0.137 + sideIndex * 1.9 + j * 2.7;
+                        const offset = ROAD_HALF_WIDTH + 17 + j * 5 + ((i + j * 3) % 7);
+                        const pos = frame.position.clone()
+                            .addScaledVector(frame.right, side * offset)
+                            .addScaledVector(frame.tangent, (j - 0.5) * 5);
+                        dummy.position.set(pos.x, pos.y - 0.15, pos.z);
+                        dummy.rotation.set(0, seed, Math.sin(seed) * 0.12);
+                        const size = activeTrack.treeType === 'cactus' ? 0.9 : 0.65 + ((i + j) % 4) * 0.16;
+                        dummy.scale.set(size * (1.2 + j * 0.25), size * 0.72, size);
+                        dummy.updateMatrix();
+                        scrub.setMatrixAt(scrubIndex, dummy.matrix);
+                        if (scrub.setColorAt) {
+                            const tint = 0.78 + ((i + j * 5 + sideIndex) % 8) * 0.035;
+                            scrub.setColorAt(scrubIndex, new THREE.Color(tint, tint, tint));
+                        }
+                        scrubIndex++;
+                    }
+                });
+            }
+            mounds.count = moundIndex;
+            scrub.count = scrubIndex;
+            mounds.instanceMatrix.needsUpdate = true;
+            scrub.instanceMatrix.needsUpdate = true;
+            if (mounds.instanceColor) mounds.instanceColor.needsUpdate = true;
+            if (scrub.instanceColor) scrub.instanceColor.needsUpdate = true;
+            trackGroup.add(mounds, scrub);
         }
 
         function getCoastalWaterTexture() {
