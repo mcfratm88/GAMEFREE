@@ -28,6 +28,8 @@ test('first career level enters the race HUD', async ({ page }) => {
     initError: window.__rapierInitError || null
   }));
   expect(rapierPhysicsStatus.initError?.reason).not.toBe('road-collider-not-created');
+  const rapierModuleLoaded = await page.evaluate(() => !!window.__rapierModule);
+  if (rapierModuleLoaded) expect(rapierPhysicsStatus.ready).toBe(true);
   const ownership = await page.evaluate(() => window.__getRapierChassisOwnershipStatus?.());
   expect(ownership).toEqual({
     conversionImplemented: false,
