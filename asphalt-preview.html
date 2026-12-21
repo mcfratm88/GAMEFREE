@@ -2962,6 +2962,7 @@
             const recoverFromLastSafeSnapshot = failureReason => {
                 const recovery = window.__rapierHandoffState && window.__rapierHandoffState.legacyRecovery;
                 if (!restoreLegacyStateFromRapierRecovery(recovery)) return false;
+                rapierProjectionReferenceS = ((totalProgressS % trackLength) + trackLength) % trackLength;
                 const frame = getTrackFrame(totalProgressS);
                 const safePosition = frame.position.clone()
                     .addScaledVector(frame.right, lateralX)
@@ -3018,6 +3019,7 @@
             // Proietta la posa corrente prima di cambiare tipo: il telaio non viene
             // teletrasportato e il loop legacy riparte dalla posizione appena simulata.
             totalProgressS += progressDelta;
+            rapierProjectionReferenceS = projected.progressS;
             lateralX = THREE.MathUtils.clamp(projected.lateralX, -ROAD_HALF_WIDTH + 0.8, ROAD_HALF_WIDTH - 0.8);
             verticalOffset = projected.heightOffset - 0.62;
             speed = Math.max(0, forwardSpeed * 3.6);
