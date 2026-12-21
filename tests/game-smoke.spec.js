@@ -24,6 +24,18 @@ test('first career level enters the race HUD', async ({ page }) => {
   await expect(page.locator('#race-hud')).toBeVisible({ timeout: 30000 });
   await page.keyboard.down('ArrowUp');
   await expect(page.locator('#hud-speed')).not.toHaveText('0', { timeout: 10000 });
+  await page.waitForTimeout(1200);
+  const speedBeforeBrake = Number(await page.locator('#hud-speed').innerText());
+  expect(speedBeforeBrake).toBeGreaterThan(0);
   await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowDown');
+  await page.waitForTimeout(900);
+  await page.keyboard.up('ArrowDown');
+  const speedAfterBrake = Number(await page.locator('#hud-speed').innerText());
+  expect(speedAfterBrake).toBeLessThan(speedBeforeBrake);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('ArrowLeft');
+  await expect(page.locator('#hud-speed')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
