@@ -94,6 +94,19 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(opponentResponses.takedown.opponentSpeed).toBe(29);
   expect(opponentResponses.airborne.touching).toBe(false);
   expect(opponentResponses.distant.touching).toBe(false);
+  const flightSteps = await page.evaluate(() => ({
+    rising: window.__calculateFlightStep?.(2, 8, 0.1),
+    falling: window.__calculateFlightStep?.(0.3, -4, 0.1),
+    frameRateIndependent: window.__calculateFlightStep?.(0.3, -4, 0.1),
+    invalid: window.__calculateFlightStep?.(2, 8, -0.1)
+  }));
+  expect(flightSteps.rising).toEqual({ height: 2.8, verticalSpeed: 5.8, landed: false, impactSpeed: 0 });
+  expect(flightSteps.falling.landed).toBe(true);
+  expect(flightSteps.falling.height).toBe(0);
+  expect(flightSteps.falling.verticalSpeed).toBe(0);
+  expect(flightSteps.falling.impactSpeed).toBeGreaterThan(4);
+  expect(flightSteps.frameRateIndependent.impactSpeed).toBe(flightSteps.falling.impactSpeed);
+  expect(flightSteps.invalid.landed).toBe(false);
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
