@@ -5510,7 +5510,18 @@
                 rapierWheelSteppedThisFrame = true;
                 const handbackReason = getRapierMotionHandbackReason();
                 if (handbackReason || !isRapierMotionOwnerActive()) {
-                    handoffRapierMotionToLegacy(handbackReason || 'bridge-disarmed', delta);
+                    const handedBack = handoffRapierMotionToLegacy(
+                        handbackReason || 'bridge-disarmed', delta
+                    );
+                    if (!handedBack && rapierVehicleBody && rapierVehicleBody.isDynamic()) {
+                        window.__rapierHandbackHealth = {
+                            ...(window.__rapierHandbackHealth || {}),
+                            success: false, reason: 'frame-frozen-awaiting-safe-handback',
+                            sampledAt: performance.now()
+                        };
+                        soundFX.updateEngine(speed, false, true, 0);
+                        return;
+                    }
                 }
                 rapierOwnsVehicleMotion = isRapierMotionOwnerActive();
             } else {
