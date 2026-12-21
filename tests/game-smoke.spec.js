@@ -39,6 +39,9 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(bridgeAttempt.bodyDynamic).toBe(false);
   expect(bridgeAttempt.raceLoopOwnershipReady).toBe(false);
   expect(bridgeAttempt.reason).toBe('race-loop-ownership-not-integrated');
+  const rejectedOwnership = await page.evaluate(() => window.__getRapierMotionOwnership?.());
+  expect(rejectedOwnership.owner).toBe('legacy');
+  expect(rejectedOwnership.bridgeEnabled).toBe(false);
   const landingImpulse = await page.evaluate(() => [
     window.__calculateLandingSuspensionImpulse?.(0),
     window.__calculateLandingSuspensionImpulse?.(20),
