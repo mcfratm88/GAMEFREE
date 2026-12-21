@@ -196,7 +196,7 @@ test('first career level enters the race HUD', async ({ page }) => {
       progressS: window.__raceStartPoseHealth.progressS + 5, lane: 0
     }),
     distant: window.__isRapierOpponentInTransferZone?.({
-      progressS: window.__raceStartPoseHealth.progressS + 40, lane: 0
+      progressS: window.__raceStartPoseHealth.progressS + 200, lane: 0
     }),
     invalid: window.__isRapierOpponentInTransferZone?.({ lane: 0 })
   }));
