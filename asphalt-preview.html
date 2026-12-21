@@ -820,6 +820,8 @@
         let rapierSuspensionPitch = 0;
         let rapierTireContactConfidence = 1;
         let rapierProjectionReferenceS = null;
+        let rapierHandoffPreviousRotation = null;
+        let rapierHandoffPreviousTime = 0;
         // Attivazione differenziale: resta disabilitata finché il telaio non è dinamico.
         const RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED = false;
         // Massa di riferimento per i calcoli delle forze: il corpo cinematico
@@ -2435,6 +2437,8 @@
             rapierSuspensionPitch = 0;
             rapierTireContactConfidence = 1;
             rapierProjectionReferenceS = null;
+            rapierHandoffPreviousRotation = null;
+            rapierHandoffPreviousTime = 0;
             if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
             if (rapierVehicleBody && rapierWorld) {
                 rapierWorld.removeRigidBody(rapierVehicleBody);
@@ -2511,14 +2515,42 @@
             const worldVelocity = frame.tangent.clone().multiplyScalar(forwardSpeed)
                 .addScaledVector(frame.right, lateralVelocity)
                 .addScaledVector(frame.normal, verticalVelocity);
+            const now = performance.now();
+            const rotationData = rapierVehicleBody ? rapierVehicleBody.rotation() : null;
+            const orientation = rotationData
+                ? new THREE.Quaternion(rotationData.x, rotationData.y, rotationData.z, rotationData.w).normalize()
+                : new THREE.Quaternion();
+            const angularVelocity = new THREE.Vector3();
+            if (rapierHandoffPreviousRotation && rapierHandoffPreviousTime > 0) {
+                const dt = THREE.MathUtils.clamp((now - rapierHandoffPreviousTime) / 1000, 1 / 240, 0.1);
+                const deltaRotation = orientation.clone().multiply(rapierHandoffPreviousRotation.clone().invert()).normalize();
+                if (deltaRotation.w < 0) {
+                    deltaRotation.x *= -1; deltaRotation.y *= -1;
+                    deltaRotation.z *= -1; deltaRotation.w *= -1;
+                }
+                const sinHalfAngle = Math.sqrt(
+                    deltaRotation.x * deltaRotation.x +
+                    deltaRotation.y * deltaRotation.y +
+                    deltaRotation.z * deltaRotation.z
+                );
+                if (sinHalfAngle > 1e-6) {
+                    const angle = 2 * Math.atan2(sinHalfAngle, THREE.MathUtils.clamp(deltaRotation.w, -1, 1));
+                    angularVelocity.set(deltaRotation.x, deltaRotation.y, deltaRotation.z)
+                        .multiplyScalar(angle / (sinHalfAngle * dt));
+                }
+            }
+            rapierHandoffPreviousRotation = orientation.clone();
+            rapierHandoffPreviousTime = now;
             const state = {
                 linearVelocity: { x: worldVelocity.x, y: worldVelocity.y, z: worldVelocity.z },
+                angularVelocity: { x: angularVelocity.x, y: angularVelocity.y, z: angularVelocity.z },
+                rotation: { x: orientation.x, y: orientation.y, z: orientation.z, w: orientation.w },
                 forwardSpeed,
                 lateralSpeed: lateralVelocity,
                 verticalSpeed: verticalVelocity,
                 airborne: !!isAirborne,
                 progressS: totalProgressS,
-                capturedAt: performance.now()
+                capturedAt: now
             };
             window.__rapierHandoffState = state;
             return state;
@@ -2567,7 +2599,6 @@
             const position = frame.position.clone()
                 .addScaledVector(frame.right, lateralX)
                 .addScaledVector(frame.normal, verticalOffset + 0.62);
-            captureRapierHandoffState(frame);
             let steer = steeringInputSmooth;
             const limit = ROAD_HALF_WIDTH - 1.65;
             if (lateralX >= limit - 0.35 && steer > 0) steer = 0;
@@ -2583,6 +2614,7 @@
             );
             rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
             rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
+            captureRapierHandoffState(frame);
             updateRapierWheelDriveCommands();
             const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
             rapierVehicleController.setWheelSteering(0, steeringAngle);
