@@ -4275,6 +4275,18 @@
         }
 
         async function startLevelRace(levelNum) {
+            // Le piste a pagamento devono essere possedute anche quando
+            // l'avvio arriva da "Prossimo livello", "Riprova" o da altri pulsanti.
+            const requestedLevel = Number(levelNum);
+            const requestedTrack = LEVEL_CONFIGS.find(lvl => lvl.level === requestedLevel);
+            if (!requestedTrack) return;
+            if (!Array.isArray(careerState.ownedTracks)) careerState.ownedTracks = [1];
+            if (!careerState.ownedTracks.includes(requestedLevel)) {
+                returnToGarage();
+                setGarageNotice(`Pista bloccata: acquista ${requestedTrack.trackBadge} nel garage per ${(requestedLevel === 1 ? 0 : 900 + (requestedLevel - 2) * 650).toLocaleString('it-IT')} crediti.`);
+                renderLevelsGrid();
+                return;
+            }
             soundFX.init();
             // Controllo definitivo prima di OGNI gara: l'auto in uso deve
             // risultare acquistata nel salvataggio corrente. La preview del
