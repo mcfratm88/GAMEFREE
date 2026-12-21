@@ -3045,8 +3045,16 @@
                     rapierProjectionReferenceS
                 );
                 if (projected) {
+                    // Conserva il campione precedente prima di pubblicare quello nuovo:
+                    // altrimenti il delta risultava sempre zero e la telemetria velocità
+                    // non poteva descrivere il moto reale del telaio Rapier.
+                    const previousProjection = window.__rapierTrackProjection;
+                    const projectionCapturedAt = performance.now();
                     rapierProjectionReferenceS = projected.progressS;
-                    window.__rapierTrackProjection = { ...projected, capturedAt: performance.now() };
+                    window.__rapierTrackProjection = {
+                        ...projected,
+                        capturedAt: projectionCapturedAt
+                    };
                     if (rapierDynamicStateBridgeEnabled) {
                         const synced = applyRapierStateToLegacy(projected, rapierVehicleBody.linvel(), delta);
                         // Monitor di divergenza: se la proiezione non può più essere
@@ -3068,20 +3076,24 @@
                     }
                     // Telemetria nel riferimento locale della pista: prepara il passaggio
                     // alla dinamica libera senza modificare ancora la guida legacy.
-                    const previousProjection = window.__rapierTrackProjection;
                     const projectionDeltaS = previousProjection &&
                         Number.isFinite(previousProjection.progressS)
                         ? ((projected.progressS - previousProjection.progressS + trackLength * 0.5) % trackLength + trackLength) % trackLength - trackLength * 0.5
                         : 0;
+                    const projectionElapsed = previousProjection &&
+                        Number.isFinite(previousProjection.capturedAt)
+                        ? Math.max(0.001, (projectionCapturedAt - previousProjection.capturedAt) / 1000)
+                        : Math.max(delta, 0.001);
                     window.__rapierProjectionHealth = {
-                        capturedAt: performance.now(),
+                        capturedAt: projectionCapturedAt,
                         valid: Number.isFinite(projected.progressS) &&
                             Number.isFinite(projected.lateralX) &&
                             Number.isFinite(projected.distanceSq),
                         lateralInBounds: Math.abs(projected.lateralX) < ROAD_HALF_WIDTH,
                         distanceSq: projected.distanceSq,
                         progressDelta: projectionDeltaS,
-                        estimatedSpeedKmh: delta > 0 ? Math.abs(projectionDeltaS / delta) * 3.6 : 0,
+                        sampleIntervalMs: projectionElapsed * 1000,
+                        estimatedSpeedKmh: Math.abs(projectionDeltaS / projectionElapsed) * 3.6,
                         referenceProgressS: rapierProjectionReferenceS
                     };
                     const trackFrame = getTrackFrame(projected.progressS);
