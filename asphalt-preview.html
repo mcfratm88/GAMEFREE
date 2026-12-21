@@ -807,6 +807,11 @@
         let rapierRoadCollider = null;
         let rapierGroundCollider = null;
         let rapierRoadGeometry = null;
+        let rapierVehicleBody = null;
+        let rapierVehicleController = null;
+        const rapierWheelRestLength = 0.24;
+        const rapierWheelLengths = [rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength, rapierWheelRestLength];
+        const rapierWheelContacts = [false, false, false, false];
         const TRACK_SAMPLES = 720;
 
         let scene, camera, renderer, sunLight, ambientLight;
@@ -2330,11 +2335,14 @@
                     .then(async module => {
                         const RAPIER = module.default || module;
                         await RAPIER.init();
+                        window.__rapierModule = RAPIER;
                         return RAPIER;
                     });
             }
             const RAPIER = await rapierModulePromise;
             if (rapierWorld) {
+                if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
+                rapierVehicleBody = null;
                 rapierWorld.free();
                 rapierWorld = null;
                 rapierRoadCollider = null;
@@ -2365,6 +2373,107 @@
             );
             window.__rapierPhysicsReady = !!rapierRoadCollider;
             return window.__rapierPhysicsReady;
+        }
+
+        function createRapierVehicleForRace() {
+            if (!rapierWorld || !window.__rapierPhysicsReady) return false;
+            const RAPIER = window.__rapierModule;
+            if (!RAPIER) return false;
+            if (rapierVehicleController) { rapierVehicleController.free(); rapierVehicleController = null; }
+            if (rapierVehicleBody && rapierWorld) {
+                rapierWorld.removeRigidBody(rapierVehicleBody);
+                rapierVehicleBody = null;
+            }
+            const frame = getTrackFrame(totalProgressS);
+            const position = frame.position.clone()
+                .addScaledVector(frame.right, lateralX)
+                .addScaledVector(frame.normal, verticalOffset + 0.62);
+            const baseRotation = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
+            // Rapier usa +Z come asse longitudinale: ruotiamo il telaio di 180°
+            // per allinearlo al muso del modello, che punta lungo -Z.
+            const rapierRotation = baseRotation.clone().multiply(
+                new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
+            );
+            const rotation = { x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w };
+            const bodyDesc = RAPIER.RigidBodyDesc.kinematicVelocityBased()
+                .setTranslation(position.x, position.y, position.z)
+                .setRotation(rotation);
+            rapierVehicleBody = rapierWorld.createRigidBody(bodyDesc);
+            rapierWorld.createCollider(
+                RAPIER.ColliderDesc.cuboid(0.82, 0.28, 1.68).setFriction(0.65),
+                rapierVehicleBody
+            );
+            rapierVehicleController = rapierWorld.createVehicleController(rapierVehicleBody);
+            rapierVehicleController.indexForwardAxis = 2;
+            rapierVehicleController.indexUpAxis = 1;
+            // Ordine: anteriore sinistra/destra, posteriore sinistra/destra.
+            const wheelPoints = [
+                [-1.06, -0.10, 1.42], [1.06, -0.10, 1.42],
+                [-1.06, -0.10, -1.40], [1.06, -0.10, -1.40]
+            ];
+            wheelPoints.forEach((point, index) => {
+                rapierVehicleController.addWheel(
+                    new RAPIER.Vector3(point[0], point[1], point[2]),
+                    new RAPIER.Vector3(0, -1, 0),
+                    new RAPIER.Vector3(1, 0, 0),
+                    rapierWheelRestLength,
+                    0.36
+                );
+                rapierVehicleController.setWheelSuspensionStiffness(index, 28);
+                rapierVehicleController.setWheelSuspensionCompression(index, 4.4);
+                rapierVehicleController.setWheelSuspensionRelaxation(index, 4.8);
+                rapierVehicleController.setWheelMaxSuspensionTravel(index, 0.18);
+                rapierVehicleController.setWheelMaxSuspensionForce(index, 6500);
+                rapierVehicleController.setWheelFrictionSlip(index, 3.2);
+                rapierVehicleController.setWheelSideFrictionStiffness(index, 1.35);
+                rapierVehicleController.setWheelEngineForce(index, 0);
+                rapierVehicleController.setWheelBrake(index, 0);
+                rapierVehicleController.setWheelSteering(index, 0);
+                rapierWheelLengths[index] = rapierWheelRestLength;
+                rapierWheelContacts[index] = false;
+            });
+            window.__rapierVehicleReady = rapierVehicleController.numWheels() === 4;
+            return window.__rapierVehicleReady;
+        }
+
+        function stepRapierWheelPhysics(delta) {
+            if (!rapierWorld || !rapierVehicleBody || !rapierVehicleController || gameState !== 'RACING') return;
+            const frame = getTrackFrame(totalProgressS);
+            const position = frame.position.clone()
+                .addScaledVector(frame.right, lateralX)
+                .addScaledVector(frame.normal, verticalOffset + 0.62);
+            let steer = steeringInputSmooth;
+            const limit = ROAD_HALF_WIDTH - 1.65;
+            if (lateralX >= limit - 0.35 && steer > 0) steer = 0;
+            if (lateralX <= -limit + 0.35 && steer < 0) steer = 0;
+            const authority = THREE.MathUtils.clamp(speed / 145, 0.38, 1);
+            const yaw = THREE.MathUtils.clamp(
+                Math.atan2(lateralVelocity, Math.max(speed, 8)) * 0.62 +
+                steer * THREE.MathUtils.lerp(0.20, 0.29, authority), -0.40, 0.40
+            );
+            const baseRotation = new THREE.Quaternion().setFromRotationMatrix(makeTrackOrientationMatrix(frame));
+            const rapierRotation = baseRotation.multiply(
+                new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw + Math.PI)
+            );
+            rapierVehicleBody.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
+            rapierVehicleBody.setNextKinematicRotation({ x: rapierRotation.x, y: rapierRotation.y, z: rapierRotation.z, w: rapierRotation.w });
+            const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
+            rapierVehicleController.setWheelSteering(0, steeringAngle);
+            rapierVehicleController.setWheelSteering(1, steeringAngle);
+            const step = THREE.MathUtils.clamp(delta, 1 / 120, 1 / 30);
+            rapierWorld.timestep = step;
+            rapierVehicleController.updateVehicle(step);
+            rapierWorld.step();
+            for (let wheel = 0; wheel < 4; wheel++) {
+                rapierWheelContacts[wheel] = rapierVehicleController.wheelIsInContact(wheel);
+                if (rapierWheelContacts[wheel]) {
+                    rapierWheelLengths[wheel] = THREE.MathUtils.clamp(
+                        rapierVehicleController.wheelSuspensionLength(wheel), 0.06, 0.48
+                    );
+                } else {
+                    rapierWheelLengths[wheel] = rapierWheelRestLength + 0.06;
+                }
+            }
         }
 
         function buildTrackEnvironment() {
@@ -3788,7 +3897,10 @@
                 const phase = performance.now() * 0.012 + index * 1.75;
                 const cornerWave = Math.sin(phase) * roadVibration;
                 const axleBias = index < 2 ? 0.012 : -0.008;
-                const targetY = mount.userData.baseY - suspensionOffset + cornerWave + impactCompression + axleBias;
+                const rapierCompression = window.__rapierVehicleReady && rapierWheelContacts[index]
+                    ? rapierWheelRestLength - rapierWheelLengths[index]
+                    : 0;
+                const targetY = mount.userData.baseY - suspensionOffset + cornerWave + impactCompression + axleBias + rapierCompression;
                 mount.position.y = THREE.MathUtils.lerp(mount.position.y, targetY, Math.min(1, delta * 15));
             });
 
@@ -4310,6 +4422,12 @@
                     }
                 });
             }
+
+            // Le quattro ruote Rapier eseguono i raycast sulle collisioni della pista.
+            // Per ora la traiettoria principale resta gestita dalla fisica esistente:
+            // questa fase introduce contatto ruota/sospensione senza rischiare di
+            // alterare progressione, rampe e checkpoint durante la migrazione.
+            stepRapierWheelPhysics(delta);
 
             // 8. CONTROLLO PASSAGGIO TRAGUARDO E COMPLETAMENTO GIRI
             if (prevModS > trackLength * 0.85 && currModS < trackLength * 0.15 && totalProgressS > trackLength * 0.75) {
@@ -4854,6 +4972,12 @@
             suspensionVel = 0;
             barrierSlowTimer = 0;
             impactShakeTimer = 0;
+            try {
+                window.__rapierVehicleReady = createRapierVehicleForRace();
+            } catch (vehicleError) {
+                window.__rapierVehicleReady = false;
+                console.warn('Telaio Rapier non inizializzato; continuo con la fisica di sicurezza:', vehicleError);
+            }
 
             document.getElementById('speed-lines').style.opacity = '0';
             document.getElementById('impact-flash').style.opacity = '0';
