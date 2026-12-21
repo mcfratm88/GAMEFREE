@@ -256,7 +256,7 @@
     <!-- ========================================== -->
     <!-- OVERLAY CONTO ALLA ROVESCIA (3, 2, 1, VIA!) -->
     <!-- ========================================== -->
-    <div id="countdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col items-center justify-center bg-slate-950/35 backdrop-blur-[2px]">
+    <div id="countdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col items-center justify-center bg-slate-950/45">
         <div class="text-center px-4">
             <div id="countdown-level-title" class="font-racing text-sm sm:text-lg font-bold uppercase tracking-widest text-sky-300 drop-shadow">
                 LIVELLO 1 • DEBUTTO COSTIERO
@@ -3660,6 +3660,15 @@
         }
 
         function updatePhysics(delta) {
+            // Durante il conto alla rovescia l'auto e la pista sono ferme:
+            // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
+            // La camera resta aggiornata così la griglia è già pronta al VIA.
+            if (gameState === 'COUNTDOWN') {
+                positionPlayerAndCamera(delta, false);
+                soundFX.updateEngine(0, false, false);
+                return;
+            }
+
             // Animazione lampeggianti stroboscopici rampe & barriere + rotazione monete
             const nowSec = performance.now() * 0.009;
             animatedBeacons.forEach(b => {
