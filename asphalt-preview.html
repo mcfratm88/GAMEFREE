@@ -3246,13 +3246,17 @@
             return window.__rapierHandoffControl;
         };
 
-        function calculateRapierDriveControl(speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor = 1) {
-            if (![speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor].every(Number.isFinite) ||
+        function calculateRapierDriveControl(speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor = 1, slopeBoostKmhPerSecond = 0) {
+            if (![speedKmh, maxSpeedKmh, accelerationKmhPerSecond, throttle, barrierFactor,
+                slopeBoostKmhPerSecond].every(Number.isFinite) ||
                 maxSpeedKmh <= 0 || accelerationKmhPerSecond < 0) return null;
             const speedLimiter = THREE.MathUtils.clamp((maxSpeedKmh - speedKmh) / 18, 0, 1);
-            const effectiveThrottle = THREE.MathUtils.clamp(throttle, 0, 1) * speedLimiter;
-            const driveAcceleration = accelerationKmhPerSecond / 3.6 *
-                effectiveThrottle * THREE.MathUtils.clamp(barrierFactor, 0, 1);
+            const normalizedThrottle = THREE.MathUtils.clamp(throttle, 0, 1);
+            const normalizedBarrierFactor = THREE.MathUtils.clamp(barrierFactor, 0, 1);
+            const effectiveThrottle = normalizedThrottle * speedLimiter;
+            const requestedAcceleration = accelerationKmhPerSecond * normalizedThrottle *
+                normalizedBarrierFactor + slopeBoostKmhPerSecond * 0.35;
+            const driveAcceleration = Math.max(0, requestedAcceleration) / 3.6 * speedLimiter;
             return { speedLimiter, effectiveThrottle, driveAcceleration };
         }
         window.__calculateRapierDriveControl = calculateRapierDriveControl;
@@ -3272,8 +3276,8 @@
             const maxAllowed = ((isNitroActive ? activeCar.nitroMaxSpeed : activeCar.normalMaxSpeed) +
                 slopeBoost * 0.45) * (barrierSlowTimer > 0 ? 0.55 : 1);
             const driveControl = calculateRapierDriveControl(
-                speed, maxAllowed, Math.max(0, accelerationKmhPerSecond + slopeBoost * 0.35),
-                throttle, barrierFactor
+                speed, maxAllowed, Math.max(0, accelerationKmhPerSecond),
+                throttle, barrierFactor, slopeBoost
             );
             // Il limite di velocità è applicato alla coppia fisica, non solo all'HUD.
             const driveAcceleration = driveControl ? driveControl.driveAcceleration : 0;
