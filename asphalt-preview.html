@@ -4971,6 +4971,25 @@
         }
         window.__calculateLandingSuspensionImpulse = calculateLandingSuspensionImpulse;
 
+        // Calcolo puro del passaggio giro: separa la regola di gara dalla
+        // cinematica del veicolo, così potrà consumare lo stato proiettato Rapier.
+        function calculateLapTransition(prevModS, currModS, progressS, currentLap, totalLaps, lapLength) {
+            const finite = [prevModS, currModS, progressS, currentLap, totalLaps, lapLength].every(Number.isFinite);
+            if (!finite || lapLength <= 0 || totalLaps < 1 || currentLap < 1) {
+                return { crossed: false, finished: false, nextLap: currentLap, completedLaps: 0 };
+            }
+            const crossed = prevModS > lapLength * 0.85 && currModS < lapLength * 0.15 && progressS > lapLength * 0.75;
+            if (!crossed) return { crossed: false, finished: false, nextLap: currentLap, completedLaps: 0 };
+            const completedLaps = Math.floor((progressS + 15) / lapLength);
+            return {
+                crossed: true,
+                finished: completedLaps >= totalLaps,
+                nextLap: Math.max(currentLap, completedLaps + 1),
+                completedLaps
+            };
+        }
+        window.__calculateLapTransition = calculateLapTransition;
+
         function updatePhysics(delta) {
             // Durante il conto alla rovescia l'auto e la pista sono ferme:
             // evita aggiornamenti costosi di particelle, atmosfera, luci e monete.
@@ -5425,22 +5444,23 @@
             stepRapierWheelPhysics(delta);
 
             // 8. CONTROLLO PASSAGGIO TRAGUARDO E COMPLETAMENTO GIRI
-            if (prevModS > trackLength * 0.85 && currModS < trackLength * 0.15 && totalProgressS > trackLength * 0.75) {
-                const completedLaps = Math.floor((totalProgressS + 15) / trackLength);
-                if (completedLaps >= totalLaps) {
-                    completeRace();
-                    return;
-                } else if (completedLaps + 1 > currentLap) {
-                    currentLap = completedLaps + 1;
-                    coinsThisLap = 0;
-                    // Rigenera monete sul nuovo giro
-                    coins.forEach(c => { c.collected = false; c.mesh.visible = true; });
-                    soundFX.playLap();
-                    showStuntBanner(
-                        currentLap === totalLaps ? 'ULTIMO GIRO!' : `GIRO ${currentLap} / ${totalLaps}`,
-                        'CONTINUA A SPINGERE COL NITRO!'
-                    );
-                }
+            const lapTransition = calculateLapTransition(
+                prevModS, currModS, totalProgressS, currentLap, totalLaps, trackLength
+            );
+            if (lapTransition.finished) {
+                completeRace();
+                return;
+            }
+            if (lapTransition.crossed && lapTransition.nextLap > currentLap) {
+                currentLap = lapTransition.nextLap;
+                coinsThisLap = 0;
+                // Rigenera monete sul nuovo giro
+                coins.forEach(c => { c.collected = false; c.mesh.visible = true; });
+                soundFX.playLap();
+                showStuntBanner(
+                    currentLap === totalLaps ? 'ULTIMO GIRO!' : `GIRO ${currentLap} / ${totalLaps}`,
+                    'CONTINUA A SPINGERE COL NITRO!'
+                );
             }
 
             positionPlayerAndCamera(delta, false);
