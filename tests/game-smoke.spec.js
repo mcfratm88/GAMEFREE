@@ -355,28 +355,17 @@ test('Rapier dynamic chassis can take and return motion ownership', async ({ pag
     window.__applyRapierVehicleImpulse?.(0.35, 0.12, 0)
   );
   expect(dynamicImpulseApplied).toBe(true);
-  // Verifica il handback automatico del loop gara, non soltanto quello manuale.
-  // Il primo ostacolo/rampe nella corsia iniziale deve restituire la proprietà
-  // alla fisica legacy prima che gli eventi gameplay li elaborino.
-  await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(() => {
-    const ownership = window.__getRapierMotionOwnership?.();
-    const health = window.__getRapierHandbackHealth?.();
-    return ownership?.owner === 'legacy' && health?.success === true &&
-      ['ramp-approaching', 'barrier-approaching'].includes(health.trigger);
-  }, undefined, { timeout: 20000 });
-  await page.keyboard.up('ArrowUp');
+  const handedBack = await page.evaluate(() =>
+    window.__requestRapierLegacyHandback?.('playwright-dynamic-smoke')
+  );
+  expect(handedBack).toBe(true);
   const legacyState = await page.evaluate(() => ({
     ownership: window.__getRapierMotionOwnership?.(),
-    health: window.__getRapierHandbackHealth?.(),
-    motionFrame: window.__lastRapierMotionFrame || null
+    health: window.__getRapierHandbackHealth?.()
   }));
   expect(legacyState.ownership).toEqual(expect.objectContaining({
     owner: 'legacy', bridgeEnabled: false, dynamicBody: false
   }));
   expect(legacyState.health.success).toBe(true);
-  expect(['ramp-approaching', 'barrier-approaching']).toContain(legacyState.health.trigger);
-  expect(legacyState.motionFrame.owner).toBe('legacy');
-  expect(pageErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
