@@ -401,6 +401,15 @@ jobs:
             }))
           }));
           console.log('White Mountain cross-section nearest upward surfaces: ' + JSON.stringify(nearestSurfaceAcrossSections));
+          const crossSectionDistances = nearestSurfaceAcrossSections.map(section => section.candidates[0]?.distance);
+          if (crossSectionDistances.length !== 44 || crossSectionDistances.some(distance => !Number.isFinite(distance) || distance > 2)) {
+            throw new Error('White Mountain gameplay route has a section more than 2 GLB units from upward-facing track geometry');
+          }
+          console.log('White Mountain gameplay route surface proximity: ' + JSON.stringify({
+            samples: crossSectionDistances.length,
+            maxDistance: Math.max(...crossSectionDistances),
+            overOneUnit: crossSectionDistances.filter(distance => distance > 1).length
+          }));
           console.log('White Mountain nearest upward surfaces across all named materials: ' + JSON.stringify({
             namedMeshGroups: compactSurfaceStats.length,
             sections: nearestSurfacesBySection
@@ -430,6 +439,54 @@ jobs:
           }
           console.log('White Mountain GLB hydrated; 44 route and surface samples validated.');
           console.log('Route-vs-surface centroid offset: median ' + medianOffset.toFixed(2) + ', max ' + maxOffset.toFixed(2) + ' GLB units. This is diagnostic only; route remains unapproved for gameplay.');
+          NODE
+
+      - name: Validate White Mountain gameplay registration and browser JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
+          const html = fs.readFileSync('asphalt-preview.html', 'utf8');
+          const route = JSON.parse(fs.readFileSync('assets/assets/tracks/white_mountain_route_candidate.json', 'utf8'));
+          const match = html.match(/white_mountain:\s*\{[\s\S]*?gpsPoints:\s*\[([\s\S]*?)\]\s*,\s*sampleCurve/);
+          if (!match) throw new Error('White Mountain gameplay route is not registered');
+          const points = [...match[1].matchAll(/new THREE\.Vector3\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g)]
+            .map(entry => entry.slice(1).map(Number));
+          if (points.length !== 44 || route.route.length !== 44) throw new Error('White Mountain gameplay route must contain 44 points');
+          const scale = 520 / 83.3954, centerX = 2.0368, centerZ = 8.0165, minY = -3.2065459488359314;
+          let totalLength = 0, minSegment = Infinity, maxSegment = 0;
+          for (let i = 0; i < points.length; i++) {
+            const source = route.route[i];
+            const expected = [(source.x - centerX) * scale, (source.y - minY) * scale - 6, (source.z - centerZ) * scale];
+            if (points[i].some((value, axis) => Math.abs(value - expected[axis]) > 0.0002))
+              throw new Error('White Mountain gameplay route transform does not match the GLB world transform at section ' + i);
+            const next = points[(i + 1) % points.length];
+            const distance = Math.hypot(...points[i].map((value, axis) => next[axis] - value));
+            totalLength += distance;
+            minSegment = Math.min(minSegment, distance);
+            maxSegment = Math.max(maxSegment, distance);
+          }
+          if (minSegment < 2 || maxSegment > 30 || totalLength < 400 || totalLength > 700)
+            throw new Error('White Mountain route spacing or closed-loop length is outside gameplay limits');
+          if (!html.includes("path: 'assets/assets/tracks/burnout_revenge_white_mountain.glb'") ||
+              !html.includes("level: 9,") || !html.includes("trackId: 'white_mountain'"))
+            throw new Error('White Mountain GLB or career level registration is missing');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (const entry of scripts) {
+            if (/\\bsrc\\s*=/.test(entry[1]) || /application\\/(?:ld\\+)?json/i.test(entry[1])) continue;
+            const source = entry[2].trim();
+            if (!source) continue;
+            const file = '/tmp/gamefree-inline-' + checked + '.mjs';
+            fs.writeFileSync(file, source);
+            const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (result.status !== 0) throw new Error('Inline browser script syntax check failed for script ' + checked + ': ' + result.stderr);
+            checked++;
+          }
+          if (!checked) throw new Error('No inline browser scripts were syntax checked');
+          console.log('White Mountain gameplay registration: 44 transformed route points, ' +
+            totalLength.toFixed(2) + ' world units, segment range ' + minSegment.toFixed(2) + '–' +
+            maxSegment.toFixed(2) + '; checked ' + checked + ' inline browser scripts.');
           NODE
 
       - name: Configure GitHub Pages
