@@ -3820,26 +3820,36 @@
             // non serve più premere il freno a mano.
             const automaticDrift = false;
             const handbrakeDrift = false;
-            // Aderenza stradale: lo sterzo imposta una velocità laterale obiettivo
-            // proporzionale alla velocità, con risposta rapida degli pneumatici.
-            // Rilasciando il comando l'auto smette di traslare invece di pattinare.
-            // La traiettoria laterale è scelta dal pilota in ogni momento:
-            // niente corsie predefinite o richiamo automatico verso il centro.
-            // Aumentiamo l'escursione dello sterzo per poter impostare la propria
-            // linea di gara e correggerla liberamente durante curve e sorpassi.
-            const targetLateralVelocity = isAirborne
-                ? steerInput * THREE.MathUtils.clamp(speed * 0.13, 0, 4.2)
-                : steerInput * THREE.MathUtils.clamp(speed * 0.24, 0, 9.0);
-            const gripResponse = isAirborne ? 2.2 : 5.8;
-            lateralVelocity = THREE.MathUtils.lerp(
-                lateralVelocity,
-                targetLateralVelocity,
-                1 - Math.exp(-gripResponse * delta)
-            );
+            // Dinamica laterale con inerzia: lo sterzo genera accelerazione,
+            // gli pneumatici oppongono resistenza e l'auto conserva per un attimo
+            // la propria deriva quando il pilota rilascia il comando.
+            // Nessun binario/corsia: lateralX resta libero su tutta la carreggiata.
+            const speedAuthority = THREE.MathUtils.clamp(speed / 145, 0.38, 1);
+            if (isAirborne) {
+                lateralVelocity += steerInput * 4.8 * delta;
+                lateralVelocity *= Math.exp(-0.75 * delta);
+                lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -6.5, 6.5);
+            } else {
+                const lateralAcceleration = steerInput * (4.2 + speed * 0.075) * speedAuthority;
+                lateralVelocity += lateralAcceleration * delta;
+                // Più grip con sterzo neutro; meno grip a volante girato,
+                // così una manovra rapida produce una derapata controllabile.
+                const tireGrip = Math.abs(steerInput) > 0.08 ? 1.75 : 3.15;
+                lateralVelocity *= Math.exp(-tireGrip * delta);
+                const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.16, 5.5, 13.5);
+                lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -maxLateralSpeed, maxLateralSpeed);
+            }
             lateralX += lateralVelocity * delta;
-            // Lo sterzo avvia una derapata progressiva; il freno la rende più intensa.
-            const driftTarget = 0;
-            driftAmount = THREE.MathUtils.lerp(driftAmount, Math.min(1.25, driftTarget), delta * (driftTarget > driftAmount ? 7.0 : 2.6));
+
+            // La deriva visiva nasce dallo scorrimento reale degli pneumatici,
+            // non da un effetto sempre attivo o da una corsia automatica.
+            const driftTarget = isAirborne ? 0 : THREE.MathUtils.clamp(
+                Math.abs(lateralVelocity) / Math.max(8, speed * 0.13), 0, 1.15
+            );
+            driftAmount = THREE.MathUtils.lerp(
+                driftAmount, driftTarget,
+                1 - Math.exp(-delta * (driftTarget > driftAmount ? 4.5 : 2.1))
+            );
             if (handbrakeDrift) {
                 speed = Math.max(48, speed - 22 * delta);
             }
