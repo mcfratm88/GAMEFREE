@@ -2958,9 +2958,17 @@
             }
             captureRapierHandoffState(frame);
             updateRapierWheelDriveCommands();
-            const steeringAngle = steer * THREE.MathUtils.lerp(0.12, 0.34, authority);
+            const steeringAngle = THREE.MathUtils.clamp(
+                Number.isFinite(rapierWheelDriveCommands.steeringAngle)
+                    ? rapierWheelDriveCommands.steeringAngle
+                    : steer * THREE.MathUtils.lerp(0.12, 0.34, authority),
+                -THREE.MathUtils.degToRad(27), THREE.MathUtils.degToRad(27)
+            );
+            // Solo l'asse anteriore sterza; il valore condiviso con la telemetria
+            // rende coerenti input, controller e futura modalità dinamica.
             rapierVehicleController.setWheelSteering(0, steeringAngle);
             rapierVehicleController.setWheelSteering(1, steeringAngle);
+            window.__rapierWheelDrive.steeringApplied = steeringAngle;
             if (rapierVehicleBody.isDynamic() && RAPIER_DYNAMIC_WHEEL_DRIVE_ENABLED) {
                 const velocity = rapierVehicleBody.linvel();
                 const lateralSpeed = velocity.x * frame.right.x +
