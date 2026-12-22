@@ -22471,6 +22471,19 @@ reset();requestAnimationFrame(animate)
         max-height:calc(100dvh - 48px)!important
       }
     }
+    /* Desktop Full HD e schermi grandi: sfrutta tutta la larghezza fino a 1920px+. */
+    @media(min-width:1440px){
+      #gamefreeMainLayout{width:100%!important;max-width:none!important;grid-template-columns:240px minmax(0,1fr)!important;gap:26px!important;padding-right:28px!important}
+      #gamefreeMainLayout>main{min-width:0!important}
+      #homeHero{padding:28px 32px!important}
+      #homeHero>div.relative.grid{grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr)!important;gap:32px!important}
+      #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:16px!important}
+      #gamesGrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:16px!important}
+    }
+    @media(min-width:1800px){
+      #gamefreeMainLayout{grid-template-columns:260px minmax(0,1fr)!important;gap:30px!important;padding-right:36px!important}
+      #featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:18px!important}
+    }
     /* Rimuove i riquadri promozionali "La tua attività" dalla home. */
     #gamefreeRightRail{display:none!important}
     #gamefreeMainLayout{grid-template-columns:220px minmax(0,1fr)!important}
