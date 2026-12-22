@@ -1392,6 +1392,30 @@
     }
   </style>
 
+  <style id="playnex-stable-hero-player">
+    /* Un solo punto stabile per banner e player: nessun overlay e nessun riordino della pagina. */
+    #homeHeroPlayerSlot { display:flex; flex-direction:column; width:100%; min-width:0; gap:0; }
+    #homeHeroPlayerSlot #homeHero { width:100%; }
+    body.play-page-mode #homeHeroPlayerSlot { display:flex!important; }
+    body.play-page-mode #homeHeroPlayerSlot #homeHero.hidden { display:none!important; }
+    body.play-page-mode #homeHeroPlayerSlot #playModal {
+      position:relative!important; inset:auto!important; z-index:1!important;
+      display:flex!important; width:100%!important; height:auto!important;
+      min-height:0!important; margin:0 0 22px!important; padding:0!important;
+      align-items:stretch!important; justify-content:stretch!important;
+      background:transparent!important; backdrop-filter:none!important;
+    }
+    body.play-page-mode #homeHeroPlayerSlot #playModalContainer {
+      width:100%!important; max-width:none!important;
+      height:min(78dvh,900px)!important; min-height:500px!important;
+      max-height:none!important; border-radius:14px!important;
+    }
+    @media(max-width:760px) {
+      body.play-page-mode #homeHeroPlayerSlot #playModalContainer {
+        height:min(76dvh,720px)!important; min-height:460px!important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -18760,7 +18784,6 @@ reset();requestAnimationFrame(animate)
       renderGrid();
     }
     let activeGame = null;
-    let replacedHomeHero = null;
     let toastTimer = null;
     let portalRafId = null;
     let isCustomGameRunning = false;
@@ -19225,11 +19248,17 @@ reset();requestAnimationFrame(animate)
       if (game && modal) {
         const mainContent = document.querySelector('#gamefreeMainLayout main');
         const homeHero = document.getElementById('homeHero');
-        if (mainContent && homeHero && homeHero.parentElement === mainContent) {
-          // Sposta il player nella posizione del banner anche se era già figlio di main.
-          // Il banner viene ripristinato alla chiusura.
-          replacedHomeHero = homeHero;
-          homeHero.replaceWith(modal);
+        if (mainContent && homeHero) {
+          // Slot stabile: il player e il banner condividono sempre lo stesso punto della home.
+          let playerSlot = document.getElementById('homeHeroPlayerSlot');
+          if (!playerSlot) {
+            playerSlot = document.createElement('section');
+            playerSlot.id = 'homeHeroPlayerSlot';
+            homeHero.parentNode.insertBefore(playerSlot, homeHero);
+            playerSlot.appendChild(homeHero);
+          }
+          playerSlot.appendChild(modal);
+          homeHero.classList.add('hidden');
         } else if (mainContent && modal.parentElement !== mainContent) {
           mainContent.insertBefore(modal, mainContent.firstChild);
         }
@@ -19413,14 +19442,8 @@ reset();requestAnimationFrame(animate)
         modal.classList.remove('flex');
       }
       document.body.classList.remove('play-page-mode');
-      if (replacedHomeHero && modal && modal.parentElement) {
-        modal.replaceWith(replacedHomeHero);
-        replacedHomeHero.classList.remove('hidden');
-        replacedHomeHero = null;
-      } else {
-        const homeHero = document.getElementById('homeHero');
-        if (homeHero) homeHero.classList.remove('hidden');
-      }
+      const homeHero = document.getElementById('homeHero');
+      if (homeHero) homeHero.classList.remove('hidden');
       activeGame = null;
       isCustomGameRunning = false;
       isPortalPaused = false;
