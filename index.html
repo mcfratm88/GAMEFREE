@@ -825,8 +825,10 @@
       overflow: hidden !important;
       padding: 5px !important;
     }
-    body.play-page-mode #playCustomFrame,
-    body.play-page-mode #playStageCanvas {
+    /* Mostra solo il renderer attivo: non annullare la classe .hidden.
+       Se iframe e canvas restano entrambi visibili, il player si divide in due. */
+    body.play-page-mode #playCustomFrame:not(.hidden),
+    body.play-page-mode #playStageCanvas:not(.hidden) {
       display: block;
       width: 100% !important;
       height: 100% !important;
