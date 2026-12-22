@@ -50,6 +50,10 @@ test('every catalog game player stays within the visible viewport on desktop and
       expect(layout.player, title + ': player container missing').not.toBeNull();
       expect(layout.player.top, title + ': player starts above the viewport').toBeGreaterThanOrEqual(-2);
       expect(layout.player.bottom, title + ': player extends below the viewport').toBeLessThanOrEqual(viewport.height + 16);
+      if (layout.frameOverflow) {
+        expect(layout.frameOverflow.vertical, title + ': game iframe has vertical scrolling').toBeLessThanOrEqual(32);
+        expect(layout.frameOverflow.horizontal, title + ': game iframe has horizontal scrolling').toBeLessThanOrEqual(32);
+      }
       await page.locator('#closePlayModalBtn').click();
       await expect(page.locator('#playModal')).toBeHidden();
     }
