@@ -1,181 +1,166 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spider Solitaire | GAMEFREE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spider Solitaire — PlayNex</title>
 <style>
-:root{color-scheme:dark;--bg:#071b19;--felt:#0c5145;--felt2:#0a4038;--gold:#e8c879;--muted:#a9c8bd}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#174d42 0,#092722 52%,#061714 100%);font-family:Inter,system-ui,Arial,sans-serif;color:#f5f7f3}
-header{max-width:1180px;margin:auto;padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(20px,4vw,30px)}.brand span{color:white}
-a{color:inherit;text-decoration:none}.back{border:1px solid #ffffff30;padding:9px 14px;border-radius:12px;color:#d9e8e2;font-size:13px}
-main{max-width:1180px;margin:auto;padding:10px 20px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
-h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
-.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:#ffffff0c;border:1px solid #ffffff18;border-radius:13px;padding:9px 13px;min-width:76px;text-align:center}.stat small{display:block;color:#a8c9bd;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:17px}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 15px}.toolbar button,.toolbar select,.modal button{background:#153b34;border:1px solid #ffffff2b;color:#f4f7f4;padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer}.toolbar button:hover,.modal button:hover{border-color:var(--gold);background:#205448}.toolbar .primary{background:linear-gradient(135deg,#e8ca80,#b88b3c);color:#18241d;border:0}.toolbar select{padding:10px}
-.board{background:linear-gradient(145deg,#0d584a,#083e35);border:1px solid #ffffff20;border-radius:20px;padding:15px;box-shadow:0 20px 60px #0005;min-height:510px}
-.piles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);align-items:start}
-.col{position:relative;min-height:390px;border-radius:10px;background:#ffffff08;outline:1px dashed #ffffff13;outline-offset:-1px}
-.card{appearance:none;text-align:left;position:absolute;left:0;top:calc(var(--i)*25px);width:100%;aspect-ratio:.70;border-radius:8px;background:linear-gradient(115deg,#fff 0%,#fff 72%,#f1f0eb 100%);color:#171717;border:1px solid #d4d4d0;box-shadow:0 3px 7px #001c16a8;user-select:none;cursor:pointer;overflow:hidden;padding:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;touch-action:none; -webkit-user-select:none; user-select:none}
-.card.red{color:#c71930}.card.black{color:#171b20}
-.card.down{background:repeating-linear-gradient(45deg,#173e68 0 4px,#244f7b 4px 8px);border:3px solid #f4e6bd;box-shadow:inset 0 0 0 2px #173e68,inset 0 0 0 4px #f4e6bd}
-.card .corner{position:absolute;z-index:4;top:5px;left:5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(12px,1.55vw,19px);font-weight:800;line-height:.88}
-.card .corner em{font-size:.82em;font-style:normal;line-height:1}
-.card .corner.bottom{top:auto;left:auto;right:5px;bottom:5px;transform:rotate(180deg)}
-.card .center-suit{position:absolute;inset:19% 8% 19%;display:grid;place-items:center;font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,4vw,48px);font-weight:400;line-height:1;pointer-events:none}
-.card .center-suit.pips{inset:7% 7%;display:block}
-.card .pip{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font-family:Georgia,'Times New Roman',serif;font-size:clamp(9px,1.35vw,17px);line-height:1;font-weight:700}
-.card .pip.flip{transform:translate(-50%,-50%) rotate(180deg)}
-.card .center-suit.ace{font-size:clamp(32px,5vw,58px)}
-.card .center-suit.face{inset:9% 7%;display:block;overflow:hidden;border:2px double currentColor;border-radius:4px;background:repeating-linear-gradient(45deg,#fff9e9 0 7px,#f0e2c6 7px 9px);box-shadow:inset 0 0 0 2px #c6a45e}
-.card:has(.court-art){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-.card .court-art{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;background:#fff!important;border-radius:7px!important;z-index:5!important;pointer-events:none!important;user-select:none!important}
- .card .court-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:2!important;pointer-events:none!important}.card .face-corner{position:absolute;z-index:3;top:4px;left:4px;display:flex;flex-direction:column;align-items:center;font:800 clamp(10px,1.35vw,16px)/.9 Georgia,serif}.card .face-corner em{font-style:normal;font-size:.8em}.card .face-corner.bottom{top:auto;left:auto;right:4px;bottom:4px;transform:rotate(180deg)}
-.card .court-svg .skin{fill:#efbd91;stroke:#713d2d;stroke-width:1.6}
-.card .court-svg .hair{fill:#493024;stroke:#261912;stroke-width:2}
-.card .court-svg .eye{fill:#211914}
-.card .court-svg .brow{fill:none;stroke:#493024;stroke-width:2.5;stroke-linecap:round}
-.card .court-svg .nose{fill:none;stroke:#9b6047;stroke-width:1.7;stroke-linecap:round}
-.card .court-svg .mouth{fill:none;stroke:#8c3340;stroke-width:2.4;stroke-linecap:round}
-.card .court-svg .robe{stroke:#6f2636;stroke-width:2}
-.card .court-svg .crown{fill:#e9c45e;stroke:#76501c;stroke-width:2}
-.card .court-svg .ornament{fill:#b72d43;stroke:#f3d889;stroke-width:1.4}
-.card .court-art{display:block;width:100%;height:100%;object-fit:fill}
-.card .court-svg .skin{fill:#efbd91;stroke:#713d2d;stroke-width:1.5}
-.card .court-svg .hair{fill:#493024;stroke:#261912;stroke-width:2}
-.card .court-svg .eye{fill:#211914}
-.card .court-svg .brow{fill:none;stroke:#493024;stroke-width:2.5;stroke-linecap:round}
-.card .court-svg .nose{fill:none;stroke:#9b6047;stroke-width:1.7;stroke-linecap:round}
-.card .court-svg .mouth{fill:none;stroke:#8c3340;stroke-width:2.4;stroke-linecap:round}
-.card .court-svg .robe{stroke:#6f2636;stroke-width:2}
-.card .court-svg .crown{fill:#e9c45e;stroke:#76501c;stroke-width:2}
-.card .court-svg .ornament{fill:#b72d43;stroke:#f3d889;stroke-width:1.4}
-.card.down:after{content:"";position:absolute;inset:5px;border:1px solid #e8d7aa;border-radius:4px}
-.card.selected{outline:3px solid #f4d477;outline-offset:1px;transform:translateY(-3px)}
-.card.hinted{outline:3px solid #8ef0c2;outline-offset:1px}
-.card.moving{z-index:5}.card.drag-source{visibility:hidden!important;opacity:0!important}.drag-ghost{position:fixed!important;z-index:99999!important;pointer-events:none!important;opacity:1!important;transform:translate(-50%,-50%) rotate(2deg);box-shadow:0 10px 14px #00100dcc,0 24px 42px #00100dcc,0 0 0 2px #ffffffaa!important;filter:drop-shadow(0 12px 12px #00100dcc) drop-shadow(0 26px 24px #000b)!important}.col.drop-target{background:#ffffff18;border-radius:8px;outline:2px dashed #e8c879;outline-offset:3px}.col.hint-target{background:#d7bd6540!important;outline:3px solid #f4d477!important;outline-offset:2px;box-shadow:0 0 22px #f4d47755}.col.hint-target:before{content:'↓ DESTINAZIONE';position:absolute;z-index:20;top:-27px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe49a;font:900 10px/1.2 system-ui;background:#173b31;border:1px solid #f4d477;border-radius:7px;padding:5px 7px;pointer-events:none}.card.hint-destination{outline:3px solid #f4d477!important;outline-offset:2px}.hint-marker{position:absolute!important;z-index:50!important;top:-2px!important;left:50%!important;transform:translate(-50%,-100%)!important;background:#ffe39a!important;color:#172820!important;border:2px solid #fff1bd!important;border-radius:9px!important;padding:7px 8px!important;font:900 11px/1 system-ui!important;white-space:nowrap!important;box-shadow:0 4px 14px #0009!important;pointer-events:none!important}.card.hint-source{outline:3px solid #8ef0c2!important;outline-offset:1px!important}
-.bottomline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#c5ded4;font-size:12px}.stock{display:flex;gap:5px;align-items:center}.stock-card{width:34px;height:47px;border-radius:5px;background:repeating-linear-gradient(45deg,#173e68 0 4px,#244f7b 4px 8px);border:2px solid #ead8aa;box-shadow:0 2px 5px #0018;cursor:pointer}.stock-card:disabled{opacity:.25;cursor:not-allowed}
-.empty{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff30;font-size:26px;pointer-events:none}
-.overlay{position:fixed;inset:0;background:#00110ed9;display:none;place-items:center;padding:20px;z-index:20}.overlay.show{display:grid}.modal{max-width:390px;width:100%;background:#102e28;border:1px solid #ffffff2b;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 80px #0009}.modal h2{color:var(--gold);margin:0 0 8px}.modal p{color:#c4d9d0}.modal button{margin:5px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#102e28;border:1px solid #e8c87988;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}
-@media(max-width:650px){header{padding:16px 12px}main{padding:8px 8px 28px}.board{padding:7px;border-radius:13px;min-height:420px}.piles{gap:3px}.card{padding:2px 2px;border-radius:5px;top:calc(var(--i)*19px)}.col{min-height:330px}.corner{font-size:clamp(8px,2.4vw,12px)}.corner em{font-size:8px}.center-suit{font-size:clamp(13px,3.8vw,22px)}.stat{min-width:62px;padding:7px}.toolbar button,.toolbar select{padding:9px 10px;font-size:12px}}
-</style></head>
+*{box-sizing:border-box}
+:root{--felt:#006040;--gold:#f3d18a}
+body{margin:0;color:white;font-family:Arial,sans-serif;background:radial-gradient(ellipse at top,#ffffff15,transparent 75%),var(--felt);min-height:100vh;user-select:none}
+header{background:#071c21dd;border-bottom:2px solid var(--gold);padding:14px;text-align:center;box-shadow:0 4px 20px #0004}
+h1{margin:0 0 12px;font:bold 28px Georgia;color:var(--gold);letter-spacing:3px}
+nav,.stats,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+button,select{background:#153b40;color:white;border:1px solid #ffffff45;border-radius:8px;padding:10px 13px;font-size:14px;cursor:pointer}
+button:hover,select:hover{background:#28615b}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.38;cursor:default}
+.gold{background:linear-gradient(#ffe5a4,#d5a04a);color:#362400;font-weight:bold;border-color:#ffefc3}
+.gold:hover{background:#ffe6a8}
+.stats{margin:15px auto;gap:22px;font-size:15px}
+.stats b{color:var(--gold)}
+#board{width:min(97%,1250px);margin:auto;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.7vw,12px);min-height:53vh}
+.col{position:relative;min-width:0}
+.slot,.card,.stock{width:100%;aspect-ratio:.715;border-radius:clamp(4px,.6vw,10px)}
+.slot{border:2px dashed #ffffff42;display:grid;place-items:center;color:#ffffff25;font-size:3vw;background:#0000000d}
+.card{position:absolute;left:0;background:linear-gradient(135deg,#fff,#f1efe8);color:#172535;border:1px solid #bbb;box-shadow:0 2px 4px #0005;touch-action:none;cursor:pointer;font-weight:bold;overflow:hidden}
+.corner{position:absolute;top:2%;left:6%;font:bold clamp(10px,1.7vw,23px) Georgia;letter-spacing:-1px}
+.bottom{top:auto;left:auto;right:6%;bottom:2%;transform:rotate(180deg)}
+.symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:clamp(19px,4.4vw,65px) Georgia}
+.red{color:#c52135}
+.back,.stock{background-color:#163c89;background-image:repeating-linear-gradient(45deg,transparent 0 5px,#ffffff28 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,#ffffff28 5px 6px);border:2px solid #eee8d6;box-shadow:inset 0 0 0 2px #173471,inset 0 0 0 3px #d8c58b,0 2px 5px #0006}
+.back:after,.stock:after{content:"♛";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#e6cd89;font:clamp(17px,3vw,46px) Georgia}
+.selected{outline:3px solid #ffda39;outline-offset:-3px}
+.target{outline:4px solid #51ff87;outline-offset:-4px}
+footer{width:min(97%,1250px);margin:20px auto;justify-content:space-between;padding-bottom:25px}
+#completed{display:flex;gap:5px;flex-wrap:wrap}
+.pile{width:clamp(23px,5vw,65px);aspect-ratio:.715;border:1px solid #ffffff50;border-radius:6px;display:grid;place-items:center;color:#ffffff40;font-size:clamp(16px,3vw,36px)}
+.full{background:#fff9e9;color:#172535;border:2px solid var(--gold)}
+#draw{display:flex;gap:12px;align-items:center;cursor:pointer}
+.stock{width:clamp(45px,8vw,100px);position:relative;box-shadow:4px 3px #c6c0b6,7px 6px #eee}
+#message{text-align:center;color:#ffe5a0;min-height:30px;font-size:15px;padding:5px}
+dialog{background:#103c36;color:white;border:2px solid var(--gold);border-radius:20px;text-align:center;padding:30px;max-width:92vw}
+dialog::backdrop{background:#0009}
+dialog h2{color:var(--gold);font:bold 30px Georgia}
+#ghost{position:fixed;pointer-events:none;z-index:999;opacity:.93;filter:drop-shadow(4px 8px 8px #0005)}
+@media(max-width:650px){h1{font-size:20px}header{padding:9px 4px}button,select{padding:9px 7px;font-size:12px}.stats{font-size:12px;gap:10px}#board{min-height:44vh}.corner{letter-spacing:-.6px}.bottom{display:none}.back{border-width:1px}}
+</style>
+</head>
 <body>
-<header><a class="brand" href="index.html">GAME<span>FREE</span></a><a class="back" href="index.html" onclick="if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin);return false;}">← Torna al sito</a></header>
-<main>
-<div class="top"><div><h1>🕷️ Spider Solitaire</h1><div class="sub">Carte francesi · Completa le sequenze dal Re all'Asso</div></div>
-<div class="stats"><div class="stat"><small>Tempo</small><b id="time">00:00</b></div><div class="stat"><small>Mosse</small><b id="moves">0</b></div><div class="stat"><small>Punteggio</small><b id="score">500</b></div><div class="stat"><small>Completate</small><b id="done">0 / 8</b></div></div></div>
-<div class="toolbar"><label for="difficulty">Semi</label><select id="difficulty"><option value="1">1 seme</option><option value="2">2 semi</option><option value="4">4 semi</option></select><button class="primary" id="new">Nuova partita</button><button id="undo">↶ Annulla</button><button id="hint">💡 Suggerimento</button></div>
-<section class="board"><div class="piles" id="piles"></div><div class="bottomline"><div class="stock"><button class="stock-card" id="deal" aria-label="Distribuisci carte"></button><span id="stockCount">5 distribuzioni rimaste</span></div><span>Seleziona una carta scoperta e poi la colonna di destinazione.</span></div></section>
-</main>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Nuova partita?</h2><p id="modalText">La partita attuale verrà sostituita.</p><button id="cancel">Continua a giocare</button><button class="primary" id="confirm">Nuova partita</button></div></div><div class="toast" id="toast"></div>
+<header>
+<h1>♠ SPIDER SOLITARIO ♠</h1>
+<nav>
+<select id="difficulty"><option value="1">1 seme</option><option value="2">2 semi</option><option value="3">3 semi</option><option value="4">4 semi</option></select>
+<button class="gold" id="new">＋ Nuova</button><button id="undo">↶ Annulla</button><button id="redo">↷ Ripeti</button><button id="hint">💡 Aiuta</button><button id="style">🎨 Stile</button><button id="sound">🔊 Audio</button><button id="daily">★ Sfida</button>
+</nav>
+</header>
+<div class="stats"><span>Punti <b id="score"></b></span><span>Mosse <b id="moves"></b></span><span>Tempo <b id="time"></b></span><span>Scale <b id="runs"></b></span><span>Record <b id="record"></b></span></div>
+<div id="message">Seleziona una carta o trascinala.</div>
+<main id="board"></main>
+<footer><div id="completed"></div><div id="draw"><span id="remaining"></span><div class="stock"></div></div></footer>
+<dialog id="win"><h2>🏆 Complimenti!</h2><p id="result"></p><button class="gold" id="again">Gioca ancora</button></dialog>
 <script>
-(()=>{
-const suits=[{s:'♠',c:'black',n:'picche'},{s:'♥',c:'red',n:'cuori'},{s:'♦',c:'red',n:'quadri'},{s:'♣',c:'black',n:'fiori'}],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const $=id=>document.getElementById(id);let cols=[],stock=[],selected=null,history=[],moves=0,score=500,completed=0,seconds=0,timer=null,started=false,locked=false,pendingCardClick=null;
-const clone=x=>JSON.parse(JSON.stringify(x));const rankName=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':String(r);
-function courtFace(r,suit){
- const rank=r===11?'Jack':r===12?'Queen':'King';
- const suitFile=['spades','hearts','diamonds','clubs'][suit]||'spades';
- const src='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+rank+'_of_'+suitFile+'_fr.svg';
- return '<img class="court-art" src="'+src+'" alt="'+rank+' of '+suitFile+'" draggable="false">';
+const $ = id => document.getElementById(id);
+const suits = ['♠','♥','♣','♦'];
+const ranks = ['', 'A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const colors = ['#006040','#153d70','#702139','#372358'];
+const key = 'spiderHTML_v1';
+let b,history=[],future=[],selected=null,target=null;
+let seconds=0,theme=0,audio=true,ctx;
+let best=[0,0,0,0,0],hintIndex=0,drag=null,lastTap=null;
+let challenge=false,steps=0;
+const clone = x => JSON.parse(JSON.stringify(x));
+const suit = v => Math.floor(Math.abs(v)/16);
+const rank = v => Math.abs(v)%16;
+const last = c => c[c.length-1];
+const score = () => 500-b.moves+b.done*100+b.extra;
+const clock = n => Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const won = () => b.done >= (challenge?1:8);
+function beep(freq=500,duration=.09,delay=0){
+ if(!audio)return;
+ try{
+ ctx ||= new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==='suspended')ctx.resume();
+ const o=ctx.createOscillator(),g=ctx.createGain();
+ const t=ctx.currentTime+delay;
+ o.frequency.value=freq;o.type='sine';
+ g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
+ o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration);
+ }catch(e){}
 }
-function pipFace(card){if(card.r===1)return '<span class="center-suit ace">'+suits[card.suit].s+'</span>';const layouts={2:[[50,22],[50,78]],3:[[50,20],[50,50],[50,80]],4:[[30,20],[70,20],[30,80],[70,80]],5:[[30,20],[70,20],[50,50],[30,80],[70,80]],6:[[30,18],[70,18],[30,50],[70,50],[30,82],[70,82]],7:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[70,83]],8:[[30,17],[70,17],[30,43],[50,30],[70,43],[30,83],[50,70],[70,83]],9:[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],10:[[30,14],[70,14],[30,32],[70,32],[30,50],[70,50],[30,68],[70,68],[30,86],[70,86]]};return '<span class="center-suit pips">'+layouts[card.r].map(([x,y])=>'<i class="pip '+(y>50?'flip':'')+'" style="--x:'+x+'%;--y:'+y+'%">'+suits[card.suit].s+'</i>').join('')+'</span>'}
-function makeDeck(){let n=+$('difficulty').value,arr=[];for(let d=0;d<8;d++)for(let s=0;s<n;s++)for(let r=1;r<=13;r++)arr.push({r,suit:s,up:false,id:d+'-'+s+'-'+r});for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-function snapshot(){history.push({cols:clone(cols),stock:clone(stock),moves,score,completed});if(history.length>80)history.shift()}
-function start(){clearInterval(timer);seconds=0;started=false;history=[];moves=0;score=500;completed=0;selected=null;locked=false;let deck=makeDeck();cols=Array.from({length:10},()=>[]);for(let c=0;c<10;c++){let count=c<4?6:5;for(let i=0;i<count;i++){let card=deck.pop();card.up=i===count-1;cols[c].push(card)}}stock=deck;render();updateStats()}
-function tick(){if(started)return;started=true;timer=setInterval(()=>{seconds++;$('time').textContent=fmt(seconds)},1000)}
-function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function render(){let root=$('piles');root.innerHTML='';cols.forEach((col,ci)=>{let el=document.createElement('div');el.className='col';el.dataset.col=ci;if(!col.length){let e=document.createElement('div');e.className='empty';e.textContent='＋';el.append(e)}col.forEach((card,i)=>{let b=document.createElement('button');b.className='card '+(card.up?(suits[card.suit].c):'down');if(selected&&selected.c===ci&&i>=selected.i)b.classList.add('selected');b.style.setProperty('--i',i);b.style.top=(i*(innerWidth<650?19:25))+'px';b.style.zIndex=i+1;b.dataset.col=ci;b.dataset.index=i;b.setAttribute('aria-label',card.up?rankName(card.r)+' di '+suits[card.suit].n:'Carta coperta');if(card.up){if(card.r>=11){b.innerHTML=courtFace(card.r,card.suit)}else{b.innerHTML='<span class="corner"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'+pipFace(card)+'<span class="corner bottom"><strong>'+rankName(card.r)+'</strong><em>'+suits[card.suit].s+'</em></span>'}b.addEventListener('click',()=>{if(suppressCardClick)return;if(pendingCardClick)clearTimeout(pendingCardClick);pendingCardClick=setTimeout(()=>{pendingCardClick=null;pick(ci,i)},260)});b.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();if(pendingCardClick){clearTimeout(pendingCardClick);pendingCardClick=null}if(!suppressCardClick)autoMove(ci,i)})}else b.addEventListener('click',()=>{if(selected)moveTo(ci)});el.append(b)});el.addEventListener('click',e=>{if(e.target===el&&selected)moveTo(ci)});root.append(el)});$('stockCount').textContent=Math.floor(stock.length/10)+' distribuzioni rimaste';$('deal').disabled=stock.length===0;updateStats()}
-function updateStats(){$('moves').textContent=moves;$('score').textContent=score;$('done').textContent=completed+' / 8';$('time').textContent=fmt(seconds)}
-function pick(c,i){if(suppressCardClick)return;if(locked)return;let col=cols[c];if(!col[i].up)return;if(selected&&selected.c===c&&selected.i===i){selected=null;render();return}if(selected){if(selected.c===c){selected={c,i};render();return}if(canMove(selected.c,selected.i,c)){moveTo(c);return}}selected={c,i};render()}
-function validRun(c,i){let a=cols[c];if(!a[i]||!a[i].up)return false;for(let k=i;k<a.length-1;k++)if(!a[k+1].up||a[k].suit!==a[k+1].suit||a[k].r!==a[k+1].r+1)return false;return true}
-function canMove(from,i,to){if(from===to||!validRun(from,i))return false;let moving=cols[from][i],dest=cols[to];return !dest.length||dest[dest.length-1].up&&dest[dest.length-1].r===moving.r+1}
-function moveTo(to){if(!selected)return;let {c,i}=selected;if(!canMove(c,i,to)){toast('Mossa non valida');return}snapshot();let packet=cols[c].splice(i);cols[to].push(...packet);if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;selected=null;moves++;score=Math.max(0,score-1);tick();checkComplete();render();if(completed===8)win()}
-function bestDestination(from,index){
- let choices=[];
- for(let d=0;d<10;d++){
-  if(!canMove(from,index,d))continue;
-  const dest=cols[d],moving=cols[from][index];
-  const top=dest.length?dest[dest.length-1]:null;
-  choices.push({d,score:!top?0:(top.suit===moving.suit?3:1)});
+function save(){try{localStorage.setItem(key,JSON.stringify({b,history:history.slice(-36),future:future.slice(-12),seconds,theme,audio,best,challenge,steps}))}catch(e){}}
+function message(text){$('message').textContent=text}
+function newGame(daily=false){
+ challenge=daily;let n=daily?1:Number($('difficulty').value);$('difficulty').value=n;
+ let seed=daily?1+(Math.floor(Date.now()/86400000)*7919)%2147483646:1+Math.floor(Math.random()*2147483646);
+ let deck=Array.from({length:104},(_,i)=>1+i%13+16*(Math.floor(i/13)%n));
+ for(let i=103;i>0;i--){seed=seed*16807%2147483647;let j=Math.floor(seed/2147483647*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ let cols=Array.from({length:10},(_,i)=>deck.splice(0,i<4?6:5).map((v,k)=>k===(i<4?5:4)?v:-v));
+ b={cols,deck,done:0,moves:0,bonus:0,extra:0,n,finished:[]};seconds=steps=hintIndex=0;history=[];future=[];selected=target=lastTap=null;$('win').close();
+ message(daily?'★ Sfida del giorno: completa una scala!':'Completa otto scale dal Re all’Asso.');beep(440);render();save();
+}
+function run(c,i){return i>=0&&c[i]>0&&c.slice(i+1).every((v,k)=>v===c[i+k]-1)}
+function fits(c,v){return !c.length||rank(last(c))===rank(v)+1}
+function remember(){history.push(clone(b));if(history.length>36)history.shift();future=[];steps++}
+function finish(){
+ b.moves++;if(b.bonus){b.extra+=5;b.bonus--}let completed=false;
+ for(const c of b.cols){while(c.length>=13&&rank(c[c.length-13])===13&&run(c,c.length-13)){b.finished.push(suit(last(c)));c.splice(-13);b.done++;completed=true}if(c.length)c[c.length-1]=Math.abs(last(c))}
+ selected=target=lastTap=null;hintIndex=0;
+ if(completed){[523,659,784,1047].forEach((f,i)=>beep(f,.3,i*.1));message('✨ Scala completata! +100 punti')}else{message(b.bonus?'Bonus attivo: '+b.bonus+' mosse rimaste':'')}
+ if(won()){
+ if(!challenge)best[b.n]=Math.max(best[b.n],score());
+ $('result').textContent=challenge?'Sfida completata! '+(steps<=35?'🥇 Oro':steps<=60?'🥈 Argento':'🥉 Bronzo')+' · '+steps+' azioni':score()+' punti · '+b.moves+' mosse · '+clock(seconds);
+ [523,659,784,1047,1318,1568].forEach((f,i)=>beep(f,.4,i*.13));$('win').showModal();
+ }else if(!b.deck.length&&!suggestions().length){message('Nessuna mossa utile. Annulla o inizia una nuova partita.')}
+ render();save();
+}
+function move(x,i,y){if(won()||x===y)return false;let c=b.cols[x],d=b.cols[y];if(!run(c,i)||!fits(d,c[i]))return false;remember();d.push(...c.splice(i));beep(530);finish();return true}
+function suggestions(){
+ const list=[];b.cols.forEach((c,x)=>{for(let i=c.length-1;i>=0&&run(c,i);i--){b.cols.forEach((d,y)=>{if(x===y||!fits(d,c[i])||(!d.length&&!i))return;const value=(d.length?(last(d)===c[i]+1?45:20):0)+(c[i-1]<0?30:0)+(i===0?12:0)+c.length-i-(c[i-1]===c[i]+1?18:0);list.push({x,i,y,value})})}});return list.sort((a,b)=>b.value-a.value)
+}
+function help(){if(won())return;let list=suggestions();if(!list.length){message(b.deck.length?'Prova a pescare altre carte.':'Nessuna mossa utile.');return}let m=list[hintIndex++%list.length];selected={x:m.x,i:m.i};target=m.y;beep(740);render();message('Giallo: carte da spostare. Verde: destinazione.')}
+function draw(){if(won()||!b.deck.length)return;if(b.cols.some(c=>!c.length)){message('Riempi tutte le colonne prima di pescare.');beep(180);return}remember();b.cols.forEach((c,i)=>{c.push(b.deck.pop());beep(350+i*30,.06,i*.045)});finish();if(b.deck.length===20&&!won()){b.bonus=5;message('Bonus! +5 punti per le prossime cinque mosse.');save();render()}}
+function undo(){if(!history.length||won())return;future.push(clone(b));b=history.pop();selected=target=lastTap=null;beep(330);message('Mossa annullata.');render();save()}
+function redo(){if(!future.length||won())return;history.push(clone(b));b=future.pop();selected=target=lastTap=null;beep(550);message('Mossa ripristinata.');render();save()}
+function clickCard(x,i){
+ if(won())return;const c=b.cols[x],now=Date.now();
+ if(lastTap&&lastTap.x===x&&lastTap.i===i&&now-lastTap.t<450){
+ lastTap=null;if(target!==null&&selected?.x===x&&selected.i===i){if(move(x,i,target))return}
+ let m=suggestions().filter(m=>m.x===x&&m.i===i).sort((a,d)=>{function priority(y){let col=b.cols[y];if(!col.length)return 0;let j=col.length-1;while(j>0&&col[j-1]===col[j]+1)j--;return (last(col)===c[i]+1?200:100)+col.length-j}return priority(d.y)-priority(a.y)})[0];
+ if(m){move(x,i,m.y);return}beep(190);return;
  }
- choices.sort((a,b)=>b.score-a.score);
- return choices.length?choices[0].d:-1;
+ lastTap={x,i,t:now};if(selected&&selected.x!==x){if(move(selected.x,selected.i,x))return}
+ if(run(c,i)){if(selected?.x===x&&selected.i===i&&target!==null)return;selected={x,i};target=null;beep(660);message('Scegli la colonna di destinazione.')}else{selected=target=null;beep(190)}render();
 }
-function autoMove(from,index){
- if(!validRun(from,index)){toast('Questa sequenza non può essere spostata');return}
- const to=bestDestination(from,index);
- if(to<0){toast('Nessuna colonna valida');return}
- selected={c:from,i:index};
- moveTo(to);
-}
-function checkComplete(){for(let c=0;c<10;c++){let a=cols[c];if(a.length<13)continue;let seq=a.slice(-13);if(seq[0].r===13&&seq.every((x,i)=>x.up&&x.suit===seq[0].suit&&x.r===13-i)){cols[c]=a.slice(0,-13);completed++;score+=100;if(cols[c].length&&!cols[c][cols[c].length-1].up)cols[c][cols[c].length-1].up=true;checkComplete()}}}
-function deal(){if(stock.length<10||cols.some(c=>!c.length)){toast(cols.some(c=>!c.length)?'Riempi tutte le colonne prima di distribuire':'Carte terminate');return}snapshot();for(let c=0;c<10;c++){let card=stock.pop();card.up=true;cols[c].push(card)}moves++;score=Math.max(0,score-1);selected=null;tick();render()}
-function undo(){if(!history.length){toast('Nessuna mossa da annullare');return}let h=history.pop();cols=h.cols;stock=h.stock;moves=h.moves;score=h.score;completed=h.completed;selected=null;render()}
-function hint(){let found=null;for(let c=0;c<10&&!found;c++){for(let i=0;i<cols[c].length&&!found;i++){if(!validRun(c,i))continue;for(let d=0;d<10;d++){if(canMove(c,i,d)){found={c,i,d};break}}}}if(!found){toast(stock.length?'Nessuna mossa disponibile: distribuisci nuove carte':'Nessuna mossa disponibile');return}selected={c:found.c,i:found.i};render();const destLabel=found.d+1;const sourceCol=document.querySelector('.col[data-col="'+found.c+'"]');if(sourceCol){sourceCol.querySelectorAll('.card').forEach((el,idx)=>{if(idx>=found.i)el.classList.add('hint-source')})}const target=document.querySelector('.col[data-col="'+found.d+'"]');if(target){target.classList.add('hint-target');const marker=document.createElement('div');marker.className='hint-marker';marker.textContent='⬇ SPOSTA QUI · COLONNA '+destLabel;target.appendChild(marker);const top=target.querySelector('.card:last-of-type');if(top)top.classList.add('hint-destination')}toast('Sposta le carte evidenziate nella colonna '+destLabel)}
-function win(){clearInterval(timer);$('modalTitle').textContent='🎉 Hai vinto!';$('modalText').textContent='Hai completato tutte le 8 sequenze in '+fmt(seconds)+' con '+moves+' mosse.';$('cancel').style.display='none';$('confirm').textContent='Nuova partita';$('overlay').classList.add('show')}
-function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1900)}
-
-// Drag & drop: trascina una carta o una sequenza valida direttamente su un'altra colonna.
-let dragState=null,suppressCardClick=false;
-document.addEventListener('pointerdown',e=>{
- const cardEl=e.target.closest('.card');
- if(!cardEl||cardEl.classList.contains('down')||e.button!==0)return;
- e.preventDefault();
- const from=Number(cardEl.dataset.col),index=Number(cardEl.dataset.index);
- if(!validRun(from,index))return;
- dragState={from,index,pointerId:e.pointerId,x:e.clientX,y:e.clientY,started:false,ghost:null,source:cardEl};
- try{cardEl.setPointerCapture(e.pointerId)}catch(_){}
-});
+function pointerDown(e,x,i){if(e.button!==0||won())return;e.preventDefault();const el=e.currentTarget,r=el.getBoundingClientRect();drag={x,i,px:e.clientX,py:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,el,id:e.pointerId,ghost:null}}
 document.addEventListener('pointermove',e=>{
- if(!dragState||e.pointerId!==dragState.pointerId)return;
- if(!dragState.started){
-  if(Math.hypot(e.clientX-(dragState.x??e.clientX),e.clientY-(dragState.y??e.clientY))<5)return;
-  dragState.started=true;selected={c:dragState.from,i:dragState.index};
-  const source=document.querySelector('.card[data-col="'+dragState.from+'"][data-index="'+dragState.index+'"]');
-  if(source){
-   for(let j=dragState.index;j<cols[dragState.from].length;j++){
-    const movingCard=document.querySelector('.card[data-col="'+dragState.from+'"][data-index="'+j+'"]');
-    if(movingCard)movingCard.classList.add('drag-source');
-   }
-   const rect=source.getBoundingClientRect(),step=innerWidth<650?19:25,count=cols[dragState.from].length-dragState.index;
-   const ghost=document.createElement('div');ghost.className='drag-ghost';
-   ghost.style.cssText='position:fixed!important;display:block!important;box-sizing:border-box!important;width:'+rect.width+'px!important;height:'+(rect.height+(count-1)*step)+'px!important;left:'+e.clientX+'px!important;top:'+e.clientY+'px!important;margin:0!important;padding:0!important;transform:translate(-50%,-20px) rotate(2deg)!important;z-index:99999!important;pointer-events:none!important;overflow:visible!important;';
-   for(let j=0;j<count;j++){
-    const original=document.querySelector('.card[data-col="'+dragState.from+'"][data-index="'+(dragState.index+j)+'"]');
-    if(!original)continue;
-    const face=original.cloneNode(true);face.classList.remove('selected','drag-source','hinted','moving');
-    face.style.cssText='position:absolute!important;display:block!important;box-sizing:border-box!important;left:0!important;top:'+(j*step)+'px!important;width:'+rect.width+'px!important;height:'+rect.height+'px!important;min-width:0!important;max-width:'+rect.width+'px!important;min-height:0!important;max-height:'+rect.height+'px!important;aspect-ratio:auto!important;z-index:'+(j+1)+'!important;margin:0!important;transform:none!important;opacity:1!important;pointer-events:none!important;overflow:hidden!important;box-shadow:0 7px 12px #00100dcc!important;';
-    ghost.appendChild(face);
-   }
-   document.body.appendChild(ghost);dragState.ghost=ghost
-  }
-  document.body.style.userSelect='none';
- }
- if(dragState.ghost){dragState.ghost.style.left=e.clientX+'px';dragState.ghost.style.top=e.clientY+'px'}
- document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));
- const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');if(target)target.classList.add('drop-target');
- e.preventDefault();
-},{passive:false});
-document.addEventListener('pointerup',e=>{
- if(!dragState||e.pointerId!==dragState.pointerId)return;
- const d=dragState,wasDrag=d.started;
- const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');
- if(d.ghost)d.ghost.remove();
- document.querySelectorAll('.card.drag-source').forEach(x=>x.classList.remove('drag-source'));
- document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));
- document.body.style.userSelect='';
- dragState=null;
- if(wasDrag){
-  suppressCardClick=true;selected={c:d.from,i:d.index};
-  if(target){const to=Number(target.dataset.col);if(canMove(d.from,d.index,to))moveTo(to);else{selected=null;render();toast('Sequenza non valida per questa colonna')}}
-  else{selected=null;render()}
-  setTimeout(()=>suppressCardClick=false,250);
- }
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;
+ if(!d.ghost&&Math.hypot(e.clientX-d.px,e.clientY-d.py)>7){if(!run(b.cols[d.x],d.i))return;const ghost=document.createElement('div');ghost.id='ghost';ghost.style.width=d.el.offsetWidth+'px';const children=[...d.el.parentElement.querySelectorAll('.card')];children.slice(d.i).forEach(el=>{const copy=el.cloneNode(true);copy.style.top=(el.offsetTop-d.el.offsetTop)+'px';ghost.appendChild(copy)});document.body.appendChild(ghost);d.ghost=ghost}
+ if(d.ghost){d.ghost.style.left=e.clientX-d.dx+'px';d.ghost.style.top=e.clientY-d.dy+'px'}
 });
-document.addEventListener('pointercancel',()=>{if(dragState?.ghost)dragState.ghost.remove();document.querySelectorAll('.card.drag-source').forEach(x=>x.classList.remove('drag-source'));document.querySelectorAll('.col.drop-target').forEach(x=>x.classList.remove('drop-target'));document.body.style.userSelect='';dragState=null;selected=null;render()});
-
-$('deal').onclick=deal;$('undo').onclick=undo;$('hint').onclick=hint;$('new').onclick=()=>{$('modalTitle').textContent='Nuova partita?';$('modalText').textContent='La partita attuale verrà sostituita.';$('cancel').style.display='';$('confirm').textContent='Sì, ricomincia';$('overlay').classList.add('show')};$('cancel').onclick=()=>$('overlay').classList.remove('show');$('confirm').onclick=()=>{$('overlay').classList.remove('show');start()};$('difficulty').onchange=()=>start();window.addEventListener('resize',()=>render());start();
-})();
-</script></body></html>
+document.addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(d.ghost){d.ghost.remove();const col=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');if(!col||!move(d.x,d.i,Number(col.dataset.x))){beep(180);message('Mossa non valida.')}}else clickCard(d.x,d.i)
+});
+document.addEventListener('pointercancel',()=>{drag?.ghost?.remove();drag=null});
+function render(){
+ document.body.style.setProperty('--felt',colors[theme]);$('score').textContent=score();$('moves').textContent=b.moves;$('time').textContent=clock(seconds);$('runs').textContent=b.done+'/'+(challenge?1:8);$('record').textContent=best[b.n]||'—';$('undo').disabled=!history.length||won();$('redo').disabled=!future.length||won();$('redo').textContent='↷ Ripeti '+(future.length||'');$('sound').textContent=audio?'🔊 Audio':'🔇 Audio';$('remaining').textContent=b.deck.length/10+' pescate';$('draw').style.opacity=b.deck.length?1:.3;
+ const board=$('board');board.innerHTML='';let maxHeight=0;
+ b.cols.forEach((c,x)=>{let col=document.createElement('div');col.className='col';col.dataset.x=x;board.appendChild(col);let slot=document.createElement('div');slot.className='slot'+(target===x&&!c.length?' target':'');slot.textContent='♠';col.appendChild(slot);col.onclick=e=>{if((e.target===col||e.target===slot)&&selected)move(selected.x,selected.i,x)};
+ const w=col.clientWidth;let y=0;const gap=Math.max(15,Math.min(w*.32,35));
+ c.forEach((v,i)=>{const card=document.createElement('div');card.className='card';card.style.top=y+'px';if(v<0)card.classList.add('back');else{const s=suits[suit(v)],r=ranks[rank(v)];if(s==='♥'||s==='♦')card.classList.add('red');const figure=rank(v)===13?'♚':rank(v)===12?'♛':rank(v)===11?'♞':s;card.innerHTML='<span class="corner">'+r+s+'</span><span class="symbol">'+figure+'</span><span class="corner bottom">'+r+s+'</span>'}if(selected?.x===x&&i>=selected.i)card.classList.add('selected');if(target===x&&i===c.length-1)card.classList.add('target');card.onpointerdown=e=>pointerDown(e,x,i);col.appendChild(card);y+=v<0?Math.max(8,w*.15):gap});
+ maxHeight=Math.max(maxHeight,y+w*1.4)});
+ board.style.height=Math.ceil(maxHeight)+'px';$('completed').innerHTML='';for(let i=0;i<8;i++){let p=document.createElement('div');p.className='pile'+(i<b.done?' full':'');p.textContent=i<b.done?suits[b.finished[i]]:'♠';$('completed').appendChild(p)}
+}
+$('new').onclick=()=>{if(won()||!b.moves||confirm('Iniziare una nuova partita?'))newGame()};
+$('daily').onclick=()=>{if(won()||!b.moves||confirm('Iniziare la sfida del giorno?'))newGame(true)};
+$('difficulty').onchange=()=>{if(won()||!b.moves||confirm('Cambiare difficoltà e ricominciare?'))newGame();else $('difficulty').value=b.n};
+$('again').onclick=()=>newGame(challenge);$('undo').onclick=undo;$('redo').onclick=redo;$('hint').onclick=help;$('draw').onclick=draw;$('style').onclick=()=>{theme=(theme+1)%4;render();save()};$('sound').onclick=()=>{audio=!audio;beep();render();save()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();if(won()){if(['enter',' ','n'].includes(k)){e.preventDefault();newGame(challenge)}return}if(k==='z')undo();if(k==='y')redo();if(k==='h')help();if(k==='n')$('new').click();if(k===' '){e.preventDefault();draw()}if(k==='escape'){selected=target=null;render()}if(/^[0-9]$/.test(k)){const x=(Number(k)+9)%10;clickCard(x,b.cols[x].length-1)}});
+window.addEventListener('resize',()=>{if(b)render()});
+setInterval(()=>{if(b&&b.moves&&!won()&&!document.hidden){seconds++;$('time').textContent=clock(seconds);if(seconds%5===0)save()}},1000);
+window.addEventListener('pagehide',save);
+try{const data=JSON.parse(localStorage.getItem(key));if(data&&data.b){b=data.b;history=data.history||[];future=data.future||[];seconds=data.seconds||0;theme=data.theme||0;audio=data.audio!==false;best=data.best||best;challenge=!!data.challenge;steps=data.steps||0;$('difficulty').value=b.n;render();message(won()?'Partita completata! Premi Nuova per ricominciare.':'Partita salvata ripristinata.')}else newGame()}catch(e){newGame()}
+</script>
+</body>
+</html>
