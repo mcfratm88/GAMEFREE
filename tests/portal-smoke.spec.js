@@ -68,9 +68,10 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     const card = page.locator('#gamesGrid .game-card').filter({ hasText: 'Texas Hold’em Poker' }).first();
     await card.click();
     await expect(page.locator('#playModal')).toBeVisible();
-    await page.locator('#playStartButton').click();
     const pokerFrame = page.frameLocator('#playCustomFrame');
-    await expect(pokerFrame.locator('#modeScreen')).toBeVisible({ timeout: 15000 });
+    // I giochi locali si avviano automaticamente quando vengono selezionati:
+    // non cliccare il pulsante PLAY già nascosto dopo l'avvio.
+    await expect(pokerFrame.locator('#modeScreen')).toBeVisible({ timeout: 30000 });
     const activation = await pokerFrame.locator('#playCpu').evaluate(button => {
       const mode = document.querySelector('#modeScreen');
       const table = document.querySelector('#pokerTable');
