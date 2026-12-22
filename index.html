@@ -1055,6 +1055,43 @@
     }
   </style>
 
+
+  <style id="playnex-inline-player-mode">
+    /* Player integrato nella home, stile portale gaming */
+    body.play-page-mode #playModal {
+      position: relative !important;
+      inset: auto !important;
+      z-index: 10 !important;
+      display: flex !important;
+      align-items: stretch !important;
+      justify-content: stretch !important;
+      width: 100% !important;
+      min-height: 0 !important;
+      margin: 0 0 1.75rem !important;
+      padding: 0 !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
+    body.play-page-mode #playModalContainer {
+      width: 100% !important;
+      max-width: none !important;
+      height: min(82dvh, 900px) !important;
+      min-height: 560px !important;
+      max-height: none !important;
+      border: 1px solid rgba(103,232,249,.25);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.42), 0 0 34px rgba(34,211,238,.08);
+    }
+    body.play-page-mode #homeHero { display: none !important; }
+    @media (max-width: 640px) {
+      body.play-page-mode #playModal { margin-bottom: 1.25rem !important; }
+      body.play-page-mode #playModalContainer {
+        height: min(76dvh, 700px) !important;
+        min-height: 480px !important;
+        border-radius: 16px;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -18878,6 +18915,15 @@ reset();requestAnimationFrame(animate)
     function selectGame(game) {
       activeGame = game;
       const modal = document.getElementById('playModal');
+      if (game && modal) {
+        const mainContent = document.querySelector('#gamefreeMainLayout main');
+        const homeHero = document.getElementById('homeHero');
+        if (mainContent && modal.parentElement !== mainContent) {
+          mainContent.insertBefore(modal, homeHero || mainContent.firstChild);
+        }
+        document.body.classList.add('play-page-mode');
+        if (homeHero) homeHero.classList.add('hidden');
+      }
       if (!game) {
         if (modal) {
           modal.classList.add('hidden');
@@ -19029,8 +19075,7 @@ reset();requestAnimationFrame(animate)
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      const container = document.getElementById('playModalContainer') || modal;
-      enterFullscreenTarget(container);
+      // Il gioco resta integrato nella pagina; lo schermo intero è una scelta dell'utente.
     }
 
     function closePlayModal() {
@@ -19046,6 +19091,9 @@ reset();requestAnimationFrame(animate)
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      document.body.classList.remove('play-page-mode');
+      const homeHero = document.getElementById('homeHero');
+      if (homeHero) homeHero.classList.remove('hidden');
       activeGame = null;
       isCustomGameRunning = false;
       isPortalPaused = false;
