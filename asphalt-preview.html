@@ -600,7 +600,7 @@
                 fogColor: 0xb7c9d5,
                 fogDensity: 0.00055,
                 sunColor: 0xfff4dc,
-                groundColor: 0x65745f,
+                groundColor: 0x8795a3,
                 cliffColor: 0x64748b,
                 hasOcean: false,
                 oceanColor: 0x64748b,
@@ -4419,7 +4419,7 @@
                 rockFace.rotation.set(0.1, i * 0.43, 0.16);
                 trackGroup.add(rockFace);
 
-                if (activeTrack.id === 'stelvio' && h > 34) {
+                if ((activeTrack.id === 'stelvio' || mountainWhiteTrack) && h > 34) {
                     const snowCap = new THREE.Mesh(new THREE.ConeGeometry(8 + (i % 3) * 2, h * 0.28, 7), snowMat);
                     snowCap.position.set(mPos.x, mountain.position.y + h * 0.42, mPos.z);
                     snowCap.rotation.y = mountain.rotation.y;
@@ -4525,9 +4525,10 @@
             // visiva senza creare centinaia di draw call aggiuntive.
             const moundGeo = new THREE.IcosahedronGeometry(1, 1);
             const moundMat = new THREE.MeshStandardMaterial({
-                color: activeTrack.id === 'canyon' ? 0x9a5b32 :
+                color: activeTrack.id === 'white_mountain' ? 0x9aa8b6 :
+                    (activeTrack.id === 'canyon' ? 0x9a5b32 :
                     (activeTrack.id === 'neon' ? 0x29245b :
-                    (activeTrack.id === 'stelvio' ? 0x64748b : 0x66805a)),
+                    (activeTrack.id === 'stelvio' ? 0x64748b : 0x66805a))),
                 roughness: 1, flatShading: true
             });
             const scrubGeo = activeTrack.treeType === 'cactus'
