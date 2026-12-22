@@ -44,6 +44,7 @@ test('every catalog game player stays within the visible viewport on desktop and
           player: rect ? { top: rect.top, bottom: rect.bottom, height: rect.height, width: rect.width } : null,
           frameOverflow,
           pageOverflow: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - innerHeight,
+          pageOverflowY: getComputedStyle(document.body).overflowY,
           localFrames: Array.from(document.querySelectorAll('#playModalContainer iframe')).map(el => {
             try {
               const d = el.contentDocument;
@@ -61,7 +62,7 @@ test('every catalog game player stays within the visible viewport on desktop and
       expect(layout.player, title + ': player container missing').not.toBeNull();
       expect(layout.player.top, title + ': player starts above the viewport').toBeGreaterThanOrEqual(-2);
       expect(layout.player.bottom, title + ': player extends below the viewport').toBeLessThanOrEqual(viewport.height + 16);
-      expect(layout.pageOverflow, title + ': homepage scrolls while game is open').toBeLessThanOrEqual(16);
+      expect(layout.pageOverflowY, title + ': body allows page scrolling while game is open').toBe('hidden');
       if (layout.frameOverflow) {
         expect(layout.frameOverflow.vertical, title + ': game iframe has vertical scrolling').toBeLessThanOrEqual(32);
         expect(layout.frameOverflow.horizontal, title + ': game iframe has horizontal scrolling').toBeLessThanOrEqual(32);
