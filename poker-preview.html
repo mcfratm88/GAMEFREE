@@ -518,6 +518,45 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:clamp(6px,1
  #pokerTable>.center{top:48%!important}
 }
 
+
+/* FIX definitivo seat overlap: dimensioni e coordinate coerenti, override delle vecchie regole cumulative */
+@media(min-width:761px){
+ #pokerTable{height:clamp(400px,calc(100dvh - 155px),540px)!important;min-height:0!important;max-height:540px!important;padding:8px!important;overflow:hidden!important;border-radius:46% / 32%!important}
+ #pokerTable .seat{width:clamp(150px,17%,225px)!important;height:auto!important;min-height:0!important;padding:6px!important;gap:2px!important;overflow:hidden!important}
+ #pokerTable .seat-head{justify-content:center;gap:4px!important}
+ #pokerTable .avatar{width:25px;height:25px;flex-basis:25px;font-size:13px}
+ #pokerTable .name{font-size:clamp(11px,1vw,15px)!important;line-height:1.15}
+ #pokerTable .stack{font-size:clamp(9px,.8vw,12px)!important;line-height:1.15}
+ #pokerTable .status{font-size:10px!important;min-height:10px!important;line-height:1.1}
+ #pokerTable .blind-tag,#pokerTable .turn-tag{font-size:9px!important;padding:2px 5px!important;margin:1px auto!important}
+ #pokerTable .seat .cards{margin-top:3px!important;gap:4px!important}
+ #pokerTable .seat .cards .card{width:clamp(35px,3.4vw,48px)!important;height:clamp(49px,4.7vw,67px)!important}
+ #topSeats .seat:nth-child(1){top:1%!important;left:50%!important;transform:translateX(-50%)!important}
+ #bottomSeats .seat:nth-child(1){bottom:1%!important;left:50%!important;transform:translateX(-50%)!important}
+ #topSeats .seat:nth-child(2){top:17%!important;right:1%!important}
+ #topSeats .seat:nth-child(3){bottom:17%!important;right:1%!important}
+ #bottomSeats .seat:nth-child(2){bottom:17%!important;left:1%!important}
+ #bottomSeats .seat:nth-child(3){top:17%!important;left:1%!important}
+ #pokerTable>.center{top:48%!important;left:24%!important;right:24%!important;transform:translateY(-50%)!important;padding:0!important}
+ #pokerTable .board{gap:5px!important;min-height:0!important}
+ #pokerTable .board .card{width:clamp(38px,4vw,55px)!important;height:clamp(53px,5vw,75px)!important}
+ #pokerTable .pot{font-size:clamp(13px,1.2vw,17px)!important;margin:4px!important}
+ #pokerTable .notice{font-size:11px!important;min-height:12px!important}
+}
+@media(max-height:680px) and (min-width:761px){
+ #pokerTable{height:clamp(390px,calc(100dvh - 155px),470px)!important}
+ #pokerTable .seat .cards .card{width:42px!important;height:59px!important}
+ #pokerTable .board .card{width:48px!important;height:67px!important}
+ #pokerTable .center{top:49%!important}
+}
+@media(max-width:760px){
+ #pokerTable{min-height:680px!important;height:auto!important;overflow:hidden!important}
+ #pokerTable .seat{min-height:0!important;height:auto!important;max-height:145px!important;padding:4px!important;overflow:hidden!important}
+ #pokerTable .seat .cards .card{width:clamp(26px,7vw,40px)!important;height:clamp(36px,9.8vw,56px)!important}
+ #pokerTable .board .card{width:clamp(30px,8vw,46px)!important;height:clamp(42px,11vw,64px)!important}
+ #pokerTable>.center{top:50%!important;left:14%!important;right:14%!important}
+}
+
 </style>
 </head>
 <body>
