@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "asphalt-preview.html"
+      - "index.html"
       - "tests/**"
       - "playwright.config.js"
       - ".github/workflows/game-smoke.yml"
