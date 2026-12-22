@@ -19569,6 +19569,9 @@ reset();requestAnimationFrame(animate)
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      // Mantieni il player in vista anche dopo il caricamento e il focus dell'iframe.
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+      setTimeout(() => window.scrollTo(0, 0), 180);
 
       // I giochi ospitati localmente partono subito al posto del banner.
       // I link esterni mantengono il pulsante PLAY, che richiede un clic esplicito.
@@ -22179,7 +22182,7 @@ reset();requestAnimationFrame(animate)
           customFrame.classList.remove('hidden');
           delete customFrame.dataset.pendingHtml;
           customFrame.srcdoc = pendingHtml;
-          setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 90);
+          setTimeout(() => { try { customFrame.focus({ preventScroll: true });  } catch (err) {} }, 90);
         }
         // Mostra subito il frame: la schermata introduttiva non deve dipendere
         // dall'evento load dell'iframe, che alcuni browser non notificano.
