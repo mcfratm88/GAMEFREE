@@ -74,6 +74,16 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     await card.click();
     await expect(page.locator('#playModal')).toBeVisible();
     await page.locator('#playStartButton').click();
+    const pokerFrame = page.locator('#playCustomFrame');
+    await expect.poll(async () => pokerFrame.evaluate(frame => ({
+      hidden: frame.classList.contains('hidden'),
+      hasSrcdoc: Boolean(frame.srcdoc),
+      hasSrc: Boolean(frame.getAttribute('src')),
+      pendingHtml: Boolean(frame.dataset.pendingHtml),
+      pendingUrl: Boolean(frame.dataset.pendingUrl),
+      startScreenHidden: document.querySelector('#playStartScreen')?.classList.contains('hidden'),
+      startButtonText: document.querySelector('#playStartButton')?.textContent?.trim()
+    })), { timeout: 5000 }).toMatchObject({ hidden: false });
     const poker = page.frameLocator('#playCustomFrame').locator('#pokerTable');
     await expect(poker).toBeVisible({ timeout: 15000 });
     const dimensions = await poker.evaluate(table => ({
