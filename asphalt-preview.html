@@ -5973,12 +5973,12 @@
 
             if (!rapierOwnsVehicleMotion) {
                 if (brakeKey) {
-                    speed = Math.max(0, speed - 48 * delta);
+                    speed = Math.max(0, speed - 54 * delta); // Frenata più incisiva, senza bloccare bruscamente l'auto.
                 } else {
                     const rawAcc = isNitroActive ? activeCar.nitroAccelRate : activeCar.accelRate;
                     // La penalità d'impatto deve coincidere con il limite di velocità
                     // applicato sopra: evitare una seconda intensità divergente.
-                    const engineDrag = 0.22 + speed * 0.022;
+                    const engineDrag = 0.28 + speed * 0.024; // Freno motore leggermente più presente al rilascio.
                     // Il contatto reale delle ruote Rapier modula leggermente la coppia
                     // trasferibile a terra: perdita di aderenza se il telaio è sollevato.
                     const contactTraction = window.__rapierVehicleReady
