@@ -22438,32 +22438,37 @@ reset();requestAnimationFrame(animate)
       #featuredGamesSection>div.relative.grid{grid-template-columns:minmax(0,1fr)!important}
     }
   
-    /* Fit-to-viewport: il player resta dentro la schermata senza scroll del portale. */
+    /* Player fluido: non imporre altezze minime che eccedono viewport bassi o landscape. */
     html.play-page-mode,body.play-page-mode{
-      height:100dvh!important;max-height:100dvh!important;overflow:hidden!important
+      height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+      overscroll-behavior:none!important
     }
-    body.play-page-mode #playModalContainer:not(.table-game-mode){
-      height:calc(100dvh - 360px)!important;
-      min-height:360px!important;max-height:calc(100dvh - 300px)!important;
-      box-sizing:border-box!important
-    }
+    body.play-page-mode #playModalContainer:not(.table-game-mode),
     body.play-page-mode #playModalContainer.poker-game-mode{
-      height:calc(100dvh - 360px)!important;
-      min-height:360px!important;max-height:calc(100dvh - 300px)!important;
-      box-sizing:border-box!important
+      width:100%!important;max-width:100%!important;min-width:0!important;
+      height:clamp(180px,calc(100dvh - 300px),1000px)!important;
+      min-height:0!important;max-height:calc(100dvh - 100px)!important;
+      box-sizing:border-box!important;overflow:hidden!important
     }
     @media(max-width:760px){
       body.play-page-mode #playModalContainer:not(.table-game-mode),
       body.play-page-mode #playModalContainer.poker-game-mode{
-        height:calc(100dvh - 110px)!important;
-        min-height:400px!important;max-height:calc(100dvh - 90px)!important
+        height:clamp(180px,calc(100dvh - 100px),1000px)!important;
+        min-height:0!important;max-height:calc(100dvh - 80px)!important
       }
     }
     @media(max-height:600px){
       body.play-page-mode #playModalContainer:not(.table-game-mode),
       body.play-page-mode #playModalContainer.poker-game-mode{
-        height:calc(100dvh - 170px)!important;min-height:300px!important;
-        max-height:calc(100dvh - 150px)!important
+        height:calc(100dvh - 90px)!important;min-height:0!important;
+        max-height:calc(100dvh - 70px)!important
+      }
+    }
+    @media(max-height:420px){
+      body.play-page-mode #playModalContainer:not(.table-game-mode),
+      body.play-page-mode #playModalContainer.poker-game-mode{
+        height:calc(100dvh - 64px)!important;min-height:0!important;
+        max-height:calc(100dvh - 48px)!important
       }
     }
     /* Rimuove i riquadri promozionali "La tua attività" dalla home. */
