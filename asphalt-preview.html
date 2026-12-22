@@ -4394,16 +4394,16 @@
                 // anche del raggio dei massi più alti, evitando che invadano carreggiata e guardrail.
                 // Sulle mappe costiere resta sul lato interno; sugli altri circuiti alterna i versanti.
                 const side = activeTrack.hasOcean ? 1 : (Math.floor(i / 32) % 2 === 0 ? -1 : 1);
-                const isWhiteMountain = activeTrack.id === 'white_mountain';
-                const mountainRadius = isWhiteMountain ? 28 : 44;
+                const mountainWhiteTrack = activeTrack.id === 'white_mountain';
+                const mountainRadius = mountainWhiteTrack ? 28 : 44;
                 // White Mountain: pareti e cime solo sullo sfondo, non a ridosso
                 // della carreggiata. La route GPS è una strada di valle stretta.
-                const dist = ROAD_HALF_WIDTH + mountainRadius + (isWhiteMountain ? 42 : 9) + (i % 4) * (isWhiteMountain ? 14 : 7);
-                const h = isWhiteMountain ? 48 + (i % 7) * 12 : 22 + (i % 7) * 8;
+                const dist = ROAD_HALF_WIDTH + mountainRadius + (mountainWhiteTrack ? 42 : 9) + (i % 4) * (mountainWhiteTrack ? 14 : 7);
+                const h = mountainWhiteTrack ? 48 + (i % 7) * 12 : 22 + (i % 7) * 8;
                 const mountain = new THREE.Mesh(mountainGeo, rockMat);
                 const mPos = f.position.clone().addScaledVector(f.right, side * dist);
                 mountain.position.set(mPos.x, mPos.y + h * 0.18 - 5, mPos.z);
-                mountain.scale.set(isWhiteMountain ? 24 + (i % 4) * 5 : 17 + (i % 4) * 5, h * (isWhiteMountain ? 0.82 : 0.62), isWhiteMountain ? 23 + (i % 3) * 6 : 15 + (i % 3) * 6);
+                mountain.scale.set(mountainWhiteTrack ? 24 + (i % 4) * 5 : 17 + (i % 4) * 5, h * (mountainWhiteTrack ? 0.82 : 0.62), mountainWhiteTrack ? 23 + (i % 3) * 6 : 15 + (i % 3) * 6);
                 mountain.rotation.set(0.08 * (i % 3), i * 0.71, 0.12 * (i % 5));
                 trackGroup.add(mountain);
                 const rockFace = new THREE.Mesh(mountainGeo, rockShadeMat);
