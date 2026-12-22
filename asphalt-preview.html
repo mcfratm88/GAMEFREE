@@ -4394,13 +4394,16 @@
                 // anche del raggio dei massi più alti, evitando che invadano carreggiata e guardrail.
                 // Sulle mappe costiere resta sul lato interno; sugli altri circuiti alterna i versanti.
                 const side = activeTrack.hasOcean ? 1 : (Math.floor(i / 32) % 2 === 0 ? -1 : 1);
-                const mountainRadius = 44;
-                const dist = ROAD_HALF_WIDTH + mountainRadius + 9 + (i % 4) * 7;
-                const h = 22 + (i % 7) * 8;
+                const isWhiteMountain = activeTrack.id === 'white_mountain';
+                const mountainRadius = isWhiteMountain ? 28 : 44;
+                // White Mountain: pareti e cime solo sullo sfondo, non a ridosso
+                // della carreggiata. La route GPS è una strada di valle stretta.
+                const dist = ROAD_HALF_WIDTH + mountainRadius + (isWhiteMountain ? 42 : 9) + (i % 4) * (isWhiteMountain ? 14 : 7);
+                const h = isWhiteMountain ? 48 + (i % 7) * 12 : 22 + (i % 7) * 8;
                 const mountain = new THREE.Mesh(mountainGeo, rockMat);
                 const mPos = f.position.clone().addScaledVector(f.right, side * dist);
                 mountain.position.set(mPos.x, mPos.y + h * 0.18 - 5, mPos.z);
-                mountain.scale.set(17 + (i % 4) * 5, h * 0.62, 15 + (i % 3) * 6);
+                mountain.scale.set(isWhiteMountain ? 24 + (i % 4) * 5 : 17 + (i % 4) * 5, h * (isWhiteMountain ? 0.82 : 0.62), isWhiteMountain ? 23 + (i % 3) * 6 : 15 + (i % 3) * 6);
                 mountain.rotation.set(0.08 * (i % 3), i * 0.71, 0.12 * (i % 5));
                 trackGroup.add(mountain);
                 const rockFace = new THREE.Mesh(mountainGeo, rockShadeMat);
@@ -4683,10 +4686,11 @@
                 trackGroup.add(villa);
             }
 
-            // Rocce chiare e macchia mediterranea lungo il bordo panoramico.
+            // Rocce e macchia lungo il bordo: White Mountain usa cime lontane
+            // e non deve ricevere rocce mediterranee a bordo carreggiata.
             const rockMat = new THREE.MeshStandardMaterial({ color: 0xc2a58a, roughness: 1 });
             const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4d7c3b, roughness: 1 });
-            for (let i = 5; i < TRACK_SAMPLES; i += 13) {
+            if (activeTrack.id !== 'white_mountain') for (let i = 5; i < TRACK_SAMPLES; i += 13) {
                 const frame = trackFrames[i];
                 const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2 + (i % 4) * 0.55, 0), rockMat);
                 const rockSide = i % 2 ? -1 : 1;
