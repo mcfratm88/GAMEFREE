@@ -486,6 +486,38 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:clamp(6px,1
  #pokerTable .board .card{width:36px!important;height:51px!important}
  #pokerTable .board{gap:2px!important}
 }
+
+/* Fix layout: sei posti sempre dentro il tavolo, centro libero dalle postazioni. */
+@media(min-width:761px){
+ #pokerTable{height:clamp(390px,calc(100dvh - 145px),520px)!important;min-height:0!important;max-height:520px!important;padding:0!important;overflow:visible!important}
+ #pokerTable .seat{width:clamp(155px,19%,245px)!important;min-height:125px!important;padding:8px!important}
+ #topSeats .seat:nth-child(1){top:1.5%!important;left:50%!important;transform:translateX(-50%)!important}
+ #topSeats .seat:nth-child(2){top:15%!important;right:1.5%!important}
+ #topSeats .seat:nth-child(3){bottom:15%!important;right:1.5%!important}
+ #bottomSeats .seat:nth-child(1){bottom:1.5%!important;left:50%!important;transform:none!important}
+ #bottomSeats .seat:nth-child(2){bottom:15%!important;left:1.5%!important}
+ #bottomSeats .seat:nth-child(3){top:15%!important;left:1.5%!important}
+ #pokerTable>.center{top:43%!important;left:27%!important;right:27%!important;padding:0!important}
+ #pokerTable .seat .cards{gap:5px!important;margin-top:5px!important}
+ #pokerTable .seat .cards .card{width:clamp(40px,4.2vw,58px)!important;height:clamp(56px,6vw,82px)!important}
+ #pokerTable .board{gap:7px!important;min-height:0!important}
+ #pokerTable .board .card{width:clamp(48px,5vw,68px)!important;height:clamp(67px,6.5vw,90px)!important}
+}
+@media(max-height:650px) and (min-width:761px){
+ #pokerTable{height:calc(100dvh - 145px)!important;min-height:390px!important}
+ #pokerTable .seat{min-height:115px!important}
+ #pokerTable .seat .cards .card{width:48px!important;height:67px!important}
+ #pokerTable .board .card{width:58px!important;height:81px!important}
+ #pokerTable .center .pot{padding:5px 12px!important;font-size:15px!important}
+}
+@media(max-width:760px){
+ #pokerTable{height:auto!important;min-height:680px!important;overflow:visible!important}
+ #pokerTable .seat{min-height:112px!important;padding:5px!important}
+ #pokerTable .seat .cards .card{width:clamp(32px,8vw,46px)!important;height:clamp(45px,11vw,64px)!important}
+ #pokerTable .board .card{width:clamp(42px,11vw,60px)!important;height:clamp(59px,15vw,84px)!important}
+ #pokerTable>.center{top:48%!important}
+}
+
 </style>
 </head>
 <body>
