@@ -19372,6 +19372,7 @@ reset();requestAnimationFrame(animate)
           mainContent.insertBefore(modal, mainContent.firstChild);
         }
         document.body.classList.add('play-page-mode');
+        document.documentElement.classList.add('play-page-mode');
         // Il player sostituisce il banner in alto: riportalo in vista senza
         // obbligare l'utente a risalire dalla posizione della scheda cliccata.
         window.scrollTo(0, 0);
@@ -19607,6 +19608,7 @@ reset();requestAnimationFrame(animate)
         modal.classList.remove('flex');
       }
       document.body.classList.remove('play-page-mode');
+      document.documentElement.classList.remove('play-page-mode');
       const homeHero = document.getElementById('homeHero');
       if (homeHero) homeHero.classList.remove('hidden');
       activeGame = null;
@@ -22353,6 +22355,7 @@ reset();requestAnimationFrame(animate)
       #gamefreeRightRail{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
     @media(max-width:390px){#gamefreeRightRail{grid-template-columns:1fr!important}#featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    html.play-page-mode,body.play-page-mode{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
     body.play-page-mode #gamefreeMainLayout>main{display:flex!important}
 
     /* Adattamento fluido delle schede e del player alle dimensioni reali dell'area centrale. */
