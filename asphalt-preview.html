@@ -2955,7 +2955,7 @@
         // Il passaggio dinamico resta bloccato finché non è implementata la
         // sincronizzazione completa mondo -> spline/IA/rampe e il recupero del telaio.
         const RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED =
-            new URLSearchParams(window.location.search).get('rapier-dynamic-test') === '1';
+            new URLSearchParams(window.location.search).get('rapier-dynamic-test') !== '0';
         window.__rapierDynamicTestMode = RAPIER_DYNAMIC_CHASSIS_CONVERSION_IMPLEMENTED;
 
         // Ponte di stato per il passaggio bidirezionale: la proiezione Rapier
