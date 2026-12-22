@@ -94,9 +94,18 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
         const r = element.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, height: r.height };
       };
+      const controls = document.querySelector('#pokerControls');
+      const required = ['#fold', '#checkCall', '#raise', '#amount', '#soundToggle', '#newHand', '#restart'];
+      const controlItems = required.map(selector => {
+        const element = controls.querySelector(selector);
+        const r = element?.getBoundingClientRect();
+        const style = element ? getComputedStyle(element) : null;
+        return { selector, present: !!element, visible: !!element && style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0, top: r?.top ?? null, bottom: r?.bottom ?? null };
+      });
       return {
         table: rect(table),
-        controls: rect(document.querySelector('#pokerControls')),
+        controls: rect(controls),
+        controlItems,
         game: rect(document.querySelector('.game')),
         header: rect(document.querySelector('.top')),
         viewportHeight: window.innerHeight,
@@ -107,6 +116,11 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     console.log('[PLAYNEX_POKER_LAYOUT]', JSON.stringify(dimensions));
     expect(dimensions.table.bottom, 'Poker table exceeds viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewportHeight + 12);
     expect(dimensions.documentHeight - dimensions.documentClientHeight, 'Poker document overflows at ' + viewport.width + 'px').toBeLessThanOrEqual(24);
+    for (const item of dimensions.controlItems) {
+      expect(item.present && item.visible, 'Required Poker control is missing or hidden: ' + item.selector + ' at ' + viewport.width + 'px').toBe(true);
+      expect(item.top, 'Poker control starts above its panel: ' + item.selector).toBeGreaterThanOrEqual(dimensions.controls.top - 1);
+      expect(item.bottom, 'Poker control is clipped below its panel: ' + item.selector).toBeLessThanOrEqual(dimensions.controls.bottom + 1);
+    }
     await page.locator('#closePlayModalBtn').click();
     await expect(page.locator('#playModal')).toBeHidden();
   }
