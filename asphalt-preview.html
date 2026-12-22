@@ -6024,9 +6024,9 @@
                     // quando il proprietario del moto è la simulazione tradizionale.
                     const contactGrip = window.__rapierVehicleReady
                         ? THREE.MathUtils.lerp(0.84, 1, rapierTireContactConfidence) : 1;
-                    const lateralAcceleration = steerInput * (13.5 + speed * 0.12) * speedAuthority * contactGrip;
+                    const lateralAcceleration = steerInput * (15.0 + speed * 0.13) * speedAuthority * contactGrip;
                     lateralVelocity += lateralAcceleration * delta;
-                    const tireGrip = Math.abs(steerInput) > 0.08 ? 2.35 : 4.0;
+                    const tireGrip = Math.abs(steerInput) > 0.08 ? 2.75 : 4.25;
                     lateralVelocity *= Math.exp(-tireGrip * delta);
                     const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.23, 2.2, 22.0);
                     lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -maxLateralSpeed, maxLateralSpeed);
