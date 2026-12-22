@@ -22355,7 +22355,8 @@ reset();requestAnimationFrame(animate)
       #gamefreeRightRail{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
     @media(max-width:390px){#gamefreeRightRail{grid-template-columns:1fr!important}#featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-    html.play-page-mode,body.play-page-mode{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+    html.play-page-mode{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+    body.play-page-mode{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
     body.play-page-mode #gamefreeMainLayout>main{display:flex!important}
 
     /* Adattamento fluido delle schede e del player alle dimensioni reali dell'area centrale. */
