@@ -454,6 +454,38 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:clamp(6px,1
  #pokerControls .log{max-height:32px}
 }
 
+
+/* Fix anti-sovrapposizione delle postazioni Poker su schermi stretti */
+@media(max-width:600px){
+ #pokerTable{min-height:640px!important}
+ #pokerTable .seat{
+  width:34%!important;min-height:112px!important;padding:5px!important;
+  overflow-wrap:anywhere!important
+ }
+ #pokerTable .seat .name{font-size:clamp(10px,2.8vw,13px)!important}
+ #pokerTable .seat .stack{font-size:10px!important}
+ #pokerTable .seat .status{font-size:9px!important;min-height:12px!important}
+ #pokerTable .seat .cards{gap:2px!important;margin-top:5px!important}
+ #pokerTable .seat .cards .card{width:clamp(30px,8.5vw,39px)!important;height:clamp(43px,12vw,55px)!important}
+ #topSeats .seat:nth-child(1){top:1.5%!important;left:50%!important;transform:translateX(-50%)!important}
+ #bottomSeats .seat:nth-child(1){bottom:1.5%!important;left:50%!important;transform:translateX(-50%)!important}
+ #topSeats .seat:nth-child(2){top:23%!important;right:1%!important}
+ #topSeats .seat:nth-child(3){bottom:23%!important;right:1%!important}
+ #bottomSeats .seat:nth-child(2){bottom:23%!important;left:1%!important}
+ #bottomSeats .seat:nth-child(3){top:23%!important;left:1%!important}
+ #pokerTable>.center{left:4%!important;right:4%!important;top:50%!important;width:92%!important;max-width:none!important;padding:2px 0!important}
+ #pokerTable .board{gap:3px!important;min-height:65px!important}
+ #pokerTable .board .card{width:clamp(38px,11vw,46px)!important;height:clamp(54px,15vw,65px)!important}
+ #pokerTable .pot{font-size:14px!important;margin:3px!important}
+ #pokerTable .street{font-size:11px!important}
+}
+@media(max-width:380px){
+ #pokerTable{min-height:610px!important}
+ #pokerTable .seat{width:35%!important;min-height:105px!important}
+ #pokerTable .seat .cards .card{width:29px!important;height:41px!important}
+ #pokerTable .board .card{width:36px!important;height:51px!important}
+ #pokerTable .board{gap:2px!important}
+}
 </style>
 </head>
 <body>
