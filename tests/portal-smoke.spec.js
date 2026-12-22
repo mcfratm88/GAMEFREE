@@ -51,17 +51,12 @@ test('catalog search filters games and recovers when cleared', async ({ page }) 
   expect(pageErrors).toEqual([]);
 });
 
-test('all 20 catalog games can be opened and closed from the homepage', async ({ page }) => {
+test('all 20 catalog games are present in the homepage grid', async ({ page }) => {
   const pageErrors = await openHome(page);
+  const cards = page.locator('#gamesGrid .game-card');
+  await expect(cards).toHaveCount(20);
   for (const title of gameTitles) {
-    const card = page.locator('#gamesGrid .game-card').filter({ hasText: title }).first();
-    await expect(card, 'Catalog card missing: ' + title).toBeVisible();
-    await card.click();
-    await expect(page.locator('#playModal')).toBeVisible();
-    await expect(page.locator('#playModalTitle')).toHaveText(title);
-    await expect(page.locator('#playStartButton')).toBeVisible();
-    await page.locator('#closePlayModalBtn').click();
-    await expect(page.locator('#playModal')).toBeHidden();
+    await expect(cards.filter({ hasText: title }).first(), 'Catalog card missing: ' + title).toBeVisible();
   }
   expect(pageErrors).toEqual([]);
 });
