@@ -18670,6 +18670,7 @@ reset();requestAnimationFrame(animate)
       renderGrid();
     }
     let activeGame = null;
+    let replacedHomeHero = null;
     let toastTimer = null;
     let portalRafId = null;
     let isCustomGameRunning = false;
@@ -19140,10 +19141,15 @@ reset();requestAnimationFrame(animate)
         const mainContent = document.querySelector('#gamefreeMainLayout main');
         const homeHero = document.getElementById('homeHero');
         if (mainContent && modal.parentElement !== mainContent) {
-          mainContent.insertBefore(modal, homeHero || mainContent.firstChild);
+          if (homeHero && homeHero.parentElement === mainContent) {
+            // Sostituisce il banner nella sua posizione esatta; verrà ripristinato alla chiusura.
+            replacedHomeHero = homeHero;
+            homeHero.replaceWith(modal);
+          } else {
+            mainContent.insertBefore(modal, mainContent.firstChild);
+          }
         }
         document.body.classList.add('play-page-mode');
-        if (homeHero) homeHero.classList.add('hidden');
       }
       if (!game) {
         if (modal) {
@@ -19314,8 +19320,14 @@ reset();requestAnimationFrame(animate)
         modal.classList.remove('flex');
       }
       document.body.classList.remove('play-page-mode');
-      const homeHero = document.getElementById('homeHero');
-      if (homeHero) homeHero.classList.remove('hidden');
+      if (replacedHomeHero && modal && modal.parentElement) {
+        modal.replaceWith(replacedHomeHero);
+        replacedHomeHero.classList.remove('hidden');
+        replacedHomeHero = null;
+      } else {
+        const homeHero = document.getElementById('homeHero');
+        if (homeHero) homeHero.classList.remove('hidden');
+      }
       activeGame = null;
       isCustomGameRunning = false;
       isPortalPaused = false;
