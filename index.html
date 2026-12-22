@@ -19540,19 +19540,49 @@ reset();requestAnimationFrame(animate)
                 .game>.top{padding:2px!important}
                 #pokerTable{order:2!important;flex:1 1 auto!important;width:100%!important;height:calc(100dvh - 300px)!important;min-height:0!important;max-height:none!important}
                 #pokerControls{order:3!important;flex:0 0 auto!important;width:100%!important;max-height:190px!important;overflow:auto!important;padding:6px!important;gap:5px!important}
-                #pokerTable .seat{height:78px!important;min-height:78px!important;max-height:78px!important;width:36%!important;padding:3px!important;overflow:hidden!important}
-                #topSeats .seat:nth-child(1){top:0!important}
-                #bottomSeats .seat:nth-child(1){bottom:0!important}
-                #pokerTable .seat .avatar{width:18px!important;height:18px!important;flex-basis:18px!important;font-size:10px!important}
-                #pokerTable .seat .cards{gap:2px!important;margin-top:2px!important}
-                #pokerTable .seat .cards .card{width:clamp(20px,6vw,30px)!important;height:clamp(28px,8vw,42px)!important;font-size:10px!important}
-                #pokerTable .board{min-height:45px!important}
-                #pokerTable .board .card{width:clamp(28px,8vw,42px)!important;height:clamp(40px,11vw,58px)!important}
+                #pokerTable .seat{height:58px!important;min-height:58px!important;max-height:58px!important;width:100px!important;padding:2px!important;overflow:hidden!important}
+                #topSeats .seat:nth-child(1){top:0!important;left:50%!important;transform:translateX(-50%)!important;width:120px!important}
+                #bottomSeats .seat:nth-child(1){bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:120px!important}
+                #topSeats .seat:nth-child(2){top:18%!important;right:1%!important}
+                #bottomSeats .seat:nth-child(3){top:18%!important;left:1%!important}
+                #topSeats .seat:nth-child(3){bottom:18%!important;right:1%!important}
+                #bottomSeats .seat:nth-child(2){bottom:18%!important;left:1%!important}
+                #pokerTable .seat .avatar{width:16px!important;height:16px!important;flex-basis:16px!important;font-size:9px!important}
+                #pokerTable .seat .seat-head{gap:2px!important;font-size:9px!important}
+                #pokerTable .seat .name{font-size:9px!important}
+                #pokerTable .seat .stack{font-size:8px!important}
+                #pokerTable .seat .status{font-size:8px!important;min-height:9px!important}
+                #pokerTable .seat .cards{gap:2px!important;margin-top:1px!important}
+                #pokerTable .seat .cards .card{width:18px!important;height:25px!important;font-size:9px!important}
+                #pokerTable>.center{left:31%!important;right:31%!important;top:50%!important;padding:0!important}
+                #pokerTable .board{min-height:36px!important;gap:2px!important;flex-wrap:nowrap!important}
+                #pokerTable .board .card{width:23px!important;height:32px!important;font-size:11px!important}
+                #pokerTable .pot-area{min-height:18px!important;gap:1px!important}
+                #pokerTable .pot-chips{height:8px!important;min-width:40px!important}
+                #pokerTable .pot-chip{width:10px!important;height:5px!important}
+                #pokerTable .pot{font-size:10px!important;margin:1px!important;padding:2px 5px!important}
+                #pokerTable .notice{font-size:8px!important;min-height:9px!important}
+                #pokerTable .winner{font-size:10px!important;padding:3px!important}
               }
             </style>`;
           gameHtml = gameHtml.includes('</head>')
             ? gameHtml.replace('</head>', pokerFitStyle + '</head>')
             : pokerFitStyle + gameHtml;
+        }
+        const compactGameFitCss = {
+          'web-2048': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc(100dvh - 190px),440px)!important}.board{width:100%!important;height:auto!important;aspect-ratio:1/1!important}',
+          'web-memory': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc(100dvh - 210px),470px)!important}.grid{width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(4px,1vw,10px)!important}.card{width:100%!important;height:auto!important;aspect-ratio:1/1!important}',
+          'web-breakout': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(96vw,calc((100dvh - 180px)*1.565),760px)!important}canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 180px)!important}',
+          'web-pacman': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc(100dvh - 170px),520px)!important}canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 170px)!important}',
+          'web-tetris': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc((100dvh - 180px)/2),300px)!important}canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 180px)!important}',
+          'web-bubble': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc((100dvh - 170px)*.857),500px)!important}canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 170px)!important}',
+          'web-invaders': 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important}body{padding:8px!important}.wrap{width:min(94vw,calc(100dvh - 180px),520px)!important}canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 180px)!important}'
+        }[game.id];
+        if (compactGameFitCss && gameHtml) {
+          const compactStyle = '<style id="playnex-compact-game-fit">' + compactGameFitCss + '</style>';
+          gameHtml = gameHtml.includes('</head>')
+            ? gameHtml.replace('</head>', compactStyle + '</head>')
+            : compactStyle + gameHtml;
         }
         if (gameHtml) customFrame.dataset.pendingHtml = gameHtml;
 
