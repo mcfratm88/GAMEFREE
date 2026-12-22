@@ -22191,11 +22191,7 @@ reset();requestAnimationFrame(animate)
     }
 
     document.getElementById('playStartButton').addEventListener('click', () => {
-      // Spider resta nel riquadro che sostituisce il banner; PLAY apre il mondo Nilo.
-      if (activeGame?.id === 'game-spider-solitaire' && activeGame.externalUrl) {
-        window.open(activeGame.externalUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
+      // Spider Solitaire viene caricato nel player interno, nello slot del banner principale.
       const startScreen = document.getElementById('playStartScreen');
       const customFrame = document.getElementById('playCustomFrame');
       const stageCanvas = document.getElementById('playStageCanvas');
