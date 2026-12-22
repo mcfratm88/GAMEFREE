@@ -6606,10 +6606,12 @@
             if (playerCarMesh && scene) scene.remove(playerCarMesh);
             playerCarMesh = createCarModel(carId);
             const hasExternalModel = !!CAR_CATALOG[carId].modelPath;
-            // Se esiste un GLB, non mostrare il modello procedurale temporaneo.
+            // Mostra subito il modello procedurale: se il GLB remoto tarda, è
+            // bloccato da LFS o fallisce il parsing, il giocatore non deve vedere
+            // soltanto l'ombra. Il GLB sostituirà il fallback solo a caricamento finito.
             playerCarMesh.visible = true;
-            playerCarMesh.userData.bodyTiltGroup.visible = !hasExternalModel;
-            (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = !hasExternalModel; });
+            playerCarMesh.userData.bodyTiltGroup.visible = true;
+            (playerCarMesh.userData.wheelMounts || []).forEach(wheel => { wheel.visible = true; });
             if (scene) scene.add(playerCarMesh);
 
             if (hasExternalModel) {
