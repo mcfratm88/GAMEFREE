@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071a38"/><stop offset=".48" stop-color="#2877a5"/><stop offset="1" stop-color="#ffb45c"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#56616b"/><stop offset="1" stop-color="#101820"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#ff5547"/><stop offset=".55" stop-color="#c91424"/><stop offset="1" stop-color="#590d1a"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a6"/><stop offset=".5" stop-color="#ffcb36"/><stop offset="1" stop-color="#e66a12"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="675" fill="url(#sky)"/>
+<circle cx="1000" cy="210" r="95" fill="#ffd58c" opacity=".8"/>
+<path d="M0 370 160 170 235 270 390 75 555 285 690 105 850 280 1005 95 1200 330V520H0Z" fill="#173c58"/>
+<path d="m85 280 75-110 75 100-44-20-32 28-29-27zM315 170 390 75l95 122-53-35-43 35-33-29zM605 220 690 105l104 177-68-42-34 34-40-35zM920 220l85-125 116 188-72-45-36 37-45-36z" fill="#edf6fa"/>
+<path d="M0 410 190 300 325 390 480 260 640 410 820 280 1000 390 1200 290V540H0Z" fill="#174b43"/>
+<path d="M0 480 180 360 330 455 500 345 660 465 835 350 1010 460 1200 370V675H0Z" fill="#0d302c"/>
+<path d="M0 520Q230 460 390 500T760 490T1200 465V675H0Z" fill="#24443c"/>
+<path d="M-50 675Q250 530 480 545Q700 555 850 440Q970 350 1250 360" fill="none" stroke="#101820" stroke-width="190"/>
+<path d="M-50 675Q250 530 480 545Q700 555 850 440Q970 350 1250 360" fill="none" stroke="url(#road)" stroke-width="170"/>
+<path d="M-50 675Q250 530 480 545Q700 555 850 440Q970 350 1250 360" fill="none" stroke="#f4e3b2" stroke-width="5" stroke-dasharray="34 32" opacity=".9"/>
+<path d="M0 500 175 470 265 490M0 515 180 486" stroke="#f7f5df" stroke-width="8" opacity=".7"/>
+<ellipse cx="550" cy="590" rx="310" ry="38" fill="#000" opacity=".5" filter="url(#shadow)"/>
+<!-- red supercar -->
+<g transform="translate(270 350)">
+ <path d="M45 155 85 105Q120 75 205 70L315 76Q365 84 420 133L468 157 460 195H28Z" fill="url(#car)" stroke="#ff9b80" stroke-width="5"/>
+ <path d="m132 105 54-45q19-15 58-13l82 12 54 52z" fill="#102c42" stroke="#f7b7a2" stroke-width="5"/>
+ <path d="m190 63 55-4 72 9-27 37H143z" fill="#80c7dd" opacity=".65"/>
+ <path d="M44 155 95 143 122 163 78 177 30 178Z" fill="#fff5d0" filter="url(#glow)"/>
+ <path d="m413 143 50 10 5 23-58-4z" fill="#ffefb0" filter="url(#glow)"/>
+ <path d="M80 185H430" stroke="#250b12" stroke-width="12"/>
+ <circle cx="125" cy="188" r="40" fill="#080d12" stroke="#aab5bf" stroke-width="9"/><circle cx="125" cy="188" r="17" fill="#64727b"/>
+ <circle cx="375" cy="188" r="40" fill="#080d12" stroke="#aab5bf" stroke-width="9"/><circle cx="375" cy="188" r="17" fill="#64727b"/>
+ <path d="m170 143 145 0-22 12H150z" fill="#ff8d70" opacity=".65"/>
+</g>
+<!-- blue rival -->
+<g transform="translate(785 385) scale(.57)">
+ <path d="M45 155 85 105Q120 75 205 70L315 76Q365 84 420 133L468 157 460 195H28Z" fill="#087bb7" stroke="#8bdcff" stroke-width="5"/>
+ <path d="m132 105 54-45q19-15 58-13l82 12 54 52z" fill="#102c42" stroke="#b5ecff" stroke-width="5"/>
+ <circle cx="125" cy="188" r="40" fill="#080d12" stroke="#aab5bf" stroke-width="9"/><circle cx="375" cy="188" r="40" fill="#080d12" stroke="#aab5bf" stroke-width="9"/>
+</g>
+<path d="M0 0H1200V18H0Z" fill="#ffcb36"/>
+<text x="58" y="95" font-family="Arial Black,Arial,sans-serif" font-size="31" font-weight="900" letter-spacing="8" fill="#d7efff">PLAYNEX RACING</text>
+<text x="54" y="170" font-family="Arial Black,Arial,sans-serif" font-size="82" font-weight="900" letter-spacing="2" fill="#071729" stroke="#fff" stroke-width="2" paint-order="stroke">RIVALI</text>
+<text x="54" y="250" font-family="Arial Black,Arial,sans-serif" font-size="82" font-weight="900" letter-spacing="1" fill="url(#gold)" stroke="#6b2309" stroke-width="8" paint-order="stroke">DELLE ALPI</text>
+<path d="M55 275H590" stroke="#f6d05b" stroke-width="5"/>
+<text x="60" y="315" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="5" fill="#f3f8ff">SFIDA LA MONTAGNA. DOMINA LA STRADA.</text>
+<g fill="#fff" opacity=".8"><path d="m1110 65 12 30 30 12-30 12-12 30-12-30-30-12 30-12z"/><path d="m1040 170 7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/></g>
+<rect y="640" width="1200" height="35" fill="#061321" opacity=".9"/>
+<text x="60" y="665" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#eaf4ff">ALPINE HIGH-SPEED CHALLENGE  •  PLAY NOW</text>
+</svg>
