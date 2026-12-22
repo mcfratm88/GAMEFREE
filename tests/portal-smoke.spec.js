@@ -138,3 +138,23 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
   }
   expect(pageErrors).toEqual([]);
 });
+
+
+test('Spider Solitaire loads the standalone PlayNex HTML5 game inline', async ({ page }) => {
+  const pageErrors = await openHome(page);
+  const spiderCard = page.locator('#gamesGrid .game-card').filter({ hasText: 'Spider Solitaire' }).first();
+  await spiderCard.click();
+  await expect(page.locator('#playModal')).toBeVisible();
+  const spider = page.frameLocator('#playCustomFrame');
+  await expect(spider.locator('#board .col')).toHaveCount(10, { timeout: 15000 });
+  await expect(spider.locator('h1')).toContainText('SPIDER SOLITARIO');
+  await expect(spider.locator('#difficulty')).toBeVisible();
+  await expect(spider.locator('#new')).toBeVisible();
+  await expect(spider.locator('#undo')).toBeVisible();
+  await expect(spider.locator('#redo')).toBeVisible();
+  await expect(spider.locator('#hint')).toBeVisible();
+  const frameUrl = await page.locator('#playCustomFrame').getAttribute('src');
+  expect(frameUrl).toContain('spider-solitaire.html');
+  expect(frameUrl).not.toContain('play.nilo.io');
+  expect(pageErrors).toEqual([]);
+});
