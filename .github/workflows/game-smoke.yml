@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "asphalt-preview.html"
+      - "*.html"
       - "index.html"
       - "tests/**"
       - "playwright.config.js"
