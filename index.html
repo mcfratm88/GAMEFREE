@@ -1741,16 +1741,15 @@
 
         <div id="gamesGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"></div>
       </section>
-    </main>
-
-    <aside id="gamefreeRightRail" aria-label="Attività PlayNex" class="space-y-4">
+      <aside id="gamefreeRightRail" aria-label="Attività PlayNex" class="space-y-4">
       <section class="gf-rail-panel">
         <div class="gf-rail-heading"><div><span class="gf-rail-kicker">LA TUA ATTIVITÀ</span><h2>Giocati di recente</h2></div><span class="gf-live-dot"></span></div>
         <div id="recentlyPlayedList" class="gf-recent-list"><p class="gf-rail-empty">I giochi che aprirai appariranno qui.</p></div>
       </section>
       <div id="gamefreeRightTopPlayed"></div>
       <section class="gf-rail-panel gf-rail-note"><span class="gf-rail-kicker">PLAYNEX</span><h2>La tua prossima partita ti aspetta.</h2><p>Scopri nuove sfide, salva i tuoi preferiti e torna a giocare quando vuoi.</p><button type="button" id="rightRailExploreBtn">Esplora i giochi <span>→</span></button></section>
-    </aside>
+      </aside>
+    </main>
   </div>
 
   <!-- Modale Iscrizione / Login / Conferma Email -->
@@ -22248,5 +22247,57 @@ reset();requestAnimationFrame(animate)
     portalRafId = requestAnimationFrame(loop);
     })();
   </script>
+
+  <style id="playnex-crazygames-inspired-layout">
+    :root{--pn-bg:#171719;--pn-surface:#232326;--pn-surface-2:#2b2b30;--pn-border:#39393f;--pn-muted:#a1a1aa;--pn-accent:#8b5cf6}
+    body{background:var(--pn-bg)!important;color:#f4f4f5!important}
+    header.sticky{background:#202023!important;border-bottom:1px solid #34343a!important;box-shadow:0 2px 12px #0005!important;backdrop-filter:blur(16px)!important}
+    header.sticky>div{max-width:none!important;min-height:64px!important;padding-left:22px!important;padding-right:22px!important}
+    #gamefreeMainLayout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;gap:22px!important;max-width:1600px!important;margin:0 auto!important;padding:18px 22px 40px!important}
+    #gamefreeMainLayout>aside:first-child{position:sticky!important;top:82px!important;align-self:start!important;max-height:calc(100dvh - 98px)!important;overflow-y:auto!important;scrollbar-width:thin!important;padding:0 4px 12px 0!important}
+    #gamefreeMainLayout>main{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:22px!important;min-width:0!important}
+    #gamefreeRightRail{position:static!important;grid-column:auto!important;grid-row:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-height:none!important;overflow:visible!important;margin-top:2px!important}
+    #gamefreeRightRail>.gf-rail-panel{min-width:0!important;background:var(--pn-surface)!important;border:1px solid var(--pn-border)!important;border-radius:12px!important;box-shadow:none!important;padding:15px!important}
+    #gamefreeRightRail>.gf-rail-note{display:none!important}
+    #playnexPrimaryNav,.glass-panel{background:var(--pn-surface)!important;border:1px solid var(--pn-border)!important;border-radius:12px!important;box-shadow:none!important;backdrop-filter:none!important}
+    #playnexPrimaryNav{padding:10px!important}
+    .playnex-nav-item{border-radius:8px!important;color:#d4d4d8!important}
+    .playnex-nav-item:hover,.playnex-nav-item.is-active{background:#38383f!important;color:#fff!important}
+    #sidebarCategories button,#sidebarCategories a{border-radius:8px!important;color:#d4d4d8!important}
+    #sidebarCategories button:hover,#sidebarCategories a:hover{background:#38383f!important}
+    #homeHero{min-height:0!important;padding:22px!important;border-radius:14px!important;background:linear-gradient(110deg,#29232f,#20232e 65%,#29243a)!important;border:1px solid #41404a!important;box-shadow:none!important}
+    #homeHero>div.relative.grid{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr)!important;gap:24px!important}
+    #homeHero h1{font-size:clamp(25px,3vw,38px)!important;line-height:1.12!important}
+    #homeHero .pointer-events-none{opacity:.35!important}
+    #featuredGamesSection{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+    #featuredGamesSection>div.relative.mb-4{margin-bottom:12px!important}
+    #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+    #featuredGamesSection button[data-home-game]{min-height:155px!important;border-radius:12px!important;border:1px solid #414149!important;background:#252529!important;box-shadow:none!important}
+    #featuredGamesSection button[data-home-game]:hover{transform:translateY(-2px)!important;border-color:#8b5cf6!important}
+    #gamesGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+    .game-card{border:1px solid #3b3b42!important;border-radius:12px!important;background:#242428!important;box-shadow:none!important}
+    .game-card:hover{border-color:#8b5cf6!important;transform:translateY(-2px)!important;box-shadow:0 8px 22px #0005!important}
+    #gameCount{background:#34343b!important;border:0!important;color:#ddd!important}
+    #gamefreeRightRail .gf-rail-heading h2{color:#f4f4f5!important}
+    @media(max-width:1120px){
+      #gamefreeMainLayout{grid-template-columns:190px minmax(0,1fr)!important;padding:14px!important;gap:16px!important}
+      #featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+      #gamefreeRightRail{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    }
+    @media(max-width:760px){
+      #gamefreeMainLayout{display:flex!important;flex-direction:column!important;padding:12px!important;gap:16px!important}
+      #gamefreeMainLayout>aside:first-child{position:static!important;width:100%!important;max-height:none!important;overflow:visible!important}
+      #playnexPrimaryNav nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      #gamefreeMainLayout>main{width:100%!important}
+      #homeHero{padding:17px!important}
+      #homeHero>div.relative.grid{grid-template-columns:1fr!important}
+      #homeHero h1{font-size:26px!important}
+      #featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+      #featuredGamesSection button[data-home-game]{min-height:130px!important}
+      #gamefreeRightRail{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    }
+    @media(max-width:390px){#gamefreeRightRail{grid-template-columns:1fr!important}#featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    body.play-page-mode #gamefreeMainLayout>main{display:flex!important}
+  </style>
 </body>
 </html>
