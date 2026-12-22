@@ -1312,6 +1312,82 @@
       }
     }
   </style>
+ 
+  <style id="playnex-crazygames-inspired-layout">
+    /* Navigazione e gerarchia ispirate ai portali arcade moderni; brand e contenuti restano PlayNex. */
+    :root { --pn-accent:#8b5cf6; --pn-accent-2:#a78bfa; }
+    body { background:#101014 !important; background-image:none !important; }
+    header.sticky {
+      background:rgba(17,17,21,.96)!important;
+      border-bottom:1px solid rgba(255,255,255,.08)!important;
+      box-shadow:0 5px 24px rgba(0,0,0,.24)!important;
+    }
+    #gamefreeMainLayout {
+      grid-template-columns: minmax(210px,238px) minmax(0,1fr)!important;
+      gap:22px!important;
+      padding:18px 22px 36px 0!important;
+    }
+    #gamefreeMainLayout>aside {
+      position:sticky!important; top:86px!important; align-self:start!important;
+      max-height:calc(100dvh - 100px); overflow-y:auto; padding:0 8px 12px 12px;
+      scrollbar-width:thin;
+    }
+    #gamefreeMainLayout>aside>.glass-panel {
+      background:#19191f!important; border:1px solid rgba(255,255,255,.075)!important;
+      border-radius:13px!important; box-shadow:none!important; backdrop-filter:none!important;
+    }
+    #playnexPrimaryNav { padding:12px!important; }
+    .playnex-nav-item {
+      display:flex; align-items:center; gap:12px; width:100%; min-height:39px;
+      padding:8px 11px; border-radius:9px; text-align:left;
+      color:#c8c8d0; font-size:13px; font-weight:650; transition:background .16s,color .16s;
+    }
+    .playnex-nav-item>span { width:20px; text-align:center; color:#a78bfa; font-size:17px; }
+    .playnex-nav-item:hover,.playnex-nav-item.is-active {
+      color:#fff; background:rgba(139,92,246,.18);
+    }
+    #sidebarCategories { gap:3px!important; }
+    #sidebarCategories button { min-height:38px; border-radius:9px!important; }
+    #gamefreeMainLayout>main { gap:24px!important; }
+    #homeHero {
+      border-radius:15px!important; border-color:rgba(255,255,255,.08)!important;
+      background:linear-gradient(115deg,#242039,#171722 62%,#211b32)!important;
+      box-shadow:none!important;
+    }
+    #featuredGamesSection,.game-card {
+      border-radius:13px!important; border-color:rgba(255,255,255,.09)!important;
+      box-shadow:none!important;
+    }
+    .game-card { background:#1b1b22!important; }
+    .game-card:hover { transform:translateY(-3px)!important; border-color:rgba(167,139,250,.5)!important; box-shadow:0 12px 28px rgba(0,0,0,.28)!important; }
+    #gamesGrid { gap:14px!important; }
+    #playModal { border-radius:14px!important; }
+    body.play-page-mode #playModal {
+      width:100%!important; margin:0 0 22px!important;
+      border-radius:14px!important; background:#17171d!important;
+    }
+    body.play-page-mode #playModalContainer {
+      height:min(78dvh,900px)!important; min-height:500px!important;
+      border:1px solid rgba(255,255,255,.10)!important; border-radius:14px!important;
+      background:#17171d!important; box-shadow:0 16px 42px rgba(0,0,0,.28)!important;
+    }
+    body.play-page-mode #playModalContainer>div:first-child {
+      background:#202027!important; border-color:rgba(255,255,255,.08)!important;
+    }
+    body.play-page-mode #playModalContainer>div:nth-child(2) { background:#0d0d11!important; }
+    @media(max-width:1023px) {
+      #gamefreeMainLayout { grid-template-columns:190px minmax(0,1fr)!important; padding-right:12px!important; }
+      #gamefreeMainLayout>aside { top:78px!important; }
+    }
+    @media(max-width:760px) {
+      #gamefreeMainLayout { display:flex!important; flex-direction:column!important; padding:12px!important; }
+      #gamefreeMainLayout>aside { position:static!important; max-height:none!important; overflow:visible!important; padding:0!important; }
+      #playnexPrimaryNav nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .playnex-nav-item { min-height:36px; font-size:12px; }
+      body.play-page-mode #playModalContainer { height:min(76dvh,720px)!important; min-height:460px!important; }
+    }
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
@@ -1363,6 +1439,16 @@
 
     <!-- Sidebar sinistra -->
     <aside class="space-y-5">
+      <div id="playnexPrimaryNav" class="glass-panel rounded-2xl border border-slate-800/90 p-3.5" aria-label="Navigazione principale">
+        <div class="mb-2.5 px-2.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">PlayNex</div>
+        <nav class="flex flex-col gap-1">
+          <button type="button" data-playnex-action="home" class="playnex-nav-item is-active"><span>⌂</span> Home</button>
+          <button type="button" data-playnex-action="recent" class="playnex-nav-item"><span>◷</span> Giocati di recente</button>
+          <button type="button" data-playnex-action="new" class="playnex-nav-item"><span>✦</span> Nuovi giochi</button>
+          <button type="button" data-playnex-action="popular" class="playnex-nav-item"><span>🔥</span> Più giocati</button>
+          <button type="button" data-playnex-action="all" class="playnex-nav-item"><span>▦</span> Tutti i giochi</button>
+        </nav>
+      </div>
       <div class="glass-panel rounded-2xl border border-slate-800/90 p-3.5">
         <div class="mb-2.5 flex items-center justify-between px-2.5">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Esplora</span>
@@ -21828,7 +21914,25 @@ reset();requestAnimationFrame(animate)
 
     document.getElementById('headerRegisterBtn')?.addEventListener('click',()=>openAuthModal('signup'));
     document.getElementById('headerLoginBtn')?.addEventListener('click',()=>openAuthModal('login'));
-        const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
+        document.querySelectorAll('[data-playnex-action]').forEach((btn) => btn.addEventListener('click', () => {
+      const action = btn.getAttribute('data-playnex-action');
+      document.querySelectorAll('.playnex-nav-item').forEach((item) => item.classList.toggle('is-active', item === btn));
+      if (action === 'home') {
+        selectedCategory = 'Tutti'; searchQuery = '';
+        const input = getSearchInputEl(); if (input) input.value = '';
+        renderCategories(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'});
+      } else {
+        const targets = {
+          recent: document.getElementById('recentlyPlayedList'),
+          new: document.getElementById('homeNewReleasesList'),
+          popular: document.getElementById('topPlayedGrid'),
+          all: document.getElementById('gamesGrid')
+        };
+        const target = targets[action];
+        if (target) target.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    }));
+    const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
     if(rightRailExploreBtn)rightRailExploreBtn.addEventListener('click',()=>{selectedCategory='Tutti';searchQuery='';renderCategories();renderGrid();document.getElementById('gamesGrid')?.scrollIntoView({behavior:'smooth',block:'start'});});
     const heroExploreBtn = document.getElementById('heroExploreBtn');
     if (heroExploreBtn) heroExploreBtn.addEventListener('click', () => {
