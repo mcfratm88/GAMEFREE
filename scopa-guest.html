@@ -55,6 +55,27 @@ html:fullscreen .messages{height:64px}
  html:fullscreen .controls button{padding:7px 10px;font-size:11px}
  html:fullscreen .chat{display:none!important}
 }
+
+/* Responsive fit: Scopa cards and table remain inside narrow screens. */
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ main{width:100%;max-width:100%;margin:12px auto 24px;padding:0 8px}
+ #game,.screen{width:100%;max-width:100%;min-width:0}
+ .table{width:100%;max-width:100%;min-width:0;min-height:clamp(280px,46vh,360px);padding:10px 6px;gap:6px}
+ .opponent,.hand,.middle{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(3px,1vw,6px)}
+ .card{width:clamp(34px,10vw,52px);max-width:52px;flex:0 1 clamp(34px,10vw,52px)}
+ .controls{gap:7px;margin:8px 0}
+ .controls button{padding:9px 11px;font-size:12px}
+ .chat{max-width:100%;min-width:0;padding:10px}
+ .chat .row{flex-wrap:wrap}
+ .chat input{min-width:0}
+}
+@media(max-height:560px) and (max-width:700px){
+ main{margin:6px auto 14px}
+ .table{min-height:250px;padding:6px}
+ .game-head{margin-bottom:6px}
+ .chat{margin-top:8px}
+}
 </style>
 </head>
 <body>
