@@ -22341,6 +22341,19 @@ reset();requestAnimationFrame(animate)
       #gamesGrid{grid-template-columns:minmax(0,1fr)!important}
       #featuredGamesSection>div.relative.grid{grid-template-columns:minmax(0,1fr)!important}
     }
-  </style>
+  
+    /* Rimuove i riquadri promozionali "La tua attività" dalla home. */
+    #gamefreeRightRail{display:none!important}
+    #gamefreeMainLayout{grid-template-columns:220px minmax(0,1fr)!important}
+    #gamefreeMainLayout>main{grid-column:2!important;grid-row:1!important;min-width:0!important}
+    @media(max-width:1120px){
+      #gamefreeMainLayout{grid-template-columns:190px minmax(0,1fr)!important}
+      #gamefreeMainLayout>main{grid-column:2!important;grid-row:1!important}
+    }
+    @media(max-width:760px){
+      #gamefreeMainLayout{display:flex!important;flex-direction:column!important}
+      #gamefreeMainLayout>main{width:100%!important}
+    }
+</style>
 </body>
 </html>
