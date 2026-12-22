@@ -22471,6 +22471,9 @@ reset();requestAnimationFrame(animate)
         max-height:calc(100dvh - 48px)!important
       }
     }
+    /* Nasconde il banner hero principale nella home; il catalogo resta in posizione. */
+    #homeHero{display:none!important}
+    #gamefreeMainLayout>main{gap:18px!important}
     /* Desktop Full HD e schermi grandi: sfrutta tutta la larghezza fino a 1920px+. */
     @media(min-width:1440px){
       #gamefreeMainLayout{width:100%!important;max-width:none!important;grid-template-columns:240px minmax(0,1fr)!important;gap:26px!important;padding-right:28px!important}
