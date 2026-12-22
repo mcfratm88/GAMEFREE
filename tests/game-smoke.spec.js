@@ -74,6 +74,21 @@ test('first career level enters the race HUD', async ({ page }) => {
     speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
   });
   expect(rapierDriveControl.invalid).toBeNull();
+  const steeringDynamics = await page.evaluate(() => ({
+    straight: window.__calculateSteeringDynamics?.(90, 0),
+    normalTurn: window.__calculateSteeringDynamics?.(90, 0.8),
+    drift: window.__calculateSteeringDynamics?.(150, 0.9),
+    airborne: window.__calculateSteeringDynamics?.(150, 0.9, true),
+    invalid: window.__calculateSteeringDynamics?.(NaN, 0.5)
+  }));
+  expect(steeringDynamics.straight.driftActive).toBe(false);
+  expect(steeringDynamics.normalTurn.tireGrip).toBe(2.75);
+  expect(steeringDynamics.drift.driftActive).toBe(true);
+  expect(steeringDynamics.drift.tireGrip).toBeLessThan(steeringDynamics.normalTurn.tireGrip);
+  expect(steeringDynamics.drift.maxLateralSpeed).toBeGreaterThan(steeringDynamics.normalTurn.maxLateralSpeed);
+  expect(steeringDynamics.airborne.driftActive).toBe(false);
+  expect(steeringDynamics.airborne.tireGrip).toBe(0.75);
+  expect(steeringDynamics.invalid).toBeNull();
   const speedUnitConversion = await page.evaluate(() => ({
     mpsToKmh: [
       window.__rapierSpeedMpsToLegacyKmh?.(10),
