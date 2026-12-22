@@ -19372,6 +19372,9 @@ reset();requestAnimationFrame(animate)
           mainContent.insertBefore(modal, mainContent.firstChild);
         }
         document.body.classList.add('play-page-mode');
+        // Il player sostituisce il banner in alto: riportalo in vista senza
+        // obbligare l'utente a risalire dalla posizione della scheda cliccata.
+        window.scrollTo(0, 0);
       }
       if (!game) {
         if (modal) {
