@@ -89,13 +89,23 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     expect(activation.tableDisplay, 'Poker table did not receive its visible display style').toBe('flex');
     const poker = pokerFrame.locator('#pokerTable');
     await expect(poker).toBeVisible({ timeout: 15000 });
-    const dimensions = await poker.evaluate(table => ({
-      tableBottom: table.getBoundingClientRect().bottom,
-      viewportHeight: window.innerHeight,
-      documentHeight: document.documentElement.scrollHeight,
-      documentClientHeight: document.documentElement.clientHeight
-    }));
-    expect(dimensions.tableBottom, 'Poker table exceeds viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewportHeight + 12);
+    const dimensions = await poker.evaluate(table => {
+      const rect = element => {
+        const r = element.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, height: r.height };
+      };
+      return {
+        table: rect(table),
+        controls: rect(document.querySelector('#pokerControls')),
+        game: rect(document.querySelector('.game')),
+        header: rect(document.querySelector('.top')),
+        viewportHeight: window.innerHeight,
+        documentHeight: document.documentElement.scrollHeight,
+        documentClientHeight: document.documentElement.clientHeight
+      };
+    });
+    console.log('[PLAYNEX_POKER_LAYOUT]', JSON.stringify(dimensions));
+    expect(dimensions.table.bottom, 'Poker table exceeds viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewportHeight + 12);
     expect(dimensions.documentHeight - dimensions.documentClientHeight, 'Poker document overflows at ' + viewport.width + 'px').toBeLessThanOrEqual(24);
     await page.locator('#closePlayModalBtn').click();
     await expect(page.locator('#playModal')).toBeHidden();
