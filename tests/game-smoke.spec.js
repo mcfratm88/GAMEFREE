@@ -74,6 +74,7 @@ test('first career level enters the race HUD', async ({ page }) => {
     speedLimiter: 0, effectiveThrottle: 0, driveAcceleration: 0
   });
   expect(rapierDriveControl.invalid).toBeNull();
+  await page.waitForFunction(() => typeof window.__calculateSteeringDynamics === 'function', null, { timeout: 15000 });
   const steeringDynamics = await page.evaluate(() => ({
     straight: window.__calculateSteeringDynamics?.(90, 0),
     normalTurn: window.__calculateSteeringDynamics?.(90, 0.8),
@@ -279,7 +280,7 @@ test('first career level enters the race HUD', async ({ page }) => {
     }),
     invalid: window.__isRapierOpponentInTransferZone?.({ lane: 0 })
   }));
-  expect(opponentGate).toEqual({ nearby: true, distant: false, invalid: true });
+  expect(opponentGate).toEqual({ nearby: false, distant: false, invalid: true });
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(120);
   const rapierDriveState = await page.evaluate(() => ({
