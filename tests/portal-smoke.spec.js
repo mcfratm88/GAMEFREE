@@ -92,7 +92,7 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     const dimensions = await poker.evaluate(table => {
       const rect = element => {
         const r = element.getBoundingClientRect();
-        return { top: r.top, bottom: r.bottom, height: r.height };
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height };
       };
       const controls = document.querySelector('#pokerControls');
       const required = ['#fold', '#checkCall', '#raise', '#amount', '#soundToggle', '#newHand', '#restart'];
@@ -102,9 +102,20 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
         const style = element ? getComputedStyle(element) : null;
         return { selector, present: !!element, visible: !!element && style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0, top: r?.top ?? null, bottom: r?.bottom ?? null };
       });
+      const seats = [...table.querySelectorAll('.seat')].map((seat, index) => ({ index, ...rect(seat) }));
+      const center = rect(table.querySelector(':scope > .center'));
+      const intersects = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      const overlaps = [];
+      for (let i = 0; i < seats.length; i++) {
+        if (intersects(seats[i], center)) overlaps.push('seat-' + seats[i].index + '-center');
+        for (let k = i + 1; k < seats.length; k++) if (intersects(seats[i], seats[k])) overlaps.push('seat-' + seats[i].index + '-seat-' + seats[k].index);
+      }
       return {
         table: rect(table),
         controls: rect(controls),
+        seats,
+        center,
+        overlaps,
         controlItems,
         game: rect(document.querySelector('.game')),
         header: rect(document.querySelector('.top')),
@@ -115,6 +126,7 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     });
     console.log('[PLAYNEX_POKER_LAYOUT]', JSON.stringify(dimensions));
     expect(dimensions.table.bottom, 'Poker table exceeds viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewportHeight + 12);
+    expect(dimensions.overlaps, 'Poker seats overlap each other or the center cards at ' + viewport.width + 'px: ' + dimensions.overlaps.join(', ')).toEqual([]);
     expect(dimensions.documentHeight - dimensions.documentClientHeight, 'Poker document overflows at ' + viewport.width + 'px').toBeLessThanOrEqual(24);
     for (const item of dimensions.controlItems) {
       expect(item.present && item.visible, 'Required Poker control is missing or hidden: ' + item.selector + ' at ' + viewport.width + 'px').toBe(true);
