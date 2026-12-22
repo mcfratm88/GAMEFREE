@@ -22253,7 +22253,7 @@ reset();requestAnimationFrame(animate)
     body{background:var(--pn-bg)!important;color:#f4f4f5!important}
     header.sticky{background:#202023!important;border-bottom:1px solid #34343a!important;box-shadow:0 2px 12px #0005!important;backdrop-filter:blur(16px)!important}
     header.sticky>div{max-width:none!important;min-height:64px!important;padding-left:22px!important;padding-right:22px!important}
-    #gamefreeMainLayout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;gap:22px!important;max-width:1600px!important;margin:0 auto!important;padding:18px 22px 40px!important}
+    #gamefreeMainLayout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;gap:22px!important;width:100%!important;max-width:none!important;margin:0!important;padding:18px 22px 40px 0!important}
     #gamefreeMainLayout>aside:first-child{position:sticky!important;top:82px!important;align-self:start!important;max-height:calc(100dvh - 98px)!important;overflow-y:auto!important;scrollbar-width:thin!important;padding:0 4px 12px 0!important}
     #gamefreeMainLayout>main{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:22px!important;min-width:0!important}
     #gamefreeRightRail{position:static!important;grid-column:auto!important;grid-row:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-height:none!important;overflow:visible!important;margin-top:2px!important}
@@ -22280,7 +22280,7 @@ reset();requestAnimationFrame(animate)
     #gameCount{background:#34343b!important;border:0!important;color:#ddd!important}
     #gamefreeRightRail .gf-rail-heading h2{color:#f4f4f5!important}
     @media(max-width:1120px){
-      #gamefreeMainLayout{grid-template-columns:190px minmax(0,1fr)!important;padding:14px!important;gap:16px!important}
+      #gamefreeMainLayout{grid-template-columns:190px minmax(0,1fr)!important;width:100%!important;max-width:none!important;margin:0!important;padding:14px 14px 14px 0!important;gap:16px!important}
       #featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
       #gamefreeRightRail{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
