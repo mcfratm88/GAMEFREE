@@ -42,7 +42,18 @@ test('every catalog game player stays within the visible viewport on desktop and
         return {
           viewport: { width: innerWidth, height: innerHeight },
           player: rect ? { top: rect.top, bottom: rect.bottom, height: rect.height, width: rect.width } : null,
-          frameOverflow
+          frameOverflow,
+          pageOverflow: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - innerHeight,
+          localFrames: Array.from(document.querySelectorAll('#playModalContainer iframe')).map(el => {
+            try {
+              const d = el.contentDocument;
+              return d?.documentElement ? {
+                src: el.getAttribute('src') || 'local',
+                vertical: d.documentElement.scrollHeight - d.documentElement.clientHeight,
+                horizontal: d.documentElement.scrollWidth - d.documentElement.clientWidth
+              } : null;
+            } catch (_) { return null; }
+          }).filter(Boolean)
         };
       });
 
@@ -50,9 +61,14 @@ test('every catalog game player stays within the visible viewport on desktop and
       expect(layout.player, title + ': player container missing').not.toBeNull();
       expect(layout.player.top, title + ': player starts above the viewport').toBeGreaterThanOrEqual(-2);
       expect(layout.player.bottom, title + ': player extends below the viewport').toBeLessThanOrEqual(viewport.height + 16);
+      expect(layout.pageOverflow, title + ': homepage scrolls while game is open').toBeLessThanOrEqual(16);
       if (layout.frameOverflow) {
         expect(layout.frameOverflow.vertical, title + ': game iframe has vertical scrolling').toBeLessThanOrEqual(32);
         expect(layout.frameOverflow.horizontal, title + ': game iframe has horizontal scrolling').toBeLessThanOrEqual(32);
+      }
+      for (const frame of layout.localFrames) {
+        expect(frame.vertical, title + ': local frame scrolls vertically (' + frame.src + ')').toBeLessThanOrEqual(32);
+        expect(frame.horizontal, title + ': local frame scrolls horizontally (' + frame.src + ')').toBeLessThanOrEqual(32);
       }
       await page.locator('#closePlayModalBtn').click();
       await expect(page.locator('#playModal')).toBeHidden();
