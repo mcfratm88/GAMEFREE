@@ -32,6 +32,19 @@ for (const file of ['poker-preview.html', 'poker-guest.html']) {
         expect(s.width).toBeGreaterThan(0);
         expect(s.height).toBeGreaterThan(0);
       }
+      if (viewport.width > 760 && viewport.height <= 700) {
+        const overlapsCenter = await page.locator('#pokerTable').evaluate(table => {
+          const center = table.querySelector(':scope > .center').getBoundingClientRect();
+          return ['#topSeats .seat:first-child .cards', '#bottomSeats .seat:first-child .cards']
+            .map(selector => {
+              const cards = table.querySelector(selector).getBoundingClientRect();
+              const overlapX = Math.min(cards.right, center.right) - Math.max(cards.left, center.left);
+              const overlapY = Math.min(cards.bottom, center.bottom) - Math.max(cards.top, center.top);
+              return overlapX > 1 && overlapY > 1;
+            });
+        });
+        expect(overlapsCenter, 'Player hole cards must stay clear of the community-card area').toEqual([false, false]);
+      }
       expect(errors).toEqual([]);
     });
   }
