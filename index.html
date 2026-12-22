@@ -19233,6 +19233,14 @@ reset();requestAnimationFrame(animate)
           if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Riprova'; }
         };
         if (game.externalUrl) { customFrame.dataset.pendingUrl = game.externalUrl; delete customFrame.dataset.pendingHtml; }
+        // Spider Nilo: apri subito il gioco nel player inline, senza la schermata
+        // intermedia "Gioca ora" del portale.
+        if (game.id === 'game-spider-solitaire' && game.externalUrl) {
+          customFrame.classList.remove('hidden');
+          customFrame.src = new URL(game.externalUrl, window.location.href).href;
+          delete customFrame.dataset.pendingUrl;
+          if (startScreen) startScreen.classList.add('hidden');
+        }
         let gameHtml = game.htmlCode || '';
         if (isTableGame && gameHtml) {
           const immersiveStyle = `
