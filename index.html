@@ -22309,7 +22309,7 @@ reset();requestAnimationFrame(animate)
     body.play-page-mode #playModal{width:100%!important;max-width:100%!important;min-width:0!important}
     body.play-page-mode #playModalContainer:not(.poker-game-mode){
       width:100%!important;max-width:100%!important;height:min(1000px,calc(100dvh - 110px))!important;
-      min-height:520px!important;max-height:none!important;box-sizing:border-box!important;
+      min-height:0!important;max-height:calc(100dvh - 90px)!important;box-sizing:border-box!important;
       display:flex!important;flex-direction:column!important;overflow:hidden!important
     }
     body.play-page-mode #playModalContainer:not(.poker-game-mode)>div:nth-child(2){
@@ -22334,7 +22334,7 @@ reset();requestAnimationFrame(animate)
       #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
       body.play-page-mode #playModal{margin:0 0 14px!important}
       body.play-page-mode #playModalContainer:not(.poker-game-mode){
-        height:max(72dvh,560px)!important;max-height:none!important;min-height:560px!important
+        height:min(1000px,calc(100dvh - 130px))!important;max-height:calc(100dvh - 110px)!important;min-height:0!important
       }
     }
     @media(max-width:360px){
