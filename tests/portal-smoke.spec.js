@@ -71,7 +71,22 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
     await page.locator('#playStartButton').click();
     const pokerFrame = page.frameLocator('#playCustomFrame');
     await expect(pokerFrame.locator('#modeScreen')).toBeVisible({ timeout: 15000 });
-    await pokerFrame.locator('#playCpu').click();
+    const activation = await pokerFrame.locator('#playCpu').evaluate(button => {
+      const mode = document.querySelector('#modeScreen');
+      const table = document.querySelector('#pokerTable');
+      const handler = button.onclick;
+      button.click();
+      return {
+        hasClickHandler: typeof handler === 'function',
+        modeDisplay: mode.style.display,
+        tableDisplay: table.style.display,
+        tableComputedDisplay: getComputedStyle(table).display
+      };
+    });
+    console.log('[PLAYNEX_POKER_ACTIVATION]', JSON.stringify(activation));
+    expect(activation.hasClickHandler, 'Poker CPU button has no initialized click handler').toBe(true);
+    expect(activation.modeDisplay, 'Poker mode screen did not close').toBe('none');
+    expect(activation.tableDisplay, 'Poker table did not receive its visible display style').toBe('flex');
     const poker = pokerFrame.locator('#pokerTable');
     await expect(poker).toBeVisible({ timeout: 15000 });
     const dimensions = await poker.evaluate(table => ({
