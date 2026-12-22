@@ -19451,8 +19451,7 @@ reset();requestAnimationFrame(animate)
         delete customFrame.dataset.pendingHtml;
         customFrame.onload = () => {
           try {
-            customFrame.focus();
-            if (customFrame.contentWindow) customFrame.contentWindow.focus();
+            customFrame.focus({ preventScroll: true });
           } catch (err) {}
           const loadingScreen = document.getElementById('playStartScreen');
           const loadingButton = document.getElementById('playStartButton');
@@ -19502,6 +19501,49 @@ reset();requestAnimationFrame(animate)
           gameHtml = gameHtml.includes('</head>')
             ? gameHtml.replace('</head>', immersiveStyle + '</head>')
             : immersiveStyle + gameHtml;
+        }
+        if (isTableGame && gameHtml) {
+          const tableFitStyle = `
+            <style id="playnex-board-viewport-fit">
+              html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+              body{padding:4px!important;justify-content:flex-start!important;box-sizing:border-box!important}
+              .board-frame{padding:clamp(4px,1vw,8px)!important;max-height:calc(100dvh - 230px)!important}
+              .board-grid{width:min(88vw,calc(100dvh - 250px),500px)!important;height:min(88vw,calc(100dvh - 250px),500px)!important;max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 250px)!important}
+            </style>`;
+          gameHtml = gameHtml.includes('</head>')
+            ? gameHtml.replace('</head>', tableFitStyle + '</head>')
+            : tableFitStyle + gameHtml;
+        }
+        if (game.id === 'web-texas-holdem' && gameHtml) {
+          const pokerFitStyle = `
+            <style id="playnex-poker-viewport-fit">
+              html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+              body{padding:8px!important;box-sizing:border-box!important}
+              .game{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;margin:0!important;display:grid!important;grid-template-columns:minmax(155px,220px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important;align-items:stretch!important}
+              .game>.top{grid-column:1/-1!important;grid-row:1!important;min-height:0!important;padding:3px!important}
+              #pokerControls{grid-column:1!important;grid-row:2!important;position:static!important;left:auto!important;align-self:start!important;max-height:100%!important;overflow:auto!important;padding:8px!important;gap:6px!important}
+              #pokerControls .actions button{min-height:32px!important;padding:6px!important}
+              #pokerTable{grid-column:2!important;grid-row:2!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;border-radius:28px!important}
+              #pokerTable .seat{min-height:clamp(70px,20%,125px)!important;padding:5px!important;width:clamp(110px,22%,190px)!important}
+              #pokerTable .seat .cards .card{width:clamp(28px,5vw,54px)!important;height:clamp(40px,7vw,76px)!important}
+              #pokerTable>.center{left:24%!important;right:24%!important}
+              #pokerTable .board{min-height:60px!important;gap:5px!important}
+              #pokerTable .board .card{width:clamp(36px,6vw,66px)!important;height:clamp(50px,8vw,92px)!important}
+              @media(max-width:760px){
+                body{padding:5px!important}
+                .game{display:flex!important;flex-direction:column!important;gap:5px!important}
+                .game>.top{padding:2px!important}
+                #pokerTable{order:2!important;flex:1 1 auto!important;width:100%!important;height:calc(100dvh - 300px)!important;min-height:0!important;max-height:none!important}
+                #pokerControls{order:3!important;flex:0 0 auto!important;width:100%!important;max-height:190px!important;overflow:auto!important;padding:6px!important;gap:5px!important}
+                #pokerTable .seat{min-height:60px!important;width:36%!important;padding:3px!important}
+                #pokerTable .seat .cards .card{width:clamp(24px,7vw,36px)!important;height:clamp(34px,10vw,50px)!important}
+                #pokerTable .board{min-height:45px!important}
+                #pokerTable .board .card{width:clamp(28px,8vw,42px)!important;height:clamp(40px,11vw,58px)!important}
+              }
+            </style>`;
+          gameHtml = gameHtml.includes('</head>')
+            ? gameHtml.replace('</head>', pokerFitStyle + '</head>')
+            : pokerFitStyle + gameHtml;
         }
         if (gameHtml) customFrame.dataset.pendingHtml = gameHtml;
 
@@ -22130,7 +22172,7 @@ reset();requestAnimationFrame(animate)
           customFrame.classList.remove('hidden');
           delete customFrame.dataset.pendingUrl;
           customFrame.src = new URL(pendingUrl, window.location.href).href;
-          setTimeout(() => { try { customFrame.focus(); customFrame.contentWindow?.focus(); } catch (err) {} }, 250);
+          setTimeout(() => { try { customFrame.focus({ preventScroll: true }); } catch (err) {} }, 250);
         }
         const pendingHtml = customFrame?.dataset.pendingHtml;
         if (customFrame && pendingHtml) {
