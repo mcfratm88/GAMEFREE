@@ -490,4 +490,18 @@ document.addEventListener('pointercancel',()=>{if(dragState?.ghost)dragState.gho
 
 $('dealSide').onclick=deal;$('undo').onclick=undo;$('hint').onclick=hint;$('new').onclick=()=>{tournamentMode=false;$('modalTitle').textContent='Nuova partita?';$('modalText').textContent='La partita attuale verrà sostituita.';$('cancel').style.display='';$('confirm').textContent='Sì, ricomincia';$('overlay').classList.add('show')};$('cancel').onclick=()=>$('overlay').classList.remove('show');$('confirm').onclick=()=>{if(dailyMode)dailyMode=false;if(tournamentMode&&tournamentLevel<3){tournamentTotal+=score;tournamentLevel++;$('difficulty').value=['1','2','4'][tournamentLevel-1];$('overlay').classList.remove('show');start();toast('Torneo: livello '+tournamentLevel+' · '+$('difficulty').value+' semi');return}tournamentMode=false;$('overlay').classList.remove('show');start()};$('daily').onclick=()=>{dailyMode=true;tournamentMode=false;let date=new Date().toISOString().slice(0,10);dailySeed=Number(date.replace(/-/g,''));$('difficulty').value='1';start();toast('Sfida del giorno · 1 seme · '+date)};$('tournament').onclick=()=>{dailyMode=false;tournamentMode=true;tournamentLevel=1;tournamentTotal=0;$('difficulty').value='1';start();toast('Torneo iniziato · livello 1 di 3')};$('difficulty').onchange=()=>{tournamentMode=false;dailyMode=false;start()};window.addEventListener('resize',()=>render());showStats();if(!loadSaved())start();
 })();
-</script></body></html>
+</script>
+<style id="responsive-game-fit">
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main{width:100%;max-width:1600px;padding-inline:clamp(8px,2vw,22px)}
+.game-layout{grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:clamp(8px,1.5vw,18px)}
+.game-layout>*{min-width:0}
+.board{width:100%;min-width:0;min-height:0;padding:clamp(6px,1vw,16px)}
+.piles{width:100%;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.55vw,9px);padding:clamp(4px,.8vw,12px)}
+.col{min-width:0;min-height:clamp(330px,52vh,620px)}
+.card{max-width:100%;top:calc(var(--i)*clamp(15px,2vw,25px))}
+@media(max-width:850px){.top{align-items:flex-start}.stats{flex-wrap:wrap;gap:6px}.game-layout{grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.toolbar label{grid-column:1/-1}.toolbar button,.toolbar select{min-width:0;font-size:12px;padding:8px 5px}.col{min-height:clamp(300px,45vh,500px)}}
+@media(max-width:520px){header{padding:12px}.top{gap:8px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stat{padding:7px 5px;text-align:center}.stat b{display:block}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.piles{gap:2px;padding:4px}.card{border-radius:4px;top:calc(var(--i)*15px)}.col{min-height:330px}}
+</style>
+</body></html>
