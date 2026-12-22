@@ -956,6 +956,19 @@
         gap: 8px;
       }
     }
+    /* Poker: assegna al player inline spazio reale per tavolo e comandi, invece di schiacciare i posti. */
+    body.play-page-mode #playModalContainer.poker-game-mode {
+      height: calc(100dvh - 20px) !important;
+      min-height: 620px !important;
+      max-height: none !important;
+    }
+    @media (max-width: 760px) {
+      body.play-page-mode #playModalContainer.poker-game-mode {
+        height: calc(100dvh - 16px) !important;
+        min-height: 760px !important;
+        max-height: none !important;
+      }
+    }
 </style>
   <script src="https://unpkg.com/@supabase/supabase-js@2" onload='window.__GAMEFREE_SUPABASE_SDK_LOAD__="load-event"' onerror='window.__GAMEFREE_SUPABASE_SDK_LOAD__="error-event"'></script>
 
@@ -19181,6 +19194,7 @@ reset();requestAnimationFrame(animate)
       const modalContainer = document.getElementById('playModalContainer');
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
+      if (modalContainer) modalContainer.classList.toggle('poker-game-mode', game.id === 'web-texas-holdem');
 
       if (game.externalUrl || (game.htmlCode && game.htmlCode.trim().length > 0)) {
         isCustomGameRunning = true;
