@@ -693,5 +693,8 @@ test('White Mountain aligned procedural track enters a playable race', async ({ 
   expect(Math.abs(drivingEnd.lateralX)).toBeLessThan(drivingEnd.roadHalfWidth);
   expect(drivingEnd.carPosition).toHaveLength(3);
   expect(drivingEnd.carPosition.every(Number.isFinite)).toBe(true);
+  expect(drivingEnd.carVisible).toBe(true);
+  expect(drivingEnd.carBodyVisible).toBe(true);
+  expect(drivingEnd.carBodyMeshCount).toBeGreaterThan(0);
   expect(pageErrors).toEqual([]);
 });
