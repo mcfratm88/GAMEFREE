@@ -513,3 +513,22 @@ header button{background:#174c3b!important;color:#f8f0dc!important;border:1px so
 .victory-card button{background:linear-gradient(180deg,#b94a3f,#8e2d2c)!important;border:1px solid #c9a45b!important;border-radius:5px!important;color:#fff7e8!important}
 @media(max-width:760px){#startScreen>div:before{font-size:9px;letter-spacing:0}#gameArea .toolbar button{border-radius:4px!important}}
 </style>
+
+<style id="responsive-mobile-final-fix">
+/* Keep the Mahjong status and scaled board both visible on phones. */
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ #gameArea{width:100%;max-width:100%;height:calc(100dvh - 54px);max-height:calc(100dvh - 54px);padding:5px;overflow:hidden}
+ #gameArea .intro{min-width:0}
+ #gameArea .game-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:6px;min-width:0;min-height:0}
+ #gameArea .game-layout .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;height:auto;min-width:0;align-content:stretch}
+ #gameArea .game-layout .stats .stat{min-width:0;padding:5px 2px;text-align:center;font-size:clamp(9px,2.4vw,12px)}
+ #gameArea .board-wrap{width:100%!important;max-width:100%;min-width:0;min-height:0;height:auto!important;overflow:hidden!important;padding:5px!important}
+ #gameArea .board{left:0!important;top:0!important;transform-origin:top left!important}
+}
+@media(max-width:420px){
+ #gameArea .game-layout .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gameArea .game-layout .stats .stat{padding:4px 3px}
+ #gameArea .intro h1{font-size:clamp(20px,6vw,28px)}
+}
+</style>
