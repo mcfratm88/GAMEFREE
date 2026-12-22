@@ -1,0 +1,79 @@
+const { test, expect } = require('@playwright/test');
+
+const gameTitles = [
+  'Space Attack', 'Dama Italiana', 'Scacchi Classici', 'Super Mario Bros.',
+  'Snake Retrò Classico', 'Street Rivals', 'Asphalt 8: Airborne',
+  'Texas Hold’em Poker', 'Scopa Napoletana', 'Mahjong Solitaire',
+  'Spider Solitaire', '2048', 'Memory Challenge', 'Neon Breakout',
+  'Pac-Man', 'Tetris', 'Bubble Shooter', 'Space Invaders',
+  '8 Ball Pool 3D', 'Minigolf 3D Pro – Realistic Premium 2.0'
+];
+
+async function openHome(page) {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20, { timeout: 30000 });
+  return pageErrors;
+}
+
+test('PlayNex homepage renders the complete game catalog', async ({ page }) => {
+  const pageErrors = await openHome(page);
+  await expect(page.locator('#homeHero')).toBeVisible();
+  await expect(page.locator('#searchInput')).toBeVisible();
+  await expect(page.locator('#gameCount')).toContainText('20');
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20);
+  expect(pageErrors).toEqual([]);
+});
+
+test('catalog search filters games and recovers when cleared', async ({ page }) => {
+  const pageErrors = await openHome(page);
+  const search = page.locator('#searchInput');
+  await search.fill('Texas Hold’em Poker');
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(1);
+  await expect(page.locator('#gamesGrid .game-card')).toContainText('Texas Hold’em Poker');
+  await search.fill('playnex-game-that-does-not-exist');
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(0);
+  await search.fill('');
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20);
+  expect(pageErrors).toEqual([]);
+});
+
+test('all 20 catalog games can be opened and closed from the homepage', async ({ page }) => {
+  const pageErrors = await openHome(page);
+  for (const title of gameTitles) {
+    const card = page.locator('#gamesGrid .game-card').filter({ hasText: title }).first();
+    await expect(card, 'Catalog card missing: ' + title).toBeVisible();
+    await card.click();
+    await expect(page.locator('#playModal')).toBeVisible();
+    await expect(page.locator('#playModalTitle')).toHaveText(title);
+    await expect(page.locator('#playStartButton')).toBeVisible();
+    await page.locator('#closePlayModalBtn').click();
+    await expect(page.locator('#playModal')).toBeHidden();
+  }
+  expect(pageErrors).toEqual([]);
+});
+
+test('Texas Hold’em Poker opens inside the player without vertical overflow on desktop and mobile', async ({ page }) => {
+  const pageErrors = await openHome(page);
+  for (const viewport of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    const card = page.locator('#gamesGrid .game-card').filter({ hasText: 'Texas Hold’em Poker' }).first();
+    await card.click();
+    await expect(page.locator('#playModal')).toBeVisible();
+    await page.locator('#playStartButton').click();
+    const poker = page.frameLocator('#playCustomFrame').locator('#pokerTable');
+    await expect(poker).toBeVisible({ timeout: 15000 });
+    const dimensions = await poker.evaluate(table => ({
+      tableBottom: table.getBoundingClientRect().bottom,
+      viewportHeight: window.innerHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      documentClientHeight: document.documentElement.clientHeight
+    }));
+    expect(dimensions.tableBottom, 'Poker table exceeds viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewportHeight + 12);
+    expect(dimensions.documentHeight - dimensions.documentClientHeight, 'Poker document overflows at ' + viewport.width + 'px').toBeLessThanOrEqual(24);
+    await page.locator('#closePlayModalBtn').click();
+    await expect(page.locator('#playModal')).toBeHidden();
+  }
+  expect(pageErrors).toEqual([]);
+});
