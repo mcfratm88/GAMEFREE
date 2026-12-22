@@ -1323,10 +1323,14 @@
       box-shadow:0 5px 24px rgba(0,0,0,.24)!important;
     }
     #gamefreeMainLayout {
-      grid-template-columns: minmax(210px,238px) minmax(0,1fr)!important;
-      gap:22px!important;
+      /* Mantiene le tre colonne reali: navigazione, area giochi, attività. */
+      grid-template-columns: minmax(195px,215px) minmax(0,1fr) minmax(210px,238px)!important;
+      gap:clamp(14px,1.8vw,22px)!important;
       padding:18px 22px 36px 0!important;
     }
+    #gamefreeMainLayout > main { grid-column:2; grid-row:1; min-width:0!important; }
+    #gamefreeMainLayout > aside:first-child { grid-column:1; grid-row:1; }
+    #gamefreeRightRail { grid-column:3; grid-row:1; min-width:0!important; }
     #gamefreeMainLayout>aside {
       position:sticky!important; top:86px!important; align-self:start!important;
       max-height:calc(100dvh - 100px); overflow-y:auto; padding:0 8px 12px 12px;
