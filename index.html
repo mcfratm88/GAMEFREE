@@ -748,74 +748,71 @@
     }
 
 
-    /* PLAYNEX IMMERSIVE FIT — il player occupa il viewport senza scroll della pagina */
-    html:has(body.play-page-mode),
+    /* PLAYNEX INLINE FIT — il gioco resta nella pagina e si adatta all'area visibile */
     body.play-page-mode {
-      width: 100%;
-      height: 100%;
-      min-height: 0 !important;
-      overflow: hidden !important;
-      overscroll-behavior: none;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
-    body.play-page-mode header.sticky { display: none !important; }
+    body.play-page-mode header.sticky { display: block !important; }
     body.play-page-mode #gamefreeMainLayout {
-      position: fixed !important;
-      inset: 0 !important;
-      display: block !important;
-      width: 100vw !important;
-      height: 100dvh !important;
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
       min-height: 0 !important;
-      max-height: 100dvh !important;
-      overflow: hidden !important;
-      margin: 0 !important;
-      padding: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin-inline: auto !important;
     }
-    body.play-page-mode #gamefreeMainLayout > aside { display: none !important; }
+    body.play-page-mode #gamefreeMainLayout > aside { display: flex !important; }
     body.play-page-mode #gamefreeMainLayout > main {
       display: flex !important;
       flex-direction: column !important;
-      width: 100% !important;
-      height: 100% !important;
-      min-width: 0 !important;
+      width: auto !important;
+      height: auto !important;
       min-height: 0 !important;
-      max-height: 100% !important;
-      gap: 0 !important;
-      overflow: hidden !important;
-      padding: 0 !important;
-      margin: 0 !important;
+      max-height: none !important;
+      gap: clamp(12px, 1.5vw, 22px) !important;
+      overflow: visible !important;
     }
     body.play-page-mode #gamefreeMainLayout > main > :not(#playModal) {
-      display: none !important;
+      display: revert;
     }
+    body.play-page-mode #homeHero { display: none !important; }
     body.play-page-mode #playModal {
       display: flex !important;
       position: relative !important;
       inset: auto !important;
-      flex: 1 1 auto !important;
+      z-index: 10 !important;
+      flex: 0 0 auto !important;
       width: 100% !important;
-      height: 100% !important;
+      height: auto !important;
       min-height: 0 !important;
-      max-height: 100% !important;
-      overflow: hidden !important;
+      max-height: none !important;
+      margin: 0 0 clamp(12px, 1.5vw, 22px) !important;
+      padding: 0 !important;
+      overflow: visible !important;
       align-items: stretch !important;
       justify-content: stretch !important;
       background: transparent !important;
-      padding: 0 !important;
+      backdrop-filter: none !important;
     }
     body.play-page-mode #playModalContainer {
       display: flex !important;
       flex-direction: column !important;
       width: 100% !important;
-      height: 100% !important;
-      min-height: 0 !important;
-      max-height: 100% !important;
-      border: 0 !important;
-      border-radius: 0 !important;
+      max-width: none !important;
+      height: min(68vh, calc(100dvh - 170px), 760px) !important;
+      min-height: 260px !important;
+      max-height: calc(100dvh - 150px) !important;
+      border: 1px solid rgba(103,232,249,.25) !important;
+      border-radius: 20px !important;
       overflow: hidden !important;
     }
     body.play-page-mode #playModalContainer > div:first-child {
       flex: 0 0 auto !important;
-      min-height: 52px;
+      min-height: 48px !important;
       padding: 7px 12px !important;
     }
     body.play-page-mode #playModalContainer > div:nth-child(2) {
@@ -826,7 +823,7 @@
       height: 0 !important;
       min-height: 0 !important;
       overflow: hidden !important;
-      padding: 6px !important;
+      padding: 5px !important;
     }
     body.play-page-mode #playCustomFrame,
     body.play-page-mode #playStageCanvas {
@@ -842,71 +839,68 @@
     }
     body.play-page-mode #playStartScreen {
       overflow: hidden !important;
-      padding: 8px !important;
+      padding: 6px !important;
     }
     body.play-page-mode #playStartScreen > div.relative {
       max-height: 100%;
       overflow: auto;
-      padding: 10px 16px !important;
+      padding: 8px 14px !important;
     }
     body.play-page-mode #playStartPoster {
-      max-height: min(22vh, 180px);
+      max-height: min(18vh, 140px);
       aspect-ratio: 16 / 7;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 760px) {
+      body.play-page-mode #playModalContainer {
+        height: min(58vh, calc(100dvh - 190px), 620px) !important;
+        min-height: 220px !important;
+        max-height: calc(100dvh - 170px) !important;
+        border-radius: 15px !important;
+      }
       body.play-page-mode #playModalContainer > div:first-child {
-        gap: 6px !important;
-        padding: 6px 7px !important;
+        min-height: 42px !important;
+        gap: 5px !important;
+        padding: 5px 7px !important;
       }
       body.play-page-mode #playModalContainer > div:first-child > div:first-child {
-        flex: 1 1 100%;
+        flex: 1 1 auto;
+        min-width: 0;
       }
       body.play-page-mode #playModalContainer > div:first-child > div:last-child {
-        width: 100%;
-        justify-content: flex-end;
-        gap: 5px !important;
+        gap: 4px !important;
       }
       body.play-page-mode #playModalContainer > div:first-child button {
-        min-height: 32px;
-        padding: 5px 8px !important;
+        min-height: 30px;
+        padding: 4px 7px !important;
         font-size: 10px !important;
       }
-      body.play-page-mode #playModalContainer > div:nth-child(2) {
-        padding: 3px !important;
-      }
-      body.play-page-mode #playStartScreen > div.relative {
-        padding: 6px 10px !important;
-      }
-      body.play-page-mode #playStartScreen .my-5 {
-        margin-top: 8px !important;
-        margin-bottom: 8px !important;
-      }
-      body.play-page-mode #playStartScreen h2 {
-        font-size: clamp(1.5rem, 7vw, 2.4rem) !important;
-      }
-      body.play-page-mode #playStartScreen p.mt-4 {
-        margin-top: 6px !important;
-      }
-      body.play-page-mode #playStartScreen .mt-6 {
-        margin-top: 8px !important;
-      }
+      body.play-page-mode #playModalContainer > div:nth-child(2) { padding: 3px !important; }
+      body.play-page-mode #playStartScreen > div.relative { padding: 5px 9px !important; }
+      body.play-page-mode #playStartScreen .my-5 { margin: 6px 0 !important; }
+      body.play-page-mode #playStartScreen h2 { font-size: clamp(1.25rem, 6vw, 2rem) !important; }
+      body.play-page-mode #playStartScreen p.mt-4 { margin-top: 5px !important; }
+      body.play-page-mode #playStartScreen .mt-6 { margin-top: 6px !important; }
       body.play-page-mode #playStartScreen #playStartButton {
-        margin-top: 10px !important;
-        padding: 10px 18px !important;
+        margin-top: 7px !important;
+        padding: 8px 14px !important;
       }
     }
     @media (max-height: 560px) {
+      body.play-page-mode #playModalContainer {
+        height: min(62vh, calc(100dvh - 125px)) !important;
+        min-height: 190px !important;
+        max-height: calc(100dvh - 110px) !important;
+      }
       body.play-page-mode #playModalContainer > div:first-child {
-        min-height: 42px;
+        min-height: 36px !important;
         padding-top: 3px !important;
         padding-bottom: 3px !important;
       }
       body.play-page-mode #playModalMeta { display: none !important; }
-      body.play-page-mode #playStartScreen > div.relative { padding: 4px 12px !important; }
-      body.play-page-mode #playStartPoster { max-height: 14vh; }
-      body.play-page-mode #playStartScreen .my-5 { margin: 4px 0 !important; }
-      body.play-page-mode #playStartScreen .mt-6 { margin-top: 4px !important; }
-      body.play-page-mode #playStartScreen #playStartButton { margin-top: 5px !important; }
+      body.play-page-mode #playStartPoster { max-height: 12vh; }
+      body.play-page-mode #playStartScreen .my-5 { margin: 3px 0 !important; }
+      body.play-page-mode #playStartScreen .mt-6 { margin-top: 3px !important; }
+      body.play-page-mode #playStartScreen #playStartButton { margin-top: 4px !important; }
     }
 
     /* Locandina personalizzata nella schermata introduttiva */
