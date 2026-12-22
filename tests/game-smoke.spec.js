@@ -273,7 +273,7 @@ test('first career level enters the race HUD', async ({ page }) => {
   expect(heldPose.sampledAt).toBeGreaterThanOrEqual(startPose.sampledAt);
   const opponentGate = await page.evaluate(() => ({
     nearby: window.__isRapierOpponentInTransferZone?.({
-      progressS: window.__raceStartPoseHealth.progressS + 5, lane: 0
+      progressS: window.__raceStartPoseHealth.progressS + 5, lane: 100
     }),
     distant: window.__isRapierOpponentInTransferZone?.({
       progressS: window.__raceStartPoseHealth.progressS + 200, lane: 0
