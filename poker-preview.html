@@ -557,6 +557,31 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:clamp(6px,1
  #pokerTable>.center{top:50%!important;left:14%!important;right:14%!important}
 }
 
+
+/* Poker: le hole cards devono stare dentro la postazione, non essere tagliate dal box/tavolo */
+@media(min-width:761px){
+ #pokerTable{overflow:visible!important}
+ #pokerTable .seat{height:150px!important;min-height:150px!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;gap:2px!important}
+ #pokerTable .seat-head{flex:0 0 auto!important;min-height:25px!important}
+ #pokerTable .stack-line{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;line-height:1!important}
+ #pokerTable .status{flex:0 0 auto!important;line-height:1!important}
+ #pokerTable .turn-tag,#pokerTable .blind-tag{flex:0 0 auto!important;line-height:1!important}
+ #pokerTable .seat .cards{flex:0 0 auto!important;margin-top:2px!important}
+ #pokerTable .seat .cards .card{width:44px!important;height:62px!important}
+ #topSeats .seat:nth-child(1){top:2%!important}
+ #bottomSeats .seat:nth-child(1){bottom:2%!important}
+ #pokerTable>.center{top:50%!important}
+}
+@media(max-width:760px){
+ #pokerTable{overflow:visible!important}
+ #pokerTable .seat{overflow:visible!important;max-height:none!important}
+ #pokerTable .seat .cards{flex:0 0 auto!important}
+ #pokerTable .seat .cards .card{width:30px!important;height:42px!important}
+ #topSeats .seat:nth-child(1){top:1%!important}
+ #bottomSeats .seat:nth-child(1){bottom:1%!important}
+ #pokerTable>.center{top:50%!important}
+}
+
 </style>
 </head>
 <body>
