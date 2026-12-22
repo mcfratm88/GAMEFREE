@@ -86,6 +86,40 @@ body{padding:clamp(5px,1vw,12px);overflow-x:hidden}
  #pokerTable .board .card{width:48px!important;height:67px!important}
 }
 
+
+/* Schermi normali/iframe bassi: comprimere il tavolo senza cambiare il fullscreen. */
+@media(max-height:700px){
+ .game{height:calc(100dvh - 12px)!important;min-height:0!important}
+ #pokerTable{
+   height:clamp(320px,calc(100dvh - 170px),540px)!important;
+   min-height:0!important;max-height:calc(100dvh - 72px)!important;
+ }
+ #pokerTable .seat{
+   min-height:0!important;height:auto!important;
+   padding:5px!important;width:clamp(118px,20%,190px)!important;
+ }
+ #topSeats .seat:nth-child(2){top:2%!important}
+ #topSeats .seat:nth-child(3){bottom:2%!important}
+ #bottomSeats .seat:nth-child(2){bottom:2%!important}
+ #bottomSeats .seat:nth-child(3){top:2%!important}
+ #pokerTable .seat .cards{margin-top:4px!important;gap:4px!important}
+ #pokerTable .seat .cards .card{width:clamp(34px,4.2vw,48px)!important;height:clamp(48px,5.8vw,68px)!important}
+ #pokerTable .board{min-height:0!important;gap:5px!important}
+ #pokerTable .board .card{width:clamp(38px,4.8vw,56px)!important;height:clamp(54px,6.5vw,78px)!important}
+ #pokerTable>.center{left:24%!important;right:24%!important}
+}
+@media(max-width:760px) and (max-height:700px){
+ #pokerTable{height:clamp(320px,calc(100dvh - 190px),480px)!important}
+ #pokerTable .seat{width:39%!important;padding:4px!important}
+ #topSeats .seat:nth-child(2){top:2%!important;right:1%!important}
+ #topSeats .seat:nth-child(3){bottom:2%!important;right:1%!important}
+ #bottomSeats .seat:nth-child(2){bottom:2%!important;left:1%!important}
+ #bottomSeats .seat:nth-child(3){top:2%!important;left:1%!important}
+ #pokerTable>.center{left:17%!important;right:17%!important}
+ #pokerTable .seat .cards .card{width:clamp(31px,8.5vw,40px)!important;height:clamp(44px,12vw,56px)!important}
+ #pokerTable .board .card{width:clamp(35px,10vw,44px)!important;height:clamp(49px,14vw,62px)!important}
+}
+
 </style>
 </head>
 <body>
