@@ -5993,7 +5993,23 @@
                 }
             }
 
-            // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
+            // Modello sterzo arcade: risposta progressiva e deriva controllata ad alta velocità.
+        function calculateSteeringDynamics(speed, steerInput, airborne = false, contactConfidence = 1) {
+            if (![speed, steerInput, contactConfidence].every(Number.isFinite)) return null;
+            const safeSpeed = Math.max(0, speed);
+            const steer = THREE.MathUtils.clamp(steerInput, -1, 1);
+            const confidence = THREE.MathUtils.clamp(contactConfidence, 0, 1);
+            const speedAuthority = THREE.MathUtils.clamp(safeSpeed / 145, 0.38, 1);
+            const driftActive = !airborne && safeSpeed >= 118 && Math.abs(steer) >= 0.62;
+            const contactGrip = window.__rapierVehicleReady ? THREE.MathUtils.lerp(0.84, 1, confidence) : 1;
+            const lateralAcceleration = airborne ? steer * 4.8 : steer * (15.0 + safeSpeed * 0.13) * speedAuthority * contactGrip;
+            const tireGrip = airborne ? 0.75 : (driftActive ? 1.65 : (Math.abs(steer) > 0.08 ? 2.75 : 4.25));
+            const maxLateralSpeed = airborne ? 6.5 : THREE.MathUtils.clamp(safeSpeed * (driftActive ? 0.29 : 0.23), 2.2, driftActive ? 25 : 22);
+            return { lateralAcceleration, tireGrip, maxLateralSpeed, driftActive, speedAuthority };
+        }
+        window.__calculateSteeringDynamics = calculateSteeringDynamics;
+
+        // 3. STERZATA LATERALE & SFREGAMENTO GUARDRAIL
             // +lateralX corrisponde al lato destro della carreggiata (+frame.right).
             // Mantiene quindi la corrispondenza corretta: destra = positivo, sinistra = negativo.
             const rawSteerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
@@ -6005,32 +6021,18 @@
             // Il comando opposto resta subito disponibile per rientrare in pista.
             if (lateralX >= wallLimit - 0.35 && steerInput > 0) steerInput = 0;
             if (lateralX <= -wallLimit + 0.35 && steerInput < 0) steerInput = 0;
-            // Derapata automatica in curva: basta sterzare a velocità sostenuta,
-            // non serve più premere il freno a mano.
-            const automaticDrift = false;
+            // Slide leggera ad alta velocità, attivata da sterzata decisa.
+            const steeringDynamics = calculateSteeringDynamics(speed, steerInput, isAirborne, rapierTireContactConfidence);
+            const automaticDrift = !!steeringDynamics?.driftActive;
             const handbrakeDrift = false;
             // Dinamica laterale con inerzia: lo sterzo genera accelerazione,
             // gli pneumatici oppongono resistenza e l'auto conserva per un attimo
             // la propria deriva quando il pilota rilascia il comando.
             // Nessun binario/corsia: lateralX resta libero su tutta la carreggiata.
-            const speedAuthority = THREE.MathUtils.clamp(speed / 145, 0.38, 1);
             if (!rapierOwnsVehicleMotion) {
-                if (isAirborne) {
-                    lateralVelocity += steerInput * 4.8 * delta;
-                    lateralVelocity *= Math.exp(-0.75 * delta);
-                    lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -6.5, 6.5);
-                } else {
-                    // Assetto stradale: lo sterzo legacy integra la deriva soltanto
-                    // quando il proprietario del moto è la simulazione tradizionale.
-                    const contactGrip = window.__rapierVehicleReady
-                        ? THREE.MathUtils.lerp(0.84, 1, rapierTireContactConfidence) : 1;
-                    const lateralAcceleration = steerInput * (15.0 + speed * 0.13) * speedAuthority * contactGrip;
-                    lateralVelocity += lateralAcceleration * delta;
-                    const tireGrip = Math.abs(steerInput) > 0.08 ? 2.75 : 4.25;
-                    lateralVelocity *= Math.exp(-tireGrip * delta);
-                    const maxLateralSpeed = THREE.MathUtils.clamp(speed * 0.23, 2.2, 22.0);
-                    lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -maxLateralSpeed, maxLateralSpeed);
-                }
+                lateralVelocity += steeringDynamics.lateralAcceleration * delta;
+                lateralVelocity *= Math.exp(-steeringDynamics.tireGrip * delta);
+                lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -steeringDynamics.maxLateralSpeed, steeringDynamics.maxLateralSpeed);
                 lateralX += lateralVelocity * delta;
             }
 
