@@ -200,4 +200,14 @@ $('celebrationClose').onclick=()=> $('celebration').classList.remove('show');$('
 $('newGameBtn').onclick=()=>{if(online){if(isHost){state=fresh();lastScopaNoticeKey='';lastMatchNoticeKey='';$('celebration').classList.remove('show');broadcastState();render()}}else{if(tournamentActive&&tournamentFinished){tournamentScore=[0,0];tournamentFinished=false}state=fresh();lastScopaNoticeKey='';lastMatchNoticeKey='';$('celebration').classList.remove('show');selected=null;render();if(state.turn===1-mySeat)setTimeout(cpuMove,500)}};$('exitBtn').onclick=()=>{if(channel){client.removeChannel(channel);channel=null}online=false;state=null;document.body.classList.remove('game-active');$('game').style.display='none';$('menu').style.display='block';$('onlinePanel').style.display='none'};$('homeBtn').onclick=()=>{if(window.parent!==window){window.parent.postMessage({type:'gamefree-close-game'},window.location.origin)}else{$('exitBtn').click()}};
 })();
 </script>
+
+<style id="responsive-game-fit">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main{width:min(100%,1200px);padding-inline:clamp(8px,2vw,20px)}
+.screen,.table{min-width:0;max-width:100%}
+.table{min-height:clamp(300px,48vh,420px);padding:clamp(10px,2vw,22px)}
+.opponent,.player,.middle,.hand{min-width:0;gap:clamp(3px,1vw,8px)}
+.card{flex:0 1 clamp(38px,7vw,72px);max-width:72px}
+@media(max-width:600px){header{padding:10px;gap:8px;flex-wrap:wrap}header .row{flex-wrap:wrap}.screen{padding:12px}.table{border-width:7px;border-radius:16px}.opponent,.player{min-height:76px}.middle{min-height:90px}.hand{min-height:90px}}
+</style>
 </body></html>
