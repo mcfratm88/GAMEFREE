@@ -19135,14 +19135,13 @@ reset();requestAnimationFrame(animate)
       if (game && modal) {
         const mainContent = document.querySelector('#gamefreeMainLayout main');
         const homeHero = document.getElementById('homeHero');
-        if (mainContent && modal.parentElement !== mainContent) {
-          if (homeHero && homeHero.parentElement === mainContent) {
-            // Sostituisce il banner nella sua posizione esatta; verrà ripristinato alla chiusura.
-            replacedHomeHero = homeHero;
-            homeHero.replaceWith(modal);
-          } else {
-            mainContent.insertBefore(modal, mainContent.firstChild);
-          }
+        if (mainContent && homeHero && homeHero.parentElement === mainContent) {
+          // Sposta il player nella posizione del banner anche se era già figlio di main.
+          // Il banner viene ripristinato alla chiusura.
+          replacedHomeHero = homeHero;
+          homeHero.replaceWith(modal);
+        } else if (mainContent && modal.parentElement !== mainContent) {
+          mainContent.insertBefore(modal, mainContent.firstChild);
         }
         document.body.classList.add('play-page-mode');
       }
