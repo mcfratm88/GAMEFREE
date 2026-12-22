@@ -19,4 +19,8 @@ function click(i){if(!ready||state.over||state.turn!==mySide)return;let opts=leg
 function send(){ch.send({type:'broadcast',event:'state',payload:{state}})}
 ch.on('broadcast',{event:'state'},({payload})=>{if(payload?.state){state=payload.state;selected=-1;render()}}).on('broadcast',{event:'sync_request'},()=>{if(role==='host')send()}).subscribe(async status=>{if(status==='SUBSCRIBED'){initial();if(role==='host')await ch.send({type:'broadcast',event:'state',payload:{state}});ready=true;if(role==='guest')await ch.send({type:'broadcast',event:'sync_request',payload:{}});$('room').textContent='Stanza '+room+' · '+(role==='host'?'Sei Rosso':'Sei Nero');render()}});
 })();
-</script></body></html>
+</script>
+<style id="responsive-game-fit">
+html,body{width:100%;max-width:100%;overflow-x:hidden}.wrap{width:100%;max-width:760px;padding:clamp(8px,2vw,18px);margin:0 auto}.panel{min-width:0;width:100%}.board{width:min(100%,560px);aspect-ratio:1/1;height:auto;margin-inline:auto}
+</style>
+</body></html>
