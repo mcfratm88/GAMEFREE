@@ -14628,11 +14628,15 @@ reset();requestAnimationFrame(animate)
       if (pauseOverlay) { pauseOverlay.classList.add('hidden'); pauseOverlay.classList.remove('flex'); }
       const pauseBtn = document.getElementById('playPauseBtn');
       const restartBtn = document.getElementById('playRestartBtn');
+      const showPortalGameControls = game.id === 'game-space-attack';
       if (pauseBtn) {
-        pauseBtn.classList.toggle('hidden', Boolean(game.htmlCode && game.htmlCode.trim().length > 0));
-        pauseBtn.classList.toggle('flex', !(game.htmlCode && game.htmlCode.trim().length > 0));
+        pauseBtn.classList.toggle('hidden', !showPortalGameControls);
+        pauseBtn.classList.toggle('flex', showPortalGameControls);
       }
-      if (restartBtn) { restartBtn.classList.remove('hidden'); restartBtn.classList.add('flex'); }
+      if (restartBtn) {
+        restartBtn.classList.toggle('hidden', !showPortalGameControls);
+        restartBtn.classList.toggle('flex', showPortalGameControls);
+      }
 
       if (stageCanvas) stageCanvas.classList.add('hidden');
       const modalContainer = document.getElementById('playModalContainer');
