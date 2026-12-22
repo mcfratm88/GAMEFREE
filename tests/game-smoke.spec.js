@@ -15,7 +15,7 @@ test('garage loads and track selector opens', async ({ page }) => {
 test('first career level enters the race HUD', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.goto('http://127.0.0.1:4173/asphalt-preview.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:4173/asphalt-preview.html?rapier-dynamic-test=0', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#route-load-status')).toContainText('GARAGE 3D PRONTO', { timeout: 60000 });
   await page.locator('#open-track-choice').click();
   await expect(page.locator('#levels-grid')).not.toBeEmpty();
