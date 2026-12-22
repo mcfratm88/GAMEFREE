@@ -13,7 +13,19 @@ async function openHome(page) {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20, { timeout: 30000 });
+  await page.waitForTimeout(5000);
+  const diagnostics = await page.evaluate(() => ({
+    title: document.title,
+    readyState: document.readyState,
+    gridExists: !!document.querySelector('#gamesGrid'),
+    gridHtml: document.querySelector('#gamesGrid')?.innerHTML?.slice(0, 1200) || null,
+    gameCount: document.querySelectorAll('#gamesGrid .game-card').length,
+    authInit: window.__GAMEFREE_AUTH_INIT__ || null,
+    scripts: [...document.scripts].map(script => ({src: script.src, type: script.type})).slice(-12)
+  }));
+  if (diagnostics.gameCount !== 20) {
+    throw new Error('Homepage initialization diagnostic: ' + JSON.stringify({diagnostics, pageErrors}));
+  }
   return pageErrors;
 }
 
