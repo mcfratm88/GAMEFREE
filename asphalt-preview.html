@@ -7437,5 +7437,11 @@
         };
     </script>
     
+
+<style id="responsive-game-fit">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+canvas, #gameCanvas, #renderCanvas{max-width:100%}
+@media(max-width:700px){#main-menu{max-height:100dvh;overflow-y:auto!important;padding:12px!important}#main-menu>div{max-width:100%;min-width:0}#levels-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#levels-grid>div{min-width:0}}
+</style>
 </body>
 </html>
