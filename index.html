@@ -19303,6 +19303,15 @@ reset();requestAnimationFrame(animate)
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
+      // I giochi ospitati localmente partono subito al posto del banner.
+      // I link esterni mantengono il pulsante PLAY, che richiede un clic esplicito.
+      if (!game.externalUrl) {
+        requestAnimationFrame(() => {
+          const launchButton = document.getElementById('playStartButton');
+          if (launchButton && activeGame && activeGame.id === game.id) launchButton.click();
+        });
+      }
+
       // Il gioco resta integrato nella pagina; lo schermo intero è una scelta dell'utente.
     }
 
