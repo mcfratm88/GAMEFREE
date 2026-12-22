@@ -201,7 +201,19 @@ function closeMoveHistory(){document.getElementById('historyOverlay').style.disp
 function undo(){if(!moveHistory.length)return;tiles=moveHistory.pop();moves=Math.max(0,moves-1);selected=null;render();document.getElementById('message').textContent='Ultima mossa annullata.'}
 applyTheme(localStorage.getItem('mahjongTheme')||'default');
 setInterval(()=>{if(!gameStarted)return;if(zenMode){document.getElementById('time').textContent='∞';return}let s=elapsedBase+Math.floor((Date.now()-started)/1000);document.getElementById('time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);prepareResumeButton();
-</script></body></html>
+</script>
+<style id="responsive-game-fit">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+#gameArea{width:100%;max-width:100%;min-width:0;overflow:hidden}
+#gameArea .game-layout{display:grid;grid-template-columns:minmax(0,1fr)!important;min-width:0}
+#gameArea .board-wrap{position:relative;display:block!important;width:100%;max-width:100%;min-width:0;overflow:hidden!important;padding:clamp(6px,1.5vw,18px)!important}
+#gameArea .board{position:absolute!important;left:0;top:0;width:1000px!important;height:920px!important;min-width:1000px!important;margin:0!important;transform-origin:top left!important}
+@media(max-width:700px){#gameArea .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.toolbar{flex-wrap:wrap;gap:6px}.toolbar button{min-width:0}}
+</style>
+<script>
+(()=>{const fit=()=>{const wrap=document.querySelector('#gameArea .board-wrap'),board=wrap?.querySelector('.board');if(!wrap||!board)return;const baseW=1000,baseH=920,pad=16;const scale=Math.min(1,(wrap.clientWidth-pad)/baseW,(window.innerHeight*.68)/baseH);board.style.transform='scale('+scale+')';wrap.style.height=(baseH*scale+pad)+'px';};new ResizeObserver(fit).observe(document.body);window.addEventListener('resize',fit);document.addEventListener('click',()=>setTimeout(fit,80));fit();})();
+</script>
+</body></html>
 <style>
 /* Sidebar stats full-height on the left; board uses the full remaining viewport */
 #gameArea .game-layout{grid-template-columns:155px minmax(0,1fr);height:100%;}
