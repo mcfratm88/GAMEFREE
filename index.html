@@ -22298,6 +22298,44 @@ reset();requestAnimationFrame(animate)
     }
     @media(max-width:390px){#gamefreeRightRail{grid-template-columns:1fr!important}#featuredGamesSection>div.relative.grid,#gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
     body.play-page-mode #gamefreeMainLayout>main{display:flex!important}
+
+    /* Adattamento fluido delle schede e del player alle dimensioni reali dell'area centrale. */
+    #gamefreeMainLayout>main,#gamesGrid,#featuredGamesSection{min-width:0!important;width:100%!important}
+    #gamesGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))!important;align-items:stretch!important}
+    #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))!important}
+    .game-card{min-width:0!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+    .game-card img,.game-card canvas,.game-card .poster-canvas{max-width:100%!important}
+    #gamefreeRightRail{min-width:0!important}
+    body.play-page-mode #playModal{width:100%!important;max-width:100%!important;min-width:0!important}
+    body.play-page-mode #playModalContainer:not(.poker-game-mode){
+      width:100%!important;max-width:100%!important;height:clamp(340px,calc(100dvh - 230px),820px)!important;
+      min-height:0!important;max-height:calc(100dvh - 150px)!important;box-sizing:border-box!important;
+      display:flex!important;flex-direction:column!important;overflow:hidden!important
+    }
+    body.play-page-mode #playModalContainer:not(.poker-game-mode)>div:nth-child(2){
+      flex:1 1 auto!important;min-width:0!important;min-height:0!important;width:100%!important;overflow:hidden!important
+    }
+    body.play-page-mode #playModalContainer:not(.poker-game-mode) iframe,
+    body.play-page-mode #playModalContainer:not(.poker-game-mode) #playCustomFrame,
+    body.play-page-mode #playModalContainer:not(.poker-game-mode) canvas{
+      display:block!important;width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important
+    }
+    @media(max-width:1120px){
+      #gamesGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important}
+      #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important}
+    }
+    @media(max-width:760px){
+      #gamesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+      #featuredGamesSection>div.relative.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      body.play-page-mode #playModal{margin:0 0 14px!important}
+      body.play-page-mode #playModalContainer:not(.poker-game-mode){
+        height:clamp(300px,65dvh,620px)!important;max-height:72dvh!important;min-height:0!important
+      }
+    }
+    @media(max-width:360px){
+      #gamesGrid{grid-template-columns:minmax(0,1fr)!important}
+      #featuredGamesSection>div.relative.grid{grid-template-columns:minmax(0,1fr)!important}
+    }
   </style>
 </body>
 </html>
