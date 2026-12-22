@@ -1366,7 +1366,7 @@
       width:100%!important; margin:0 0 22px!important;
       border-radius:14px!important; background:#17171d!important;
     }
-    body.play-page-mode #playModalContainer {
+    body.play-page-mode #playModalContainer:not(.poker-game-mode) {
       height:min(78dvh,900px)!important; min-height:500px!important;
       border:1px solid rgba(255,255,255,.10)!important; border-radius:14px!important;
       background:#17171d!important; box-shadow:0 16px 42px rgba(0,0,0,.28)!important;
@@ -1384,7 +1384,7 @@
       #gamefreeMainLayout>aside { position:static!important; max-height:none!important; overflow:visible!important; padding:0!important; }
       #playnexPrimaryNav nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
       .playnex-nav-item { min-height:36px; font-size:12px; }
-      body.play-page-mode #playModalContainer { height:min(76dvh,720px)!important; min-height:460px!important; }
+      body.play-page-mode #playModalContainer:not(.poker-game-mode) { height:min(76dvh,720px)!important; min-height:460px!important; }
     }
   </style>
 
