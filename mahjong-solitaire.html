@@ -154,7 +154,7 @@ function layout(){let a=[];const presets={fortezza:[[11,8],[8,5],[4,3],[2,2]],pi
 function changeLayout(value){campaignMode=false;currentLevel=1;layoutType=value;newGame(false);document.getElementById('message').textContent='Layout '+value+' selezionato. Buona partita!'}
 function toggleZen(){zenMode=!zenMode;document.getElementById('zenToggle').textContent='Modalità Zen: '+(zenMode?'ON':'OFF');document.getElementById('zenToggle').setAttribute('aria-pressed',String(zenMode));document.getElementById('time').textContent=zenMode?'∞':'00:00';document.getElementById('message').textContent=zenMode?'Modalità Zen attiva: gioca senza pressione del tempo.':'Timer riattivato. Buona partita!';saveGame();}
 
-function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board'),layout=document.querySelector('.game-layout');if(!wrap||!board||!layout)return;const w=Math.max(1,wrap.clientWidth-12),h=Math.max(1,wrap.clientHeight-12);const sx=w/1000,sy=h/920;board.style.transformOrigin='center center';board.style.transform='translate(-50%,-50%) scale('+sx+','+sy+')';board.style.margin='0';board.style.width='1000px';board.style.height='920px';board.style.position='absolute';board.style.left='50%';board.style.top='50%';wrap.style.height='100%';wrap.style.overflow='hidden';wrap.style.position='relative';layout.style.minHeight='0';}
+function fitBoard(){const wrap=document.querySelector('.board-wrap'),board=document.getElementById('board'),layout=document.querySelector('.game-layout');if(!wrap||!board||!layout)return;const w=Math.max(1,wrap.clientWidth-12),h=Math.max(1,wrap.clientHeight-12);const scale=Math.min(w/1000,h/920);board.style.transformOrigin='top left';board.style.transform='translate(-50%,-50%) scale('+scale+')';board.style.margin='0';board.style.width='1000px';board.style.height='920px';board.style.position='absolute';board.style.left='50%';board.style.top='50%';wrap.style.height='100%';wrap.style.overflow='hidden';wrap.style.position='relative';layout.style.minHeight='0';}
 window.addEventListener('resize',fitBoard);
 function startGame(){localStorage.removeItem("mahjongCurrentGame");campaignMode=false;currentLevel=1;document.getElementById("startScreen").style.display="none";document.getElementById("gameArea").style.display="flex";gameStarted=true;newGame(false);fitBoard()}
 function levelLayout(level){return ['fortezza','tartaruga','piramide'][(level-1)%3]}
@@ -510,13 +510,13 @@ header button{background:#174c3b!important;color:#f8f0dc!important;border:1px so
  #gameArea .intro{min-width:0}
  #gameArea .game-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:6px;min-width:0;min-height:0}
  #gameArea .game-layout .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;height:auto;min-width:0;align-content:stretch}
- #gameArea .game-layout .stats .stat{min-width:0;padding:5px 2px;text-align:center;font-size:clamp(9px,2.4vw,12px)}
+ #gameArea .game-layout .stats .stat{display:block!important;position:static!important;min-width:0;padding:5px 2px;text-align:center;font-size:clamp(9px,2.4vw,12px)}
  #gameArea .board-wrap{width:100%!important;max-width:100%;min-width:0;min-height:0;overflow:hidden!important;padding:5px!important}
  #gameArea .board{left:0!important;top:0!important;transform-origin:top left!important}
 }
 @media(max-width:420px){
  #gameArea .game-layout .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- #gameArea .game-layout .stats .stat{padding:4px 3px}
+ #gameArea .game-layout .stats .stat{display:block!important;position:static!important;padding:4px 3px}
  #gameArea .intro h1{font-size:clamp(20px,6vw,28px)}
 }
 </style>
