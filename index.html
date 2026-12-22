@@ -22438,6 +22438,34 @@ reset();requestAnimationFrame(animate)
       #featuredGamesSection>div.relative.grid{grid-template-columns:minmax(0,1fr)!important}
     }
   
+    /* Fit-to-viewport: il player resta dentro la schermata senza scroll del portale. */
+    html.play-page-mode,body.play-page-mode{
+      height:100dvh!important;max-height:100dvh!important;overflow:hidden!important
+    }
+    body.play-page-mode #playModalContainer:not(.table-game-mode){
+      height:calc(100dvh - 360px)!important;
+      min-height:360px!important;max-height:calc(100dvh - 300px)!important;
+      box-sizing:border-box!important
+    }
+    body.play-page-mode #playModalContainer.poker-game-mode{
+      height:calc(100dvh - 360px)!important;
+      min-height:360px!important;max-height:calc(100dvh - 300px)!important;
+      box-sizing:border-box!important
+    }
+    @media(max-width:760px){
+      body.play-page-mode #playModalContainer:not(.table-game-mode),
+      body.play-page-mode #playModalContainer.poker-game-mode{
+        height:calc(100dvh - 110px)!important;
+        min-height:400px!important;max-height:calc(100dvh - 90px)!important
+      }
+    }
+    @media(max-height:600px){
+      body.play-page-mode #playModalContainer:not(.table-game-mode),
+      body.play-page-mode #playModalContainer.poker-game-mode{
+        height:calc(100dvh - 170px)!important;min-height:300px!important;
+        max-height:calc(100dvh - 150px)!important
+      }
+    }
     /* Rimuove i riquadri promozionali "La tua attività" dalla home. */
     #gamefreeRightRail{display:none!important}
     #gamefreeMainLayout{grid-template-columns:220px minmax(0,1fr)!important}
