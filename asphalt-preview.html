@@ -3224,6 +3224,10 @@
                 ahead: distanceBeforeRamp, speedKmh, score };
         };
         window.__getRapierTestFlightState = () => window.__rapierDynamicTestMode ? ({
+            gameState,
+            currentLap,
+            totalLaps,
+            trackLength,
             progressS: totalProgressS,
             speedKmh: speed,
             isAirborne,
