@@ -16775,6 +16775,28 @@ reset();requestAnimationFrame(animate)
 
       countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'gioco' : 'giochi'}`;
 
+      // Pulsante di scelta casuale, riutilizzato a ogni aggiornamento del catalogo.
+      let randomGameBtn = document.getElementById('playnexRandomGameBtn');
+      if (!randomGameBtn && grid.parentElement) {
+        randomGameBtn = document.createElement('button');
+        randomGameBtn.id = 'playnexRandomGameBtn';
+        randomGameBtn.type = 'button';
+        randomGameBtn.className = 'mb-4 inline-flex items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2.5 text-sm font-extrabold text-violet-200 transition hover:border-violet-300/60 hover:bg-violet-500/20';
+        randomGameBtn.innerHTML = '<span aria-hidden="true">🎲</span><span>Gioco casuale</span>';
+        randomGameBtn.addEventListener('click', () => {
+          const candidates = gamesCatalog.filter((g) => {
+            const matchesCat = selectedCategory === 'Tutti' || (selectedCategory === '⭐ Preferiti' ? favoriteGameIds.includes(g.id) : g.category === selectedCategory);
+            const fields = [g.title, g.category, g.author, g.description, g.badge];
+            const matchesSearch = !searchQuery || fields.some((field) => String(field || '').toLowerCase().includes(searchQuery.toLowerCase()));
+            return matchesCat && matchesSearch;
+          });
+          if (!candidates.length) { showToast('Nessun gioco disponibile con questi filtri.', true); return; }
+          selectGame(candidates[Math.floor(Math.random() * candidates.length)]);
+        });
+        grid.parentElement.insertBefore(randomGameBtn, grid);
+      }
+
+
       if (filtered.length === 0) {
         const hasSearchOrFilter = q.length > 0 || selectedCategory !== 'Tutti';
         grid.innerHTML = `
