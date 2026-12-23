@@ -5644,6 +5644,26 @@
   window.addEventListener('pagehide',()=>{active=false;try{client.removeChannel(channel)}catch(_){}} ,{once:true});
 })();
 </script>
+
+  <!-- PlayNex: scorciatoia per tornare all'inizio del catalogo -->
+  <style>
+    #playnexBackToTop{position:fixed;right:20px;bottom:20px;z-index:9999;display:grid;place-items:center;width:44px;height:44px;border:1px solid #52525b;border-radius:12px;background:#27272a;color:#fafafa;font-size:22px;font-weight:800;box-shadow:0 6px 20px #0007;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+    #playnexBackToTop.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+    #playnexBackToTop:hover{background:#3f3f46;border-color:#8b5cf6}
+    @media(max-width:760px){#playnexBackToTop{right:12px;bottom:12px;width:40px;height:40px}}
+  </style>
+  <button id="playnexBackToTop" type="button" aria-label="Torna all'inizio della pagina" title="Torna su">↑</button>
+  <script>
+    (()=>{
+      const button=document.getElementById('playnexBackToTop');
+      if(!button)return;
+      const update=()=>button.classList.toggle('is-visible',window.scrollY>420);
+      window.addEventListener('scroll',update,{passive:true});
+      button.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+      update();
+    })();
+  </script>
+
 </body>
 </html></textarea>
 
