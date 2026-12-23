@@ -16916,6 +16916,25 @@ reset();requestAnimationFrame(animate)
           customPosterUrl: game.posterImage || ''
         });
       });
+
+      // Stato vuoto chiaro quando la ricerca non trova giochi.
+      if (filtered.length === 0) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'col-span-full rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-8 text-center';
+        emptyState.innerHTML = '<div class="mb-2 text-3xl" aria-hidden="true">🔎</div><p class="text-sm font-extrabold text-white">Nessun gioco trovato</p><p class="mt-1 text-xs text-slate-400">Prova un altro titolo o cancella la ricerca per vedere tutto il catalogo.</p>';
+        const resetSearch = document.createElement('button');
+        resetSearch.type = 'button';
+        resetSearch.className = 'mt-4 rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20';
+        resetSearch.textContent = 'Cancella ricerca';
+        resetSearch.addEventListener('click', () => {
+          searchQuery = '';
+          const input = getSearchInputEl();
+          if (input) input.value = '';
+          renderGrid();
+        });
+        emptyState.appendChild(resetSearch);
+        grid.appendChild(emptyState);
+      }
     }
 
     function updateAndDrawMainStage(canvas, timeSec, dt) {
