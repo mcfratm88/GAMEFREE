@@ -16649,6 +16649,9 @@ reset();requestAnimationFrame(animate)
         const meta=document.createElement('span');meta.className='gf-recent-meta';meta.textContent=game.category||'PlayNex';
         info.append(title,meta);item.append(thumb,info);item.addEventListener('click',()=>selectGame(game));host.appendChild(item);
       });
+      const clearBtn=document.createElement('button');clearBtn.type='button';clearBtn.className='mt-2 w-full rounded-lg border border-slate-700/70 bg-slate-900/50 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-rose-400/40 hover:text-rose-200';clearBtn.textContent='Cancella cronologia recenti';
+      clearBtn.addEventListener('click',()=>{try{localStorage.removeItem('gamefree_recent_games_v1')}catch(_){}renderRecentGames()});
+      host.appendChild(clearBtn);
     }
 
     function renderGrid() {
