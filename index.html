@@ -17425,6 +17425,21 @@ reset();requestAnimationFrame(animate)
       });
     }
 
+    // Scorciatoie rapide per navigare il catalogo senza mouse.
+    document.addEventListener('keydown', (e) => {
+      const target = e.target;
+      const isTyping = target && (target.matches('input, textarea, select') || target.isContentEditable);
+      if (e.key === '/' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && !document.body.classList.contains('game-playing')) {
+        e.preventDefault();
+        const search = getSearchInputEl();
+        if (search) { search.focus(); search.select(); }
+      }
+      if (e.key === 'Escape' && target === getSearchInputEl() && target.value) {
+        target.value = '';
+        applySearchValue('');
+      }
+    });
+
     document.getElementById('playStartButton').addEventListener('click', () => {
       // Spider Solitaire viene caricato nel player interno, nello slot del banner principale.
       const startScreen = document.getElementById('playStartScreen');
