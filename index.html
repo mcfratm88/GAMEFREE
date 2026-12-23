@@ -1559,6 +1559,7 @@
           id="searchInput"
           type="text"
           autocomplete="off"
+          list="playnexSearchSuggestions"
           placeholder="Cerca giochi, auto, puzzle, sparatutto..."
           class="w-full rounded-full border border-slate-700/80 bg-slate-900/85 py-2.5 pl-10 pr-4 text-xs font-medium text-white placeholder-slate-400 shadow-inner shadow-slate-950/60 transition focus:border-teal-400 focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400/20 sm:text-sm"
         />
@@ -16683,6 +16684,21 @@ reset();requestAnimationFrame(animate)
       if (searchInputEl && searchInputEl.value !== searchQuery && document.activeElement !== searchInputEl) {
         searchInputEl.value = searchQuery;
       }
+
+      // Suggerimenti di ricerca nativi, leggeri e accessibili anche da tastiera.
+      let searchSuggestions = document.getElementById('playnexSearchSuggestions');
+      if (!searchSuggestions) {
+        searchSuggestions = document.createElement('datalist');
+        searchSuggestions.id = 'playnexSearchSuggestions';
+        document.body.appendChild(searchSuggestions);
+      }
+      searchSuggestions.innerHTML = '';
+      const suggestionValues = [...new Set(gamesCatalog.flatMap((g) => [g.title, g.category]).filter(Boolean))].slice(0, 250);
+      suggestionValues.forEach((value) => {
+        const option = document.createElement('option');
+        option.value = value;
+        searchSuggestions.appendChild(option);
+      });
 
       const q = searchQuery.toLowerCase();
       const matchesQuery = (g) => {
