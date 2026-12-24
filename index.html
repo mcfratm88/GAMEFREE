@@ -14115,14 +14115,18 @@ reset();requestAnimationFrame(animate)
     try { favoriteGameIds = JSON.parse(localStorage.getItem('gamefree_favorites_v1') || '[]'); } catch (_) { favoriteGameIds = []; }
     if (!Array.isArray(favoriteGameIds)) favoriteGameIds = [];
     async function syncGameDataRow(gameId, patch = {}) {
-      if (!currentUser?.id || !supabaseAuthClient || !gameId) return;
+      if (!currentUser?.id || !supabaseAuthClient || !gameId) return false;
       const { error } = await supabaseAuthClient.from('user_game_data').upsert({
         user_id: currentUser.id,
         game_id: String(gameId).slice(0, 160),
         ...patch,
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,game_id' });
-      if (error) console.warn('[PlayGiochi] Sincronizzazione dati gioco non riuscita:', error.message);
+      if (error) {
+        console.warn('[PlayGiochi] Sincronizzazione dati gioco non riuscita:', error.message);
+        return false;
+      }
+      return true;
     }
 
     async function loadCloudGameData() {
@@ -14136,10 +14140,12 @@ reset();requestAnimationFrame(animate)
         return;
       }
       const cloudFavorites = (data || []).filter((row) => row.is_favorite).map((row) => row.game_id);
-      const localOnly = favoriteGameIds.filter((id) => !(data || []).some((row) => row.game_id === id));
-      favoriteGameIds = [...new Set([...cloudFavorites, ...localOnly])];
+      // Conserva i preferiti locali anche se esiste già una riga cloud con is_favorite=false.
+      const localFavorites = [...favoriteGameIds];
+      const localToEnable = localFavorites.filter((id) => !cloudFavorites.includes(id));
+      favoriteGameIds = [...new Set([...cloudFavorites, ...localFavorites])];
       try { localStorage.setItem('gamefree_favorites_v1', JSON.stringify(favoriteGameIds)); } catch (_) {}
-      await Promise.all(localOnly.map((gameId) => syncGameDataRow(gameId, { is_favorite: true })));
+      await Promise.all(localToEnable.map((gameId) => syncGameDataRow(gameId, { is_favorite: true })));
       const recent = (data || []).filter((row) => row.last_played_at).sort((a,b) => new Date(b.last_played_at)-new Date(a.last_played_at)).map((row) => row.game_id);
       if (recent.length) {
         try { localStorage.setItem('gamefree_recent_games_v1', JSON.stringify(recent.slice(0, 8))); } catch (_) {}
@@ -14158,19 +14164,19 @@ reset();requestAnimationFrame(animate)
       renderGrid();
     }
 
-    // I giochi devono chiamare questa funzione passando uno stato serializzabile
-    // per rendere il salvataggio/ripristino della partita disponibile sul cloud.
+    // API standard per tutti i giochi: lo stato deve essere un oggetto JSON serializzabile.
+    // Nei giochi HTML incorporati viene esposto anche dentro l'iframe come save(progress)/load().
     window.PlayGiochiProgress = {
       async save(gameId, progress) {
         if (!currentUser?.id) return { ok: false, reason: 'login_required' };
-        if (!progress || typeof progress !== 'object' || Array.isArray(progress)) {
+        if (!gameId || !progress || typeof progress !== 'object' || Array.isArray(progress)) {
           return { ok: false, reason: 'invalid_progress' };
         }
-        await syncGameDataRow(gameId, { progress });
-        return { ok: true };
+        const ok = await syncGameDataRow(gameId, { progress });
+        return { ok, reason: ok ? null : 'sync_failed' };
       },
       async load(gameId) {
-        if (!currentUser?.id || !supabaseAuthClient) return null;
+        if (!currentUser?.id || !supabaseAuthClient || !gameId) return null;
         const { data, error } = await supabaseAuthClient.from('user_game_data')
           .select('progress').eq('user_id', currentUser.id).eq('game_id', String(gameId)).maybeSingle();
         if (error) { console.warn('[PlayGiochi] Ripristino partita non riuscito:', error.message); return null; }
@@ -14879,7 +14885,22 @@ reset();requestAnimationFrame(animate)
             ? gameHtml.replace('</head>', compactStyle + '</head>')
             : compactStyle + gameHtml;
         }
-        if (gameHtml) customFrame.dataset.pendingHtml = gameHtml;
+        if (gameHtml) {
+          // Bridge comune: ogni nuovo gioco HTML incorporato può usare
+          // PlayGiochiProgress.save(stato) e PlayGiochiProgress.load() senza conoscere Supabase.
+          const bridgeScript = '<script id="playgiochi-progress-bridge">(function(){' +
+            'var gameId=' + JSON.stringify(String(game.id)) + ';' +
+            'var host=null;try{if(window.parent!==window)host=window.parent.PlayGiochiProgress||null;}catch(e){}' +
+            'window.PlayGiochiProgress={' +
+              'save:function(progress){return host?host.save(gameId,progress):Promise.resolve({ok:false,reason:"bridge_unavailable"});},' +
+              'load:function(){return host?host.load(gameId):Promise.resolve(null);}' +
+            '};' +
+          '})();<\\/script>';
+          gameHtml = gameHtml.includes('</head>')
+            ? gameHtml.replace('</head>', bridgeScript + '</head>')
+            : bridgeScript + gameHtml;
+          customFrame.dataset.pendingHtml = gameHtml;
+        }
 
       } else {
         isCustomGameRunning = false;
