@@ -17430,7 +17430,11 @@ reset();requestAnimationFrame(animate)
           all: document.getElementById('gamesGrid')
         };
         const target = targets[action];
-        if (target) target.scrollIntoView({behavior:'smooth',block:'start'});
+        if (target) {
+          const section = target.closest('section') || target;
+          section.style.scrollMarginTop = '100px';
+          section.scrollIntoView({behavior:'smooth',block:'start'});
+        }
       }
     }));
     const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
