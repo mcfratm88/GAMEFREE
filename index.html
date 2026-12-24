@@ -14328,7 +14328,7 @@ reset();requestAnimationFrame(animate)
     // I giochi HTML di terze parti devono chiamare PlayGiochiProgress.save() dal proprio codice.
     let gameAutosaveTimer = null;
     async function autosaveCurrentMatch() {
-      if (!currentUser?.id || !activeGame) return;
+      if (!currentUser?.id || !activeGame || activeGame.externalUrl) return;
       const isCustomHtml = Boolean(activeGame.htmlCode && activeGame.htmlCode.trim().length > 0);
       const isSuperMario = activeGame.id === 'game-super-mario-bros';
       let marioState = null;
