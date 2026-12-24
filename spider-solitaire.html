@@ -221,10 +221,10 @@ function beep(freq=500,duration=.09,delay=0){
 
 function save(){
  try{
- localStorage.setItem(key,JSON.stringify({
- b,history:history.slice(-36),future:future.slice(-12),
- seconds,theme,audio,best,challenge,steps
- }));
+ const snapshot={b,history:history.slice(-36),future:future.slice(-12),seconds,theme,audio,best,challenge,steps};
+ localStorage.setItem(key,JSON.stringify(snapshot));
+ const cloud=window.parent&&window.parent.PlayGiochiProgress;
+ if(cloud) cloud.save('spider-solitaire',snapshot).catch(()=>{});
  }catch(e){}
 }
 
@@ -574,7 +574,10 @@ setInterval(()=>{
 },1000);
 window.addEventListener('pagehide',save);
 
-try{
+(async()=>{
+ try{
+ const cloud=window.parent&&window.parent.PlayGiochiProgress;
+ if(cloud){const remote=await cloud.load('spider-solitaire');if(remote&&remote.b)localStorage.setItem(key,JSON.stringify(remote));}
  const data=JSON.parse(localStorage.getItem(key));
  if(data&&data.b){
  b=data.b;history=data.history||[];future=data.future||[];
@@ -587,6 +590,7 @@ try{
  'Partita salvata ripristinata.');
  }else newGame();
 }catch(e){newGame()}
+})(); 
 </script>
 </body>
 </html>
