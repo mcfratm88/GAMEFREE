@@ -14133,11 +14133,27 @@ reset();requestAnimationFrame(animate)
       if (!currentUser?.id || !supabaseAuthClient) return;
       const { data, error } = await supabaseAuthClient
         .from('user_game_data')
-        .select('game_id,is_favorite,last_played_at,play_count,progress')
+        .select('game_id,is_favorite,last_played_at,play_count,progress,updated_at')
         .eq('user_id', currentUser.id);
       if (error) {
         console.warn('[PlayGiochi] Caricamento dati cloud non riuscito:', error.message);
         return;
+      }
+      // Ripristina anche i salvataggi partita dal cloud nel formato locale già usato dal portale.
+      const saveUserKey = getUserSaveKey();
+      if (saveUserKey) {
+        const allSaves = loadSavedMatches();
+        if (!allSaves[saveUserKey] || typeof allSaves[saveUserKey] !== 'object') allSaves[saveUserKey] = {};
+        (data || []).forEach((row) => {
+          const cloudProgress = row.progress;
+          if (!cloudProgress || typeof cloudProgress !== 'object' || Array.isArray(cloudProgress)) return;
+          const existing = allSaves[saveUserKey][row.game_id];
+          if (!existing || !existing.savedAt || !existing.cloudSyncedAt || new Date(row.updated_at || 0) > new Date(existing.cloudSyncedAt)) {
+            allSaves[saveUserKey][row.game_id] = { ...cloudProgress, gameId: row.game_id, cloudSyncedAt: row.updated_at || new Date().toISOString() };
+          }
+        });
+        persistSavedMatches(allSaves);
+        if (typeof updatePlaySaveButtons === 'function') updatePlaySaveButtons();
       }
       const cloudFavorites = (data || []).filter((row) => row.is_favorite).map((row) => row.game_id);
       // Conserva i preferiti locali anche se esiste già una riga cloud con is_favorite=false.
@@ -14286,6 +14302,10 @@ reset();requestAnimationFrame(animate)
       };
 
       persistSavedMatches(allSaves);
+      // Copia lo stesso salvataggio su cloud: disponibile anche da altri dispositivi.
+      window.PlayGiochiProgress?.save(activeGame.id, allSaves[userKey][activeGame.id]).then((result) => {
+        if (!result?.ok) console.warn('[PlayGiochi] Salvataggio cloud non riuscito:', result?.reason || 'errore');
+      }).catch((err) => console.warn('[PlayGiochi] Salvataggio cloud non riuscito:', err));
       updatePlaySaveButtons();
       renderAuthUI();
       renderGrid();
