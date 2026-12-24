@@ -14148,7 +14148,12 @@ reset();requestAnimationFrame(animate)
           const cloudProgress = row.progress;
           if (!cloudProgress || typeof cloudProgress !== 'object' || Array.isArray(cloudProgress)) return;
           const existing = allSaves[saveUserKey][row.game_id];
-          if (!existing || !existing.savedAt || !existing.cloudSyncedAt || new Date(row.updated_at || 0) > new Date(existing.cloudSyncedAt)) {
+          const cloudUpdatedAt = new Date(row.updated_at || 0).getTime();
+          const localSavedAt = new Date(existing?.savedAtIso || existing?.cloudSyncedAt || 0).getTime();
+          // Non sovrascrivere un salvataggio locale più recente (o privo di timestamp confrontabile).
+          const cloudIsNewer = !existing || (Number.isFinite(cloudUpdatedAt) && cloudUpdatedAt > 0 &&
+            Number.isFinite(localSavedAt) && localSavedAt > 0 && cloudUpdatedAt > localSavedAt);
+          if (cloudIsNewer) {
             allSaves[saveUserKey][row.game_id] = { ...cloudProgress, gameId: row.game_id, cloudSyncedAt: row.updated_at || new Date().toISOString() };
           }
         });
@@ -14298,7 +14303,8 @@ reset();requestAnimationFrame(animate)
         playerY: simState.playerY,
         isCustomHtml,
         ...(isSuperMario ? { marioState } : {}),
-        savedAt: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+        savedAt: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+        savedAtIso: new Date().toISOString()
       };
 
       persistSavedMatches(allSaves);
@@ -14316,6 +14322,61 @@ reset();requestAnimationFrame(animate)
             ? `Segnalibro partita salvato per "${activeGame.title}"!`
             : `Partita salvata (${Math.round(simState.score)} pt) per "${activeGame.title}"!`
       );
+    }
+
+    // Salvataggio automatico per i giochi con stato leggibile dal portale.
+    // I giochi HTML di terze parti devono chiamare PlayGiochiProgress.save() dal proprio codice.
+    let gameAutosaveTimer = null;
+    async function autosaveCurrentMatch() {
+      if (!currentUser?.id || !activeGame) return;
+      const isCustomHtml = Boolean(activeGame.htmlCode && activeGame.htmlCode.trim().length > 0);
+      const isSuperMario = activeGame.id === 'game-super-mario-bros';
+      let marioState = null;
+      if (isCustomHtml) {
+        if (!isSuperMario) return; // Non inventare uno stato per giochi che non espongono un'API di salvataggio.
+        try {
+          const frameWindow = document.getElementById('playCustomFrame')?.contentWindow;
+          marioState = frameWindow?.GameFreeMarioSave?.save?.() || null;
+        } catch (_) {}
+        if (!marioState) return;
+      }
+      const now = new Date();
+      const snapshot = {
+        gameId: activeGame.id,
+        gameTitle: activeGame.title,
+        score: isSuperMario ? Math.round(marioState.gameState.score || 0) : Math.round(simState.score || 0),
+        playerX: simState.playerX,
+        playerY: simState.playerY,
+        isCustomHtml,
+        ...(isSuperMario ? { marioState } : {}),
+        savedAt: now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+        savedAtIso: now.toISOString(),
+        autosaved: true
+      };
+      const userKey = getUserSaveKey();
+      const allSaves = loadSavedMatches();
+      if (!allSaves[userKey]) allSaves[userKey] = {};
+      allSaves[userKey][activeGame.id] = snapshot;
+      persistSavedMatches(allSaves);
+      const result = await window.PlayGiochiProgress?.save(activeGame.id, snapshot);
+      if (result?.ok) {
+        snapshot.cloudSyncedAt = snapshot.savedAtIso;
+        allSaves[userKey][activeGame.id] = snapshot;
+        persistSavedMatches(allSaves);
+      }
+      updatePlaySaveButtons();
+    }
+
+    function startGameAutosave() {
+      if (gameAutosaveTimer) clearInterval(gameAutosaveTimer);
+      gameAutosaveTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') autosaveCurrentMatch().catch((e) => console.warn('[PlayGiochi] Autosave:', e));
+      }, 15000);
+    }
+
+    function stopGameAutosave() {
+      if (gameAutosaveTimer) clearInterval(gameAutosaveTimer);
+      gameAutosaveTimer = null;
     }
 
     function restoreSavedMatch(game, silent = false) {
@@ -14663,6 +14724,7 @@ reset();requestAnimationFrame(animate)
     }
 
     function selectGame(game) {
+      stopGameAutosave();
       activeGame = game;
       const modal = document.getElementById('playModal');
       if (game && modal) {
@@ -14940,6 +15002,7 @@ reset();requestAnimationFrame(animate)
       }
 
       updatePlaySaveButtons();
+      startGameAutosave();
       renderPlayRatingAndRelated();
 
       modal.classList.remove('hidden');
@@ -14961,6 +15024,8 @@ reset();requestAnimationFrame(animate)
     }
 
     function closePlayModal() {
+      autosaveCurrentMatch().catch((e) => console.warn('[PlayGiochi] Salvataggio alla chiusura:', e));
+      stopGameAutosave();
       exitFullscreenSafe();
       const modal = document.getElementById('playModal');
       const customFrame = document.getElementById('playCustomFrame');
@@ -17662,6 +17727,12 @@ reset();requestAnimationFrame(animate)
       const frame = document.getElementById('playCustomFrame');
       if (event.origin !== window.location.origin || !frame || event.source !== frame.contentWindow || event.data?.type !== 'gamefree-close-game') return;
       closePlayModal();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') autosaveCurrentMatch().catch((e) => console.warn('[PlayGiochi] Autosave:', e));
+    });
+    window.addEventListener('pagehide', () => {
+      autosaveCurrentMatch().catch((e) => console.warn('[PlayGiochi] Autosave:', e));
     });
     document.getElementById('saveProgressBtn').addEventListener('click', saveCurrentMatch);
     document.getElementById('loadProgressBtn').addEventListener('click', () => {
