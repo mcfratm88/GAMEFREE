@@ -14997,7 +14997,7 @@ reset();requestAnimationFrame(animate)
               'save:function(progress){return host?host.save(gameId,progress):Promise.resolve({ok:false,reason:"bridge_unavailable"});},' +
               'load:function(){return host?host.load(gameId):Promise.resolve(null);}' +
             '};' +
-          '})();<\\/script>';
+          '})();<\/script>';
           gameHtml = gameHtml.includes('</head>')
             ? gameHtml.replace('</head>', bridgeScript + '</head>')
             : bridgeScript + gameHtml;
