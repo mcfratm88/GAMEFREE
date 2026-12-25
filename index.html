@@ -14128,6 +14128,7 @@ reset();requestAnimationFrame(animate)
     let pendingVerification = null;
     let selectedCategory = 'Tutti';
     let searchQuery = '';
+    let playgiochiNavView = 'home';
     let favoriteGameIds = [];
     try { favoriteGameIds = JSON.parse(localStorage.getItem('gamefree_favorites_v1') || '[]'); } catch (_) { favoriteGameIds = []; }
     if (!Array.isArray(favoriteGameIds)) favoriteGameIds = [];
@@ -16967,7 +16968,10 @@ reset();requestAnimationFrame(animate)
           ? gamesCatalog.filter(matchesQuery)
           : [];
 
-      const filtered = foundInOtherCategory.length > 0 ? foundInOtherCategory : filteredInCategory;
+      let filtered = foundInOtherCategory.length > 0 ? foundInOtherCategory : filteredInCategory;
+      if (playgiochiNavView === 'recent') { let ids=[]; try { ids=JSON.parse(localStorage.getItem('gamefree_recent_games_v1')||'[]'); } catch (_) {} if(!Array.isArray(ids))ids=[]; filtered=ids.map(id=>gamesCatalog.find(g=>g.id===id)).filter(Boolean); }
+      else if (playgiochiNavView === 'new') filtered=[...filtered].reverse();
+      else if (playgiochiNavView === 'popular') filtered=[...filtered].sort((a,b)=>(b.plays||0)-(a.plays||0));
 
       const topPlayed = [...gamesCatalog]
         .filter((g) => (g.plays || 0) > 0)
@@ -17643,28 +17647,7 @@ reset();requestAnimationFrame(animate)
 
     document.getElementById('headerRegisterBtn')?.addEventListener('click',()=>openAuthModal('signup'));
     document.getElementById('headerLoginBtn')?.addEventListener('click',()=>openAuthModal('login'));
-        document.querySelectorAll('[data-playgiochi-action]').forEach((btn) => btn.addEventListener('click', () => {
-      const action = btn.getAttribute('data-playgiochi-action');
-      document.querySelectorAll('.playgiochi-nav-item').forEach((item) => item.classList.toggle('is-active', item === btn));
-      if (action === 'home') {
-        selectedCategory = 'Tutti'; searchQuery = '';
-        const input = getSearchInputEl(); if (input) input.value = '';
-        renderCategories(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'});
-      } else {
-        const targets = {
-          recent: document.getElementById('recentlyPlayedList'),
-          new: document.getElementById('homeNewReleasesList'),
-          popular: document.getElementById('topPlayedGrid'),
-          all: document.getElementById('gamesGrid')
-        };
-        const target = targets[action];
-        if (target) {
-          const section = target.closest('section') || target;
-          section.style.scrollMarginTop = '100px';
-          section.scrollIntoView({behavior:'smooth',block:'start'});
-        }
-      }
-    }));
+        document.querySelectorAll('[data-playgiochi-action]').forEach((btn) => btn.addEventListener('click', () => { const action=btn.getAttribute('data-playgiochi-action'); document.querySelectorAll('.playgiochi-nav-item').forEach(item=>item.classList.toggle('is-active',item===btn)); playgiochiNavView=(action==='home'||action==='all')?'home':action; selectedCategory='Tutti'; searchQuery=''; const input=getSearchInputEl(); if(input)input.value=''; renderCategories(); renderGrid(); const section=document.querySelector('#gamesGrid')?.closest('section'); if(section){const heading=section.querySelector('h2'); if(heading)heading.textContent=({recent:'Giocati di recente',new:'Nuovi giochi',popular:'Più giocati',home:'Locandine Giochi'})[playgiochiNavView]||'Locandine Giochi'; section.style.scrollMarginTop='100px'; section.scrollIntoView({behavior:'smooth',block:'start'});}}));
     const rightRailExploreBtn=document.getElementById('rightRailExploreBtn');
     if(rightRailExploreBtn)rightRailExploreBtn.addEventListener('click',()=>{selectedCategory='Tutti';searchQuery='';renderCategories();renderGrid();document.getElementById('gamesGrid')?.scrollIntoView({behavior:'smooth',block:'start'});});
     const heroExploreBtn = document.getElementById('heroExploreBtn');
