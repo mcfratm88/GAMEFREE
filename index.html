@@ -2010,7 +2010,7 @@
 
       <div class="relative flex flex-1 bg-slate-950 p-2 sm:p-3">
         <canvas id="playStageCanvas" class="h-full w-full rounded-2xl border border-slate-800/90 shadow-inner"></canvas>
-        <iframe id="playCustomFrame" title="Gioco caricato" allow="fullscreen; autoplay" allowfullscreen sandbox="allow-scripts allow-same-origin" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
+        <iframe id="playCustomFrame" title="Gioco caricato" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads" class="hidden h-full w-full rounded-2xl border border-slate-800/90 bg-[#050711]"></iframe>
         <div id="playStartScreen" class="absolute inset-2 z-20 flex items-center justify-center overflow-y-auto rounded-xl sm:inset-3">
           <div class="absolute inset-0 bg-slate-950/85 backdrop-blur-md"></div>
           <div class="relative mx-auto flex w-full max-w-2xl flex-col items-center px-5 py-8 text-center sm:px-10">
@@ -2061,7 +2061,7 @@
           </div>
           <div class="shrink-0">
             <div class="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300">Giochi Correlati</div>
-            <div id="playRelatedGames" class="flex flex-wrap gap-2"></div>
+            <div id="playRelatedGames" class="flex flex-wrap gap-2"></div><a id="playOpenExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-2 inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[11px] font-extrabold text-cyan-200 hover:bg-cyan-400/20">Apri in nuova scheda ↗</a>
           </div>
         </div>
       </div>
@@ -14827,6 +14827,11 @@ reset();requestAnimationFrame(animate)
 
       if (stageCanvas) stageCanvas.classList.add('hidden');
       const modalContainer = document.getElementById('playModalContainer');
+      const externalFallback = document.getElementById('playOpenExternalLink');
+      if (externalFallback) {
+        if (game.externalUrl) { externalFallback.href = game.externalUrl; externalFallback.classList.remove('hidden'); }
+        else { externalFallback.href = '#'; externalFallback.classList.add('hidden'); }
+      }
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
       if (modalContainer) modalContainer.classList.toggle('poker-game-mode', game.id === 'web-texas-holdem');
@@ -15044,6 +15049,8 @@ reset();requestAnimationFrame(animate)
       exitFullscreenSafe();
       const modal = document.getElementById('playModal');
       const customFrame = document.getElementById('playCustomFrame');
+      const externalFallback = document.getElementById('playOpenExternalLink');
+      if (externalFallback) { externalFallback.classList.add('hidden'); externalFallback.removeAttribute('href'); }
       if (customFrame) {
         customFrame.onload = null;
         customFrame.removeAttribute('srcdoc');
@@ -17712,10 +17719,12 @@ reset();requestAnimationFrame(animate)
           if (activeGame && customFrame && !customFrame.classList.contains('hidden')) {
             const loadingScreen = document.getElementById('playStartScreen');
             const loadingButton = document.getElementById('playStartButton');
-            if (loadingScreen) loadingScreen.classList.add('hidden');
-            if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Gioca ora'; }
+            if (loadingScreen) loadingScreen.classList.remove('hidden');
+            const loadingDescription = document.getElementById('playStartDescription');
+            if (loadingDescription) loadingDescription.textContent = 'Il gioco sta impiegando troppo tempo. Riprova oppure usa “Apri in nuova scheda”.';
+            if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Riprova'; }
           }
-        }, 1800);
+        }, 12000);
       } else if (stageCanvas) {
         stageCanvas.classList.remove('hidden');
       }
@@ -17983,5 +17992,43 @@ reset();requestAnimationFrame(animate)
       #gamefreeMainLayout>main{width:100%!important}
     }
 </style>
+  <style id="playgiochi-mobile-recovery">
+    @media (max-width: 760px) {
+      html, body { max-width: 100%; overflow-x: hidden; }
+      header.sticky { width: 100%; }
+      header.sticky > div { box-sizing: border-box; width: 100%; padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; }
+      header.sticky > div > .order-1 { min-width: 0; }
+      header.sticky #homeLogoBtn { gap: 8px; }
+      #gamefreeMainLayout { box-sizing: border-box; width: 100%; padding: 10px !important; gap: 12px !important; }
+      #gamefreeMainLayout > aside:first-child { width: 100%; min-width: 0; }
+      #gamefreeMainLayout > main { width: 100%; min-width: 0; }
+      #gamesGrid, #featuredGamesSection > div.relative.grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+      .game-card { min-width: 0 !important; }
+      body.play-page-mode #gamefreeMainLayout { padding: 6px !important; gap: 0 !important; }
+      body.play-page-mode #gamefreeMainLayout > aside:first-child { display: none !important; }
+      body.play-page-mode #gamefreeMainLayout > main { padding: 0 !important; gap: 0 !important; }
+      body.play-page-mode #playModal { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
+      body.play-page-mode #playModalContainer {
+        width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+        height: calc(100dvh - 12px) !important; min-height: 0 !important;
+        max-height: calc(100dvh - 12px) !important; border-radius: 12px !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child { padding: 7px 8px !important; gap: 6px !important; flex-wrap: wrap !important; }
+      body.play-page-mode #playModalContainer > div:first-child > div:last-child { gap: 4px !important; flex-wrap: wrap !important; justify-content: flex-end !important; }
+      body.play-page-mode #playModalContainer > div:first-child button { min-height: 32px !important; padding: 6px 8px !important; font-size: 10px !important; }
+      body.play-page-mode #playModalContainer > div:nth-child(2) { flex: 1 1 auto !important; min-height: 0 !important; width: 100% !important; padding: 4px !important; overflow: hidden !important; }
+      body.play-page-mode #playModalContainer > div:last-child { padding: 7px 9px !important; }
+      body.play-page-mode #playModalDesc, body.play-page-mode #playRelatedGames { display: none !important; }
+      body.play-page-mode #playOpenExternalLink:not(.hidden) { display: inline-flex !important; }
+    }
+    @media (max-width: 390px) {
+      header.sticky > div { grid-template-columns: minmax(0,1fr) auto !important; }
+      header.sticky > div > #headerActionsGroup { min-width: 0; max-width: 48vw; }
+      header.sticky > div > #headerActionsGroup button { white-space: normal !important; }
+      #gamefreeMainLayout { padding: 8px !important; }
+      #gamesGrid, #featuredGamesSection > div.relative.grid { gap: 8px !important; }
+    }
+  </style>
+
 </body>
 </html>
