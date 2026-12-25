@@ -1,12 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
 const catalogTitles = [
-  'Space Attack', 'Dama Italiana', 'Scacchi Classici', 'Super Mario Bros.',
-  'Snake Retrò Classico', 'Street Rivals', 'Asphalt 8: Airborne',
-  'Texas Hold’em Poker', 'Scopa Napoletana', 'Mahjong Solitaire',
-  'Spider Solitaire', '2048', 'Memory Challenge', 'Neon Breakout',
-  'Pac-Man', 'Tetris', 'Bubble Shooter', 'Space Invaders',
-  '8 Ball Pool 3D', 'Minigolf 3D Pro – Realistic Premium 2.0'
+  "Space Attack",
+  "Dama Italiana",
+  "Scacchi Classici",
+  "Ten Dent Keep",
+  "Rivali delle Alpi",
+  "Texas Hold’em Poker",
+  "Scopa Napoletana",
+  "Mahjong Solitaire",
+  "Spider Solitaire",
+  "ParolaSegreta",
+  "8 Ball Pool 3D",
+  "Minigolf 3D Pro – Realistic Premium 2.0"
 ];
 
 test('every catalog game player stays within the visible viewport on desktop and mobile', async ({ page }) => {
@@ -16,7 +22,7 @@ test('every catalog game player stays within the visible viewport on desktop and
   for (const viewport of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20, { timeout: 15000 });
+    await expect(page.locator('#gamesGrid .game-card')).toHaveCount(catalogTitles.length, { timeout: 15000 });
 
     for (const title of catalogTitles) {
       const card = page.locator('#gamesGrid .game-card').filter({ hasText: title }).first();
