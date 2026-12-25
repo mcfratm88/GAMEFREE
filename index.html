@@ -15539,6 +15539,13 @@ reset();requestAnimationFrame(animate)
         let img = customPosterImages.get(customImageUrl);
         if (!img) {
           img = new Image();
+          img.decoding = 'async';
+          img.fetchPriority = 'low';
+          img.onload = () => {
+            posterCanvases.forEach((entry) => {
+              if (entry.customPosterUrl === customImageUrl) entry.staticDone = false;
+            });
+          };
           img.src = customImageUrl;
           customPosterImages.set(customImageUrl, img);
         }
