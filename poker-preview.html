@@ -553,6 +553,19 @@ body{padding:clamp(5px,1vw,12px);overflow-x:hidden}
   #topSeats .seat:nth-child(1){top:0!important}
 }
 
+
+/* Rifinitura mobile e compatto: i sei posti non devono sovrapporsi. */
+@media(max-width:760px){
+ #pokerTable .seat{width:33%!important}
+ #topSeats .seat:nth-child(1),#bottomSeats .seat:nth-child(1){width:29%!important}
+}
+@media(min-width:761px) and (max-height:520px){
+ #pokerTable>.center{top:56%!important}
+ #pokerTable .seat .cards{margin-top:1px!important;gap:2px!important}
+ #pokerTable .seat .cards .card{width:30px!important;height:42px!important}
+ #pokerTable .pot-area{min-height:30px!important}
+ #pokerTable .board .card{width:34px!important;height:48px!important}
+}
 </style>
 </head>
 <body>
