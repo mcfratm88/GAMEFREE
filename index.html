@@ -15559,6 +15559,14 @@ reset();requestAnimationFrame(animate)
           drawPosterVignette(g, cw, ch);
           return true;
         }
+        // Non mostrare la vecchia locandina tematica mentre si carica quella attuale.
+        // Mantiene uno sfondo neutro fino a quando l'immagine corretta è pronta.
+        const placeholder = g.createLinearGradient(0, 0, cw, ch);
+        placeholder.addColorStop(0, '#101a30');
+        placeholder.addColorStop(1, '#050914');
+        g.fillStyle = placeholder;
+        g.fillRect(0, 0, cw, ch);
+        return false;
       }
 
       if (theme === 'spider-solitaire') {
