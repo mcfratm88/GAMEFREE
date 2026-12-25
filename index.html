@@ -14841,6 +14841,7 @@ reset();requestAnimationFrame(animate)
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
       if (modalContainer) modalContainer.classList.toggle('poker-game-mode', game.id === 'web-texas-holdem');
+            if (modalContainer) modalContainer.classList.toggle('nilo-poker-frame-mode', game.id === 'web-texas-holdem');
 
       if (game.externalUrl || (game.htmlCode && game.htmlCode.trim().length > 0)) {
         isCustomGameRunning = true;
@@ -17974,6 +17975,34 @@ reset();requestAnimationFrame(animate)
         max-height:calc(100dvh - 48px)!important
       }
     }
+
+    /* Inquadratura dedicata al nuovo poker Nilo: player ampio e iframe senza padding interno. */
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode {
+      width:100%!important;max-width:100%!important;min-width:0!important;
+      height:min(920px,calc(100dvh - 92px))!important;
+      min-height:520px!important;max-height:calc(100dvh - 72px)!important;
+      overflow:hidden!important;display:flex!important;flex-direction:column!important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode > div:nth-child(2) {
+      flex:1 1 0!important;width:100%!important;min-width:0!important;min-height:0!important;
+      padding:0!important;overflow:hidden!important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode #playCustomFrame:not(.hidden) {
+      display:block!important;width:100%!important;height:100%!important;
+      min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+      border:0!important;margin:0!important;
+    }
+    @media(max-width:760px){
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode {
+        height:calc(100dvh - 76px)!important;min-height:360px!important;max-height:calc(100dvh - 76px)!important;
+      }
+    }
+    @media(max-height:500px){
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode {
+        height:calc(100dvh - 54px)!important;min-height:0!important;max-height:calc(100dvh - 54px)!important;
+      }
+    }
+
     /* Nasconde il banner hero principale nella home; il catalogo resta in posizione. */
     #homeHero{display:none!important}
     #gamefreeMainLayout>main{gap:18px!important}
