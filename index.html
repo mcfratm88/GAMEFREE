@@ -14831,8 +14831,10 @@ reset();requestAnimationFrame(animate)
       const modalContainer = document.getElementById('playModalContainer');
       const externalFallback = document.getElementById('playOpenExternalLink');
       if (externalFallback) {
-        if (game.externalUrl) { externalFallback.href = game.externalUrl; externalFallback.classList.remove('hidden'); }
-        else { externalFallback.href = '#'; externalFallback.classList.add('hidden'); }
+        // CrazyGames-style: il gioco resta incorporato nel player PlayGiochi.
+        // Non mostrare un link che porta l'utente fuori dal portale in una nuova scheda.
+        externalFallback.href = '#';
+        externalFallback.classList.add('hidden');
       }
       const isTableGame = game.id === 'game-dama-italiana' || game.id === 'game-scacchi-classici';
       if (modalContainer) modalContainer.classList.toggle('table-game-mode', isTableGame);
