@@ -17734,20 +17734,9 @@ reset();requestAnimationFrame(animate)
         if (customFrame && !customFrame.classList.contains('hidden') && startScreen) {
           startScreen.classList.add('hidden');
         }
-        // Fallback: alcuni browser/WebView non notificano sempre l'evento load
-        // dell'iframe sandboxato. Evita che la schermata "Caricamento" resti bloccata.
-        const loadingGame = activeGame;
-        customFrame._playgiochiLoadTimeout = setTimeout(() => {
-          customFrame._playgiochiLoadTimeout = null;
-          if (activeGame === loadingGame && customFrame && !customFrame.classList.contains('hidden')) {
-            const loadingScreen = document.getElementById('playStartScreen');
-            const loadingButton = document.getElementById('playStartButton');
-            if (loadingScreen) loadingScreen.classList.remove('hidden');
-            const loadingDescription = document.getElementById('playStartDescription');
-            if (loadingDescription) loadingDescription.textContent = 'Il gioco sta impiegando troppo tempo. Riprova oppure usa “Apri in nuova scheda”.';
-            if (loadingButton) { loadingButton.disabled = false; loadingButton.textContent = 'Riprova'; }
-          }
-        }, 12000);
+        // Non riaprire automaticamente la schermata sopra l'iframe dopo un timeout:
+        // i giochi Nilo possono continuare a inizializzarsi dopo il load del documento.
+        // Il pulsante "Apri in nuova scheda" resta disponibile come alternativa.
       } else if (stageCanvas) {
         stageCanvas.classList.remove('hidden');
       }
