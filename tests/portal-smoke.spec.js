@@ -53,14 +53,14 @@ test('catalog search filters games and recovers when cleared', async ({ page }) 
   await search.fill('playnex-game-that-does-not-exist');
   await expect(page.locator('#gamesGrid .game-card')).toHaveCount(0);
   await search.fill('');
-  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20);
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(gameTitles.length);
   expect(pageErrors).toEqual([]);
 });
 
 test('all catalog games are present in the homepage grid', async ({ page }) => {
   const pageErrors = await openHome(page);
   const cards = page.locator('#gamesGrid .game-card');
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(gameTitles.length);
   for (const title of gameTitles) {
     await expect(cards.filter({ hasText: title }).first(), 'Catalog card missing: ' + title).toBeVisible();
   }
@@ -147,18 +147,28 @@ test('Texas Hold’em Poker opens inside the player without vertical overflow on
 });
 
 
-test('Spider Solitaire shows the explicit PLAY action for the Nilo world', async ({ page }) => {
+test('Spider Solitaire launches the current Nilo /play URL and clears its load timeout', async ({ page }) => {
   const pageErrors = await openHome(page);
   const spiderCard = page.locator('#gamesGrid .game-card').filter({ hasText: 'Spider Solitaire' }).first();
   await spiderCard.click();
   await expect(page.locator('#playModal')).toBeVisible();
   await expect(page.locator('#playStartScreen')).toBeVisible();
   await expect(page.locator('#playStartButton')).toBeEnabled();
-  const pendingUrl = await page.locator('#playCustomFrame').evaluate(frame => frame.dataset.pendingUrl || '');
-  expect(pendingUrl).toContain('play.nilo.io/worlds/6AKXtsPfsyBTMYOZnf5a');
-  const popupPromise = page.waitForEvent('popup');
+
+  const frame = page.locator('#playCustomFrame');
+  const pendingUrl = await frame.evaluate(el => el.dataset.pendingUrl || '');
+  expect(pendingUrl).toMatch(/^https:\/\/play\.nilo\.io\/play\/6AKXtsPfsyBTMYOZnf5a\/session\//);
+  await expect(page.locator('#playOpenExternalLink')).toHaveAttribute('href', pendingUrl);
+
   await page.locator('#playStartButton').click();
-  const popup = await popupPromise;
-  await expect(popup).toHaveURL(/play\.nilo\.io\/worlds\/6AKXtsPfsyBTMYOZnf5a/);
+  await expect(frame).toHaveAttribute('src', pendingUrl);
+  await frame.evaluate(el => el.dispatchEvent(new Event('load')));
+  const loadState = await frame.evaluate(el => ({
+    timeoutCleared: el._playgiochiLoadTimeout === null,
+    visible: !el.classList.contains('hidden')
+  }));
+  expect(loadState.timeoutCleared).toBe(true);
+  expect(loadState.visible).toBe(true);
+  await expect(page.locator('#playStartScreen')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
