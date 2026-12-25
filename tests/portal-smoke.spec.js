@@ -1,12 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
 const gameTitles = [
-  'Space Attack', 'Dama Italiana', 'Scacchi Classici', 'Super Mario Bros.',
-  'Snake Retrò Classico', 'Street Rivals', 'Asphalt 8: Airborne',
-  'Texas Hold’em Poker', 'Scopa Napoletana', 'Mahjong Solitaire',
-  'Spider Solitaire', '2048', 'Memory Challenge', 'Neon Breakout',
-  'Pac-Man', 'Tetris', 'Bubble Shooter', 'Space Invaders',
-  '8 Ball Pool 3D', 'Minigolf 3D Pro – Realistic Premium 2.0'
+  "Space Attack",
+  "Dama Italiana",
+  "Scacchi Classici",
+  "Ten Dent Keep",
+  "Rivali delle Alpi",
+  "Texas Hold’em Poker",
+  "Scopa Napoletana",
+  "Mahjong Solitaire",
+  "Spider Solitaire",
+  "ParolaSegreta",
+  "8 Ball Pool 3D",
+  "Minigolf 3D Pro – Realistic Premium 2.0"
 ];
 
 async function openHome(page) {
@@ -23,7 +29,7 @@ async function openHome(page) {
     authInit: window.__GAMEFREE_AUTH_INIT__ || null,
     scripts: [...document.scripts].map(script => ({src: script.src, type: script.type})).slice(-12)
   }));
-  if (diagnostics.gameCount !== 20) {
+  if (diagnostics.gameCount !== gameTitles.length) {
     throw new Error('Homepage initialization diagnostic: ' + JSON.stringify({diagnostics, pageErrors}));
   }
   return pageErrors;
@@ -33,8 +39,8 @@ test('PlayNex homepage renders the complete game catalog', async ({ page }) => {
   const pageErrors = await openHome(page);
   await expect(page.locator('#homeHero')).toBeVisible();
   await expect(page.locator('#searchInput')).toBeVisible();
-  await expect(page.locator('#gameCount')).toContainText('20');
-  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(20);
+  await expect(page.locator('#gameCount')).toContainText(String(gameTitles.length));
+  await expect(page.locator('#gamesGrid .game-card')).toHaveCount(gameTitles.length);
   expect(pageErrors).toEqual([]);
 });
 
@@ -51,7 +57,7 @@ test('catalog search filters games and recovers when cleared', async ({ page }) 
   expect(pageErrors).toEqual([]);
 });
 
-test('all 20 catalog games are present in the homepage grid', async ({ page }) => {
+test('all catalog games are present in the homepage grid', async ({ page }) => {
   const pageErrors = await openHome(page);
   const cards = page.locator('#gamesGrid .game-card');
   await expect(cards).toHaveCount(20);
