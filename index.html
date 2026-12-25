@@ -1529,6 +1529,10 @@
   <!-- Connessione anticipata ai giochi ospitati su Nilo -->
   <link rel="preconnect" href="https://play.nilo.io">
   <link rel="dns-prefetch" href="//play.nilo.io">
+  <style id="playgiochi-hide-legacy-home-banner">
+    /* Nasconde il vecchio banner già al primo paint, evitando il flash iniziale. */
+    #homeHero { display: none !important; }
+  </style>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-teal-400 selection:text-slate-950">
 
