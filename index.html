@@ -14716,7 +14716,15 @@ reset();requestAnimationFrame(animate)
         portalRafId = null;
       } else if (!isPortalPaused && !isCustomGameRunning && portalRafId === null && activeGame) {
         lastTime = performance.now();
-        portalRafId = requestAnimationFrame(loop);
+        // Apri direttamente il gioco richiesto da una landing SEO /giochi/<id>.html
+    try {
+      const requestedGameId = new URLSearchParams(window.location.search).get('game');
+      if (requestedGameId) {
+        const requestedGame = gamesCatalog.find((game) => game.id === requestedGameId);
+        if (requestedGame) setTimeout(() => selectGame(requestedGame), 700);
+      }
+    } catch (err) {}
+    portalRafId = requestAnimationFrame(loop);
       }
     }
 
