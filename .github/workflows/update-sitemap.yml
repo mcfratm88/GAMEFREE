@@ -1,0 +1,44 @@
+name: Aggiorna sitemap SEO
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Aggiorna lastmod della sitemap
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          cat > sitemap.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url>
+              <loc>https://palygiochi.it/</loc>
+              <lastmod>${DATE}</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>1.0</priority>
+            </url>
+          </urlset>
+          EOF
+
+      - name: Salva sitemap aggiornata
+        run: |
+          if git diff --quiet -- sitemap.xml; then
+            echo "Sitemap già aggiornata."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sitemap.xml
+            git commit -m "Aggiorna automaticamente sitemap SEO"
+            git push
+          fi
