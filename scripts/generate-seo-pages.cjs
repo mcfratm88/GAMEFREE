@@ -1,0 +1,60 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const catalogStart = html.indexOf('const PRELOADED_GAMES = [');
+if (catalogStart < 0) throw new Error('PRELOADED_GAMES catalog not found');
+const arrayStart = html.indexOf('[', catalogStart);
+const arrayEnd = html.indexOf('\n    ];', arrayStart);
+if (arrayEnd < 0) throw new Error('Catalog array end not found');
+const catalogSource = html.slice(arrayStart + 1, arrayEnd);
+const objects = catalogSource.match(/\{[\s\S]*?\}/g) || [];
+const games = objects.map((source) => {
+  const get = (key) => {
+    const match = source.match(new RegExp('(?:^|\\n)\\s*' + key + ':\\s*([\\'"])([\\s\\S]*?)\\1\\s*,?'));
+    return match ? match[2] : '';
+  };
+  return { id: get('id'), title: get('title'), category: get('category'), description: get('description') };
+}).filter((game) => game.id && game.title && game.description);
+
+if (!games.length) throw new Error('No SEO-ready games found in catalog');
+const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+fs.mkdirSync('giochi', { recursive: true });
+const urls = ['https://palygiochi.it/'];
+for (const game of games) {
+  const title = game.title + ' – Gioca Online Gratis | PlayGiochi';
+  const description = (game.title + ': ' + game.description + ' Gioca online gratis su PlayGiochi.').slice(0, 300);
+  const page = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://palygiochi.it/giochi/${escapeHtml(game.id)}.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PlayGiochi">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="https://palygiochi.it/giochi/${escapeHtml(game.id)}.html">
+  <style>body{margin:0;min-height:100vh;background:#070b14;color:#f8fafc;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:24px;box-sizing:border-box}.card{max-width:760px;background:#111b30;border:1px solid #334155;border-radius:22px;padding:clamp(24px,5vw,48px);box-shadow:0 20px 60px #020617}h1{font-size:clamp(2rem,6vw,3.4rem);margin:0 0 12px;color:#67e8f9}p{line-height:1.7;color:#cbd5e1}.tag{color:#a5b4fc;font-weight:700;text-transform:uppercase;font-size:.8rem}a{display:inline-block;margin:12px 10px 0 0;padding:13px 20px;border-radius:12px;background:#0891b2;color:white;text-decoration:none;font-weight:700}a.secondary{background:#263449}</style>
+</head>
+<body><main class="card">
+  <div class="tag">${escapeHtml(game.category || 'Gioco online gratis')}</div>
+  <h1>${escapeHtml(game.title)}</h1>
+  <p>${escapeHtml(game.description)}</p>
+  <p>Gioca a ${escapeHtml(game.title)} direttamente dal browser, gratis e senza download, su PlayGiochi.</p>
+  <a href="https://palygiochi.it/?game=${encodeURIComponent(game.id)}">Gioca ora</a>
+  <a class="secondary" href="https://palygiochi.it/">Scopri tutti i giochi</a>
+</main></body></html>`;
+  fs.writeFileSync(path.join('giochi', game.id + '.html'), page);
+  urls.push('https://palygiochi.it/giochi/' + game.id + '.html');
+}
+const date = new Date().toISOString().slice(0, 10);
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map((url) => '  <url><loc>' + url + '</loc><lastmod>' + date + '</lastmod><changefreq>weekly</changefreq><priority>' + (url.endsWith('/') ? '1.0' : '0.8') + '</priority></url>').join('\n') +
+  '\n</urlset>\n';
+fs.writeFileSync('sitemap.xml', sitemap);
+console.log('Generated ' + games.length + ' SEO game pages and sitemap with ' + urls.length + ' URLs.');
