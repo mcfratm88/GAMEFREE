@@ -18127,6 +18127,38 @@ reset();requestAnimationFrame(animate)
         border-radius: 0 !important;
       }
     }
+
+    /* Poker Nilo su schermo normale: il riquadro usa tutta l'altezza disponibile,
+       senza min-height fisse che fanno uscire il gioco dal viewport. */
+    body.play-page-mode #playModal {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      max-width: 100vw !important; max-height: 100dvh !important;
+      margin: 0 !important; padding: 0 !important;
+      overflow: hidden !important; align-items: stretch !important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode {
+      width: 100vw !important; height: 100dvh !important;
+      min-height: 0 !important; max-height: 100dvh !important;
+      margin: 0 !important; border-radius: 0 !important;
+      overflow: hidden !important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode > div:first-child {
+      flex: 0 0 auto !important; min-height: 48px !important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode > div:nth-child(2) {
+      flex: 1 1 0 !important; height: 0 !important;
+      min-height: 0 !important; overflow: hidden !important;
+    }
+    body.play-page-mode #playModalContainer.nilo-poker-frame-mode #playCustomFrame:not(.hidden) {
+      width: 100% !important; height: 100% !important;
+      min-height: 0 !important; max-height: 100% !important;
+    }
+    @media (max-height: 600px) {
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode > div:first-child {
+        min-height: 38px !important; padding-top: 3px !important; padding-bottom: 3px !important;
+      }
+    }
     @media (max-width: 760px) and (orientation: landscape) {
       body.play-page-mode #playModalContainer:not(.poker-game-mode) {
         height: calc(100dvh - 68px) !important;
