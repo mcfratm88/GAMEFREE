@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/assets/app-icon.svg" />
+  <link rel="apple-touch-icon" href="/assets/app-icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PlayGiochi" />
   <meta name="description" content="PlayGiochi è il portale di giochi online gratis: arcade, puzzle, carte, scacchi, corse e giochi per tutti. Gioca subito dal browser, senza download." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://palygiochi.it/" />
@@ -5671,6 +5677,12 @@
     })();
   </script>
 
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html></textarea>
 
