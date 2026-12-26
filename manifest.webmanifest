@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "PlayGiochi - Giochi Online Gratis",
+  "short_name": "PlayGiochi",
+  "description": "Il portale di giochi online gratis: arcade, puzzle, carte, scacchi e corse.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#070b14",
+  "background_color": "#070b14",
+  "icons": [
+    { "src": "/assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
