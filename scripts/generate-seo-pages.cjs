@@ -11,7 +11,7 @@ const catalogSource = html.slice(arrayStart + 1, arrayEnd);
 const objects = catalogSource.match(/\{[\s\S]*?\}/g) || [];
 const games = objects.map((source) => {
   const get = (key) => {
-    const match = source.match(new RegExp('(?:^|\\n)\\s*' + key + ':\\s*([\\'"])([\\s\\S]*?)\\1\\s*,?'));
+    const match = source.match(new RegExp("(?:^|\\n)\\s*" + key + ":\\s*(['\"])([\\s\\S]*?)\\1\\s*,?"));
     return match ? match[2] : '';
   };
   return { id: get('id'), title: get('title'), category: get('category'), description: get('description') };
