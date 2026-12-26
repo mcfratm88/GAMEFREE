@@ -14747,6 +14747,21 @@ reset();requestAnimationFrame(animate)
     function selectGame(game) {
       stopGameAutosave();
       activeGame = game;
+      // Aggiorna i metadati in base al gioco selezionato per una migliore
+      // descrizione nelle condivisioni e nei browser; la home resta canonical.
+      if (game) {
+        const seoTitle = `${game.title} – Gioca Online Gratis | PlayGiochi`;
+        document.title = seoTitle;
+        const seoDescription = `${game.title}: ${game.description || 'gioca online gratis direttamente dal browser'} – ${game.category || 'Giochi online'} su PlayGiochi.`;
+        let descriptionMeta = document.querySelector('meta[name="description"]');
+        if (descriptionMeta) descriptionMeta.setAttribute('content', seoDescription.slice(0, 300));
+        let ogTitleMeta = document.querySelector('meta[property="og:title"]');
+        if (ogTitleMeta) ogTitleMeta.setAttribute('content', seoTitle);
+        let ogDescriptionMeta = document.querySelector('meta[property="og:description"]');
+        if (ogDescriptionMeta) ogDescriptionMeta.setAttribute('content', seoDescription.slice(0, 300));
+      } else {
+        document.title = 'PlayGiochi – Giochi Online Gratis per Tutti';
+      }
       const modal = document.getElementById('playModal');
       if (game && modal) {
         const mainContent = document.querySelector('#gamefreeMainLayout main');
