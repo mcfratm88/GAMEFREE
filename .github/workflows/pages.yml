@@ -489,6 +489,9 @@ jobs:
             maxSegment.toFixed(2) + '; checked ' + checked + ' inline browser scripts.');
           NODE
 
+      - name: Generate SEO landing pages and sitemap from game catalog
+        run: node scripts/generate-seo-pages.cjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
