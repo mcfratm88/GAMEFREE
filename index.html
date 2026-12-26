@@ -17717,6 +17717,20 @@ reset();requestAnimationFrame(animate)
     });
 
     document.getElementById('playStartButton').addEventListener('click', () => {
+      // Su smartphone prova ad attivare il fullscreen nativo durante il gesto dell'utente.
+      // Se il browser non lo supporta, resta comunque attiva la modalità immersiva CSS.
+      if (window.matchMedia('(max-width: 760px)').matches && !document.fullscreenElement) {
+        const fullscreenTarget = document.documentElement;
+        if (fullscreenTarget && typeof fullscreenTarget.requestFullscreen === 'function') {
+          fullscreenTarget.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+            try {
+              if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('any').catch(() => {});
+              }
+            } catch (err) {}
+          }).catch(() => {});
+        }
+      }
       // Spider Solitaire viene caricato nel player interno, nello slot del banner principale.
       const startScreen = document.getElementById('playStartScreen');
       const customFrame = document.getElementById('playCustomFrame');
@@ -18306,6 +18320,78 @@ reset();requestAnimationFrame(animate)
         display: none !important;
       }
     }
+
+  <style id="playgiochi-mobile-fullscreen-rotation-fix">
+    @media (max-width: 760px) {
+      html.play-page-mode, body.play-page-mode {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+      }
+      body.play-page-mode #playModal,
+      body.play-page-mode #playModalContainer,
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode,
+      body.play-page-mode #playModalContainer.poker-game-mode {
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        max-height: 100dvh !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child {
+        min-height: 36px !important;
+        flex-basis: 36px !important;
+        padding: 2px 6px !important;
+      }
+      body.play-page-mode #playModalContainer > div:nth-child(2) {
+        flex: 1 1 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        width: 100% !important;
+      }
+      body.play-page-mode #playModalContainer #playCustomFrame:not(.hidden),
+      body.play-page-mode #playModalContainer #playStageCanvas:not(.hidden) {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+      }
+    }
+    /* In orizzontale il gioco usa tutta la larghezza e tutta l'altezza,
+       con barra comandi più bassa per lasciare più spazio al contenuto. */
+    @media (max-width: 760px) and (orientation: landscape) {
+      body.play-page-mode #playModal,
+      body.play-page-mode #playModalContainer,
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode,
+      body.play-page-mode #playModalContainer.poker-game-mode {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child {
+        min-height: 30px !important;
+        flex-basis: 30px !important;
+        padding: 1px 5px !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child button {
+        min-height: 26px !important;
+        padding: 2px 6px !important;
+        font-size: 10px !important;
+      }
+      body.play-page-mode #playModalContainer > div:nth-child(2) {
+        flex: 1 1 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
   </style>
 
 </body>
