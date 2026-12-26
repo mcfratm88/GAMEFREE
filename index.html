@@ -18188,5 +18188,125 @@ reset();requestAnimationFrame(animate)
     }
   </style>
 
+
+  <style id="playgiochi-mobile-game-fullscreen">
+    /* Su smartphone il player diventa una schermata di gioco a tutto viewport.
+       La barra del browser resta gestita dal browser; il sito non può nasconderla via CSS. */
+    @media (max-width: 760px) {
+      html.play-page-mode,
+      body.play-page-mode {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+      body.play-page-mode header.sticky,
+      body.play-page-mode #gamefreeMainLayout > aside,
+      body.play-page-mode #homeHero,
+      body.play-page-mode #gamefreeRightRail {
+        display: none !important;
+      }
+      body.play-page-mode #gamefreeMainLayout,
+      body.play-page-mode #gamefreeMainLayout > main,
+      body.play-page-mode #homeHeroPlayerSlot {
+        position: static !important;
+        display: block !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 100vw !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      body.play-page-mode #playModal {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 99999 !important;
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 100vw !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #08080c !important;
+      }
+      body.play-page-mode #playModalContainer,
+      body.play-page-mode #playModalContainer.nilo-poker-frame-mode,
+      body.play-page-mode #playModalContainer.poker-game-mode {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 100vw !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child {
+        flex: 0 0 auto !important;
+        min-height: 42px !important;
+        padding: 4px 7px !important;
+        gap: 5px !important;
+        flex-wrap: nowrap !important;
+      }
+      body.play-page-mode #playModalContainer > div:first-child button {
+        min-height: 32px !important;
+        padding: 5px 7px !important;
+        font-size: 11px !important;
+      }
+      body.play-page-mode #playModalContainer > div:nth-child(2) {
+        position: relative !important;
+        display: block !important;
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        height: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      body.play-page-mode #playModalContainer #playCustomFrame:not(.hidden),
+      body.play-page-mode #playModalContainer #playStageCanvas:not(.hidden),
+      body.play-page-mode #playModalContainer iframe:not(.hidden) {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+      }
+      body.play-page-mode #playModalContainer > div:last-child {
+        display: none !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
