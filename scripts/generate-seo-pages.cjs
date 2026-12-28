@@ -20,7 +20,14 @@ const games = objects.map((source) => {
 if (!games.length) throw new Error('No SEO-ready games found in catalog');
 const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 fs.mkdirSync('giochi', { recursive: true });
-const urls = ['https://palygiochi.it/'];
+const urls = [
+  'https://palygiochi.it/',
+  'https://palygiochi.it/chi-siamo.html',
+  'https://palygiochi.it/contatti.html',
+  'https://palygiochi.it/privacy.html',
+  'https://palygiochi.it/cookie.html',
+  'https://palygiochi.it/termini.html'
+];
 for (const game of games) {
   const title = game.title + ' – Gioca Online Gratis | PlayGiochi';
   const description = (game.title + ': ' + game.description + ' Gioca online gratis su PlayGiochi.').slice(0, 300);
@@ -66,7 +73,7 @@ for (const game of games) {
 const date = new Date().toISOString().slice(0, 10);
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map((url) => '  <url><loc>' + url + '</loc><lastmod>' + date + '</lastmod><changefreq>weekly</changefreq><priority>' + (url.endsWith('/') ? '1.0' : '0.8') + '</priority></url>').join('\n') +
+  urls.map((url) => '  <url><loc>' + url + '</loc><lastmod>' + date + '</lastmod><changefreq>' + (url.endsWith('/') ? 'weekly' : (url.includes('/giochi/') ? 'weekly' : 'yearly')) + '</changefreq><priority>' + (url.endsWith('/') ? '1.0' : (url.includes('/giochi/') ? '0.8' : '0.4')) + '</priority></url>').join('\n') +
   '\n</urlset>\n';
 fs.writeFileSync('sitemap.xml', sitemap);
 console.log('Generated ' + games.length + ' SEO game pages and sitemap with ' + urls.length + ' URLs.');
