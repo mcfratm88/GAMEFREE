@@ -44,8 +44,7 @@ for (const game of games) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://palygiochi.it/' },
-        { '@type': 'ListItem', position: 2, name: game.category || 'Giochi online', item: 'https://palygiochi.it/' },
-        { '@type': 'ListItem', position: 3, name: game.title, item: pageUrl }
+        { '@type': 'ListItem', position: 2, name: game.title, item: pageUrl }
       ]
     }
   }).replace(/</g, '\\u003c');
