@@ -44,7 +44,19 @@ for (const game of games) {
   <div class="tag">${escapeHtml(game.category || 'Gioco online gratis')}</div>
   <h1>${escapeHtml(game.title)}</h1>
   <p>${escapeHtml(game.description)}</p>
-  <p>Gioca a ${escapeHtml(game.title)} direttamente dal browser, gratis e senza download, su PlayGiochi.</p>
+  <h2>Come giocare a ${escapeHtml(game.title)}</h2>
+  <p>Apri il gioco dal pulsante qui sotto e segui le indicazioni mostrate nel player. Le regole e i comandi possono variare in base al gioco: prenditi un momento per leggere la schermata iniziale e scegliere la modalità disponibile.</p>
+  <h2>Che tipo di gioco è?</h2>
+  <p>${escapeHtml(game.title)} è proposto nella categoria ${escapeHtml(game.category || 'giochi online')}. Se ami ${escapeHtml(game.category ? game.category.toLowerCase() : 'i giochi da browser')} e vuoi provare qualcosa senza installare un’app dedicata, questa scheda ti permette di raggiungere rapidamente il titolo e scoprire la sua esperienza di gioco.</p>
+  <h2>Gioca dal browser</h2>
+  <p>PlayGiochi raccoglie giochi accessibili dal browser su dispositivi compatibili. Per i titoli incorporati da piattaforme esterne, caricamento, disponibilità, account e funzionalità dipendono anche dal provider del gioco e dalla connessione internet. Alcuni contenuti potrebbero non funzionare su tutti i browser o dispositivi.</p>
+  <h2>Domande frequenti</h2>
+  <h3>${escapeHtml(game.title)} è gratis?</h3>
+  <p>La scheda è disponibile gratuitamente su PlayGiochi. Eventuali condizioni, acquisti o account richiesti all’interno di un player esterno dipendono dal relativo fornitore.</p>
+  <h3>Devo scaricare qualcosa?</h3>
+  <p>Puoi aprire il gioco direttamente dal sito. Se il provider esterno richiede componenti, accessi o impostazioni aggiuntive, saranno indicati nel suo player.</p>
+  <h3>Posso giocare da smartphone?</h3>
+  <p>Il portale è pensato anche per dispositivi mobili, ma la compatibilità e i controlli del singolo gioco dipendono dal titolo e dal browser utilizzato.</p>
   <a href="https://palygiochi.it/?game=${encodeURIComponent(game.id)}">Gioca ora</a>
   <a class="secondary" href="https://palygiochi.it/">Scopri tutti i giochi</a>
 </main></body></html>`;
