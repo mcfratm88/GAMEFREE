@@ -15066,55 +15066,6 @@ reset();requestAnimationFrame(animate)
           gameHtml = gameHtml.includes('</head>')
             ? gameHtml.replace('</head>', bridgeScript + '</head>')
             : bridgeScript + gameHtml;
-          // Controlli touch opzionali per i giochi HTML locali: inviano gli stessi tasti
-          // usati dal gioco, senza alterare i controlli desktop o i giochi Nilo esterni.
-          if (game.htmlCode && !game.externalUrl) {
-            const touchPad = `
-              <style id="playgiochi-touch-pad-style">
-                #pgTouchToggle,#pgTouchPad{display:none}
-                @media(max-width:760px),(pointer:coarse){
-                  #pgTouchToggle{display:flex;position:fixed;z-index:2147483000;right:12px;bottom:12px;
-                    min-width:54px;min-height:48px;align-items:center;justify-content:center;
-                    border:1px solid #67e8f9;border-radius:14px;background:rgba(7,15,35,.88);
-                    color:#e0f2fe;font:700 13px system-ui;box-shadow:0 4px 20px #0008;touch-action:none}
-                  #pgTouchPad.open{display:flex;position:fixed;z-index:2147483000;left:12px;right:12px;bottom:70px;
-                    align-items:flex-end;justify-content:space-between;pointer-events:none;touch-action:none}
-                  #pgTouchPad .pgGroup{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:7px;pointer-events:auto}
-                  #pgTouchPad button{width:52px;height:52px;border:1px solid #67e8f9;border-radius:14px;
-                    background:rgba(8,20,45,.82);color:white;font:700 21px system-ui;touch-action:none;
-                    user-select:none;-webkit-user-select:none;box-shadow:0 3px 12px #0007}
-                  #pgTouchPad button:active,#pgTouchPad button.down{background:#0891b2;transform:scale(.94)}
-                  #pgTouchPad .pgAction{display:flex;align-items:center;justify-content:center;width:66px;height:66px;
-                    border-radius:50%;font-size:17px;background:rgba(124,58,237,.82)}
-                  #pgTouchPad .pgEmpty{visibility:hidden}
-                }
-              </style>
-              <button id="pgTouchToggle" type="button" aria-expanded="false">🎮 Touch</button>
-              <div id="pgTouchPad" aria-label="Comandi touch">
-                <div class="pgGroup">
-                  <span class="pgEmpty"></span><button data-key="ArrowUp" aria-label="Su">▲</button><span class="pgEmpty"></span>
-                  <button data-key="ArrowLeft" aria-label="Sinistra">◀</button><button data-key="ArrowDown" aria-label="Giù">▼</button><button data-key="ArrowRight" aria-label="Destra">▶</button>
-                </div>
-                <button class="pgAction" data-key=" " aria-label="Azione o salto">Azione</button>
-              </div>
-              <script id="playgiochi-touch-pad-script">(function(){
-                var toggle=document.getElementById('pgTouchToggle'),pad=document.getElementById('pgTouchPad');
-                if(!toggle||!pad)return;
-                toggle.addEventListener('click',function(){var open=pad.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'✕ Chiudi':'🎮 Touch';});
-                function send(key,type){try{window.dispatchEvent(new KeyboardEvent(type,{key:key,code:key===' '?'Space':key,bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent(type,{key:key,code:key===' '?'Space':key,bubbles:true,cancelable:true}));}catch(e){}}
-                pad.querySelectorAll('button[data-key]').forEach(function(btn){
-                  var key=btn.getAttribute('data-key'),down=false;
-                  function press(e){e.preventDefault();if(down)return;down=true;btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(err){}send(key,'keydown');}
-                  function release(e){if(!down)return;down=false;btn.classList.remove('down');send(key,'keyup');}
-                  btn.addEventListener('pointerdown',press);btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',release);
-                  btn.addEventListener('contextmenu',function(e){e.preventDefault()});
-                });
-                window.addEventListener('blur',function(){pad.querySelectorAll('button[data-key]').forEach(function(b){b.classList.remove('down')});});
-              })();<\/script>`;
-            gameHtml = gameHtml.includes('</body>')
-              ? gameHtml.replace('</body>', touchPad + '</body>')
-              : gameHtml + touchPad;
-          }
           customFrame.dataset.pendingHtml = gameHtml;
         }
 
