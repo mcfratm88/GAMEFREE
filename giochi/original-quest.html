@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d18">
+<title>ORIGINAL QUEST — La Cripta degli Antichi</title>
+<style>
+:root{color-scheme:dark;--gold:#e7c77f;--cyan:#83e8ee;--panel:rgba(9,15,28,.88)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d17;color:#f7f4e9;font:14px/1.4 Inter,system-ui,sans-serif}canvas{display:block}
+#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,2vw,22px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:950;letter-spacing:.16em;color:var(--gold);text-shadow:0 2px 18px #d4a84b55}.mission{padding:10px 14px;border:1px solid #d5b66b66;border-radius:12px;background:var(--panel);backdrop-filter:blur(12px);max-width:320px}.mission b{display:block;color:var(--gold);font-size:11px;letter-spacing:.16em;margin-bottom:3px}.mission span{font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:7px 10px;border:1px solid #b9a16a55;border-radius:9px;background:var(--panel);font-weight:750}.chip em{font-style:normal;color:var(--gold)}
+.bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}.bars{width:min(310px,55vw);padding:12px;border:1px solid #b9a16a55;border-radius:13px;background:var(--panel);backdrop-filter:blur(12px)}.barline{display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.1em;margin:3px 0 6px}.track{height:9px;background:#283044;border-radius:99px;overflow:hidden;margin-bottom:9px}.fill{height:100%;width:100%;transition:width .15s;border-radius:99px}.hp{background:linear-gradient(90deg,#9f342f,#ed7864)}.xp{background:linear-gradient(90deg,#277e9b,#83e8ee)}
+.help{font-size:11px;color:#d4d7df;text-align:right;padding:10px 13px;border:1px solid #b9a16a44;border-radius:12px;background:var(--panel);max-width:310px}
+#toast{position:fixed;top:24%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.25s;padding:12px 20px;border-radius:12px;background:#111b2c;border:1px solid #d7bc79;color:#ffe9b6;font-weight:800;text-align:center;pointer-events:none;max-width:90vw}#toast.show{opacity:1;transform:translate(-50%,0)}
+#intro,#result{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#26364b99,#050912ed 70%);padding:20px;z-index:5}.dialog{width:min(540px,100%);padding:clamp(22px,5vw,42px);border:1px solid #d6b86e88;border-radius:22px;background:linear-gradient(145deg,#172438f2,#090f1cf5);box-shadow:0 25px 100px #000b;text-align:center}.eyebrow{font-size:10px;letter-spacing:.25em;color:var(--cyan);font-weight:900}.dialog h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:12px 0;color:#f3dfae;letter-spacing:-.04em}.dialog p{color:#c4cede;line-height:1.7}.btn{pointer-events:auto;border:1px solid #f1d89c;background:linear-gradient(135deg,#d9bd7a,#98723c);color:#17130b;font-weight:950;letter-spacing:.1em;border-radius:11px;padding:14px 22px;min-height:48px;cursor:pointer;margin-top:12px}.secondary{background:#1b2b40;color:#e8e4d8;border-color:#7892aa}
+#mobile{position:fixed;bottom:22px;left:14px;right:14px;display:none;justify-content:space-between;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px;pointer-events:auto}.pad button,.attack{border:1px solid #d7c18a88;background:#0b1528cc;color:#fff;border-radius:12px;font-size:18px;touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.attack{width:68px;height:68px;border-radius:50%;font-weight:900;color:#ffe2a3;pointer-events:auto}
+@media(max-width:700px){#mobile{display:flex}.help{display:none}.bottom{align-items:start}.bars{width:58vw}.mission{max-width:58vw}.brand{font-size:12px}.chip{font-size:11px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div><div class="top"><div class="brand">⚔ ORIGINAL QUEST</div><div class="mission"><b>MISSIONE ATTIVA · <span id="levelName">LA CRIPTA</span></b><span id="objective">Trova i 3 sigilli e raggiungi il portale.</span></div></div>
+ <div class="stats"><div class="chip">LIVELLO <em id="level">1</em>/3</div><div class="chip">SIGILLI <em id="seals">0</em>/3</div><div class="chip">NEMICI <em id="kills">0</em></div></div></div>
+ <div class="bottom"><div class="bars"><div class="barline"><span>VIGORE</span><span id="hpText">100 / 100</span></div><div class="track"><div class="fill hp" id="hpFill"></div></div><div class="barline"><span>ESPERIENZA</span><span id="xpText">0 XP</span></div><div class="track"><div class="fill xp" id="xpFill" style="width:0%"></div></div></div><div class="help">WASD / FRECCE · MUOVI<br>SPAZIO · ATTACCA<br>R · RICOMINCIA LIVELLO</div></div>
+</div>
+<div id="toast"></div>
+<div id="mobile"><div class="pad"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div><button class="attack" id="touchAttack">⚔</button></div>
+<div id="intro"><div class="dialog"><div class="eyebrow">UN'AVVENTURA 3D · PLAYGIOCHI ORIGINALS</div><h1>ORIGINAL<br>QUEST</h1><p>Le porte della Cripta degli Antichi si sono riaperte. Recupera i tre sigilli, sconfiggi i guardiani e affronta il Signore della Cripta. Il tuo viaggio comincia qui.</p><p><b>Obiettivo:</b> esplora tre livelli, raccogli i sigilli e sconfiggi il boss finale.</p><button class="btn" id="start">INIZIA L'AVVENTURA</button></div></div>
+<div id="result" style="display:none"><div class="dialog"><div class="eyebrow">FINE DELLA SPEDIZIONE</div><h1 id="resultTitle">VITTORIA!</h1><p id="resultText"></p><button class="btn" id="again">GIOCA ANCORA</button><button class="btn secondary" id="back">TORNA A GAMEFREE</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const root=$('game');
+if(!window.THREE){$('objective').textContent='Impossibile caricare il motore 3D. Controlla la connessione.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f1b);scene.fog=new THREE.FogExp2(0x090f1b,.027);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9eb8dc,0x211b16,2.0));
+const key=new THREE.DirectionalLight(0xffdfaa,3.0);key.position.set(-7,13,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const fill=new THREE.PointLight(0x4ca9d8,18,24);fill.position.set(0,5,-4);scene.add(fill);
+const mat=(color,roughness=.82,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const stone=mat(0x454b50),darkStone=mat(0x242c36),floorMat=mat(0x333b3d),gold=mat(0xe4bc66,.28,.65),blue=mat(0x58c9db,.3,.35),heroMat=mat(0x315e8b,.55,.18),cloth=mat(0x9d4835),enemyMat=mat(0x9c433b,.55,.1),bossMat=mat(0x342d49,.4,.25);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(34,34,0x62615a,0x41494b);grid.position.y=.012;scene.add(grid);
+const walls=[];const enemies=[];const pickups=[];let player,level=1,seals=0,kills=0,xp=0,hp=100,active=false,ended=false,attackCooldown=0,invuln=0,boss=null,portal=null;
+const keys={};let toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function box(w,h,d,material,x,y,z,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)walls.push({x,z,rx:w/2,rz:d/2});return m}
+function pillar(x,z){box(1.3,3.8,1.3,stone,x,1.9,z);const cap=box(1.55,.28,1.55,gold,x,3.85,z,false);cap.material=mat(0x8c7952)}
+function makeRoom(){while(scene.children.length>0){const o=scene.children[scene.children.length-1];if(o===floor||o===grid||o===key||o===fill)break;scene.remove(o)}walls.length=0;enemies.length=0;pickups.length=0;boss=null;portal=null;
+floor.material=mat(level===2?0x343b3c:level===3?0x292c3c:0x333b3d);scene.background=new THREE.Color(level===3?0x100d20:0x090f1b);scene.fog.color.copy(scene.background);
+for(let i=-16;i<=16;i+=4){box(.7,4,1.1,stone,i,2,-16);box(.7,4,1.1,stone,i,2,16);box(1.1,4,.7,stone,-16,2,i);box(1.1,4,.7,stone,16,2,i)}
+for(const p of [[-12,-12],[12,-12],[-12,12],[12,12]])pillar(p[0],p[1]);
+for(let i=0;i<level+2;i++){const x=-9+(i*7)%18,z=-7+((i*11)%14);if(Math.abs(x)<3&&Math.abs(z)<3)continue;box(1.8,1.8,1.8,darkStone,x,.9,z)}
+for(let i=0;i<level+1;i++){const x=-9+(i*9)%18,z=-9+((i*5)%18);spawnEnemy(x,z,false)}
+for(let i=0;i<3;i++){const a=i*Math.PI*2/3;const x=Math.cos(a)*8,z=Math.sin(a)*8;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),blue);orb.position.set(x,1.1,z);orb.castShadow=true;scene.add(orb);pickups.push({mesh:orb,x,z,phase:i})}
+const gate=box(3.2,4,.45,gold,0,2,-14,false);gate.material=mat(0x5d5038,.3,.5);portal=new THREE.Mesh(new THREE.TorusGeometry(1.2,.12,12,32),blue);portal.position.set(0,2,-13.65);scene.add(portal);
+player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,5,10),heroMat);body.position.y=.95;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),mat(0xd9b58e));head.position.y=1.72;head.castShadow=true;player.add(head);const hood=new THREE.Mesh(new THREE.ConeGeometry(.34,.55,8),cloth);hood.position.y=2.05;hood.castShadow=true;player.add(hood);const sword=new THREE.Mesh(new THREE.BoxGeometry(.12,.95,.18),gold);sword.position.set(.5,1.15,-.1);sword.rotation.z=-.4;sword.castShadow=true;player.add(sword);player.position.set(0,0,11);scene.add(player);
+for(let i=0;i<level+1;i++){const x=-7+i*4.5,z=-3-(i%2)*4;spawnEnemy(x,z,i===level)}
+if(level===3){spawnEnemy(0,-7,true,true)}
+$('level').textContent=level;$('levelName').textContent=['','LA CRIPTA','LE SALE SOMMERSE','IL TRONO OSCURO'][level];$('objective').textContent=level===3?'Sconfiggi il Signore della Cripta.':'Raccogli i 3 sigilli e raggiungi il portale.';updateHud()}
+function spawnEnemy(x,z,elite=false,isBoss=false){const g=new THREE.Group();const material=isBoss?bossMat:elite?mat(0x8d5734):enemyMat;const size=isBoss?1.5:elite?1.12:.82;const torso=new THREE.Mesh(new THREE.DodecahedronGeometry(size*.62,1),material);torso.position.y=size;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(size*.36,12,10),mat(isBoss?0x6d456e:0xc38d66));head.position.y=size*1.72;head.castShadow=true;g.add(head);for(let s of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(size*.13,size*.6,7),gold);horn.position.set(s*size*.24,size*2.08,0);horn.rotation.z=s*-.35;g.add(horn)}g.position.set(x,0,z);scene.add(g);const e={mesh:g,x,z,hp:isBoss?180:elite?70:42,max:isBoss?180:elite?70:42,speed:isBoss?1.25:elite?1.05:1.45,damage:isBoss?18:elite?13:8,elite,boss:isBoss,hit:0,attack:0};enemies.push(e);if(isBoss)boss=e}
+function updateHud(){$('hpText').textContent=Math.max(0,Math.ceil(hp))+' / 100';$('hpFill').style.width=Math.max(0,hp)+'%';$('xpText').textContent=xp+' XP';$('xpFill').style.width=(xp%100)+'%';$('seals').textContent=seals;$('kills').textContent=kills}
+function restart(){level=1;seals=0;kills=0;xp=0;hp=100;ended=false;makeRoom();$('result').style.display='none';$('intro').style.display='none';active=true;toast('La spedizione ha inizio!')}
+function nextLevel(){if(level<3){level++;seals=0;makeRoom();toast('Livello '+level+' · '+$('levelName').textContent)}else finish(true)}
+function finish(win){active=false;ended=true;$('resultTitle').textContent=win?'VITTORIA!':'MISSIONE FALLITA';$('resultText').textContent=win?'Hai sconfitto il Signore della Cripta e completato ORIGINAL QUEST. Esperienza raccolta: '+xp+' XP.':'La cripta ti ha sconfitto. Raccogli le forze e riprova.';$('result').style.display='grid'}
+function move(dx,dz,dt){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const speed=5.1;const nx=player.position.x+dx*speed*dt,nz=player.position.z+dz*speed*dt;const blocked=walls.some(w=>Math.abs(nx-w.x)<w.rx+.38&&Math.abs(nz-w.z)<w.rz+.38);if(!blocked){player.position.x=THREE.MathUtils.clamp(nx,-14.5,14.5);player.position.z=THREE.MathUtils.clamp(nz,-14.5,14.5)}if(dx||dz)player.rotation.y=Math.atan2(dx,dz)}
+function attack(){if(!active||attackCooldown>0)return;attackCooldown=.48;player.children[2].rotation.x=-.8;let hit=false;for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-player.position.x,e.z-player.position.z);if(d<2.6){e.hp-=e.boss?19:34;e.hit=.16;hit=true;const v=new THREE.Vector3(e.x-player.position.x,0,e.z-player.position.z).normalize();e.x+=v.x*.55;e.z+=v.z*.55;e.mesh.position.set(e.x,0,e.z);if(e.hp<=0){scene.remove(e.mesh);kills++;xp+=e.boss?100:e.elite?35:20;if(e.boss){toast('Il Signore della Cripta è caduto!');setTimeout(()=>finish(true),800)}else toast('Guardiano sconfitto! +XP')}}}if(!hit)toast('Colpo a vuoto');updateHud()}
+function update(dt){if(!active)return;attackCooldown=Math.max(0,attackCooldown-dt);invuln=Math.max(0,invuln-dt);const dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dz=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);move(dx,dz,dt);for(const p of pickups){if(p.taken)continue;p.mesh.rotation.y+=dt*1.8;p.mesh.position.y=1.1+Math.sin(performance.now()*.002+p.phase)*.18;if(Math.hypot(p.x-player.position.x,p.z-player.position.z)<1.15){p.taken=true;scene.remove(p.mesh);seals++;xp+=15;toast('Sigillo antico recuperato!');updateHud()}}
+for(const e of enemies){if(e.hp<=0)continue;const dx=player.position.x-e.x,dz=player.position.z-e.z,d=Math.hypot(dx,dz)||1;e.mesh.position.y=e.hit>0?Math.sin(e.hit*20)*.15:Math.sin(performance.now()*.003+e.x)*.04;e.hit=Math.max(0,e.hit-dt);e.attack-=dt;if(d>1.45){e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.x=e.x;e.mesh.position.z=e.z;e.mesh.rotation.y=Math.atan2(dx,dz)}else if(e.attack<=0&&invuln<=0){hp-=e.damage;invuln=.6;e.attack=1.1;toast('Hai subito un attacco!');updateHud();if(hp<=0)finish(false)}}
+if(level<3&&seals>=3&&Math.hypot(player.position.x,player.position.z+13)<2.4){nextLevel()}if(level===3&&seals>=3&&boss&&boss.hp<=0)finish(true);camera.position.lerp(new THREE.Vector3(player.position.x+10,12,player.position.z+13),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z)}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min(.04,(now-last)/1000);last=now;if(active)update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();attack()}if(e.key.toLowerCase()==='r'&&active){hp=100;makeRoom();toast('Livello riavviato')}});addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{const k={up:'w',down:'s',left:'a',right:'d'}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});$('touchAttack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+$('start').onclick=restart;$('again').onclick=restart;$('back').onclick=()=>location.href='../index.html';addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+makeRoom();$('intro').style.display='grid';
+})();
+</script>
+</body></html>
