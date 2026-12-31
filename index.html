@@ -1688,6 +1688,12 @@
           <span class="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold text-cyan-200">SCELTI PER TE</span>
         </div>
         <div class="relative grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <button type="button" data-home-game="original-quest" aria-label="Gioca a ORIGINAL QUEST" class="group relative min-h-[230px] overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-br from-amber-950 via-slate-950 to-indigo-950 p-4 text-left transition hover:-translate-y-1 hover:border-amber-200/80 hover:shadow-[0_0_32px_rgba(245,190,90,.22)]">
+            <span class="relative rounded-full border border-amber-200/30 bg-black/35 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.18em] text-amber-100">Avventura 3D · Nuovo</span>
+            <strong class="relative mt-auto block pt-24 text-xl font-black tracking-wide text-white drop-shadow-lg">ORIGINAL QUEST</strong>
+            <span class="relative mt-1 block text-[10px] font-black tracking-widest text-amber-200">ENTRA NELLA CRIPTA →</span>
+          </button>
+
           <button type="button" data-home-game="game-space-attack" class="group relative min-h-[150px] overflow-hidden rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-cyan-400/20 via-slate-950 to-blue-950 p-4 text-left transition hover:-translate-y-1 hover:border-cyan-200/70 hover:shadow-[0_0_28px_rgba(34,211,238,.15)]">
             <span class="absolute -right-2 -top-4 text-7xl opacity-20 transition group-hover:scale-110">🚀</span>
             <span class="relative rounded-full bg-cyan-300/15 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-cyan-200">Sparatutto</span>
@@ -15725,6 +15731,19 @@ reset();requestAnimationFrame(animate)
         g.shadowBlur=0;drawPosterVignette(g,cw,ch);return true;
       }
 
+
+      if (theme === 'original-quest') {
+        const bg=g.createLinearGradient(0,0,cw,ch);bg.addColorStop(0,'#10172b');bg.addColorStop(.48,'#382b35');bg.addColorStop(1,'#080b16');g.fillStyle=bg;g.fillRect(0,0,cw,ch);
+        const moon=g.createRadialGradient(cw*.72,ch*.25,2,cw*.72,ch*.25,cw*.32);moon.addColorStop(0,'rgba(255,224,164,.8)');moon.addColorStop(.25,'rgba(210,151,91,.28)');moon.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=moon;g.fillRect(0,0,cw,ch);
+        g.fillStyle='#111522';g.beginPath();g.moveTo(0,ch*.62);g.lineTo(cw*.12,ch*.45);g.lineTo(cw*.2,ch*.56);g.lineTo(cw*.28,ch*.31);g.lineTo(cw*.38,ch*.58);g.lineTo(cw*.48,ch*.4);g.lineTo(cw*.57,ch*.61);g.lineTo(cw*.7,ch*.36);g.lineTo(cw*.82,ch*.58);g.lineTo(cw*.91,ch*.43);g.lineTo(cw,ch*.6);g.lineTo(cw,ch);g.lineTo(0,ch);g.closePath();g.fill();
+        for(let i=0;i<5;i++){const x=cw*(.08+i*.2),h=ch*(.28+(i%3)*.06);g.fillStyle=i%2?'#202337':'#171d2d';g.fillRect(x,h,cw*.105,ch-h);g.beginPath();g.moveTo(x-cw*.012,h);g.lineTo(x+cw*.0525,h-ch*.12);g.lineTo(x+cw*.117,h);g.fill();g.fillStyle='#e7a65a';g.shadowColor='#f59e0b';g.shadowBlur=8;g.fillRect(x+cw*.043,h+ch*.1,cw*.018,ch*.045);g.shadowBlur=0}
+        g.save();g.strokeStyle='rgba(104,211,224,.8)';g.shadowColor='#4dd0e1';g.shadowBlur=18;g.lineWidth=Math.max(3,cw*.012);g.beginPath();g.ellipse(cw*.5,ch*.54,cw*.105,ch*.22,0,Math.PI,Math.PI*2);g.stroke();g.beginPath();g.moveTo(cw*.395,ch*.54);g.lineTo(cw*.395,ch*.79);g.lineTo(cw*.605,ch*.79);g.lineTo(cw*.605,ch*.54);g.stroke();g.restore();
+        g.save();g.translate(cw*.49,ch*.55);g.fillStyle='#090d17';g.shadowColor='#e5b65d';g.shadowBlur=12;g.beginPath();g.moveTo(-cw*.09,ch*.28);g.lineTo(-cw*.07,ch*.02);g.lineTo(-cw*.045,-ch*.17);g.lineTo(cw*.045,-ch*.17);g.lineTo(cw*.075,ch*.03);g.lineTo(cw*.13,ch*.28);g.closePath();g.fill();g.beginPath();g.arc(0,-ch*.22,ch*.058,0,Math.PI*2);g.fill();g.fillStyle='#b88a4a';g.fillRect(-cw*.045,-ch*.26,cw*.09,ch*.045);g.strokeStyle='#e5e7eb';g.lineWidth=Math.max(3,cw*.015);g.beginPath();g.moveTo(cw*.09,-ch*.02);g.lineTo(cw*.22,-ch*.37);g.stroke();g.strokeStyle='#f6d58b';g.lineWidth=Math.max(2,cw*.005);g.beginPath();g.moveTo(cw*.08,-ch*.03);g.lineTo(cw*.23,-ch*.38);g.stroke();g.restore();
+        g.fillStyle='#ff594f';g.shadowColor='#ff342d';g.shadowBlur=12;g.fillRect(cw*.76,ch*.55,cw*.035,ch*.012);g.fillRect(cw*.81,ch*.55,cw*.035,ch*.012);g.shadowBlur=0;
+        const fog=g.createLinearGradient(0,ch*.62,0,ch);fog.addColorStop(0,'rgba(8,11,22,0)');fog.addColorStop(1,'rgba(5,7,15,.96)');g.fillStyle=fog;g.fillRect(0,ch*.58,cw,ch*.42);
+        g.textAlign='center';g.shadowColor='#f3c878';g.shadowBlur=18;g.fillStyle='#fff4d6';g.font='1000 '+Math.round(ch*.14)+'px Georgia';g.fillText('ORIGINAL',cw*.5,ch*.84);g.fillStyle='#f2c56f';g.font='1000 '+Math.round(ch*.16)+'px Georgia';g.fillText('QUEST',cw*.5,ch*.97);g.shadowBlur=0;
+        drawPosterVignette(g,cw,ch);return true;
+      }
 
       if (theme === 'web-2048') {
         const bg = g.createLinearGradient(0,0,cw,ch);
